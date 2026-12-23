@@ -25,6 +25,9 @@ SUB = 32
 N_MAX, E_MAX = 8, 12
 SQ = F(0.70710678)
 INV127 = F(F(1.0) / F(127.0))
+BUS_LEAN = True                           # 2026-12-23: PICK BUS on injections that sum to 0 (INJ OPPOS or SCATTER, BEHV COLL) was silent, on KICK and
+#                                           TOM exactly: BUS then leans a quarter to node 0, as FLUX does (J-B1). Any other panel: as before
+LEAN_TYPES = ("KICK", "TOM")              # (SNARE is quiet there, not silent: left alone)
 RETRIG_FADE = True                        # RIFT v0.50 (the v0.49 review's 2P-B1); False: v0.49's cut
 FADE_TYPES = ("KICK", "SNARE", "CLAP", "TOM")      # (the v0.50 review's R-B1: HAT's and CYMBAL's strike is their edge)
 IDLE = F(2.5e-4)                          # v0.43 review J-B2: -72 dBFS (DIGIDRUM's -100 kept a cymbal's voice 8 s)
@@ -242,6 +245,12 @@ class Hit:
             inj = [inj[i] if i % 2 == 0 else F(F(0.0) - inj[i]) for i in range(N_MAX)]
         elif behv == "LTCH":
             hy = [F(0.05)] * E
+        if BUS_LEAN and pick == "BUS" and ty in LEAN_TYPES:     # (the injections cancel: their plain sum never moves)
+            tot, net = F(0.0), F(0.0)
+            for i in range(N):
+                tot, net = F(tot + F(abs(inj[i]))), F(net + inj[i])
+            if F(abs(net)) <= F(tot * F(1.0e-3)):
+                pv[0] = F(pv[0] + F(amt * F(0.25)))
         self.rate, self.drop = A["rate"], drop
         self.damp = [_decay(x) for x in loss]
         self.sh = [_decay(x) for x in A["leak"][:N]]

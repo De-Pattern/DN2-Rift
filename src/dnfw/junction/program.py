@@ -1591,6 +1591,26 @@ class JG(OP.OG):
         self.icmp(ci("o"), "EQ", 1, disch, lambda: self.icmp(ci("o"), "EQ", 2, aval, lambda: self.icmp(
             ci("o"), "EQ", 3, coll, lambda: self.icmp(ci("o"), "EQ", 4, lambda: self._fill(self.ar("hy"), Vi("E"), k(0.05))))))
 
+        if LV.BUS_LEAN:                         # (live: a BUS over injections that sum to 0 leans to node 0)
+            self.opt(3)
+
+            def lean():
+                self.fz(c("tot"))
+                self.fz(c("x"))
+                self.setw("pp", self.ar("inj").a)
+                self.each(Vi("N"), lambda: (self.ptr(4, "pp"), self.set(c("tot"), c("tot") + FP_.ab(Mv("i", 4, 0))),
+                                            self.set(c("x"), c("x") + Mv("i", 4, 0))), [("pp", 4)])
+                self.cmp(FP_.ab(c("x")), "LE", c("tot") * k(1.0e-3),
+                         lambda: self.set(self.ar("pv", 0), self.ar("pv", 0) + c("amt") * k(0.25)))
+
+            def low_type():
+                self.ld(0, self.e(0))
+                p.trunc(0, 0)
+                p.iconst(1, TYPES.index(LV.LEAN_TYPES[0]))
+                p.if_(0, "EQ", 1, lambda: self.rt("j_lean", lean), lambda: (
+                    p.iconst(1, TYPES.index(LV.LEAN_TYPES[1])), p.if_(0, "EQ", 1, lambda: self.rt("j_lean", lean), kind="i")), kind="i")
+            self.icmp(ci("o"), "EQ", 6, low_type)
+
     def _node_at(self, setter) -> None:
         """pv[N // 2] (the PICK DIFF's minus)"""
         p, C = self.p, self.L.C

@@ -360,3 +360,25 @@ def test_v052_tom_layer_at_0_is_as_before():
     a = L.render("TOM", 0.3)
     b = L.render("TOM", 0.3, LAYER=0)
     assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
+
+
+@pytest.mark.parametrize("ty,inj,behv", [("KICK", "OPPOS", "AUTO"), ("KICK", "SCATTER", "AUTO"), ("KICK", "OPPOS", "COLL"), ("TOM", "OPPOS", "AUTO"),
+                                         ("TOM", "SCATTER", "AUTO"), ("TOM", "DUAL", "COLL"), ("KICK", "DUAL", "AUTO"), ("SNARE", "OPPOS", "AUTO")])
+def test_v062_bus_is_never_silent(ty, inj, behv):
+    """2026-12-23 (live.BUS_LEAN): PICK BUS over injections that cancel was exactly silent on KICK and TOM. Every one is heard, bit for bit live.Voice;
+    one that sounded before (KICK DUAL) and another type's (SNARE) are as with BUS_LEAN off"""
+    at = lambda c, n: next(k for k in range(128) if L.option(c, k) == L.CHOICES[c].index(n))          # noqa: E731
+    kn = [int(x) for x in L.knobs(ty, INJ=at("INJ", inj), PICK=at("PICK", "BUS"), BEHV=at("BEHV", behv))]
+    a, b, first = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 30, vel=110)
+    assert first is None, (ty, first)
+    assert float(np.max(np.abs(a))) > 0.02, (ty, inj, behv)
+    if (ty, inj) in (("KICK", "DUAL"), ("SNARE", "OPPOS")):
+        L.BUS_LEAN = False
+        try:
+            c, _, _ = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 1, vel=110)
+            v = L.Voice(0)
+            old = np.concatenate([v.block(kn, trig=k == 1, note=60.0, vel=1.0) for k in range(20)])
+        finally:
+            L.BUS_LEAN = True
+        v = L.Voice(0)
+        assert np.array_equal(old, np.concatenate([v.block(kn, trig=k == 1, note=60.0, vel=1.0) for k in range(20)]))
