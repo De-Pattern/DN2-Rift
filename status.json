@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T17:30:37+00:00",
+ "updated": "2026-12-23T17:32:49+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 70,
    "total": 75,
    "frac": 0.933,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
@@ -15,7 +15,7 @@
     "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
     "RIFT machines' TUNE against a stock track's TUNE (ColdFire): 30/30 turns: FASCIA, CONTOUR, JUNCTION, SP"
    ],
-   "log_written": "12:30"
+   "log_written": "12:31"
   }
  ]
 }
