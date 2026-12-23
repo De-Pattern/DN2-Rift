@@ -2318,28 +2318,18 @@ KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report)
 STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
 
 
-<<<<<<< ours
-# 2026-12-22 (wip/jfloor's trial, the Stability Auditor's report 37): the walk's floor (53,000, the old KICK's) overrode a strike's own measured
-# record (guard_expect: x 1.25, between half its table and the table). guard_expect speaks on every trigger block, so the floor under it is
-# the lightest type's. False: 53,000 for every type but CYMBAL
-OWN_FLOOR = True
-=======
 # 2026-12-22 (the owner's second look; the Stability Auditor's report 37, its third change, deferred then for want of six bytes): the walk's
 # floor (KICK's 53,000) overrode a strike's own measured record (guard_expect: x 1.25, between half its table and the table), so a KICK that
 # costs 32,270 waited up to 7 blocks for 53,000. guard_expect always speaks on a trigger block, so the floor under it is the lightest type's
 OWN_FLOOR = True
 # 2026-12-22 (report 37's trial D, deferred then for want of 26 bytes): a JUNCTION strike asked against the halfway line, as every other machine's
 HALF_CREDIT = True
->>>>>>> theirs
 
 
 def guard_floor(p, t_word: int, floor: int) -> None:
     """guard.around's floor_code: R13 = FLOOR (KICK's: the other types raise it, guard_expect), or CYMBAL 2's own, under it, by slot t's TYPE word.
     Clobbers R3, R5, R12, I1, I12"""
     from .machines import SLOTS
-    if OWN_FLOOR:
-        p.iconst(13, EXPECT["CYMBAL"])
-        return
     i = TYPES.index("CYMBAL")
     p.ld(5, t_word)
     PP.t146(p, 5, 5)
