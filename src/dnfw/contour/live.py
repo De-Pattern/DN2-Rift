@@ -142,6 +142,10 @@ def tune_semis(w) -> np.float32:
 
 
 RETRIG_FADE = True
+# 2026-12-23 (the owner's two-day order): DRFT's own wander (0.13 Hz) worked at the block's two ends and a line drawn between them, not a sine a
+# sample: over 32 samples the arc leaves its chord by under 1e-8 of its size. False: a sine a sample, as before
+DRIFT_LINE = True
+INV_BLOCK = F(1.0 / BLOCK)
 FADE_RAMP = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / BLOCK))) for i in range(BLOCK)], np.float32)
 
 
@@ -219,13 +223,24 @@ class Voice:
             ixs, iys, fbs, ids = ix, iy, fb, ID_DRIFT
         else:
             ixs, iys, fbs, ids = F(ix * hn), F(iy * hn), F(fb * hn), F(ID_DRIFT * hn)
+        line = DRIFT_LINE and nsub == 1 and n == BLOCK
+        if line:
+            dr, dstep = F(0.0), F(0.0)
+            pd1 = frac(F(self.pd + F(ids * F(BLOCK))))
+            if drft > F(0.0):
+                dr = F(drft * sin_turns(self.pd))
+                dstep = F(F(F(drft * sin_turns(pd1)) - dr) * INV_BLOCK)
+            self.pd = pd1
         for i in range(n):
             for _s in range(nsub):
                 fz = F(self.z - self.zm) if hi else self.z
                 self.px = frac(F(self.px + F(ixs + F(fbs * fz))))
                 self.py = frac(F(self.py + F(iys + F(fbs * fz))))
-                self.pd = frac(F(self.pd + ids))
-                dr = F(drft * sin_turns(self.pd)) if drft > F(0.0) else F(0.0)   # RIFT v0.40: DRFT 0, no sine
+                if line:
+                    dr = F(dr + dstep)
+                else:
+                    self.pd = frac(F(self.pd + ids))
+                    dr = F(drft * sin_turns(self.pd)) if drft > F(0.0) else F(0.0)   # RIFT v0.40: DRFT 0, no sine
                 uy = sin_turns(F(F(self.py + QUART) + dr))
                 ux = sin_turns(F(F(self.px + F(fm * uy)) + dr))
                 x0 = F(sx * ux)
