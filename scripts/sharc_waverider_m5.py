@@ -778,7 +778,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1040,6 +1040,8 @@ def main(argv=None):
                                lambda: step_qwrap(warm(), sound, machines)),
                               ("dtail", "YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)",
                                lambda: step_dtail(warm(), sound, machines)),
+                              ("dlall", "every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)",
+                               lambda: step_dlall(warm(), sound, machines)),
                               ("dkept", "3G-C1: a JUNCTION strike the deadline meets keeps its cost word, not eased; a control (RIFT v0.54)",
                                lambda: step_dkept(warm(), sound, machines)),
                               ("dstrike", "3E-B1: a JUNCTION strike expected at its last measured strike of the TYPE, not the table; controls (RIFT v0.54)",
@@ -9351,6 +9353,132 @@ def step_dtail(init, sound, machines) -> dict:
     for kk, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {kk}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_dlall(init, sound, machines) -> dict:
+    """2026-12-23 (guard.DL_ALL, the owner's two-day order: "No engine may be able to pass the line"): every sounding engine alone on its dearest
+    panel, struck at block 2 and again at 24. A first run counts its reads of the clock on block 12 and on the strike's; then the clock jumps a frame on
+    at one of its own checks (the first, the middle, the last). Each time: every block returns, one voice is cut (KILLS), nothing not finite, the cut
+    block is never louder than the voice was, silence until the next note, the next note heard; and from the jump the walk ends within the
+    reserve (P/32, 20,833 unit cycles: x 1.28, L2 4 and DDR 10 by 0.95). The control: with no jump, no kill"""
+    from dnfw.perc import guard as G
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    from dnfw.strata import bench as SB2            # noqa: PLC0415
+    from dnfw.silt import bench as SLB              # noqa: PLC0415
+    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000
+    sites = set(_after_emuclk("fascia"))
+    free = dict(DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127)
+    cases = {"CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
+             "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
+             "ORGAN": lambda tr: og_frame(sound, machines, {0: (dict(STOP=4, R16=127, R8=127, R4=127, CELESTE=80, TREM=60), 60.0)}, trig=tr),
+             "SILT": lambda tr: sl_frame(sound, machines, {0: (SLB.panel_knobs(), 55.0, 110)}, trig=tr),
+             "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
+             "STRATA FREE": lambda tr: st_frame(sound, machines, {0: (SB2.panel_knobs(**free), 48.0)}, trig=tr),
+             **{f"JUNCTION {nm}": (lambda tr, nm=nm: dd_frame(sound, machines, {0: (DB.panel_knobs(nm, **{**JN_PANEL, "PICK": 0}), 55.0)}, trig=tr)) for nm in DB.LV.TYPES},
+             **{nm: (lambda tr, k=k: f2_frame(sound, machines, {0: (k, 60, 1.0)}, tr)) for nm, k in f2_rprof_cases().items()}}
+    only = os.environ.get("DLALL_ONLY")
+    counts, undo = _count_memory()
+    counts["on"] = True
+    checks, out = {}, {}
+
+    def unit(r):
+        return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
+
+    def run(fb, at, jump, nb, again):
+        now, reads, seen = {"b": 0}, {}, {}
+        when = {}                                    # block: the unit time at each read, and at the walk's end
+
+        def clock(r):
+            b = now["b"]
+            reads[b] = reads.get(b, 0) + 1
+            when.setdefault(b, []).append(unit(r))
+            eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
+            if b == at and jump and reads[b] >= jump:
+                seen.setdefault("from", unit(r))
+                eff += JUMP + 70_000 * (at == 2)     # (a strike is let in only to halfway between LIMIT and HARD)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
+
+        # the frame busy before the walk (its clock at BUSY there, 185,000 before HARD, which is 625,000 with no TAIL set), then JUMP at the check: not a
+        # whole frame at the check, which the guard would take for the voice's own cost (DEAD_RAN) and leave it out for good
+        def at_walk(r):
+            if now["b"] == at:
+                seen["busy"] = max(0, BUSY - 70_000 * (at == 2) - getattr(r, "steps_n", 0))
+
+        def at_perc(r):
+            base = (now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_end(r):
+            when.setdefault(now["b"], []).append(unit(r))
+            if now["b"] == at and "from" in seen:
+                seen.setdefault("to", unit(r))
+
+        def frame(b):
+            now["b"] = b
+            return fb((0,) if b in (2, again) else ())
+        hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk, dsp.PING_SW: at_end, **{a_: clock for a_ in sites}}
+        rr = run_blocks(init, frame, nb, extra_hooks=hooks)
+        st = rr.pop("state", None)
+        kills = m2.word(st.state, G.KILLS) if rr["ok"] and st is not None else None
+        w = []                                       # (the walk's own output, as dtail reads it: JUNCTION's never reaches "buffers")
+        for b in range(nb if rr["ok"] else 0):
+            o = (rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}).get(0, {}).get("out")
+            w.append(list(o) if o else [0.0] * 32)
+        return rr["ok"], kills, when, w, round(seen["to"] - seen["from"]) if "to" in seen else None
+    for name, fb in cases.items():
+        if only and not any(name.startswith(x) for x in only.split(",")):
+            continue
+        # (SILT 1 sounds about 22 blocks after its trigger: its ringing block, and the next note, later)
+        nb, again, ring = (72, 44, 38) if name.startswith("SILT") else (30, 24, 12)
+        ok, kills0, when, w0, _ = run(fb, -1, 0, nb, again)
+        checks[f"{name}: control: no jump, no kill"] = ok and kills0 == 0
+        if not ok:
+            checks[f"{name}: every block returns"] = False
+            continue
+        res = {}
+        for what, at in (("ringing", ring), ("strike", 2)):
+            tm = when[at]                            # each read, then the walk's end
+            n = len(tm) - 1                     # 1: the guard lets it in; the last two: its cost measured, the walk's end; between: the voice's own
+            own = list(range(2, n - 1))
+            if not own:                              # no check of its own on this block: the whole block has to fit the reserve
+                res[f"{what} whole"] = round(tm[-1] - tm[0])
+                checks[f"{name} {what}: no check of its own, and the whole block within P/32"] = tm[-1] - tm[0] <= ROOM
+                print(f"    dlall {name} {what}: no check; {round(tm[-1] - tm[0])} cycles from its admission to the walk's end", flush=True)
+                continue
+            lefts = {}
+            for j in sorted({own[0], own[len(own) // 2], own[-1]}):
+                ok, kills, _r, w, left = run(fb, at, j, nb, again)
+                lefts[j] = left or 0
+                tag = f"{name} {what}, check {j - 1} of {len(own)}"
+                pk = [max(abs(v) for v in b_) for b_ in w] if ok else []
+                fin = ok and all(math.isfinite(v) for b_ in w for v in b_)
+                pk0 = [max(abs(v) for v in b_) for b_ in w0]
+                checks[f"{tag}: returns, finite, the voice cut (SILT counts each player)"] = bool(fin and (kills == 1 or name.startswith("SILT") and kills > 1))
+                if ok and not name.startswith("JUNCTION"):    # (JUNCTION's DEAD_TAIL ends the hit by design; one late block may not end another machine's note)
+                    checks[f"{tag}: the note goes on after one late block"] = max(pk[at + 1:at + 7]) > 0.1 * max(pk0[at + 1:at + 7])
+                checks[f"{tag}: the walk ends within P/32"] = left is not None and left <= ROOM
+                if ok:
+                    checks[f"{tag}: the cut block no louder than the voice"] = pk[at] <= 1.05 * max(pk0[max(0, at - 2):at + 1]) + 1e-4
+                    checks[f"{tag}: the next note heard"] = max(pk[again:]) > 0.25 * max(pk0[again:]) > 0
+                    checks[f"{tag}: quiet or ringing on after it, never back from silence"] = not any(
+                        pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(at + 1, b)) for b in range(at + 2, again))
+                res[f"{what} {j - 1}/{len(own)}"] = (kills, left)
+                print(f"    dlall {tag}: KILLS {kills}, {left} cycles to the walk's end, peaks {[round(x, 3) for x in pk[max(0, at - 1):at + 4]]}", flush=True)
+            # the worst case: the deadline passes just after a check was read. The voice runs to its next one and is cut there (the
+            # dearest cut measured), or, after its last, to the walk's end as it is
+            gap = max((b_ - a_ for a_, b_ in zip(tm[1:n - 3], tm[2:n - 2])), default=0.0)
+            worst = max(gap + max(lefts.values()) if gap else 0, tm[-1] - tm[n - 3])      # (n - 3: the last of its own; then the guard's two)
+            res[f"{what}: past a check just passed"] = round(worst)
+            checks[f"{name} {what}: a check passed just before the deadline: the walk still ends within P/32"] = worst <= ROOM
+            print(f"    dlall {name} {what}: {round(worst)} cycles after a check just passed (between two checks {round(gap)}, from the last to the "
+                  f"end {round(tm[-1] - tm[n - 3])}); from its admission to its first check {round(tm[1] - tm[0])}", flush=True)
+        out[name] = res
+    undo()
+    for kk, v in checks.items():
+        if not v or not only:
+            print(f"  {'PASS' if v else 'FAIL'}  {kk}", flush=True)
+    return {"ok": bool(checks) and all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_dkept(init, sound, machines) -> dict:
