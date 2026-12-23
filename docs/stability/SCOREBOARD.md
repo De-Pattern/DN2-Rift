@@ -54,3 +54,16 @@ about 8,000 cycles fewer in the eight would let them all sound. At 185,000 about
 
 What lowers the sum (JUNCTION alone will probably not be enough: docs/junction2-plan.md): JUNCTION (KICK 45,163, SNARE 64,542, HAT 59,953, CLAP 72,753, TOM 50,792 at the strike, rprof cycles; the rewritten CYMBAL
 14,722), then STRATA, SILT and CONTOUR, then LIGHT.
+
+**2026-12-23 05:21, `wip/gap32` (`816cbd59`): the smaller reserve with a deadline check in every sounding engine.** Every row carries SILT 1.
+
+| build | 8: never | ticks | **LOST** of 48 | 12: never | ticks | **LOST** of 72 |
+|---|---|---|---|---|---|---|
+| `wip/t13` (0.62-t13) | | | **12** | | | **28** |
+| `wip/gap` (cheaper idle slots) | | | **12** | | | **26** |
+| `wip/gap32` (+ every engine checked, HARD at P/32, a waiting strike first, trial A's floors) | 0 | 8 | **8** | 0 | 23 | **23** |
+
+Worst end 308,336 on 8 tracks (none past 318,667). On 12 tracks only block 0 is past it (377,682), as in the builds before; the next worst is 311,136, so the older trial's block 624 no
+longer passes the line. What is left are ticks: notes that start and are stopped within 8 blocks. **Not mergeable yet:** the auditor has not attacked it, no scene cuts each engine at its
+own checks, and `dcrush` has not run on it.
+
