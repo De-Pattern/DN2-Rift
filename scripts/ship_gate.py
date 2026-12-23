@@ -194,7 +194,7 @@ TESTS = ["test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_d
          "test/test_junction_inert.py",     # 2026-12-21 (F108): JUNCTION's "--" moves nothing; what was unmarked acts
          "test/test_route_program.py", "test/test_route_layout.py",   # RIFT v0.44: routing (DSP, the screen's layout)
          # RIFT v0.16: SMEAR: its transform, grains, voice and stage (run mode = live.py)
-         "test/test_smear_fft.py", "test/test_smear_grn.py", "test/test_smear_live.py", "test/test_smear_program.py",
+         "test/test_smp_regs.py", "test/test_slot_scans.py", "test/test_smear_fft.py", "test/test_smear_grn.py", "test/test_smear_live.py", "test/test_smear_program.py",
          "test/test_smear_voice.py", "test/test_smear_stage.py", "test/test_logos.py",
          # RIFT v0.12: LIGATURE's wirings (the DSP's decode = live, garbage safe, the seeded table the
          # factory patches; the build's wire.json = live's) and its machine table

@@ -67,3 +67,11 @@ Worst end 308,336 on 8 tracks (none past 318,667). On 12 tracks only block 0 is 
 longer passes the line. What is left are ticks: notes that start and are stopped within 8 blocks. **Not mergeable yet:** the auditor has not attacked it, no scene cuts each engine at its
 own checks, and `dcrush` has not run on it.
 
+
+**2026-12-23 12:16, `wip/next` (`016e8a0c`): P/32 with the auditor's F119 to F121 taken, parking and the metronome fix in; before the day's engine savings.** SILT 1.
+
+| build | 8: **LOST** of 48 | 12: **LOST** of 72 |
+|---|---|---|
+| `wip/next` | **6** (FASCIA 2, STRATA 4) | **16** (JUNCTION 7, STRATA 5, FASCIA 2, SILT 2) |
+
+No block past the line on either but block 0 (every build's).
