@@ -144,6 +144,7 @@ MODES_LOOP = True
 # for bit (nothing in it feeds the strings, the players or the clouds inside a block). False: a sample at a time
 TAIL_PASS = True
 KNOB_REGS = True    # 2026-12-23: the 32 knobs' loop with its pointers and count in registers; the same words. False: as before
+LINE_PTRS = True    # 2026-12-23: FIBER's two lines by their words' addresses, one word on a sample, not worked out afresh. False: as before
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
 
 
@@ -1677,7 +1678,11 @@ class SG(OP.OG):
         if LV.LONG_TAIL:
             self.set(c("lvl"), V("lvl"))        # (the voice's word past the L1 copy: the block's word in the samples)
         self.mirror(True)
+        if LINE_PTRS:
+            self.icmp(mat, "EQ", 0, self.line_ptrs)
         p.loop(C["cnt0"], BLOCK, sample)
+        if LINE_PTRS:
+            self.icmp(mat, "EQ", 0, lambda: (self.line_index(0), self.line_index(1)))
         if TAIL_PASS:
             self.players_copy(out=True)         # (their rows are the passes' from here)
             self.tail_passes()
@@ -1812,15 +1817,112 @@ class SG(OP.OG):
         p.seti(1, 12)
         p.sti(0, 1, 0)
 
+    # LINE_PTRS: each line's (the first word, its index, its delay, the last read's word; its words here: read and write address, end, fraction)
+    LINES = (("wb", 0, "db", "cb0", "rpb", "wpb", "enb", "frb"), ("wk", LV.NBR, "dn", "cn0", "rpk", "wpk", "enk", "frk"))
+    _LINE_WORDS = lambda c: (c("rpb"), c("wpb"), c("enb"), c("frb"), c("rpk"), c("wpk"), c("enk"), c("frk"))     # noqa: E731  (WORDS reads them here)
+
+    def line_ptrs(self) -> None:
+        """the block's: rdc's r0 and r1 at its first sample, as addresses"""
+        p, C, N = self.p, self.L.C, LV.NBR
+        for idx, off, d, cache, rp, wp, en, fr in self.LINES:
+            p.ld(1, C[d])
+            p.trunc(2, 1)
+            p.iconst(12, 0)
+            p.float_(3, 2, 12)
+            p.fop(4, 1, "-", 3)
+            p.st(C[fr], 4)
+            p.ld(7, C["lnb"])
+            p.iconst(12, 4 * off)
+            p.iop(7, 12, "+", 7)                # the line's first word
+            self.ld(9, self.V(idx))
+            p.lsh(8, 9, 2)
+            p.iop(8, 8, "+", 7)
+            p.st(C[wp], 8)
+            p.iconst(12, 4 * N)
+            p.iop(8, 12, "+", 7)
+            p.st(C[en], 8)
+            p.iop(5, 9, "-", 2)                 # r0
+            p.iconst(12, N)
+            p.ifz(5, "LT", lambda: p.iop(5, 12, "+", 5))
+            p.lsh(8, 5, 2)
+            p.iop(8, 8, "+", 7)
+            p.st(C[rp], 8)
+            p.iconst(13, 1)
+            p.iop(6, 5, "-", 13)                # r1
+            p.ifz(6, "LT", lambda: (p.iconst(12, N), p.iop(6, 12, "+", 6)))
+            p.lsh(8, 6, 2)
+            p.iop(8, 8, "+", 7)
+            p.seti(1, 8)
+            p.ldi(10, 0, 1)
+            p.st(C[cache], 10)
+
+    def ptr_on(self, r: int, word: str, en: str) -> None:
+        """C[word] = Rr + 4, from the line's end back to its first word. R12, R13"""
+        p, C = self.p, self.L.C
+        p.iconst(13, 4)
+        p.iop(r, r, "+", 13)
+        p.ld(12, C[en])
+        p.if_(r, "GE", 12, lambda: (p.iconst(13, 4 * LV.NBR), p.iop(r, 12, "-", 13)), kind="i")
+        p.st(C[word], r)
+
+    def line_index(self, which: int) -> None:
+        """the line's index (the voice's word) from its write address"""
+        p, C = self.p, self.L.C
+        idx, _off, _d, _c, _rp, wp, en, _fr = self.LINES[which]
+        p.ld(8, C[wp])
+        p.ld(12, C[en])
+        p.iop(8, 8, "-", 12)
+        p.iconst(12, 4 * LV.NBR)
+        p.iop(8, 8, "+", 12)
+        p.lsh(8, 8, -2)
+        self.st(self.V(idx), 8)
+
+    def line_rd(self, which: int) -> None:
+        """F9 = the line's read (rdc)"""
+        p, C = self.p, self.L.C
+        _i, _off, _d, cache, rp, _wp, en, fr = self.LINES[which]
+        p.ld(8, C[rp])
+        p.seti(1, 8)
+        p.ld(10, C[cache])
+        p.ldi(9, 0, 1)
+        self.ptr_on(8, rp, en)
+        p.st(C[cache], 9)
+        p.fop(10, 10, "-", 9)
+        p.ld(4, C[fr])
+        p.fop(10, 10, "*", 4)
+        p.fop(9, 9, "+", 10)
+
+    def line_wr(self, which: int, a: str) -> None:
+        """the line's word = clip(c(a) + F3, -2, 2) (wrc), and one word on"""
+        p, C = self.p, self.L.C
+        _i, _off, _d, _cache, _rp, wp, en, _fr = self.LINES[which]
+        p.ld(0, C[a])
+        p.fop(0, 0, "+", 3)
+        p.fconst(1, -2.0)
+        p.fop(0, 0, "MAX", 1)
+        p.fconst(1, 2.0)
+        p.fop(0, 0, "MIN", 1)
+        p.ld(8, C[wp])
+        p.seti(1, 8)
+        p.sti(0, 1, 0)
+        self.ptr_on(8, wp, en)
+
     def s_fiber(self) -> None:
         """FIBER's sample (live: mat 0), by hand on registers but for the rare branches"""
         p, C = self.p, self.L.C
         V, c = self.V, self.c
         VO = VOICE
         NBR = LV.NBR
-        self.rdc("a0", 0, NBR, V("wb"), "db", "cb0")
-        self.rdc("a1", NBR, NBR, V("wk"), "dn", "cn0", keep=not FIBER_A1_REG)
-        p.ld(0, C["a0"])
+        if LINE_PTRS:
+            assert FIBER_A1_REG
+            self.line_rd(0)
+            p.fpass(0, 9)
+            p.st(C["a0"], 0)
+            self.line_rd(1)
+        else:
+            self.rdc("a0", 0, NBR, V("wb"), "db", "cb0")
+            self.rdc("a1", NBR, NBR, V("wk"), "dn", "cn0", keep=not FIBER_A1_REG)
+            p.ld(0, C["a0"])
         p.ldi(1, VO["lp"], 2)
         p.fop(2, 0, "-", 1)
         p.ld(3, C["lpc"])
@@ -1952,14 +2054,20 @@ class SG(OP.OG):
         p.fop(3, 3, "+", 4)
         p.st(C["nv"], 3)
         p.st(C["exv"], 3)
-        self.wrc(NBR, V("wk"), "brr", "nv")
-        self.wrc(0, V("wb"), "nr", "nv")
-        self.bump_ptr(V("wb"), NBR)
-        self.bump_ptr(V("wk"), NBR)
+        if LINE_PTRS:                           # (F3 is nv)
+            self.line_wr(1, "brr")
+            self.line_wr(0, "nr")
+        else:
+            self.wrc(NBR, V("wk"), "brr", "nv")
+            self.wrc(0, V("wb"), "nr", "nv")
+            self.bump_ptr(V("wb"), NBR)
+            self.bump_ptr(V("wk"), NBR)
         p.ld(0, C["a0"])
         p.st(C["y"], 0)
 
         def squeal():
+            if LINE_PTRS:
+                self.line_index(0)
             self.rd("ah", 0, NBR, V("wb"), c("half"))
             self.set(c("y"), c("a0") * (k(1.0) - V("sq")) + (V("sq") * k(0.8)) * (c("a0") + c("ah")))
         self.cmp(V("sq"), "GT", k(0.01), squeal)
