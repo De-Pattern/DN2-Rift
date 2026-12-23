@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:01:18+00:00",
+ "updated": "2026-12-23T16:03:35+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES",
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "11:00"
+   "log_written": "11:02"
   }
  ]
 }
