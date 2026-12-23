@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T13:40:39+00:00",
+ "updated": "2026-12-23T13:42:55+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "08:33"
+   "log_written": "08:40"
   }
  ]
 }
