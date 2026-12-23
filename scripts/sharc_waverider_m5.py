@@ -8915,6 +8915,12 @@ def step_lsoak(init, sound, machines) -> dict:
             e_c = erng.choice((120_000, 150_000, 170_000, 185_000))
             for b_ in range(c0, c0 + n):
                 entry_of[b_] = 215_000 if erng.random() < 0.02 else e_c
+                # Fresh Eyes 2 (2026-12-23): LSOAK_PARKED=N models park.asm on a unit: N of the project's stock voices are idle
+                # and parked, so the stock's part before our entry is N x 12,437 cycles shorter (audit_park_trial.py on this
+                # image: 11,113 instructions and 352 DDR reads a parked FM TONE voice a block, the fitted clock), plus park.asm's
+                # own 468; never under 20,000 (the owner's FUNC line with no stock voice running: ENT 20K)
+                if os.environ.get("LSOAK_PARKED"):
+                    entry_of[b_] = max(20_000, entry_of[b_] - 12_437 * int(os.environ["LSOAK_PARKED"]) + 468)
 
         def fb(b, c0=c0):
             cur["b"] = c0 + b

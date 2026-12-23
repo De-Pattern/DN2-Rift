@@ -160,9 +160,10 @@
     "perc",
     "fascia",
     "smp",
-    "smear"
+    "smear",
+    "park"
    ],
-   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs"
+   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs; park.asm (Fresh Eyes 2, DN2 mk2's F48) reads a quiet stock voice's block there before it parks the voice"
   },
   {
    "lo": "0x84000000",
@@ -237,6 +238,26 @@
     "fascia"
    ],
    "why": "2026-12-19 (the auditor's F91): smp sets it after copying the DT2 reader's table into L2 and clears it on its not-ready path; FASCIA's walk entry (fascia.program.READY_CLEARS) also clears it on any block the link's READY lacks its magic, so a copy taken from another firmware's words is taken again. Both write 0 or TABLE_MAGIC only; smp alone reads it"
+  },
+  {
+   "lo": "0x2c050c",
+   "hi": "0x2c052c",
+   "name": "the frame source's machine words, page 0",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it"
+  },
+  {
+   "lo": "0x2c060c",
+   "hi": "0x2c062c",
+   "name": "the frame source's machine words, page 1",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it"
   }
  ]
 }

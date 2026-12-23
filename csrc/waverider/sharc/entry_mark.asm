@@ -11,6 +11,8 @@
 // block_count.asm's MARK (the machine dispatch's splice).
 //
 // It uses R9 only, saved to its own word: R4, R8 and R12 are the call's arguments.
+// Fresh Eyes 2 (DN2 mk2's F48): it then jumps to park.asm (L2), which performs the displaced load and jumps back to
+// the cjump. To build without park: dsp.PARK = False and the two lines marked below put back.
 //
 // PLACEMENT IS FIXED: this code loads at PM sw 0x16f680 (L1 block 1, byte 0x2ded00).
 //
@@ -26,6 +28,6 @@ wr_emark.:
       R9 = EMUCLK;
       DM(0x2de13c) = R9;                // MARK0
       R9 = DM(0x2de138);
-      R4 = 0x268438;                    // the displaced load
-      JUMP 0x1c9fbc;                    // back to the call
+      JUMP 0xbf0e00;                    // park.asm (wr_park) does the displaced load and goes back
+                                        // without park: R4 = 0x268438; JUMP 0x1c9fbc;
 .wr_emark..end:

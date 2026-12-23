@@ -294,6 +294,10 @@ def test_perc_code_is_in_l2_above_the_stock_image_and_below_the_uncached_window(
         if at == dsp.FSC_L2_LOAD:                # RIFT (SILT): fascia.asm in PERC's former room, after perc.asm
             assert dsp.PERC_L2_LOAD + perc_len <= at and at + len(payload) <= dsp.SMP_L2_LOAD
             continue
+        if dsp.PARK and at == dsp.PARK_L2_LOAD:   # Fresh Eyes 2: park.asm and its state, under smp.asm, above fascia.asm
+            assert dsp.FSC_L2_LOAD < at and at + len(payload) <= dsp.SMP_L2_LOAD
+            assert bootstream.read_span(built, at, len(payload)) == payload
+            continue
         assert dsp.L2_IMAGE_END + 0x10000 <= at and at + len(payload) <= dsp.PERC_L2_LOAD
         assert bootstream.read_span(built, at, len(payload)) == payload
     assert dsp.SMP_L2_LOAD == dsp.PERC_L2_LOAD + dsp.PERC_L2_SPAN
@@ -405,11 +409,66 @@ def test_the_entry_mark_does_the_displaced_load_and_returns_to_the_call():
     assert int(spec["load_sw"], 16) == dsp.EMARK_SW == 0x16F680
     be = bytes.fromhex(spec["object_parcels_be"])
     offs = spec["instruction_offsets"]
-    assert be[offs[-1]:].hex() == "063e001c9fbc"                    # JUMP 0x1c9fbc, the cjump
-    assert sharc_object.load_bytes(be[offs[-2]:offs[-1]]) == dsp.CALL_SITE_STOCK  # r4 = 0x268438, as stock
     src = [ln.split("//", 1)[0].strip() for ln in (SHARC / "entry_mark.asm").read_text().splitlines()]
+    if dsp.PARK:
+        # Fresh Eyes 2 (DN2 mk2's F48): entry_mark jumps on to park.asm, which does the displaced load and jumps back to the cjump
+        assert f"JUMP {dsp.PARK_SW:#x};" in src and len(be) - offs[-1] == 6
+        park = json.loads((SHARC / "park.json").read_text(encoding="utf-8"))
+        assert int(park["load_sw"], 16) == dsp.PARK_SW
+        pbe = bytes.fromhex(park["object_parcels_be"])
+        po = park["instruction_offsets"]
+        assert pbe[po[-1]:].hex() == "063e001c9fbc"                 # JUMP 0x1c9fbc, the cjump
+        assert sharc_object.load_bytes(pbe[po[-2]:po[-1]]) == dsp.CALL_SITE_STOCK  # r4 = 0x268438, as stock
+    else:
+        assert be[offs[-1]:].hex() == "063e001c9fbc"                # JUMP 0x1c9fbc, the cjump
+        assert sharc_object.load_bytes(be[offs[-2]:offs[-1]]) == dsp.CALL_SITE_STOCK  # r4 = 0x268438, as stock
     assert {c for c in src if c.startswith("DM(")} == {"DM(0x2de138) = R9;", "DM(0x2de13c) = R9;"}
     assert dsp.IDLE_STATE_DM + dsp.IDLE_STATE_BYTES >= 0x2DE140
+
+
+def test_park_saves_what_it_writes_and_writes_only_its_state_and_the_frame_words():
+    # Fresh Eyes 2 (DN2 mk2's F48): R4 (the displaced load) aside, every register park.asm writes is saved first and
+    # restored; its stores go to its own L2 state or, through I0 (R12, the frame source), to the frame's machine words
+    # 37..44; it sits between fascia.asm's end and smp.asm, and the image carries it
+    import re
+    if not dsp.PARK:
+        return
+    lines = _code_lines("park")
+    saved = {m.group(1) for ln in lines for m in [re.match(r"DM\(0x[0-9a-f]+\) = (R\d+);", ln)] if m}
+    written = {m.group(1) for ln in lines for m in [re.match(r"([RFI]\d+) =", ln)] if m}
+    written = {("R" + w[1:]) if w[0] == "F" else w for w in written} - {"R4"}
+    assert written - {"I0", "I4"} <= saved and {"I0", "I4"} <= written
+    assert "R8 =" not in " ".join(lines) and "R12 =" not in " ".join(lines)
+    lo, hi = dsp.PARK_STATE_L2, dsp.PARK_STATE_L2 + 0x100
+    for ln in lines:
+        m = re.match(r"DM\((0x[0-9a-f]+)\) =", ln)
+        if m:
+            assert lo <= int(m.group(1), 16) < hi, ln
+        m = re.match(r"DM\((\d+), I0\) =", ln)
+        if m:
+            assert 37 <= int(m.group(1)) <= 44, ln
+    fsc = len(dsp.objects()["fascia"])
+    assert dsp.FSC_L2_LOAD + fsc + 256 <= dsp.PARK_L2_LOAD and dsp.PARK_STATE_L2 + 0x100 <= dsp.SMP_L2_LOAD
+    spans = {what: (at, len(payload)) for what, at, payload in dsp.l2_spans()}
+    mine = [v for k, v in spans.items() if k.startswith("park.asm")]
+    assert mine == [(dsp.PARK_L2_LOAD, dsp.PARK_ROOM + 0x100)]
+    for what, (at, n) in spans.items():                 # nothing else of ours in L2 overlaps it
+        if not what.startswith("park.asm"):
+            assert at + n <= dsp.PARK_L2_LOAD or at >= dsp.PARK_L2_LOAD + dsp.PARK_ROOM + 0x100, what
+
+
+def test_park_off_word_parks_nothing_and_clears_every_count():
+    # the run-time switch (dsp.PARK_SWITCH): with the off word set the code reaches the mask's store with R13 = 0 and
+    # every AGE word written, before any voice's own code
+    if not (dsp.PARK and dsp.PARK_SWITCH):
+        return
+    text = (SHARC / "park.asm").read_text()
+    off = dsp.PARK_STATE_L2 + 20
+    a = text.index(f"R0 = DM({off:#x});")
+    b = text.index("wr_pa_on.:")
+    body = text[a:b]
+    assert "R13 = 0x0;" in body and body.count(") = R13;") == 16 and "// voice 0" not in body
+    assert text.index("// voice 0") > b and "wr_pa_store.:" in text
 
 
 def _code_lines(name):

@@ -249,6 +249,24 @@ FSC_L2_LOAD = 0x200BB400                     # 2026-12-16 (FASCIA lean, docs/sta
 assert FSC_L2_LOAD % CODE_SPAN == 0
 FSC_L2_SPAN = SMP_L2_LOAD - FSC_L2_LOAD        # to smp.asm's 0x200e3000: 140 KB (124 KB until v0.14)
 FSC_SW = 0xB80000 + (FSC_L2_LOAD - 0x20000000) // 2
+# Fresh Eyes 2 (2026-12-23): DN2 mk2's park.asm (its stability audit's F48, trial AB; shipped there since v1.12 PARK).
+# entry_mark.asm jumps to it instead of back to the call; it writes 4 (MIDI, no engine) into the frame's machine word of
+# each STOCK voice (frame machine 0..3) that has been silent with its gate off for PARK_BLOCKS blocks, until its next
+# trigger, then does the displaced load and jumps back to the call. A parked voice gives back stock's standing render
+# (about 12,400 cycles a block on a unit), which is ENTRY: the room RIFT's machines are admitted against.
+# Its code and state: the top 5 KB of fascia.asm's span, right under smp.asm (l2_spans checks fascia.asm ends below it).
+# PARK = False builds the tree as it was (entry_mark.asm returns to the call itself; no park object in the image).
+PARK = True
+PARK_ROOM = 0x1000                                       # its code (about 3 KB), then its state
+PARK_L2_LOAD = SMP_L2_LOAD - PARK_ROOM - 0x400           # 0x200e1c00
+assert PARK_L2_LOAD % CODE_SPAN == 0
+PARK_SW = 0xB80000 + (PARK_L2_LOAD - 0x20000000) // 2      # 0xbf0e00
+PARK_STATE_L2 = PARK_L2_LOAD + PARK_ROOM                 # 0x200e2c00: 0x100 bytes, zeros
+PARK_BLOCKS = 8                                          # quiet blocks before a voice is parked (5.3 ms; gen_park_asm)
+PARK_TYPES = 2                                           # frame machines 0..PARK_TYPES are parked: FM TONE, WAVETONE, FM DRUM. Not SWARMER (3):
+#   audit_park_trial.py on this image, 2026-12-23: its next note after a park differs by 1.2e-2 of a 0.0087 peak (the
+#   others: 0 to 3.8e-42). DN2 mk2 parks it (3) and lists it as not checked
+PARK_SWITCH = True                                       # a run-time off word (PARK_STATE_L2 + 0x14: nonzero = park nothing)
 FSC_SCRATCH_DM = MNM_RENDER_DM + MNM_RENDER_BYTES          # 0x2e6400 .. REGION's end 0x2e7000
 FSC_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x14940   # RIFT v0.49 (HAT's pages took the DSP image past the 1 MiB upload buffer): over the link (link_tables); 0x81220000 until v0.48
 # ORGAN (type 19, dnfw.organ.program): its pipes (5 stops x 3 tables x 256 floats), gains and ramp
@@ -446,7 +464,7 @@ def objects() -> dict[str, bytes]:
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "page_slip", "slip_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
-                         "route", "route_jump", "route_site_stock", "a2f")}
+                         "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ())}
 
 
 def pvmix_object() -> bytes:
@@ -811,6 +829,14 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
         raise DspError(f"fascia.asm ({len(code)} bytes) leaves fewer than 256 bytes of its L2 span")
     # RIFT: the code and 256 bytes of NOPs (zeros), not the whole span (the DSP image's room)
     out.append(("fascia.asm (wr_fsc), in L2 (v0.45; RIFT: in PERC's former room)", FSC_L2_LOAD, code + bytes(256)))
+    if PARK:                                     # Fresh Eyes 2: park.asm's code, NOPs to its state, its state (zeros)
+        if FSC_L2_LOAD + len(code) + 256 > PARK_L2_LOAD:
+            raise DspError(f"fascia.asm ({len(code)} bytes) runs into park.asm at {PARK_L2_LOAD:#x}")
+        pk = obj["park"]
+        if PARK_ROOM - len(pk) < 64:
+            raise DspError(f"park.asm ({len(pk)} bytes) leaves fewer than 64 bytes of its L2 room")
+        out.append(("park.asm (wr_park) and its state, in L2 (Fresh Eyes 2; DN2 mk2's F48)", PARK_L2_LOAD,
+                    pk + bytes(PARK_ROOM - len(pk)) + bytes(0x100)))
     code = obj["smear"]                          # RIFT v0.16: SMEAR's stage
     if SMEAR_L2_SPAN - len(code) < 256:
         raise DspError(f"smear.asm ({len(code)} bytes) leaves fewer than 256 bytes of its L2 room")

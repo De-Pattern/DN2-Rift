@@ -75,6 +75,9 @@ RATE, BLOCK = 48000, 32
 
 UNPACK = 0x1C2712               # the per-block routine: frame unpack + dispatch + ...
 UNPACK_RETURN = 0x1C3156        # its final RETURN
+PARK = True                     # Fresh Eyes 2 (DN2 mk2's F48): run park.asm before each call when the image has it
+PARK_BACK = 0x1C9FBC            # where it jumps back to (the handler's cjump)
+PARK_LAST: dict = {}
 UNPACK_CALLER = 0x1C9FC2        # where sw 0x1c9e76 resumes after it
 RX_BASE, RX_PAGE = 0x2C0478, 0x2C08E8     # the frame source R12, and the stack argument
 RX_INDEX = 0x268A38             # the double-buffer index both are offset by
@@ -203,6 +206,20 @@ def unpack_call(state_runner, frame: bytes, i7: int | None = None):
     if i7 is None:
         i7 = m2.word_reg(state_runner, "I7")
     rx = RX_BASE + (idx << 8)
+    from dnfw.waverider import dsp as _dsp
+    if PARK and _dsp.PARK and (m2.word(s, _dsp.PARK_L2_LOAD) or 0):
+        # the handler runs entry_mark, then park.asm, on the frame in R12 before the call; here park.asm alone, from its
+        # entry to its JUMP back to the call, on the frame poked first
+        p = state_runner.fresh_call(_dsp.PARK_SW, regs={"R4": 0, "R8": UNPACK_LOCAL, "R12": rx, "M6": 1},
+                                    return_address=UNPACK_CALLER)
+        for k in range(0, len(frame), 4):
+            m2.poke(p.state, rx + k, struct.unpack_from("<I", frame, k)[0])
+        res = fx.run(p, 200_000, fixups(), stop_at={PARK_BACK})
+        if res[0] != "stop":
+            raise RuntimeError(f"park.asm did not reach its JUMP back: {res[0]} {getattr(res[1], 'pc_sw', res[1])}")
+        PARK_LAST["instructions"] = res[2]
+        frame = b"".join(struct.pack("<I", m2.word(p.state, rx + k) or 0) for k in range(0, len(frame), 4))
+        state_runner = p
     r = state_runner.fresh_call(UNPACK, regs={"R4": 0x268438, "R8": UNPACK_LOCAL, "R12": rx,
                                               "I6": i7, "I7": i7 - 16},
                                 return_address=UNPACK_CALLER)
