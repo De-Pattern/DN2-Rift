@@ -2,6 +2,54 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-22 evening (the scheduled 19:47 ET firing): the sixty-third report: F118's fix does not act (my F118 named the wrong line); F119; WRAP_FAST checked; a LOST forecast for stage 2
+
+`STABILITY-AUDIT.md`, "sixty-third report". Trees `65d0e6d4` (`wip/jfloor`) and `1a42af0c` (`wip/c2`). No unit
+risk. K 1.28, TAIL 328,000 (HARD 297,081, LIMIT 255,414); the GUARD setting on each line.
+
+- **My error, first.** F118 said OFF refuses the CYMBAL 2 hit "by TRIG_ROOM". It is LIMIT: on OFF `_mask_only`
+  clears R9 and the strike's halfway credit with it, so the test is `now > LIMIT`, and LIMIT is always 1,667
+  before TRIG_ROOM's line. The fix I proposed could not act.
+- **`65d0e6d4`'s TYPE_ROOM: right as code, no effect on the DSP.** OFF: 2 of 2 at ENTRY 215,000 and 219,500;
+  0 of 2 at 221,000, 221,800, 230,000, 240,000, 244,000 (as before it). SAFE moved up 20,800 with HALF_CREDIT
+  (2 of 2 to 221,800, 0 of 2 from 223,500). So on that tree OFF refuses a hit SAFE plays at 221,000 and 221,800.
+  With CYMBAL_V1 on, JTYPE would be read as a room while holding a tag: an assert would hold it. The two `jhatk`
+  rows TAKEN names are not in the tree; the OFF one would have shown this.
+- **F119 (function; GUARD OFF; every machine but FASCIA; `1a42af0c` too). OFF leaves out a ringing light voice
+  that SAFE plays.** SAFE asks `now + 1.25 x WHOLE <= HARD`; OFF, after the mask, `now <= LIMIT`. Under a WHOLE of
+  33,300 OFF is the stricter, and every rewritten engine is now under it. A CYMBAL 2 hit struck on a roomy block,
+  the frame at ENTRY 228,000 two blocks later: SAFE `..hhhhhhhhh.`, OFF `..hhh.......` (left out, then stopped),
+  on both trees; FASCIA 2 the same on both settings (F84's form exempts it). Measured on CYMBAL 2 only; the
+  others read from the code.
+  - **Trial BB (7 instructions, 42 bytes)**: `_mask_only`'s general path as F84's: `R11 = R9 AND GMASK;
+    R9 = MIN(R9, R11)`. OFF then never asks more than SAFE and is today's OFF wherever SAFE's ask is positive.
+    Measured on OFF: the ramp row 9 blocks as SAFE; the hit at 221,800 2 of 2; KICK unchanged.
+  - Scene: the ramp row on OFF beside SAFE (hit at ENTRY 205,000, 228,000 from two blocks later: 8 of the next 8
+    blocks sound).
+- **What does give F118 its hit on OFF: trial BA with BB (21 instructions, 110 bytes in all).** BA: on OFF, a
+  block that strikes a JUNCTION slot is tested against HARD (R9 = LIMIT - max(HARD, LIMIT) after the mask; the
+  trigger word read again, since `guard_expect` clobbers R10), so the room TYPE_ROOM sets is the line. OFF with
+  both: CYMBAL 2 3 of 3 and 18 of 18 blocks at ENTRY 235,000 and 242,000 (worst end 291,735), 0 of 3 at 245,000;
+  KICK 3 of 3 at 215,000 (293,625), 0 of 3 at 225,000. BA alone starts the hit and plays one block of it (F119
+  takes the rest): a never turned into a tick, so not without BB. SAFE above 222,470 would need the strike asked
+  against HARD (FLOOR_TO_HARD's kind); not tried.
+- **WRAP_FAST (`1a42af0c`): nothing against it.** KICK, SNARE, HAT, CLAP, TOM, default panel, 20 blocks each: the
+  switch on and off give the same 640 samples bit for bit; a block 1,188 cycles shorter at K 1.28 (HAT 860).
+  Hot panels not run.
+- **Stage 2 and the SCOREBOARD (input, not a finding).** New `scripts/audit_stage2_lost.py TRACE.json`: the
+  forecast of LOST the SCOREBOARD asks for, on the host. On the busy pattern traced here (`65d0e6d4`, SAFE;
+  today 13 never, 5 ticks, LOST 18, as your row): stage 2 as written LOST 30 (27 of 32 steals take a voice struck
+  on the same block); with those protected, 24; any rule that plays what it admits on every block, 24 at least
+  (5 of 8 fit at ENTRY 150,000, 3 of 8 at 185,000). **By LOST alone stage 2 will read worse than today.** Today's
+  18 is low because 17 more notes play in pieces (8 blocks to half their step) and the count calls them played.
+  Suggested: a second column, notes whole (90 % of their blocks) and notes chopped: today 9 whole, 21 chopped,
+  18 lost; stage 2's forecast 4 whole, 20 cut once at about 40 ms, 24 never, none chopped. An 8-block costed fade
+  puts 14 blocks over the room. For 0 on this pattern at ENTRY 185,000 the engines would have to shed 60 %.
+- **Q1 to you.** `stage2.md`: is a voice struck on the same block a possible victim? As written, yes, and it costs
+  6 notes of 48 here and makes every tick. (F109 asked this of two strikes; this is the eight-strike case.)
+- **Q2.** Is OFF meant to stay "expects nothing" (so BB's form is welcome), or is it going away with stage 2? If
+  it stays through 0.62, BB is the smallest thing in this report that a tester would hear.
+
 ## 2026-12-22 afternoon (a firing at 13:19 ET; no message text): the sixty-second report: CYMBAL 2 checked; F118; SILT 2 on a tight frame
 
 `STABILITY-AUDIT.md`, "sixty-second report". Tip `6a12639e` (`wip/c2`). No unit risk. K 1.28, TAIL 328,000; the
