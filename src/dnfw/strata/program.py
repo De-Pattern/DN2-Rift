@@ -1081,10 +1081,24 @@ class TG(OP.OG):
             p.fconst(7, float(OP.LV.TWO_PI))
             p.iop(12, 1, "OR", 2)
             p.ifz(12, "EQ", silent, sounds)
-        self.recs(partial)
+        if self.all_timed():
+            # 2026-12-23 (guard.DL_ALL): past the deadline the block's remaining partials are not run (their phases wait), and BLUR is not (finish)
+            from ..perc import guard as G
+            self.iset(self.ci("dead"), 0)
+
+            def in_time():
+                self.icmp(self.ci("dead"), "EQ", 0, lambda: G.deadline_word(p, C["dead"]))
+                self.icmp(self.ci("dead"), "EQ", 0, partial)
+            self.recs(in_time)
+        else:
+            self.recs(partial)
         p.ld(12, C["vba"])                           # I2 back on the voice
         p.seti(2, 12)
         self.rt("st_fin", self.finish)
+
+    def all_timed(self) -> bool:
+        from ..perc import guard as G
+        return G.DL_ALL and DEADLINE and not self.p.run
 
     def finish(self) -> None:
         """BY_PARTIAL: the block's sums ("sum") through BLUR, then the level, DRV and the output's clip, into the slot's buffer"""
@@ -1131,7 +1145,12 @@ class TG(OP.OG):
                 p.fop(0, 0, "+", 12)
                 p.stpost(4, 0)
             p.loop_par(10, BLOCK, mix, one=11)
-        self.icmp(self.ci("fbl"), "NE", 0, blur)
+        if self.all_timed():
+            from ..perc import guard as G
+            self.icmp(self.ci("dead"), "EQ", 0, lambda: G.deadline_word(p, C["dead"]))
+            self.icmp(self.ci("dead"), "EQ", 0, lambda: self.icmp(self.ci("fbl"), "NE", 0, blur))
+        else:
+            self.icmp(self.ci("fbl"), "NE", 0, blur)
 
         at(1, SUM)
 

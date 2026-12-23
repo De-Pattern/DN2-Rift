@@ -172,11 +172,12 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
          "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend", "driven",
          "fb", "fb2", "fbh", "fb_g", "fb_lv", "dust_g", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul", "og", "lvh",
          "light",                          # read by the strike alone (live.Voice's: fewer modes, one string), kept to be seen
+         "yl",                             # the last sample out: a block the frame's deadline meets fades from it (guard.DL_ALL)
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
         "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
-        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air", "og_d")
+        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air", "og_d", "late")
 
 
 def k(x) -> Kc:
@@ -1746,6 +1747,21 @@ class V2(FP_.Gen):
         self._pass(one)
         p.st(C["loud"], 3)
 
+    def met(self) -> None:
+        """the block's sums: the last sample out, halved each time (emit only: the model's clock never moves)"""
+        p, C = self.p, self.L.C
+        self.point(1, self.L.sums)
+        p.ld(0, C["yl"])
+        p.iconst(1, 0x7FFFFFFF)
+        p.iop(1, 0, "AND", 1)
+        p.st(C["loud"], 1)
+        p.fconst(1, 0.5)
+
+        def one():
+            p.fop(0, 0, "*", 1)
+            p.stpost(1, 0)
+        p.loop_r(10, BLOCK, one, one=11)
+
     def block(self) -> None:
         p, C, L, c, q, i = self.p, self.L.C, self.L, self.c, self.q, self.i
         z = k(0.0)
@@ -1762,7 +1778,15 @@ class V2(FP_.Gen):
             self.on_line(lambda: self.rt("f2_string", self.string), lambda: self.icmp(
                 i("body"), "EQ", COUPLED, self.pair, lambda: (self.word_is("mb", L.modes), self.rt("f2_modes", self.modes))))
         self.icmp(i("fed"), "NE", 0, lambda: self.rt("f2_fed", self.fed), whole)
-        self.rt("f2_post", self.post)
+        from ..perc import guard as G_              # noqa: PLC0415
+        if G_.DL_ALL and not p.run:                # past the frame's deadline once the body is done: no colours, a fade
+            self.iset(i("late"), 0)
+            G_.deadline_word(p, C["late"])
+            self.icmp(i("late"), "EQ", 0, lambda: self.rt("f2_post", self.post), self.met)
+        else:
+            self.rt("f2_post", self.post)
+        p.ld(0, L.sums + 4 * (BLOCK - 1))
+        p.st(C["yl"], 0)
         p.ld(13, C["t"])
         p.iconst(12, BLOCK)
         p.iop(13, 12, "+", 13)
