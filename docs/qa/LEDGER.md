@@ -110,3 +110,8 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+v0.62-t13 (rc, `7349647b`), the review's count, 2026-12-23 (`REVIEW-v0.62-t13.md`): objects from `sharc_code.json` against
+`rc/v0.61` at `35898c9c`: `fascia` 161,488 -> 121,706 bytes (-39,782; with SILT 2 in, at `f8862cad`, 122,740), `smp`
+25,070 -> 25,308 (+238), `perc` 10,666 -> 10,672; all objects 218,648 -> 179,154 (-39,494); the ColdFire chunk and the
+image's room not counted. **No cycle was measured** (no bench in the review's session).
