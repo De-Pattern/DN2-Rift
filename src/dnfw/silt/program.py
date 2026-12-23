@@ -143,6 +143,7 @@ MODES_LOOP = True
 # after the sample loop, its constants and states in registers: the same operations on the same operands in the same order a sample, bit
 # for bit (nothing in it feeds the strings, the players or the clouds inside a block). False: a sample at a time
 TAIL_PASS = True
+KNOB_REGS = True    # 2026-12-23: the 32 knobs' loop with its pointers and count in registers; the same words. False: as before
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
 
 
@@ -675,7 +676,48 @@ class SG(OP.OG):
                 p.iconst(12, by)
                 p.iop(13, 12, "+", 13)
                 p.st(C[word], 13)
-        self.ivloop("cnt1", one)
+        def in_regs():                          # KNOB_REGS: I4 walks KREC (4 words a knob), R10 eff, R9 146 t, R11 the count
+            p.ipass(9, 10)
+            p.iconst(12, L.tables + 4 * TAB["KREC"][0])
+            p.seti(4, 12)
+            p.iconst(10, L.A["eff"])
+
+            def one():
+                p.ldpost(3, 4)                  # the record's frame offset, top, options, scale
+                p.ldpost(6, 4)
+                p.ldpost(7, 4)
+                p.ldpost(5, 4)
+                p.iop(3, 9, "+", 3)
+                PP.half(p, 4, 0, 3)
+                p.lsh(4, 4, -8)
+                p.iop(4, 4, "MIN", 6)
+
+                def scaled():
+                    p.iconst(12, 0)
+                    p.float_(4, 4, 12)
+                    p.fop(4, 4, "*", 5)
+                    p.fconst(6, 0.502)
+                    p.fop(4, 4, "+", 6)
+                    p.trunc(4, 4)
+                p.ifz(5, "NE", scaled)
+
+                def opt():
+                    p.mul_ssi(4, 4, 7)
+                    p.lsh(4, 4, -7)
+                    p.dec(7)
+                    p.iop(4, 4, "MIN", 7)
+                p.ifz(7, "NE", opt)
+                p.iconst(12, 0)
+                p.float_(4, 4, 12)
+                p.seti(1, 10)
+                p.sti(0, 1, 4)
+                p.iconst(12, 4)
+                p.iop(10, 10, "+", 12)
+            p.loop_r(11, NK, one, one=2)
+        if KNOB_REGS:
+            in_regs()
+        else:
+            self.ivloop("cnt1", one)
         if LV.TUNE_MOD:                         # 2026-12-19: TUNE (frame slot 25: live.TUNE_MOD) in cents, the block's
             p.ld(10, C["k146"])
             PP.half(p, 4, 168 + 2 * 25, 10)
@@ -1546,7 +1588,7 @@ class SG(OP.OG):
         if TAIL_PASS:
             p.st(C["outb"], 0)
             p.iconst(0, BLOCK)
-            p.st(C["tn"], 0)
+            p.st(C["nsmp"], 0)
         p.iconst(0, 0)
         p.st(C["si"], 0)
         # RIFT v0.40 (the deep review's OPT-04): the pulse's length and level are the block's: 1 / n and its
@@ -1692,7 +1734,7 @@ class SG(OP.OG):
                 self.iset(ci("dead"), 1)
                 if TAIL_PASS:                   # the samples done: 8, 16 or 24
                     p.ld(1, C["si"])
-                    p.st(C["tn"], 1)
+                    p.st(C["nsmp"], 1)
                     return
                 p.ld(12, C["outp"])
                 p.seti(3, 12)
@@ -2889,7 +2931,7 @@ class SG(OP.OG):
         p.st(C["outp"], 12)
 
     def tail_passes(self) -> None:
-        """TAIL_PASS: c("tn") samples (a multiple of 8, never 0) of y in the slot's buffer -> its output there. The players' L1 rows are
+        """TAIL_PASS: c("nsmp") samples (a multiple of 8, never 0) of y in the slot's buffer -> its output there. The players' L1 rows are
         free by now (players_copy(out) is done): two rows of 32. I1, I2, I4 only (I0, I3, I5 may be circular); I2 is put back"""
         p, C, A, VO = self.p, self.L.C, self.L.A, VOICE
         BO = A["pl"]
@@ -2902,7 +2944,7 @@ class SG(OP.OG):
             p.seti(i, 12)
 
         def half() -> None:                     # R7 = the turns: two samples a turn
-            p.ld(7, C["tn"])
+            p.ld(7, C["nsmp"])
             p.lsh(7, 7, -1)
         # 1. the body's four modes, one after the other; bo's running sum in a row. im = F2, re = F1
         for kk in range(4):
@@ -2948,7 +2990,7 @@ class SG(OP.OG):
         p.ld(4, C["fa1"])
         p.ld(5, C["fa2"])
         p.ld(6, C["fa3"])
-        p.ld(7, C["tn"])
+        p.ld(7, C["nsmp"])
         p.lsh(10, 7, -1)
         p.ld(7, C["fm06"])
         p.ld(3, C["form"])
@@ -2991,7 +3033,7 @@ class SG(OP.OG):
         K = FP_.K_()
         top, N, D = float(K["TANH_TOP"]), K["TANH_N"], K["TANH_D"]
         assert len(N) == len(D) == 4 and N[0] == D[0] == 1.0
-        p.ld(15, C["tn"])
+        p.ld(15, C["nsmp"])
         p.lsh(15, 15, -1)
         at(1, None)
         at(4, BO)
@@ -3022,7 +3064,7 @@ class SG(OP.OG):
         p.ld(12, C["vcur"])
         p.seti(2, 12)
         p.ldi(13, VO["amp"], 2)
-        p.ld(14, C["tn"])
+        p.ld(14, C["nsmp"])
         p.ld(9, C["ta"])
         p.ld(5, C["ra"])
         if LV.LONG_TAIL:
@@ -3066,7 +3108,7 @@ class SG(OP.OG):
         def faded():                                    # a stolen or stopped voice's last block: x (1 - (i + 1) / 32)
             at(1, None)
             at(4, None)
-            p.ld(7, C["tn"])
+            p.ld(7, C["nsmp"])
             p.iconst(8, 0)
             p.fconst(3, 1.0 / LV.SUB)
             p.fconst(4, 1.0)
@@ -3090,7 +3132,7 @@ class SG(OP.OG):
             p.seti(4, 12)
             p.ldi(0, -1, 1)
             p.iconst(7, BLOCK)
-            p.ld(8, C["tn"])
+            p.ld(8, C["nsmp"])
             p.iop(7, 7, "-", 8)
             p.fconst(4, 0.5)
             p.loop_r(7, None, lambda: (p.fop(0, 0, "*", 4), p.stpost(4, 0)), one=12)
