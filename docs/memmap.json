@@ -308,6 +308,660 @@
     "pvmix"
    ],
    "why": "stock's click player writes here, not into the main mix (metro.asm hands it this pointer); pvmix adds it to the mix after the MAIN tap and zeroes it. Runs to smp.asm's 0x200e3000 and no further: the player writes 32 samples a side"
+  },
+  {
+   "lo": "0x2412b4",
+   "hi": "0x2412b8",
+   "name": "FM TONE's operator 1 phase, track 1",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241338",
+   "hi": "0x24133c",
+   "name": "FM TONE's operator 2 phase, track 1",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2413bc",
+   "hi": "0x2413c0",
+   "name": "FM TONE's operator 3 phase, track 1",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241440",
+   "hi": "0x241444",
+   "name": "FM TONE's operator 4 phase, track 1",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2414f4",
+   "hi": "0x2414f8",
+   "name": "FM TONE's operator 1 phase, track 2",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241578",
+   "hi": "0x24157c",
+   "name": "FM TONE's operator 2 phase, track 2",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2415fc",
+   "hi": "0x241600",
+   "name": "FM TONE's operator 3 phase, track 2",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241680",
+   "hi": "0x241684",
+   "name": "FM TONE's operator 4 phase, track 2",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241734",
+   "hi": "0x241738",
+   "name": "FM TONE's operator 1 phase, track 3",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2417b8",
+   "hi": "0x2417bc",
+   "name": "FM TONE's operator 2 phase, track 3",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x24183c",
+   "hi": "0x241840",
+   "name": "FM TONE's operator 3 phase, track 3",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2418c0",
+   "hi": "0x2418c4",
+   "name": "FM TONE's operator 4 phase, track 3",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241974",
+   "hi": "0x241978",
+   "name": "FM TONE's operator 1 phase, track 4",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2419f8",
+   "hi": "0x2419fc",
+   "name": "FM TONE's operator 2 phase, track 4",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241a7c",
+   "hi": "0x241a80",
+   "name": "FM TONE's operator 3 phase, track 4",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241b00",
+   "hi": "0x241b04",
+   "name": "FM TONE's operator 4 phase, track 4",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241bb4",
+   "hi": "0x241bb8",
+   "name": "FM TONE's operator 1 phase, track 5",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241c38",
+   "hi": "0x241c3c",
+   "name": "FM TONE's operator 2 phase, track 5",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241cbc",
+   "hi": "0x241cc0",
+   "name": "FM TONE's operator 3 phase, track 5",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241d40",
+   "hi": "0x241d44",
+   "name": "FM TONE's operator 4 phase, track 5",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241df4",
+   "hi": "0x241df8",
+   "name": "FM TONE's operator 1 phase, track 6",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241e78",
+   "hi": "0x241e7c",
+   "name": "FM TONE's operator 2 phase, track 6",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241efc",
+   "hi": "0x241f00",
+   "name": "FM TONE's operator 3 phase, track 6",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x241f80",
+   "hi": "0x241f84",
+   "name": "FM TONE's operator 4 phase, track 6",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242034",
+   "hi": "0x242038",
+   "name": "FM TONE's operator 1 phase, track 7",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2420b8",
+   "hi": "0x2420bc",
+   "name": "FM TONE's operator 2 phase, track 7",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x24213c",
+   "hi": "0x242140",
+   "name": "FM TONE's operator 3 phase, track 7",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2421c0",
+   "hi": "0x2421c4",
+   "name": "FM TONE's operator 4 phase, track 7",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242274",
+   "hi": "0x242278",
+   "name": "FM TONE's operator 1 phase, track 8",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2422f8",
+   "hi": "0x2422fc",
+   "name": "FM TONE's operator 2 phase, track 8",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x24237c",
+   "hi": "0x242380",
+   "name": "FM TONE's operator 3 phase, track 8",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242400",
+   "hi": "0x242404",
+   "name": "FM TONE's operator 4 phase, track 8",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2424b4",
+   "hi": "0x2424b8",
+   "name": "FM TONE's operator 1 phase, track 9",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242538",
+   "hi": "0x24253c",
+   "name": "FM TONE's operator 2 phase, track 9",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2425bc",
+   "hi": "0x2425c0",
+   "name": "FM TONE's operator 3 phase, track 9",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242640",
+   "hi": "0x242644",
+   "name": "FM TONE's operator 4 phase, track 9",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2426f4",
+   "hi": "0x2426f8",
+   "name": "FM TONE's operator 1 phase, track 10",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242778",
+   "hi": "0x24277c",
+   "name": "FM TONE's operator 2 phase, track 10",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2427fc",
+   "hi": "0x242800",
+   "name": "FM TONE's operator 3 phase, track 10",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242880",
+   "hi": "0x242884",
+   "name": "FM TONE's operator 4 phase, track 10",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242934",
+   "hi": "0x242938",
+   "name": "FM TONE's operator 1 phase, track 11",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2429b8",
+   "hi": "0x2429bc",
+   "name": "FM TONE's operator 2 phase, track 11",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242a3c",
+   "hi": "0x242a40",
+   "name": "FM TONE's operator 3 phase, track 11",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242ac0",
+   "hi": "0x242ac4",
+   "name": "FM TONE's operator 4 phase, track 11",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242b74",
+   "hi": "0x242b78",
+   "name": "FM TONE's operator 1 phase, track 12",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242bf8",
+   "hi": "0x242bfc",
+   "name": "FM TONE's operator 2 phase, track 12",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242c7c",
+   "hi": "0x242c80",
+   "name": "FM TONE's operator 3 phase, track 12",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242d00",
+   "hi": "0x242d04",
+   "name": "FM TONE's operator 4 phase, track 12",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242db4",
+   "hi": "0x242db8",
+   "name": "FM TONE's operator 1 phase, track 13",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242e38",
+   "hi": "0x242e3c",
+   "name": "FM TONE's operator 2 phase, track 13",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242ebc",
+   "hi": "0x242ec0",
+   "name": "FM TONE's operator 3 phase, track 13",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242f40",
+   "hi": "0x242f44",
+   "name": "FM TONE's operator 4 phase, track 13",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x242ff4",
+   "hi": "0x242ff8",
+   "name": "FM TONE's operator 1 phase, track 14",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x243078",
+   "hi": "0x24307c",
+   "name": "FM TONE's operator 2 phase, track 14",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2430fc",
+   "hi": "0x243100",
+   "name": "FM TONE's operator 3 phase, track 14",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x243180",
+   "hi": "0x243184",
+   "name": "FM TONE's operator 4 phase, track 14",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x243234",
+   "hi": "0x243238",
+   "name": "FM TONE's operator 1 phase, track 15",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2432b8",
+   "hi": "0x2432bc",
+   "name": "FM TONE's operator 2 phase, track 15",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x24333c",
+   "hi": "0x243340",
+   "name": "FM TONE's operator 3 phase, track 15",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2433c0",
+   "hi": "0x2433c4",
+   "name": "FM TONE's operator 4 phase, track 15",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x243474",
+   "hi": "0x243478",
+   "name": "FM TONE's operator 1 phase, track 16",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x2434f8",
+   "hi": "0x2434fc",
+   "name": "FM TONE's operator 2 phase, track 16",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x24357c",
+   "hi": "0x243580",
+   "name": "FM TONE's operator 3 phase, track 16",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x243600",
+   "hi": "0x243604",
+   "name": "FM TONE's operator 4 phase, track 16",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "stock advances it every block, a silent voice's too; park.asm keeps a parked voice's running (PARK_PHASE) and writes it before stock's voice runs again, so the next note starts where the unparked one would"
+  },
+  {
+   "lo": "0x25c520",
+   "hi": "0x25c540",
+   "name": "the frame copy's machine words",
+   "owners": [
+    "stock",
+    "perc",
+    "smp",
+    "fascia",
+    "smear",
+    "park"
+   ],
+   "why": "every walk reads its slots' machines here; park.asm writes a voice's own machine word back on the block its next note starts"
   }
  ]
 }
