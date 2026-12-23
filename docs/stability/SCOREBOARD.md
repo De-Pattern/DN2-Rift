@@ -42,6 +42,13 @@ before the line: with both kicks playing at ENTRY 150,000 the voices end at abou
 |---|---|---|---|---|---|---|
 | A: `wip/jfloor`'s HALF_CREDIT, FLOOR_TO_HARD, TYPE_ROOM (`wip/j3a`) | 13 | 5 | **18** | 23 | 10 | **33** |
 | B: A + KEPT_FIRST (`wip/j3b`) | 0 | 16 | **16** | 8 | 26 | **34** |
+| A with HARD at P/32 | 9 | 5 | **14** | 23 | 8 | **31** |
+| **B with HARD at P/32** | 0 | 11 | **11** | 2 | 23 | **25** |
+
+B at P/32 is the first change that loses fewer notes on both patterns; voices play 3,771 blocks in all on 8 tracks (2,954 on wip/c2) and 5,060 on 12 (4,411). **Not mergeable yet:** on
+12 tracks block 624 ends 7,432 past the line (at P/16 only block 0 does), and dcrush at K 3, GUARD OFF, has run 22,498 past the deadline, more than P/32 (20,833) leaves.
+What is left on 8 tracks (forecast from trial B's trace at P/16): at ENTRY 150,000 all eight would end 13,500 to 18,300 before the line, so P/32 is a little too much for them:
+about 8,000 cycles fewer in the eight would let them all sound. At 185,000 about half the blocks fit with no reserve at all; the worst is 27,400 over.
 
 What lowers the sum (JUNCTION alone will probably not be enough: docs/junction2-plan.md): JUNCTION (KICK 45,163, SNARE 64,542, HAT 59,953, CLAP 72,753, TOM 50,792 at the strike, rprof cycles; the rewritten CYMBAL
 14,722), then STRATA, SILT and CONTOUR, then LIGHT.
