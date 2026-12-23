@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T17:50:41+00:00",
+ "updated": "2026-12-23T17:52:53+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 72,
    "total": 75,
    "frac": 0.96,
-   "status": "running: erase",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
@@ -15,7 +15,7 @@
     "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
     "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p"
    ],
-   "log_written": "12:48"
+   "log_written": "12:51"
   }
  ]
 }
