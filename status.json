@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-23T02:36:26+00:00",
+ "updated": "2026-12-23T02:38:31+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t10, source 1f4c006).",
  "gates": [
   {
    "label": "v0.62-t10 \u00b7 full gate (laptop)",
-   "done": 76,
+   "done": 77,
    "total": 75,
    "frac": 1.0,
-   "status": "running: settings",
+   "status": "running: boot_engine",
    "state": "run",
    "last": [
-    "RIFT machines' TUNE against a stock track's TUNE (ColdFire): 30/30 turns: FASCIA, CONTOUR, JUNCTION, SP",
     "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
     "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
-    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458"
+    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
+    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA"
    ],
-   "log_written": "21:31"
+   "log_written": "21:37"
   }
  ]
 }
