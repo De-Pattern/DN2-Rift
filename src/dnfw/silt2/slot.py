@@ -92,6 +92,8 @@ def guard_floor(p, t_word: int) -> None:
     PP.t146(p, 5, 5)
     p.iconst(13, FLOOR_SOLO)
     from_("MODE", M.MODES[1:], lambda: from_("QUAL", ("DEEP",), lambda: p.iconst(13, FLOOR), lambda: p.iconst(13, FLOOR_PAIR)))
+    from ..perc import guard as G
+    G.floor_to_hard(p)
 
 
 class Layout(TR.Words):
