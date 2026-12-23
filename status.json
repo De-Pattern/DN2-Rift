@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T12:48:59+00:00",
+ "updated": "2026-12-23T12:51:18+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "DIRECT JUMP (ColdFire): off and a program-change cue: stock's state every tick; on: switched 2 tick(s) ",
     "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued"
    ],
-   "log_written": "07:47"
+   "log_written": "07:51"
   }
  ]
 }
