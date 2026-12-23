@@ -1,10 +1,10 @@
 {
   "source": "csrc/waverider/sharc/metro.asm",
-  "source_sha256": "8d03d7baab0737c21c9b2a837d8a767733648082fa5cbcec05723b57c0678064",
+  "source_sha256": "6617f32aa63717302a53f9bbc11878935a922679a6323f360c02bf12bc80bb7b",
   "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
   "section": "seg_pmco",
   "load_sw": "0xbf1580",
-  "object_parcels_be": "9a080000023e7800f000c200062000bf159d100000268c940f010000ffffcc010f810040c110cd1c1101200e2e800f04200e2f00063e001ca84e0f8100001101200e2e80063e001ca84e",
+  "object_parcels_be": "9a080000023e7800f000c200062000bf159b100000268c940f010000ffffcc010184110c1101200e2e800f04200e2f00063e001ca84e0f8100001101200e2e80063e001ca84e",
   "instruction_offsets": [
     0,
     4,
@@ -15,12 +15,10 @@
     30,
     32,
     36,
-    38,
-    40,
-    46,
-    52,
+    42,
+    48,
+    54,
     58,
-    62,
-    68
+    64
   ]
 }

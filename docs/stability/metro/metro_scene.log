@@ -1,0 +1,19 @@
+
+step 3n: the metronome's click heard, in no MAIN take (2026-12-23)
+  PASS  every block ran, through the per-block routine and the master-mix call
+  PASS  the metronome on over silence: MAIN's tap is silent, bit for bit the metronome-off tap
+  PASS  over a tone: MAIN's tap bit for bit the metronome-off tap, and not silence
+  PASS  the click is heard: two blocks from its event, on L and R alike
+  PASS  the output over silence is what stock's own call gives, within 1e-6
+  PASS  the same click over the tone, within 1e-6
+  PASS  armed on MAIN at THRES -40 dB over silence: the click starts no recording and the meter does not move
+  PASS  control: with stock's own call the click starts it
+  PASS  it costs nothing while no click plays: its flag 0 but for the click's two blocks
+  PASS  over a mix near full scale: the click held under it, no sample of the output turned over
+  PASS  the mix muted by the frame (+0xa7e): the click muted with it, as stock's
+  PASS  its buffer is left at zeros
+  PASS  control: with stock's own call the click is in the tap
+
+WAVs:
+
+  PASS  (168 s; report: out/waverider/m5_report.json)
