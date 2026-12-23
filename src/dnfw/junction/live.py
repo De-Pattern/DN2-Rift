@@ -35,6 +35,13 @@ DC_R = F(0.99673)
 # interpolation of it, one network step late. About two fifths of HAT's cost (CYMBAL at full rate: REVIEW-v0.53-2 2H-B1). False: v0.52's
 HALF = True
 HALF_TYPES = ("HAT",)                    # (REVIEW-v0.53-2 2H-B1: CYMBAL's edges past 12 kHz fold at the half rate, +6 dB an octave up; full rate until that is solved)
+# 2026-12-22 (docs/junction2-plan.md): KICK's and TOM's networks turn slowly (their defaults under 210 Hz), so a hit none of whose
+# rotations passes HALF_TOP with its DROP runs at the half rate too, with the DC blocker's pole where the full rate has it
+# (DC_R2: HAT's stays at 12.5 Hz). A faster hit keeps the full rate. False: every KICK and TOM at the full rate, as before
+HALF_LOW = True
+LOW_TYPES = ("KICK", "TOM")
+HALF_TOP = F(1000.0)
+DC_R2 = F(DC_R * DC_R)
 H_IN, H_OUT = F(9.0 / 16.0), F(1.0 / 16.0)
 OUT_CEIL = F(0.9)
 OUT_IN = F(F(1.0) / F(0.9))                              # the DC blocker's pole (25 Hz)
@@ -248,6 +255,12 @@ class Hit:
         self.ilen = 2 if il < F(2.0) else 480 if il > F(480.0) else int(il)
         self.w_inj = F(F(2.0) * recip(F(self.ilen)))
         self.hlf = HALF and ty in HALF_TYPES     # RIFT v0.53 (HALF)
+        self.low = False
+        if HALF and HALF_LOW and ty in LOW_TYPES:
+            top = F(0.0)
+            for e in range(E):
+                top = max(top, F(self.rate[e] * F(F(1.0) + max(self.drop[e], F(0.0)))))
+            self.low = self.hlf = bool(top <= HALF_TOP)
         if self.hlf:
             self.damp = [F(d * d) for d in self.damp]
             self.sh = [F(x * x) for x in self.sh]
@@ -489,6 +502,8 @@ class Voice:
         self.h, self.on, self.n, self.e0 = h, True, 0, F(0.0)
         self.cc, self.ss = [F(1.0)] * E_MAX, [F(0.0)] * E_MAX
         self.fixc = False                       # RIFT v0.46: the coefficients done once (DROP 0 everywhere)
+        if h.low:                               # (the cut hit's last steps gone, or they'd click past the retrigger's fade)
+            self.np = [F(0.0)] * 4
         self.mon = h.layer                      # RIFT v0.44: METAL from each HAT trig (v0.46: the layer)
         self.mnq = False
         if self.mon:
@@ -609,12 +624,13 @@ class Voice:
                     o = F(o + F(v[k] * h.pv[k]))
                 for e in range(h.E):
                     o = F(o + F(j[e] * h.pj[e]))
-                hp = F(F(o - self.dcx) + F(DC_R * self.dcy))
+                hp = F(F(o - self.dcx) + F((DC_R2 if h.low else DC_R) * self.dcy))
                 self.dcx, self.dcy = o, hp
                 y = F(F(_sat(F(hp * h.sat)) * h.n_sat) * h.gain)
                 npk = max(npk, F(abs(y)))
                 if h.hlf:                       # RIFT v0.53 (HALF): the network's last four steps; out, the one before
-                    self.np = [self.np[1], self.np[2], self.np[3], y]
+                    self.np = [self.np[1], self.np[2], self.np[3], y] if not (HALF_LOW and fpend) else [y] * 4
+                    #                             (2026-12-22: a faded retrigger's first step fills it, so the fade meets the hit's own start)
                     y = self.np[1]
             else:
                 y = F(0.0)

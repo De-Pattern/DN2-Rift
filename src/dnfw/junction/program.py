@@ -384,6 +384,9 @@ class JG(OP.OG):
         p.fop(1, 8, "-", 0)
         self.ld(2, V("dcy"))
         p.fconst(4, LV.DC_R)
+        if LV.HALF and LV.HALF_LOW:             # (hlf's top bit: a KICK or TOM at the half rate)
+            self.ld(0, self.M("hlf", isint=True))
+            p.ifz(0, "LT", lambda: p.fconst(4, LV.DC_R2))
         p.fop(2, 4, "*", 2)
         p.fop(0, 1, "+", 2)                     # hp
         self.st(V("dcx"), 8)
@@ -766,6 +769,8 @@ class JG(OP.OG):
                 p.trunc(0, 0)
         # RIFT v0.44: HAT's METAL (live.Hit's and Voice.trig's last lines)
         self.iset(self.M("mnq", isint=True), 0)          # (QA M-B2: the network sounds again from every trig)
+        if LV.HALF and LV.HALF_LOW:             # (a KICK or TOM at the half rate: the cut hit's last steps gone, live.Voice.trig)
+            self.icmp(self.M("hlf", isint=True), "LT", 0, lambda: [self.fz(self.M(f"np{i}")) for i in range(4)])
         self.iset(self.M("mon", isint=True), 0)
         # RIFT v0.49 (its review's H-B1): HAT's page 2 and 3 words cleared at every trig, whatever the type (the
         # other layers read them too: a HAT's crush or sweep must not carry into a SNARE, CLAP or CYMBAL)
@@ -1612,6 +1617,23 @@ class JG(OP.OG):
                     self.ld(0, self.M("ti", isint=True))
                 p.iconst(1, TYPES.index(ty))
                 p.if_(0, "EQ", 1, half_on, kind="i")
+            if LV.HALF_LOW:                     # 2026-12-22: KICK and TOM, none of whose rotations passes HALF_TOP
+                assert WRAP_FAST and FAST_EDGE, "HALF_LOW's DC blocker is net_out's"
+
+                def low():
+                    self.setw("pa", L.A["ar"])
+                    self.fz(c("en"))
+                    ro, do = (T_.EDGE_T.index(nm) * EM for nm in ("rate", "drop"))
+
+                    def top():
+                        self.ptr(4, "pa")
+                        self.set(c("en"), mx(c("en"), Mv("i", 4, ro) * (k(1.0) + mx(Mv("i", 4, do), k(0.0)))))
+                    self.each(Vi("E"), top, [("pa", 4)])
+                    self.cmp(c("en"), "LE", k(LV.HALF_TOP), lambda: self.iset(self.M("hlf", isint=True), -0x7FFFFFFF))
+                for ty in LV.LOW_TYPES:
+                    self.ld(0, self.M("ti", isint=True))
+                    p.iconst(1, TYPES.index(ty))
+                    p.if_(0, "EQ", 1, lambda: self.rt("j_low", low), kind="i")
         hl = (lambda body: self.icmp(self.M("hlf", isint=True), "NE", 0, body)) if LV.HALF else (lambda body: None)
         # edges: rate drop damp th tl tr jit pj (diode is in place)
         self.setw("ix", 0)
@@ -1781,6 +1803,8 @@ class JG(OP.OG):
                     self.set(M("np1"), M("np2"))
                     self.set(M("np2"), M("np3"))
                     self.set(M("np3"), c("y"))
+                    if LV.HALF_LOW and LV.RETRIG_FADE:  # (a faded retrigger's first step fills the history: live)
+                        self.icmp(M("fpend", isint=True), "NE", 0, lambda: [self.set(M(f"np{i}"), c("y")) for i in range(3)])
                     self.set(c("y"), M("np1"))
 
                 def stepped():                  # (net emitted once: fascia.asm's L2 span is near full)

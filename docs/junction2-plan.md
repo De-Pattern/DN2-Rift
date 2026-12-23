@@ -13,6 +13,13 @@ Stages, each measured before the next:
 1. **The saturations, DC blocker and output in registers: built** (`program.WRAP_FAST`), bit for bit (108 tests). Saves **928 instructions and 928 cycles a block** on KICK,
    SNARE and CLAP alike (KICK 45,163 -> 44,235 at the strike, 25,812 -> 24,884 held). The estimate had been 10,000.
 1b. The rest of the wrapper and the linear branches (39 instructions each a sample), still bit for bit. No estimate until one is measured.
+1c. **KICK and TOM at half rate: built** (`live.HALF_LOW`; False: as before), as HAT's network since v0.53, when none of the hit's rotations passes 1,000 Hz with its DROP
+   (faster hits keep the full rate), the DC blocker's pole kept at 25 Hz. The DSP equals the model bit for bit (136 tests).
+   Likeness to the full rate, 141 random settings that take the half rate: level within 0.33 dB; the worst third-octave band within 40 dB of the loudest off by 0.6 dB (KICK) and
+   0.5 dB (TOM) at the median, 1.7 dB at 90 %, 6.3 dB at most, on a band 33 dB down. In that draw 22 of 90 KICKs and 17 of 90 TOMs keep the full rate and its cost.
+   Found on the way: the half rate's sample history put a click (up to 0.43 of full scale) past the retrigger's fade; cured, and the retrigger test now looks at the first five samples.
+   rprof, strike / held: KICK 45,163/29,856 -> 36,748/21,220; TOM 50,792/33,871 -> 40,603/23,387 (stage 1 included).
+   SNARE and CLAP tried the same way and rejected: the worst band moves by about 7 dB at their defaults (CLAP's own spread from hit to hit is 3 dB).
 2. The strike block (`trig`, knobs read and scaled: KICK 45,163 against 30,466 the block after): what can move off it, bit for bit.
 3. The junction edges of SNARE, HAT and CLAP (CLAP's branches: about 33,000 of its 44,319 instructions): first bit-exact; a changed model only within a
    measured likeness, the old one behind a switch, with old and new renders for the owner.

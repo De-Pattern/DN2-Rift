@@ -325,8 +325,9 @@ def test_v051_two_slots_of_different_types_struck_again():
 
 
 def _retrig_steps(type_, fade):
-    """a voice struck every 31 ms (46 blocks of 32 at 48 kHz) for 0.5 s: the largest step between
-    the sample before a retrigger and the first sample after it"""
+    """a voice struck every 31 ms (46 blocks of 32 at 48 kHz) for 0.5 s: the largest step between any two samples
+    from the one before a retrigger to the fifth after it (2026-12-22: the half-rate network's history put the step
+    three samples late, where only the first sample was looked at)"""
     from dnfw.junction import live as L
     was = L.RETRIG_FADE
     L.RETRIG_FADE = fade
@@ -338,7 +339,7 @@ def _retrig_steps(type_, fade):
         for b in range(int(0.5 * L.FS) // L.SUB):
             blk = v.block(kn, trig=(b % every == 0), note=48.0, vel=1.0)
             if b and b % every == 0:
-                worst = max(worst, abs(float(blk[0]) - last))
+                worst = max(worst, float(abs(np.diff(np.r_[last, blk[:5].astype(float)])).max()))
             last = float(blk[-1])
         return worst
     finally:
