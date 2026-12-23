@@ -21,11 +21,12 @@ def e(self, t, note=""):
 FP_.FProg.e = e
 d = B.Dsp()
 kn = [getattr(M, "DEFAULTS", {}).get(c, 64) if isinstance(getattr(M, "DEFAULTS", None), dict) else 64 for c in M.CONTROLS]
+if hasattr(B, "panel_knobs"): kn = list(B.panel_knobs())
 if hasattr(M, "INIT"): kn = [M.INIT.get(c, 64) for c in M.CONTROLS]
 kn = [sets.get(c, v) for c, v in zip(M.CONTROLS, kn)]
 print(dict(zip(M.CONTROLS, kn)))
 for k in range(12):
-    f = B.Frame(); f.dd(0, B.knobs_words(kn), 48.0, k == 0)
+    f = B.Frame(); getattr(f, 'dd' if hasattr(f, 'dd') else name)(0, B.knobs_words(kn), 48.0, k == 0)
     on[0] = k == 11
     out = d.block(f, [0])[0]
 print(f"{name}: {sum(cnt.values())} instructions, peak {abs(out).max():.4f}")

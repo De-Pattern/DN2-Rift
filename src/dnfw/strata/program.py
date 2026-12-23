@@ -27,7 +27,7 @@ from ..fascia.program import E, Kc, Mv, Fn, St, recip, ab, mx, _xs_leaf, STRIDE,
 from ..organ import program as OP
 from ..organ.program import exp2f, expf, sin_turns
 from ..perc import program as PP
-from ..perc.dsl import Mem, f32, bits
+from ..perc.dsl import Mem, f32, bits, flt
 from . import live as LV
 
 F = np.float32
@@ -1040,6 +1040,12 @@ class TG(OP.OG):
 
         def phase():                                 # F3 the phase on by F0, less a whole turn past 1. R6 is 0
             p.fop(3, 3, "+", 0)
+            if OUT_REGS:                             # (0 <= phase, step < 1: the whole turn is 0 or 1. F8 is 1.0)
+                p.e("COMP(F3, F8);")
+                p.e("IF GE F3 = F3 - F8;")
+                if p.run and flt(p.r[3]) >= 1.0:
+                    p.r[3] = bits(F(F(flt(p.r[3])) - F(1.0)))
+                return
             p.trunc(12, 3)
             p.float_(12, 12, 6)
             p.fop(3, 3, "-", 12)
@@ -1115,6 +1121,8 @@ class TG(OP.OG):
             p.fconst(5, 0.25)
             p.iconst(6, 0)
             p.fconst(7, float(OP.LV.TWO_PI))
+            if OUT_REGS:
+                p.fconst(8, 1.0)
             p.iop(12, 1, "OR", 2)
             p.ifz(12, "EQ", silent, sounds)
         if self.all_timed():
