@@ -1,0 +1,32 @@
+"""Instructions a ringing block of an engine by the method that emitted them, from its model (seconds, no emulator).
+    PYTHONPATH=src python scripts/engine_prof.py strata [CTRL=V,...] [depth]"""
+import collections, importlib, sys
+name = sys.argv[1]
+sets = dict((a, int(b)) for a, b in (x.split("=") for x in (sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else [])))
+depth = int(sys.argv[3]) if len(sys.argv) > 3 else 2
+B = importlib.import_module(f"dnfw.{name}.bench"); P = importlib.import_module(f"dnfw.{name}.program"); M = importlib.import_module(f"dnfw.{name}.machines")
+cnt, on = collections.Counter(), [False]
+FP_ = P.FP_
+def who():
+    f, names = sys._getframe(2), []
+    while f:
+        n = f.f_code.co_name
+        if f.f_code.co_filename.endswith(f"{name}/program.py") and n != "<lambda>": names.append(n)
+        f = f.f_back
+    return "/".join(names[::-1][1:1 + depth]) or "?"
+was = FP_.FProg.e
+def e(self, t, note=""):
+    if on[0]: cnt[who()] += 1
+    return was(self, t, note)
+FP_.FProg.e = e
+d = B.Dsp()
+kn = [getattr(M, "DEFAULTS", {}).get(c, 64) if isinstance(getattr(M, "DEFAULTS", None), dict) else 64 for c in M.CONTROLS]
+if hasattr(M, "INIT"): kn = [M.INIT.get(c, 64) for c in M.CONTROLS]
+kn = [sets.get(c, v) for c, v in zip(M.CONTROLS, kn)]
+print(dict(zip(M.CONTROLS, kn)))
+for k in range(12):
+    f = B.Frame(); f.dd(0, B.knobs_words(kn), 48.0, k == 0)
+    on[0] = k == 11
+    out = d.block(f, [0])[0]
+print(f"{name}: {sum(cnt.values())} instructions, peak {abs(out).max():.4f}")
+for w, n in cnt.most_common(28): print(f"  {n:6d} {w}")

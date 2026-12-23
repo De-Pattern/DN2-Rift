@@ -154,6 +154,7 @@ BY_PARTIAL = True
 # asks before a voice runs, and OFF asks nothing of a sounding one, so a voice let in just under HARD ran whole. With COHE, RING or BED a block
 # costs up to 45,983, over the reserve past HARD (P / 16, 41,667): ticks_coupled reads the clock every DL_EVERY samples, and past HARD the rest of
 # the block fades out. Without them the dearest block is 26,514, inside the reserve: no check. Emit only: the model's clock never moves
+OUT_REGS = True                    # 2026-12-23 (the owner's two-day order): the output stage in registers, bit for bit (False: level_out a sample at a time)
 DEADLINE = True
 DL_EVERY = 4
 TREC = 6                               # a partial's words in the scratch: inc, ph, da, amp, rel, the partner's offset
@@ -424,6 +425,38 @@ class TG(OP.OG):
         p.iconst(0, L.A["eff"])
         p.st(C["kep"], 0)
 
+        def in_regs():                               # OUT_REGS: the loop's pointers and count in registers (R8 KREC, R10 eff, R9 146 t, R11)
+            p.ipass(9, 10)
+            p.iconst(8, L.tab("KREC"))
+            p.iconst(10, L.A["eff"])
+
+            def one():
+                p.seti(4, 8)
+                p.ldi(3, 0, 4)
+                p.ldi(6, 1, 4)
+                p.ldi(5, 3, 4)
+                p.iop(3, 9, "+", 3)
+                PP.half(p, 4, 0, 3)
+                p.lsh(4, 4, -8)
+                p.iop(4, 4, "MIN", 6)
+                p.iconst(12, 0)
+                p.float_(4, 4, 12)
+
+                def scaled():
+                    p.fop(4, 4, "*", 5)
+                    p.fconst(6, 0.502)
+                    p.fop(4, 4, "+", 6)
+                    p.trunc(4, 4)
+                    p.float_(4, 4, 12)
+                p.ifz(5, "NE", scaled)
+                p.seti(4, 10)
+                p.sti(0, 4, 4)
+                p.iconst(12, 16)
+                p.iop(8, 8, "+", 12)
+                p.iconst(12, 4)
+                p.iop(10, 10, "+", 12)
+            p.loop_r(11, NK, one, one=2)
+
         def one():
             p.ld(12, C["krp"])
             p.seti(3, 12)
@@ -453,7 +486,10 @@ class TG(OP.OG):
             p.sti(0, 3, 4)
             self.bump("krp", 16)
             self.bump("kep", 4)
-        self.ivloop("cnt1", one)
+        if OUT_REGS:
+            in_regs()
+        else:
+            self.ivloop("cnt1", one)
         from . import machines as SM
         if SM.STOCK_TUNE:                       # 2026-12-21: TUNE in semitones from stock's word (live.tune_semis)
             from ..fascia import machines as FM
@@ -1152,6 +1188,9 @@ class TG(OP.OG):
         else:
             self.icmp(self.ci("fbl"), "NE", 0, blur)
 
+        if OUT_REGS:
+            self.out_regs()
+            return
         at(1, SUM)
 
         def end():
@@ -1159,6 +1198,58 @@ class TG(OP.OG):
             p.st(C["y"], 0)
             self.level_out(True)
         p.loop(C["cnt0"], BLOCK, end)
+
+    def out_regs(self) -> None:
+        """OUT_REGS: the block's sums through LEV, DRV and the output's clip in registers, level_out's operations in its order (its samples went
+        through memory, with two calls of the clip). A loop with DRV and one without"""
+        p, C, A = self.p, self.L.C, self.L.A
+        for i, a in ((1, A["sum"]),):
+            p.iconst(12, a)
+            p.seti(i, 12)
+        p.ld(12, C["outp"])
+        p.seti(4, 12)
+
+        def clip():                                  # F0 = sat(F0). F1 27, F9 3, F13 2, F14 -3; clobbers F2, F3, F12, F15
+            def mid():
+                p.fop(2, 0, "*", 0)                  # x2
+                p.fop(12, 1, "+", 2)
+                p.fop(0, 0, "*", 12)                 # x (27 + x2)
+                p.fconst(12, 9.0)
+                p.fop(2, 12, "*", 2)
+                p.fop(2, 1, "+", 2)                  # 27 + 9 x2
+                p.iconst(12, 0x7EF311C7)             # its reciprocal (fascia.program._recip_body)
+                p.iop(3, 12, "-", 2)
+                for _ in range(3):
+                    p.fop(15, 2, "*", 3)
+                    p.fop(15, 13, "-", 15)
+                    p.fop(3, 3, "*", 15)
+                p.fop(0, 0, "*", 3)
+            p.if_(0, "GE", 9, lambda: p.fconst(0, 1.0),
+                  lambda: p.if_(0, "LE", 14, lambda: p.fconst(0, -1.0), mid))
+
+        def loop(drive: bool) -> None:
+            p.ld(4, C["lev"])
+            p.fconst(5, 1.1)
+            p.fconst(6, float(LV.OUT_GAIN))
+            for r, x in ((1, 27.0), (9, 3.0), (13, 2.0), (14, -3.0)):
+                p.fconst(r, x)
+            if drive:
+                p.ld(7, C["gdr"])
+                p.ld(8, C["dnorm"])
+
+            def one():
+                p.ldpost(0, 1)
+                p.fop(0, 0, "*", 4)
+                if drive:
+                    p.fop(0, 0, "*", 7)
+                    clip()
+                    p.fop(0, 0, "*", 8)
+                p.fop(0, 0, "*", 5)
+                clip()
+                p.fop(0, 0, "*", 6)
+                p.stpost(4, 0)
+            p.loop_par(10, BLOCK, one, one=11)
+        self.icmp(self.ci("fdr"), "NE", 0, lambda: loop(True), lambda: loop(False))
 
     def ticks_coupled(self) -> None:
         """BY_PARTIAL, with COHE, RING or BED: a sample at a time, its twelve partials in three passes (none reads another's NEW sample). (a) the
