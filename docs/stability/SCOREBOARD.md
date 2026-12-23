@@ -13,6 +13,8 @@ same day showed that number can be met by making ticks (last row), so the target
 | new engines today (FASCIA 2, SILT 2, STRATA slim, CYMBAL 2) | 15 | 2 | **17** | 14 | 29 | 5 | **34** | 14 |
 | + JUNCTION's own floor, half credit (`wip/jfloor` e714ef4f; not merged) | 13 | 5 | **18** | 17 | not run | | | |
 | + a waiting strike first (`KEPT_FIRST`; off, not merged) | 1 | 16 | **17** | 15 | 12 | 26 | **38** | 12 |
+| **new engines, KICK and TOM at half rate** (2026-12-22 23:24) | 15 | 2 | **17** | 14 | 28 | 5 | **33** | 17 |
+| + KICK's expected cost and floor its own (`wip/j3`; not merged) | 15 | 2 | **17** | 14 | 28 | 5 | **33** | 17 |
 
 (12 tracks, last row: the owner's count, any block within 12 of the strike, says 13 never; by blocks played before the slot's next strike it is 12.)
 
@@ -27,6 +29,11 @@ The eight do not fit at either. A rule only chooses which notes are lost.
 
 `headroom_admit_sim.py`'s forecast for stage 2 (44 of 48) counts a note as sounded on the block it is admitted; the same replay ends 33 voices
 early to hold the sum. It is not a forecast of LOST, and stage 2 needs one before it is built.
+
+**After KICK's half rate** (JUNCTION's median 15,700 a voice, 22,530 before): the eight need about 106,600. Short by about 9,000 at ENTRY 150,000 and 49,000 at
+185,000. No block ends past the line on 8 tracks any more (worst 312,700 of 318,667; it was 331,500); 12 tracks still has block 0 over (365,884).
+The counts did not move: 10 of 12 kicks are still refused. A kick's strike block takes 36,508 (rprof) where its held block adds about 15,700, and the six other voices leave
+about 10,000 up to LIMIT at ENTRY 150,000. Likely next lever, not yet tried: the strike's set-up spread over more than one block.
 
 What lowers the sum (JUNCTION alone will probably not be enough: docs/junction2-plan.md): JUNCTION (KICK 45,163, SNARE 64,542, HAT 59,953, CLAP 72,753, TOM 50,792 at the strike, rprof cycles; the rewritten CYMBAL
 14,722), then STRATA, SILT and CONTOUR, then LIGHT.

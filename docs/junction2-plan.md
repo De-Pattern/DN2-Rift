@@ -20,6 +20,8 @@ Stages, each measured before the next:
    Found on the way: the half rate's sample history put a click (up to 0.43 of full scale) past the retrigger's fade; cured, and the retrigger test now looks at the first five samples.
    rprof, strike / held: KICK 45,163/29,856 -> 36,748/21,220; TOM 50,792/33,871 -> 40,603/23,387 (stage 1 included).
    SNARE and CLAP tried the same way and rejected: the worst band moves by about 7 dB at their defaults (CLAP's own spread from hit to hit is 3 dB).
+1d. **The branch rotation packed: built**, bit for bit: KICK 240, SNARE 672, CLAP 768 cycles a block less. KICK now 36,508 at the strike, 20,980 to 18,968 held.
+   None of 1 to 1d changes the notes lost on the busy patterns (SCOREBOARD.md). Stage 2 is what the evidence points to.
 2. The strike block (`trig`, knobs read and scaled: KICK 45,163 against 30,466 the block after): what can move off it, bit for bit.
 3. The junction edges of SNARE, HAT and CLAP (CLAP's branches: about 33,000 of its 44,319 instructions): first bit-exact; a changed model only within a
    measured likeness, the old one behind a switch, with old and new renders for the owner.
