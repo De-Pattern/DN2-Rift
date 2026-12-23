@@ -9229,25 +9229,37 @@ def step_dtail(init, sound, machines) -> dict:
                  ("CYMBAL", dict(RING=120)), ("CYMBAL", dict(DEC=127))]
     nb, late, again = 44, 12, 30
     checks, out = {}, {}
-    for case, kof, nk, gm in (("one late block", lambda b: 40 if b == late else 1, 3, 2),
-                              ("K 3 throughout, seven drums", lambda b: 3, 7, 2),
+    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "3.5").split(","))
+    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5):
+    # each alone, admitted on the true time, and at block 12 the clock a frame on from its Nth read in the walk (1 the guard admits it, 2..9 its own checks)
+    alone = [(f"the clock jumps at read {n_} of block 12, {ty_} alone", lambda b: 1, ty_, 0)
+             for ty_ in ("KICK", "TOM") for n_ in map(int, os.environ.get("DTAIL_READS", "2,5,9").split(","))]
+    for case, kof, nk, gm in (*alone, ("one late block", lambda b: 40 if b == late else 1, 3, 2),
+                              *((f"K {k_} throughout, seven drums", lambda b, k_=k_: k_, 7, 2) for k_ in DT_KS),
                               # (REVIEW-v0.53 T-B1: dtail ran with the GUARD OFF only, where DEAD_COST leaves nothing
                               # out; SAFE and LOOSE run the met voice's tail against the walk)
                               # (v0.54, 2T-C1: K 3 throughout ran no kill on SAFE or LOOSE, whose walk leaves the voices out
                               # before any deadline; one block at K 8 after their strikes runs voices it admitted past it)
                               ("K 8 at block 12, seven drums, SAFE", lambda b: 8 if b == late else 1, 7, 0),
                               ("K 8 at block 12, seven drums, LOOSE", lambda b: 8 if b == late else 1, 7, 1)):
-        kinds = kinds_all[:nk]
+        if os.environ.get("DTAIL_ONLY") and os.environ["DTAIL_ONLY"] not in case:
+            continue
+        kinds = [(nk, {})] if isinstance(nk, str) else kinds_all[:nk]
         tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
         b_now = {"b": 0}
         w0s = {}
+        jump = int(case.split("read ")[1].split()[0]) if "jumps at read" in case else None
+        reads = {}
         walk_only = gm != 2                     # (2T-C1: SAFE and LOOSE: K from the walk's start, so it admits the voices first)
 
-        def clock(r, kof=kof, walk_only=walk_only, w0s=w0s):
+        def clock(r, kof=kof, walk_only=walk_only, w0s=w0s, jump=jump, reads=reads):
             base = (b_now["b"] + 1) * P
             n = getattr(r, "steps_n", 0)
             w0 = w0s.get(b_now["b"]) if walk_only else None
             eff = kof(b_now["b"]) * n if w0 is None else w0 + kof(b_now["b"]) * (n - w0)
+            if jump and w0 is not None:
+                reads[b_now["b"]] = reads.get(b_now["b"], 0) + 1
+                eff += P if b_now["b"] == late and reads[late] >= jump else 0
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + eff) & 0xFFFFFFFF)
 
         def at_walk(r, w0s=w0s):
@@ -9269,6 +9281,7 @@ def step_dtail(init, sound, machines) -> dict:
         st = rr.pop("state", None)
         kills = m2.word(st.state, G.KILLS) if rr["ok"] and st is not None else None
         checks[f"{case}: every block returns"] = rr["ok"]
+        print(f"    dtail {case}: KILLS {kills}, reads {reads.get(late)}", flush=True)
         res = {"kills": kills}
         for t, (ty, _) in enumerate(kinds):
             w = []
@@ -9297,6 +9310,8 @@ def step_dtail(init, sound, machines) -> dict:
                 checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125
             if case.startswith("one"):
                 checks[f"{case}: {ty} heard again after the late block"] = "x" in rows[late + 1:late + 4]
+        if jump:
+            checks[f"{case}: cut off once, at that check"] = kills == 1
         if nk == 7:                           # (2T-C1: on SAFE and LOOSE too, so their tails are tested at all)
             checks[f"{case}: the deadline met the voices (KILLS)"] = bool(kills)
         out[case] = res

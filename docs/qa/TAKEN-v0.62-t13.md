@@ -16,3 +16,7 @@
 
 Found beside the review (DN2 mk2's F67): the gate's `stock` part compares four stock machines, but in the runner only SWARMER sounds (peak 0.009);
 WaveTone, FM Tone and FM Drum are silent, so their "bit-identical to stock" proves little. Open.
+
+Found by the step run on `950752be`: `dtail` failed its own condition. Seven drums at K 3 no longer meet the deadline at all (KILLS 0), and in the cases that do, KICK and TOM
+are never the ones cut, so its click check on them had stopped testing a cut. Now K 3.5, and KICK and TOM each alone, admitted on the true time and cut at the first, a middle and the last of their
+eight deadline checks: one kill each, no step over 1/32 of the level, silent to the next note. No engine or guard code changed.
