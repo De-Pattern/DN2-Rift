@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-23T12:20:32+00:00",
+ "updated": "2026-12-23T12:22:43+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
    "label": "v0.62-t13 \u00b7 full gate (laptop)",
-   "done": 47,
+   "done": 48,
    "total": 75,
-   "frac": 0.627,
+   "frac": 0.64,
    "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move",
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
-    "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN "
+    "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
+    "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 35/35 c"
    ],
-   "log_written": "07:20"
+   "log_written": "07:22"
   }
  ]
 }
