@@ -1149,7 +1149,7 @@ wr_sm_else_97.:
 .GLOBAL wr_sm_else_98.;
 wr_sm_else_98.:
       I1 = R9;
-      I0 = R10;
+      I2 = R10;
       R12 = 0x2df800;
       I4 = R12;
       R1 = 0x3f800000;                  // 1.0
@@ -1182,7 +1182,7 @@ wr_sm_else_100.:
 .GLOBAL wr_sm_loop_102.;
 wr_sm_loop_102.:
       R3 = DM(I1, M6);
-      R4 = DM(I0, M6);
+      R4 = DM(I2, M6);
       F3 = F3 + F4;
       F3 = F3 * F0;
       F3 = F3 * F1;

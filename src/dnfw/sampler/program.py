@@ -2577,7 +2577,7 @@ def recorder(p: Prog, L: Layout) -> None:
         p.iconst(12, 2)
         p.if_(8, "EQ", 12, lambda: p.ipass(9, 10), kind="i")
         p.seti(1, 9)
-        p.seti(0, 10)
+        p.seti(2, 10)                         # (I2, not I0: stock's L0 may stand, and a stepped I0 would wrap in it)
         p.iconst(12, SM.REC_STAGE)
         p.seti(4, 12)
         p.fconst(1, 1.0)                      # a track's slot carries it x TRK_GAIN
@@ -2600,7 +2600,7 @@ def recorder(p: Prog, L: Layout) -> None:
 
         def fast():
             p.ldpost(3, 1)
-            p.ldpost(4, 0)
+            p.ldpost(4, 2)
             p.fop(3, 3, "+", 4)
             p.fop(3, 3, "*", 0)               # mono
             p.fop(3, 3, "*", 1)
