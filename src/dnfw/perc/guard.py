@@ -205,6 +205,7 @@ F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's tr
                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
 FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
 F84_OFF_MIN = True               # 2026-12-17 (the auditor's F84): OFF never stricter than SAFE on a FASCIA strike (_mask_only)
+FLOOR_TO_HARD = True             # 2026-12-22: SILT 2's and STRATA's measured floors asked against HARD (floor_to_hard); False: the halfway line
 F82_FLOOR_HARD = True            # 2026-12-17 (the auditor's F82, report 35's trial B): a slot's first FASCIA strike (the floor) asked against HARD, as a record is
 F83_OFF_RAISE = True             # (gfloor (b): FASCIA's raise kept on OFF, R9 = 0 after the mask)
 F83_NO_RAISE = True              # 2026-12-17 (the auditor's F83): FASCIA's trigger block gets no floor - P/8 raise (_mask_only): its own
@@ -255,6 +256,13 @@ STEAL_AT = 1 << 30
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
+KEPT_FIRST = False                 # 2026-12-22 (SECOND-LOOK item 1: JUNCTION's kicks 10 of 12 and SILT's notes 5 of 6 never sounded in a busy
+#                                    pattern): v0.48 ranks a kept JUNCTION or SILT strike behind the voices already sounding, so it met the same full
+#                                    frame on every retry and was dropped after KEEP_MAX. True: from its second kept block it ranks as struck, first
+#                                    in the walk, and the voice it leaves no room for is stolen as the oldest (STEAL_HELD, D1). False: v0.48's rank. OFF: measured the same
+#                                    day, it turns lost notes into ticks (8 tracks: 15 never + 2 under 5 ms -> 1 + 16; docs/stability/SCOREBOARD.md)
+TYPE_ROOM = True                   # 2026-12-22 (the Stability Auditor's F118): JUNCTION's room is its type's floor where that is under TRIG_ROOM
+#                                    (CYMBAL 2: 19,000), left in JTYPE by its floor_code; its expect writes the type there after. False: 40,000
 TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far before max(HARD, LIMIT) (gbefore, T-B1)
 LATE_FAST = True                  # 2026-12-16 (fascia-lean): gbefore's quick exit when already past the deadline
 TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
@@ -1223,6 +1231,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.if_(13, "EQ", 12, lambda: p.iconst(12, SILT_TRIG_ROOM), lambda: p.iconst(12, TRIG_ROOM), kind="i")
                     else:
                         p.iconst(12, TRIG_ROOM)
+                    if TYPE_ROOM and strikes is not None:
+                        p.ld(13, GSTAMP)
+
+                        def typed():
+                            p.ld(4, JTYPE)
+                            p.iop(12, 12, "MIN", 4)
+                        p.iconst(4, EASE_STAMP)
+                        p.if_(13, "EQ", 4, typed, kind="i")
                     p.iop(11, 11, "-", 12)
                 p.ifz(10, "NE", sooner)
             p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
@@ -1623,6 +1639,19 @@ def count_kill(p) -> None:
     p.st(KILLS, 13)
 
 KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike's cost word cleared (kept_floor)
+
+
+def floor_to_hard(p) -> None:
+    """2026-12-22 (F82's rule for a machine whose floor is its dearest strike measured, x 1.28): R13, the floor, less half of HARD - LIMIT, which
+    budget_strike's halfway line adds back: the floor is asked against HARD. HARD under LIMIT (not yet set): no change. Clobbers R11, R12"""
+    if not FLOOR_TO_HARD:
+        return
+    p.ld(11, HARD)
+    p.ld(12, LIMIT)
+    p.iop(11, 11, "MAX", 12)
+    p.iop(11, 11, "-", 12)
+    p.lsh(11, 11, -1)                      # (never negative, by the MAX)
+    p.iop(13, 13, "-", 11)
 
 
 def kept_floor(p, t_word: int, floor: int, cost: int | None = None) -> None:
