@@ -3948,7 +3948,7 @@ def step_metro(init, sound, machines) -> dict:
     cmd_at = dsp.SMP_POOL_DDR + SM.CMD_OFFSET
     bits = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]                      # noqa: E731
 
-    def session(on: bool, tone: bool, stock_call: bool = False):
+    def session(on: bool, tone: float, stock_call: bool = False, mute: bool = False):
         cur = {"b": 0}
         fr = {}
 
@@ -3960,23 +3960,25 @@ def step_metro(init, sound, machines) -> dict:
         def at_master(r):
             b = cur["b"]
             for k in range(32):
-                x = 0.4 * _m.sin(2 * _m.pi * 220 * (32 * b + k) / 48000) if tone else 0.0
+                x = tone * _m.sin(2 * _m.pi * 220 * (32 * b + k) / 48000)
                 m2.poke(r.state, SM.MIX_BUF + 4 * k, bits(x))
                 m2.poke(r.state, SM.MIX_BUF + 0x80 + 4 * k, bits(-0.7 * x))
 
         def at_read(r):
             idx = m2.word(r.state, 0x268A38) or 0
             m2.poke(r.state, 0x2C0478 + (idx << 8) + 0xA54, struct.unpack_from("<I", fr["f"], 0xA54)[0])
+            m2.poke(r.state, 0x2C0478 + (idx << 8) + 0xA7C, struct.unpack_from("<I", fr["f"], 0xA7C)[0])
 
         def at_player(r):                        # the control: stock's own call, R4 the main mix
             if stock_call:
                 m2.poke(r.state, dsp.METRO_FLAG, 0)
                 r.state.uregs[4] = type(r.state.uregs[4])(SM.MIX_BUF)
-        state, taps, out, stat = init, [], [], []
+        state, taps, out, stat, page, flags = init, [], [], [], [], []
         for b in range(n):
             cur["b"] = b
             f = base_frame(sound, machines, t0=4, trigger=False)
             f.put(0xA56, vol)
+            f.put(0xA7E, int(mute))
             if on and b == ev:
                 f.put(0xA54, 1)
             fr["f"] = f.to_bytes()
@@ -4001,12 +4003,16 @@ def step_metro(init, sound, machines) -> dict:
                 how = fx.run(r, 400000, fx.Fixups(), stop_at=[0x1C9FDB])
             if how[0] != "stop":
                 return {"halt": f"the master-mix call: {how[0]} at block {b}"}
+            page.append([((m2.word(r.state, base + 8 * k + 4 * c) or 0) ^ 0x80000000) - 0x80000000 for k in range(32) for c in (0, 1)])
+            flags.append(m2.word(st0.state, dsp.METRO_FLAG) or 0)
             taps.append([m2.word(r.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)])
             state = r
         return {"halt": None, "taps": taps, "out": out, "buf": [m2.word(state.state, dsp.METRO_BUF + 4 * k) or 0 for k in range(64)],
-                "stat": stat}
-    runs = {"off": session(False, False), "on": session(True, False), "tone_off": session(False, True),
-            "tone_on": session(True, True), "control": session(True, False, stock_call=True)}
+                "stat": stat, "page": page, "flags": flags}
+    runs = {"off": session(False, 0.0), "on": session(True, 0.0), "tone_off": session(False, 0.4),
+            "tone_on": session(True, 0.4), "loud_off": session(False, 0.98), "loud": session(True, 0.98),
+            "mute": session(True, 0.0, mute=True), "control_mute": session(True, 0.0, stock_call=True, mute=True),
+            "control": session(True, 0.0, stock_call=True)}
     halts = {k: v["halt"] for k, v in runs.items() if v["halt"]}
     if halts:
         return {"ok": False, "checks": {"every block ran": False}, "numbers": halts}
@@ -4031,11 +4037,18 @@ def step_metro(init, sound, machines) -> dict:
         "armed on MAIN at THRES -40 dB over silence: the click starts no recording and the meter does not move":
             all(x == (SM.STATUS_MAGIC | 1, runs["off"]["stat"][-1][1]) for x in runs["on"]["stat"][1:]) and runs["on"]["stat"] == runs["off"]["stat"],
         "control: with stock's own call the click starts it": any(x[0] in (SM.STATUS_MAGIC | 2, SM.STATUS_MAGIC | 3) for x in ctl["stat"]),
+        "it costs nothing while no click plays: its flag 0 but for the click's two blocks":
+            [bool(x) for x in runs["on"]["flags"]] == [i in (ev, ev + 1) for i in range(n)] and not any(runs["off"]["flags"]),
+        "over a mix near full scale: the click held under it, no sample of the output turned over":
+            peak(runs["loud"]["out"]) < 1.0 and all(a == b or (a < 0) == (b < 0) for x, y in zip(runs["loud"]["page"], runs["loud"]["out"])
+                for a, b in zip(x, [y[k + 32 * c] for k in range(32) for c in (0, 1)]) if abs(b) > 0.01),
+        "the mix muted by the frame (+0xa7e): the click muted with it, as stock's":
+            runs["mute"]["out"] == runs["control_mute"]["out"],
         "its buffer is left at zeros": not any(runs["on"]["buf"]),
         "control: with stock's own call the click is in the tap": peak(tapf(ctl)) > 0.3,
     }
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"stat_on": runs["on"]["stat"], "stat_control": ctl["stat"], "click_peak": round(peak(click), 4), "control_tap": round(peak(tapf(ctl)), 4), "as_stock": as_stock,
+            "numbers": {"stat_on": runs["on"]["stat"], "stat_control": ctl["stat"], "click_peak": round(peak(click), 4), "mute_peak": peak(runs["mute"]["out"]), "loud_peak": peak(runs["loud"]["out"]), "control_tap": round(peak(tapf(ctl)), 4), "as_stock": as_stock,
                         "over_tone": apart}}
 
 

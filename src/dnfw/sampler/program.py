@@ -4226,6 +4226,8 @@ def metro(p: Prog, L: Layout) -> None:
             p.seti(1, 13)
             p.ldi(3, 0, 1)
             p.fop(3, 3, "+", 2)
+            p.iconst(13, 0x3F7FFFFF)          # the click no longer goes through stock's limiter: held under full scale
+            p.fclip(3, 3, 13)
             p.sti(0, 1, 3)
             p.iconst(12, 1)
             p.iop(1, 12, "+", 1)
