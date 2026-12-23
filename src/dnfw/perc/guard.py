@@ -256,7 +256,9 @@ STEAL_AT = 1 << 30
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
-KEPT_FIRST = False                 # 2026-12-22 (SECOND-LOOK item 1: JUNCTION's kicks 10 of 12 and SILT's notes 5 of 6 never sounded in a busy
+# TRIAL 2026-12-23: HARD's margin before the line, P >> this (4: P/16, 41,667 cycles; 5: P/32, 20,833)
+HARD_MARGIN = 5
+KEPT_FIRST = True                  # 2026-12-22 (SECOND-LOOK item 1: JUNCTION's kicks 10 of 12 and SILT's notes 5 of 6 never sounded in a busy
 #                                    pattern): v0.48 ranks a kept JUNCTION or SILT strike behind the voices already sounding, so it met the same full
 #                                    frame on every retry and was dropped after KEEP_MAX. True: from its second kept block it ranks as struck, first
 #                                    in the walk, and the voice it leaves no room for is stolen as the oldest (STEAL_HELD, D1). False: v0.48's rank. OFF: measured the same
@@ -606,8 +608,8 @@ def tail_limit(p) -> None:
     p.e("R10 = PASS R10;")
     p.jump("EQ", hn)
     p.e("R11 = R13 - R10;", "P - TAIL")
-    p.lsh(12, 13, -4)
-    p.e("R11 = R11 - R12;", "less P/16")
+    p.lsh(12, 13, -HARD_MARGIN)
+    p.e("R11 = R11 - R12;", "less the margin")
     p.iop(8, 8, "MAX", 11)
     p.jump("", hk)
     p.place(hn)
