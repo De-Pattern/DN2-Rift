@@ -258,6 +258,13 @@ STEAL_AT = 1 << 30
 SHORT_STAMPS = (3, 5)
 # TRIAL 2026-12-23: HARD's margin before the line, P >> this (4: P/16, 41,667 cycles; 5: P/32, 20,833)
 HARD_MARGIN = 5
+DEAD_RAN_EVERY = True              # 2026-12-23 (the auditor's F120, report 64's trial BC): a voice its deadline cut keeps what it ran as its cost,
+#                                    every machine's but JUNCTION's (its kept cost stays: dkept); False: FASCIA's and SILT's alone, and a voice whose
+#                                    cost rose in a held note was let in and cut on every block, a buzz
+OFF_NEVER_STRICTER = True          # 2026-12-23 (F119, trial BB): GUARD OFF asks a sounding voice min(what SAFE asks, 0). False: OFF asked 0, and SAFE,
+#                                    whose ask is negative for a voice under (HARD - LIMIT) / 1.25, played voices OFF left out
+CUT_FADES = True                   # 2026-12-23 (F121): the block after one a deadline cut fades in (CLICKLESS's fade: the cut block faded to 0, and the
+#                                    next began wherever the wave was, a click). Not SILT's and JUNCTION's (keep_last: their RUN would restart)
 KEPT_FIRST = True                  # 2026-12-22 (SECOND-LOOK item 1: JUNCTION's kicks 10 of 12 and SILT's notes 5 of 6 never sounded in a busy
 #                                    pattern): v0.48 ranks a kept JUNCTION or SILT strike behind the voices already sounding, so it met the same full
 #                                    frame on every retry and was dropped after KEEP_MAX. True: from its second kept block it ranks as struck, first
@@ -521,7 +528,11 @@ def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
         p.iop(9, 9, "MIN", 11)
         return
     p.ld(11, GMASK)
-    p.iop(9, 9, "AND", 11)
+    if OFF_NEVER_STRICTER:
+        p.iop(11, 9, "AND", 11)
+        p.iop(9, 9, "MIN", 11)
+    else:
+        p.iop(9, 9, "AND", 11)
     off = max(floor - OFF_MARGIN, 0) if raise_off else 0
     # (the second review's 2-G3: the raise tests R10, the trigger bit, which every expect() hook overwrites: no machine
     # with an expect() may have a floor over OFF_MARGIN until the raise comes before expect())
@@ -1400,7 +1411,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.iconst(13, FSTAMP)       # the others as before (JUNCTION's and SILT's short notes end after a few
                     if WHOLE_FALLS and WHOLE_BUMP:   # (F45: a cut block's cost kept half again, so the next try is ~26 blocks on)
                         p.if_(10, "EQ", 13, lambda: (p.lsh(12, 8, -1), p.iop(12, 12, "+", 8), p.iop(9, 9, "MAX", 12)),
-                              (lambda: (p.iconst(13, SSTAMP), p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")))
+                              (lambda: (p.iconst(13, EASE_STAMP), p.if_(10, "NE", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i"))
+                               if DEAD_RAN_EVERY else (p.iconst(13, SSTAMP), p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")))
                               if DEAD_RAN_ALL else None, kind="i")   # (F47: SILT's too; JUNCTION's kept cost stays as it was: dkept)
                     else:
                         p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")   # blocks left out: dkept; R11: KILLS, kept)
@@ -1458,7 +1470,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.iconst(13, FSTAMP)
                     p.if_(10, "EQ", 13, cut_on, kind="i")
             p.if_(11, "NE", 12, killed, kind="i")
-            p.st(KILL0, 11)
+            if not CUT_FADES:
+                p.st(KILL0, 11)                    # (CUT_FADES: at the end, after mark())
         p.ld(10, GSTAMP)
         p.lsh(10, 10, STAMP_SHIFT)
         p.iop(8, 8, "OR", 10)
@@ -1524,6 +1537,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.seti(5, 10)
                 p.sti(0, 5, 8)
                 p.ld(11, BLOCKS)
+                if CUT_FADES:                      # cut by its deadline this block: as if it had not run it, so its next fades in
+                    p.ld(8, KILLS)
+                    p.ld(10, KILL0)
+                    p.if_(8, "NE", 10, lambda: (p.iconst(10, 1), p.iop(11, 11, "-", 10)), kind="i")
                 p.iconst(10, AT)
                 p.iop(10, 10, "+", 9)
                 p.seti(5, 10)
@@ -1617,6 +1634,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iconst(10, st_)
                 p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
             p.ifz(9, "EQ", mark if CLICKLESS else clear, keep_last)
+        if CUT_FADES and DEAD_COST and strikes is not None:
+            p.ld(11, KILLS)
+            p.st(KILL0, 11)
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
