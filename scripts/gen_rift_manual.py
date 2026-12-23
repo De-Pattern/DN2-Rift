@@ -979,7 +979,7 @@ def build() -> str:
                 "Switching a track to FLEX sets its trig length to INF, so you hear the whole take. A BUF lock on a trig plays that buffer."))
 
     s.append("<h2 id=\"recorder\">Recorder</h2>")
-    s.append(ul("The recorder (the DN2 mk2 mod's) records IN, MAIN or a track into the sample list and the +Drive, with threshold arming, R.STRT on the transport and trimming. Open it with " + "<b>[FUNC] + [UNISON]</b> (the key marked UNISON, which on its own opens VOICE SETUP; older notes call it [VOICE])" + " on any track's page; the same keys again, or [NO], close it.",
+    s.append(ul("The recorder (the DN2 mk2 mod's) records IN, MAIN or a track into the sample list and the +Drive, with threshold arming, R.STRT on the transport and trimming. (From v0.62 the metronome is in no recording and never starts a THRES recording; you hear it as before.) Open it with " + "<b>[FUNC] + [UNISON]</b> (the key marked UNISON, which on its own opens VOICE SETUP; older notes call it [VOICE])" + " on any track's page; the same keys again, or [NO], close it.",
                 "<b>MON</b> (v0.14): knob C on the RECORDER turns monitoring on: with SRC IN, the input is heard through the main out while the recorder is armed or recording, at the level it records. \"MON\" shows in the corner while it is on. It starts OFF and is not saved."))
 
     s.append("<h2 id=\"tuning\">Microtuning</h2>")
@@ -1001,6 +1001,9 @@ def build() -> str:
                 "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
                 "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or STRATA note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
                 "If notes still drop on a patch you love, try OFF.")
+    perf.append("<b>RIFT SETTINGS: PARK VOICES</b> (v0.62): the page's third row. ON (the default): an FM TONE track that has gone silent, with no note held, "
+                "rests until its next note, and the time it used goes to RIFT's voices. The next note starts as it would have, to about 130 dB under its own level, "
+                "with PHASE RESET on or off. OFF: silent tracks keep running, as stock does. Only FM TONE rests. The setting is kept on the +Drive.")
     perf.append("<b>RIFT SETTINGS: MSTR DRIVE</b> (v0.53; MASTER CLIP in v0.51..v0.52): the page's second row ([UP] / [DOWN] picks the row; [LEFT] / [RIGHT] or [YES] set it). "
                 "<b>STOCK</b> (the default): the master overdrive knob is the stock overdrive, and the master clips hard at full scale, exactly as Elektron made it. "
                 "<b>TAPE</b> (v0.56; LONGHAND in v0.53..v0.55): the same knob drives airwindows' Tape into airwindows' ClipSoftly on the whole master instead (Chris Johnson, MIT licence), one knob for both: Tape's Slam from 0 to +6 dB and the clip's input from 0 to +3 dB. At 0 it is Tape's colour alone: a little low-end bump and softer highs. Turned up, the hits round off and glue, then squash: about 7 dB louder at the top, its samples never past full scale (between samples the peaks can reach about +3.5 dB at the top, as any clipper without oversampling). The stock overdrive is held at 0 while TAPE is on, so the two never stack. TAPE costs some DSP time on every block, about one drum voice, so a heavy pattern may leave a voice out a little sooner with it on. "
