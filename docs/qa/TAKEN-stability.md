@@ -531,3 +531,7 @@ read it: the lines stay, the next strike resets `lap`.
 
 Measured so far (500 of 1,000 blocks, before the engines' savings): lost 2 of 24 on 8 tracks and 7 of 36 on 12 (`wip/gap`: 6 and 13), and no block past the line but the
 first after a boot, which every build has.
+
+**A strike's time to its first check (dlall on 0.62-t14, 2026-12-23).** JUNCTION's is over the reserve (KICK 23,955, SNARE 27,269, HAT 27,872, CLAP 26,972 cycles against 20,833), and dlall prints it without a check.
+From the code: a strike is let in only where its ask fits before the halfway line between LIMIT and HARD, so it passes P - TAIL only if it costs over its ask by more than the reserve. JUNCTION never asks under half
+its table (KICK 23,500, SNARE 38,000, HAT 35,000, CLAP 45,500, CYMBAL 9,500); the largest shortfall is CYMBAL's, 19,225 - 9,500 = 9,725. For the auditor to attack: any other machine's ask, and the clock at K 2 and 3.
