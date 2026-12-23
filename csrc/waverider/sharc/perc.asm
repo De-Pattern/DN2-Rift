@@ -3175,8 +3175,8 @@ wr_pk_tkeep_414.:
       R10 = PASS R10;
       IF EQ JUMP 0xbdb896;                   // -> wr_pk_hnone_416.
       R11 = R13 - R10;                  // P - TAIL
-      R12 = LSHIFT R13 BY -4;
-      R11 = R11 - R12;                  // less P/16
+      R12 = LSHIFT R13 BY -5;
+      R11 = R11 - R12;                  // less the margin
       R8 = MAX(R8, R11);
       JUMP 0xbdb89d;                         // -> wr_pk_hkeep_415.
 .GLOBAL wr_pk_hnone_416.;
