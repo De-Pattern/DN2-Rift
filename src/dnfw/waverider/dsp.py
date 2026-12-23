@@ -272,6 +272,21 @@ PARK_PHASE = True                                        # 2026-12-23 (owner: "b
 #                                                          oscillator phases step on as they did in its last block, so with PHASE RESET off
 #                                                          the next note starts where it would have (gen_park_asm; False: they stand still)
 PARK_STATE_SPAN = 0x280 if PARK_PHASE else 0x100         # its state: the phases' steps at +0x100
+# 2026-12-23 (the owner: the metronome in no take, never starting THRES, heard as now): stock's click player (sw 0x1ca84e:
+# R4 the main mix, R8 the event, R12 the volume) is called at sw 0x1c3093, before the master stage, so MAIN_TAP held the
+# click. That call goes to metro.asm, which gives the player METRO_BUF in the mix's place and notes whether it plays;
+# pvmix adds the buffer to the mix after the tap. False: stock's call as it was.
+METRO = True
+METRO_L2_LOAD = PARK_L2_LOAD + 0xF00                      # 0x200e2b00: the last 256 bytes of park.asm's room
+METRO_SW = 0xB80000 + (METRO_L2_LOAD - 0x20000000) // 2
+METRO_FLAG = PARK_STATE_L2 + 0x280                        # nonzero: the player wrote METRO_BUF this block
+METRO_BUF = PARK_STATE_L2 + 0x300                         # 64 floats, L then R, zeros between clicks
+METRO_SITE_SW, METRO_PLAYER_SW = 0x1C3093, 0x1CA84E
+METRO_SITE_STOCK = sharc_object.load_bytes(bytes.fromhex("1804001ca84e"))      # CJUMP 0x1ca84e (DB)
+METRO_SITE_NEW = sharc_object.load_bytes((0x1804 << 32 | METRO_SW).to_bytes(6, "big"))
+if METRO:
+    assert PARK and PARK_STATE_SPAN <= 0x280
+    PARK_STATE_SPAN = 0x400                               # to smp.asm
 PARK_SWITCH = True                                       # a run-time off word (PARK_STATE_L2 + 0x14: nonzero = park nothing)
 FSC_SCRATCH_DM = MNM_RENDER_DM + MNM_RENDER_BYTES          # 0x2e6400 .. REGION's end 0x2e7000
 FSC_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x14940   # RIFT v0.49 (HAT's pages took the DSP image past the 1 MiB upload buffer): over the link (link_tables); 0x81220000 until v0.48
@@ -470,7 +485,7 @@ def objects() -> dict[str, bytes]:
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "page_slip", "slip_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
-                         "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ())}
+                         "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ()) + (("metro",) if METRO else ())}
 
 
 def pvmix_object() -> bytes:
@@ -839,6 +854,10 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
         if FSC_L2_LOAD + len(code) + 256 > PARK_L2_LOAD:
             raise DspError(f"fascia.asm ({len(code)} bytes) runs into park.asm at {PARK_L2_LOAD:#x}")
         pk = obj["park"]
+        if METRO:
+            if METRO_L2_LOAD - PARK_L2_LOAD - len(pk) < 64 or len(obj["metro"]) > 192:
+                raise DspError(f"park.asm ({len(pk)} bytes) or metro.asm ({len(obj['metro'])}) outgrows its L2 room")
+            pk = pk + bytes(METRO_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["metro"]
         if PARK_ROOM - len(pk) < 64:
             raise DspError(f"park.asm ({len(pk)} bytes) leaves fewer than 64 bytes of its L2 room")
         out.append(("park.asm (wr_park) and its state, in L2 (Fresh Eyes 2; DN2 mk2's F48)", PARK_L2_LOAD,
@@ -931,6 +950,11 @@ def placements() -> list[dict]:
                      "(RIFT v0.44: routed tracks' lanes zeroed, then that instruction)",
              "load_address": f"{sw_to_load(ROUTE_SITE_SW):#010x}", "bytes": 6,
              "stock": obj["route_site_stock"].hex(), "new": obj["route_jump"].hex()}]
+    if METRO:
+        out.append({"what": f"patch: the metronome player's call at sw {METRO_SITE_SW:#x}, CJUMP 0x1ca84e -> {METRO_SW:#x} "
+                            "(metro.asm: the click into its own buffer, for after the recorder's tap)",
+                    "load_address": f"{sw_to_load(METRO_SITE_SW):#010x}", "bytes": 6,
+                    "stock": METRO_SITE_STOCK.hex(), "new": METRO_SITE_NEW.hex()})
     return out
 
 
@@ -1158,6 +1182,10 @@ def section7(stock: bytes) -> bytes:
     bootstream.write_span(out, sw_to_load(PVMIX_SITE_SW), obj["pvmix_jump"])
     bootstream.write_span(out, l2_sw_to_load(MVERB_SITE_SW), obj["mverb_jump"])
     bootstream.write_span(out, sw_to_load(ROUTE_SITE_SW), obj["route_jump"])   # RIFT v0.44
+    if METRO:
+        if bootstream.read_span(stock, sw_to_load(METRO_SITE_SW), 6) != METRO_SITE_STOCK:
+            raise DspError(f"sw {METRO_SITE_SW:#x} is not the stock `CJUMP 0x1ca84e (DB)` (the metronome's player)")
+        bootstream.write_span(out, sw_to_load(METRO_SITE_SW), METRO_SITE_NEW)
     result = bytes(out)
     if DEAD_REVERB:
         result = _drop_dead(result, stock)

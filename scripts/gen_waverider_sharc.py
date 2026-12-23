@@ -96,6 +96,7 @@ def main(argv=None) -> int:
             route = assemble("route", dsp.ROUTE_SW, work)          # RIFT v0.44
             a2f = assemble("a2f", dsp.A2F_SW, work)                # RIFT v0.45
             park = assemble("park", dsp.PARK_SW, work) if dsp.PARK else None   # Fresh Eyes 2
+            metro = assemble("metro", dsp.METRO_SW, work) if dsp.METRO else None   # the metronome out of MAIN takes
             rjump = one_jump(ROUTE_LINE, dsp.ROUTE_SITE_SW, work)
             from dnfw.route import program as _RP  # noqa: PLC0415
             rstock = one_jump(_RP.ZERO_SITE_STOCK, dsp.ROUTE_SITE_SW, work)
@@ -121,6 +122,7 @@ def main(argv=None) -> int:
             route = committed("route")
             a2f = committed("a2f")
             park = committed("park") if dsp.PARK else None
+            metro = committed("metro") if dsp.METRO else None
             rjump, rstock = old["route_jump"], old["route_site_stock"]
             pjump = old["pvmix_jump"]
             ejump = old["emark_jump"]
@@ -150,6 +152,8 @@ def main(argv=None) -> int:
             "route": {k: v for k, v in route.items() if k != "instruction_offsets"},
             "route_jump": rjump, "route_site_stock": rstock,
             "a2f": {k: v for k, v in a2f.items() if k != "instruction_offsets"}}
+    if metro is not None:
+        spec["metro"] = {k: v for k, v in metro.items() if k != "instruction_offsets"}
     if park is not None:
         spec["park"] = {k: v for k, v in park.items() if k != "instruction_offsets"}
     dsp.CODE.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8", newline="\n")

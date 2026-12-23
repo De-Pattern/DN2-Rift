@@ -1,0 +1,19 @@
+{
+  "source": "csrc/waverider/sharc/metro.asm",
+  "source_sha256": "2ec490eca36f9d187f956c10d242560a0509e6452f000a06a8a9ce4fa75c8f4b",
+  "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
+  "section": "seg_pmco",
+  "load_sw": "0xbf1580",
+  "object_parcels_be": "100000268c940f010000ffffcc010f810040c110cd181101200e2e800f04200e2f00063e001ca84e",
+  "instruction_offsets": [
+    0,
+    6,
+    12,
+    14,
+    18,
+    20,
+    22,
+    28,
+    34
+  ]
+}

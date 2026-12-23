@@ -4197,6 +4197,43 @@ def _keep_x(p: Prog) -> None:
     p.fpass(2, 0)
 
 
+def metro(p: Prog, L: Layout) -> None:
+    """2026-12-23: the metronome's click (metro.asm had stock's player write METRO_BUF) into MIX_BUF, after the recorder's
+    tap: heard, in no take, and no start for THRES. Nothing when the player wrote nothing. Uses R1..R3, R12, R13, I1, pvk."""
+    from ..waverider import dsp as D
+    if not D.METRO:
+        return
+    C = L.C
+    p.ld(1, D.METRO_FLAG)
+    p.iconst(12, 0)
+
+    def add():
+        p.iconst(1, 0)
+        p.st(D.METRO_FLAG, 1)
+        p.st(C["pvk"], 1)
+
+        def word():
+            p.ld(1, C["pvk"])
+            p.lsh(12, 1, 2)
+            p.iconst(13, D.METRO_BUF)
+            p.iop(13, 13, "+", 12)
+            p.seti(1, 13)
+            p.ldi(2, 0, 1)
+            p.iconst(3, 0)
+            p.sti(0, 1, 3)
+            p.iconst(13, SM.MIX_BUF)
+            p.iop(13, 13, "+", 12)
+            p.seti(1, 13)
+            p.ldi(3, 0, 1)
+            p.fop(3, 3, "+", 2)
+            p.sti(0, 1, 3)
+            p.iconst(12, 1)
+            p.iop(1, 12, "+", 1)
+            p.st(C["pvk"], 1)
+        _loop16(p, C, word, 64)
+    p.if_(1, "NE", 12, add, kind="i")
+
+
 def pvmix(p: Prog, L: Layout) -> None:
     """MIX_BUF += frames [pva, pva + 2 min(pvn, 16)) of the preview (int16 pairs, the low
     half first) at a quarter level (v0.47; half from v0.37), on L and R alike; pva and pvn move on. Uses R0..R3,
@@ -4224,6 +4261,7 @@ def pvmix(p: Prog, L: Layout) -> None:
         p.iop(1, 12, "+", 1)
         p.st(C["pvk"], 1)
     _loop16(p, C, tap_word, 64)
+    metro(p, L)
     mon(p, L)
     p.ld(0, C["pvn"])
     p.iconst(12, 0)

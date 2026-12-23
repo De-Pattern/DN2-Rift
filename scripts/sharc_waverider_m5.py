@@ -1165,6 +1165,12 @@ def main(argv=None):
             gc.collect()
             show(results["3m_mainrec"])
 
+        if "metro" in steps:
+            print("\nstep 3n: the metronome's click heard, in no MAIN take (2026-12-23)")
+            results["3n_metro"] = step_metro(init, sound, machines)
+            gc.collect()
+            show(results["3n_metro"])
+
         if "recwhole" in steps:
             print("\nstep 3r: whole takes, the ColdFire's link at work while they record (v0.39)")
             results["3r_recwhole"] = step_recwhole(init, sound, machines, a.blocks)
@@ -3927,6 +3933,110 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"halt": halt, "entry": [hex(w) for w in words], "back_peak": round(back, 4),
                         "blocks": len(taps)}}
+
+
+def step_metro(init, sound, machines) -> dict:
+    """2026-12-23 (the owner: the metronome must be in no take and never start a THRES recording; it is heard as now). In the
+    instrument's order, as step_mainrec: the per-block routine (stock's click player at sw 0x1c3093 in it), then the driver's
+    master-mix call (wr_pvmix: the recorder's MAIN tap, the click, stock's 0x1c9d3f into the SPORT page). The frame carries
+    the click's event (+0xa54, 1 on block 2) and volume (+0xa56); the runner's TX page lies over the received frame, so those
+    two halves are put back just before stock reads them (sw 0x1c3084). Over silence and over a known tone, the metronome off
+    and on: the tap bit for bit the same, the output the same plus the click; armed on MAIN at a low THRES over silence, the
+    recorder still armed. Control: the click sent to the mix as stock's own call does, which must fail the first two."""
+    import math as _m
+    n, ev, vol = 5, 2, 0x7F00
+    cmd_at = dsp.SMP_POOL_DDR + SM.CMD_OFFSET
+    bits = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]                      # noqa: E731
+
+    def session(on: bool, tone: bool, stock_call: bool = False):
+        cur = {"b": 0}
+        fr = {}
+
+        def at_dispatch(r):
+            if cur["b"] == 0:                    # armed on MAIN, L+R, THRES about -40 dB
+                for k, w in enumerate((31, SM.CMD_ARM, 1, 0 | 0x8000 << 8, 327, 5 << 24 | SM.REC_FRAMES)):
+                    m2.poke(r.state, cmd_at + 4 * k, w)
+
+        def at_master(r):
+            b = cur["b"]
+            for k in range(32):
+                x = 0.4 * _m.sin(2 * _m.pi * 220 * (32 * b + k) / 48000) if tone else 0.0
+                m2.poke(r.state, SM.MIX_BUF + 4 * k, bits(x))
+                m2.poke(r.state, SM.MIX_BUF + 0x80 + 4 * k, bits(-0.7 * x))
+
+        def at_read(r):
+            idx = m2.word(r.state, 0x268A38) or 0
+            m2.poke(r.state, 0x2C0478 + (idx << 8) + 0xA54, struct.unpack_from("<I", fr["f"], 0xA54)[0])
+
+        def at_player(r):                        # the control: stock's own call, R4 the main mix
+            if stock_call:
+                m2.poke(r.state, dsp.METRO_FLAG, 0)
+                r.state.uregs[4] = type(r.state.uregs[4])(SM.MIX_BUF)
+        state, taps, out, stat = init, [], [], []
+        for b in range(n):
+            cur["b"] = b
+            f = base_frame(sound, machines, t0=4, trigger=False)
+            f.put(0xA56, vol)
+            if on and b == ev:
+                f.put(0xA54, 1)
+            fr["f"] = f.to_bytes()
+            rr = run_blocks(state, lambda _b: fr["f"], 1, extra_hooks={m3.DISPATCH: at_dispatch, 0x1C3064: at_master,
+                                                                      0x1C3084: at_read, dsp.METRO_PLAYER_SW: at_player})
+            if not rr["ok"]:
+                return {"halt": rr.get("halt")}
+            st0 = rr["state"]
+            idx = m2.word(st0.state, 0x268A38) or 0
+            base = 0x2C0478 + (idx << 8)
+            h = []                               # the recorder's status in the SPI reply: h[0] its state, h[3] the meter's peak
+            for k in range(8):
+                w = m2.word(st0.state, SM.REPLY_PAGES[0] + SM.REPLY_TAIL + 4 * k) or 0
+                h += [w & 0xFFFF, w >> 16]
+            stat.append((h[0] & 0xFF0F, h[3]))
+            r = st0.fresh_call(dsp.PVMIX_SITE_SW, regs={"R4": base, "R13": 4})
+            how = fx.run(r, 400000, fx.Fixups(), stop_at=[0x1C9D3F])
+            if how[0] == "stop":
+                out.append([V.bits_f32(m2.word(r.state, SM.MIX_BUF + 4 * k) or 0) for k in range(64)])
+                if r.state.call_stack and r.state.call_stack[-1] == dsp.PVMIX_SW + (len(dsp.pvmix_object()) - 6) // 2:
+                    r.state.call_stack[-1] = 0x1C9FDB
+                how = fx.run(r, 400000, fx.Fixups(), stop_at=[0x1C9FDB])
+            if how[0] != "stop":
+                return {"halt": f"the master-mix call: {how[0]} at block {b}"}
+            taps.append([m2.word(r.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)])
+            state = r
+        return {"halt": None, "taps": taps, "out": out, "buf": [m2.word(state.state, dsp.METRO_BUF + 4 * k) or 0 for k in range(64)],
+                "stat": stat}
+    runs = {"off": session(False, False), "on": session(True, False), "tone_off": session(False, True),
+            "tone_on": session(True, True), "control": session(True, False, stock_call=True)}
+    halts = {k: v["halt"] for k, v in runs.items() if v["halt"]}
+    if halts:
+        return {"ok": False, "checks": {"every block ran": False}, "numbers": halts}
+    peak = lambda rows: max(abs(x) for row in rows for x in row)                        # noqa: E731
+    tapf = lambda r: [[V.bits_f32(w) for w in row] for row in r["taps"]]                # noqa: E731
+    click = [[a - b for a, b in zip(x, y)] for x, y in zip(runs["on"]["out"], runs["off"]["out"])]
+    over = [[a - b for a, b in zip(x, y)] for x, y in zip(runs["tone_on"]["out"], runs["tone_off"]["out"])]
+    ctl = runs["control"]
+    apart = max(abs(a - b) for x, y in zip(click, over) for a, b in zip(x, y))
+    as_stock = max(abs(a - b) for x, y in zip(runs["on"]["out"], ctl["out"]) for a, b in zip(x, y))
+    checks = {
+        "every block ran, through the per-block routine and the master-mix call": True,
+        "the metronome on over silence: MAIN's tap is silent, bit for bit the metronome-off tap":
+            runs["on"]["taps"] == runs["off"]["taps"] and peak(tapf(runs["on"])) < 1e-6,
+        "over a tone: MAIN's tap bit for bit the metronome-off tap, and not silence":
+            runs["tone_on"]["taps"] == runs["tone_off"]["taps"] and peak(tapf(runs["tone_off"])) > 0.3,
+        "the click is heard: two blocks from its event, on L and R alike":
+            [i for i, row in enumerate(click) if max(map(abs, row)) > 1e-3] == [ev, ev + 1] and peak(click) > 0.3
+            and all(abs(row[k] - row[32 + k]) < 1e-7 for row in click for k in range(32)),
+        "the output over silence is what stock's own call gives, within 1e-6": as_stock <= 1e-6,
+        "the same click over the tone, within 1e-6": apart <= 1e-6,
+        "armed on MAIN at THRES -40 dB over silence: the click starts no recording and the meter does not move":
+            all(x == (SM.STATUS_MAGIC | 1, runs["off"]["stat"][-1][1]) for x in runs["on"]["stat"][1:]) and runs["on"]["stat"] == runs["off"]["stat"],
+        "control: with stock's own call the click starts it": any(x[0] in (SM.STATUS_MAGIC | 2, SM.STATUS_MAGIC | 3) for x in ctl["stat"]),
+        "its buffer is left at zeros": not any(runs["on"]["buf"]),
+        "control: with stock's own call the click is in the tap": peak(tapf(ctl)) > 0.3,
+    }
+    return {"ok": all(checks.values()), "checks": checks,
+            "numbers": {"stat_on": runs["on"]["stat"], "stat_control": ctl["stat"], "click_peak": round(peak(click), 4), "control_tap": round(peak(tapf(ctl)), 4), "as_stock": as_stock,
+                        "over_tone": apart}}
 
 
 def step_recwhole(init, sound, machines, blocks, n=None) -> dict:
