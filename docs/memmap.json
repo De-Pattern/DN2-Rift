@@ -258,6 +258,56 @@
     "park"
    ],
    "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it"
+  },
+  {
+   "lo": "0x268c94",
+   "hi": "0x268c98",
+   "name": "the metronome player's count of samples left",
+   "owners": [
+    "stock",
+    "metro"
+   ],
+   "why": "metro.asm reads it (never writes) to tell whether stock's click player will write this block"
+  },
+  {
+   "lo": "0x2c0ef4",
+   "hi": "0x2c0ef8",
+   "name": "the frame's mute word (+0xa7c), page 0",
+   "owners": [
+    "stock",
+    "metro"
+   ],
+   "why": "metro.asm reads it (never writes): while the frame mutes the mix the click goes to the main mix as in stock, and is muted with it"
+  },
+  {
+   "lo": "0x2c0ff4",
+   "hi": "0x2c0ff8",
+   "name": "the frame's mute word (+0xa7c), page 1",
+   "owners": [
+    "stock",
+    "metro"
+   ],
+   "why": "as page 0"
+  },
+  {
+   "lo": "0x200e2e80",
+   "hi": "0x200e2e84",
+   "name": "METRO_FLAG",
+   "owners": [
+    "metro",
+    "pvmix"
+   ],
+   "why": "metro.asm sets it each block before stock's click player runs; pvmix (after the recorder's MAIN tap, same block) reads it, adds the buffer and clears it"
+  },
+  {
+   "lo": "0x200e2f00",
+   "hi": "0x200e3000",
+   "name": "METRO_BUF, the click's own buffer",
+   "owners": [
+    "stock",
+    "pvmix"
+   ],
+   "why": "stock's click player writes here, not into the main mix (metro.asm hands it this pointer); pvmix adds it to the mix after the MAIN tap and zeroes it. Runs to smp.asm's 0x200e3000 and no further: the player writes 32 samples a side"
   }
  ]
 }

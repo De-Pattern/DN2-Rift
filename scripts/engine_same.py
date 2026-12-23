@@ -10,7 +10,7 @@ for seed in range(first, first + n):
     ev = {0: rng.uniform(24, 96), rng.randrange(8, 30): rng.uniform(24, 96)}
     kn2 = [k if rng.random() < .8 else rng.randrange(128) for k in kn]
     for on in (False, True):
-        setattr(importlib.import_module('dnfw.perc.dsl').Prog if sw == 'LW_COPY' else P, sw, on); d = B.Dsp(); rows = []
+        setattr(importlib.import_module('dnfw.perc.dsl').Prog if sw in ('LW_COPY', 'XOR1') else P, sw, on); d = B.Dsp(); rows = []
         for k in range(48 if name != 'silt' else 72):
             f = B.Frame(); getattr(f, 'dd' if hasattr(f, 'dd') else name)(0, B.knobs_words(kn if k < 24 else kn2), ev.get(k, 60.0), k in ev)
             rows.append(d.block(f, [0])[0]); steps[on] += d.steps

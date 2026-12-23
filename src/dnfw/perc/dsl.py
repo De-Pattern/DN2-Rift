@@ -313,7 +313,7 @@ class Prog:
             self.e(f"R{d} = R{a} {op} R{b};", note)
         if self.run:
             x, y = self.r[a], self.r[b]
-            v = {"+": lambda: x + y, "-": lambda: x - y, "AND": lambda: x & y, "OR": lambda: x | y,
+            v = {"+": lambda: x + y, "-": lambda: x - y, "AND": lambda: x & y, "OR": lambda: x | y, "XOR": lambda: x ^ y,
                  "MIN": lambda: min(s32(x), s32(y)), "MAX": lambda: max(s32(x), s32(y))}[op]()
             self.setR(d, v)
 
@@ -399,8 +399,11 @@ class Prog:
             self.setR(d, x)
 
     def xor(self, d: int, a: int, b: int, t: int) -> None:
-        """Rd = Ra ^ Rb as (Ra | Rb) - (Ra & Rb) (no XOR form in the stock corpus).
-        Clobbers Rt; d may equal a."""
+        """Rd = Ra ^ Rb. Clobbers Rt; d may equal a. 2026-12-23: the native ALU op (XOR1; stock 1.11 has it at sw 0x1c12e1 and
+        0x1c1310, and the guard's step-down has shipped one since v0.50); False: (Ra | Rb) - (Ra & Rb), as before."""
+        if self.XOR1:
+            self.iop(d, a, "XOR", b)
+            return
         self.iop(t, a, "AND", b)
         self.iop(d, a, "OR", b)
         self.iop(d, d, "-", t)
@@ -444,6 +447,7 @@ class Prog:
             self.r[d] = self.mem.get(self.i[i])
             self.i[i] += 4
 
+    XOR1 = True         # False: xor() in three instructions, as before
     LW_COPY = True      # False: the engines' state copied a word at a time, as before
 
     # -- 64-bit moves (2026-12-23, docs/stability/lw-copy.md) ---------------------------------

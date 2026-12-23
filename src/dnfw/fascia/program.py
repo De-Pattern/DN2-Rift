@@ -1092,9 +1092,7 @@ def _xs_body(p: Prog, ireg: int, off: int) -> None:
     p.ldi(15, off, ireg)
     for sh in (13, -17, 5):
         p.lsh(14, 15, sh)
-        p.iop(13, 15, "AND", 14)
-        p.iop(15, 15, "OR", 14)
-        p.iop(15, 15, "-", 13)
+        p.xor(15, 15, 14, 13)
     p.sti(off, ireg, 15)
 
 
@@ -1108,9 +1106,7 @@ def _xs_leaf(name: str, ireg: int, off: int, kind: str):
                 p.ld(15, at)
                 for sh in (13, -17, 5):
                     p.lsh(14, 15, sh)
-                    p.iop(13, 15, "AND", 14)
-                    p.iop(15, 15, "OR", 14)
-                    p.iop(15, 15, "-", 13)
+                    p.xor(15, 15, 14, 13)
                 p.st(at, 15)
             else:
                 _xs_body(p, ireg, off)
@@ -1809,9 +1805,7 @@ class FP(Gen):
             p.ldi(15, m.off, m.a)
             for sh in (13, -17, 5):
                 p.lsh(14, 15, sh)
-                p.iop(13, 15, "AND", 14)
-                p.iop(15, 15, "OR", 14)
-                p.iop(15, 15, "-", 13)
+                p.xor(15, 15, 14, 13)
             p.sti(m.off, m.a, 15)
 
     def strike(self) -> None:
@@ -2184,9 +2178,7 @@ class FP(Gen):
         p = self.p
         for sh in (13, -17, 5):
             p.lsh(14, 11, sh)
-            p.iop(13, 11, "AND", 14)
-            p.iop(11, 11, "OR", 14)
-            p.iop(11, 11, "-", 13)
+            p.xor(11, 11, 14, 13)
         p.iconst(12, -31)
         p.float_(r, 11, 12)
 
@@ -2620,9 +2612,7 @@ class FP(Gen):
                     def bi(r):
                         for sh in (13, -17, 5):
                             p.lsh(14, 11, sh)
-                            p.iop(13, 11, "AND", 14)
-                            p.iop(11, 11, "OR", 14)
-                            p.iop(11, 11, "-", 13)
+                            p.xor(11, 11, 14, 13)
                         p.iconst(12, -31)
                         p.float_(r, 11, 12)
                     bi(0)

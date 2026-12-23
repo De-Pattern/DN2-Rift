@@ -49,6 +49,7 @@ TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, n
 DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
 WRAP_FAST = True                        # 2026-12-22 (docs/junction2-plan.md, stage 1): the per-sample wrapper (DC blocker, the two
 #                                         saturations, output, fade, peak, counter) in registers; bit for bit. False: through scratch words
+EDGE_FLAT = True                         # 2026-12-23: edge_fast's junction with fewer branches; bit for bit. False: as before
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
 TYPES = LV.TYPES
@@ -220,9 +221,7 @@ def _jbm_leaf(g) -> None:
         p.ld(15, at)
         for sh in (13, -17, 5):
             p.lsh(14, 15, sh)
-            p.iop(13, 15, "AND", 14)
-            p.iop(15, 15, "OR", 14)
-            p.iop(15, 15, "-", 13)
+            p.xor(15, 15, 14, 13)
         p.st(at, 15)
         p.iconst(12, -31)
         p.float_(15, 15, 12)
@@ -2144,7 +2143,14 @@ class JG(OP.OG):
             def absd():
                 p.iconst(13, 0x7FFFFFFF)
                 p.iop(13, 6, "AND", 13)
-            p.ifz(0, "NE", plain, absd)         # ad in F13
+            if EDGE_FLAT:                       # (no branch: ad = dv, then |dv| where the edge is no diode)
+                p.fpass(13, 6)
+                p.ipass(0, 0)
+                p.e("IF EQ F13 = ABS F6;")
+                if p.run and p.r[0] == 0:
+                    absd()
+            else:
+                p.ifz(0, "NE", plain, absd)     # ad in F13
             p.ldi(0, o("jit"), 4)
             p.fop(0, 0, "*", 15)
             p.fconst(1, 1.0)
@@ -2172,6 +2178,35 @@ class JG(OP.OG):
             p.ifz(0, "NE", trans)
             p.ldi(2, o("tl"), 4)                # tl in F2
             p.ldi(0, o("cond"), 4)
+
+            if EDGE_FLAT:                       # (the state just left or entered is known: not read back)
+                def pull():
+                    p.fconst(0, 0.5)
+                    p.fop(0, 0, "*", 13)
+                    p.fop(1, 13, "-", 2)
+                    p.fop(1, 7, "*", 1)
+                    p.fop(0, 0, "MIN", 1)       # qq
+                    p.fconst(1, 0.0)
+                    p.e("COMP(F6, F1);")
+                    p.e("IF LT F0 = F1 - F0;")
+                    if p.run and p.F(6) < 0.0:
+                        p.r[0] = p._fval("-", 0.0, p.F(0))
+                    p.fop(9, 9, "-", 0)
+                    p.sti(0, 3, 9)
+                    p.fop(10, 10, "+", 0)
+                    p.sti(0, 1, 10)
+                    p.ld(1, self.L.C["flow"])
+                    p.fop(1, 1, "+", 0)
+                    p.st(self.L.C["flow"], 1)
+                tl = lambda: p.if_(13, "GT", 2, pull)                             # noqa: E731
+
+                def closed():                   # over the lower threshold it conducts still; under it, it opens
+                    p.if_(13, "LT", 2, lambda: (p.iconst(0, 0), p.sti(o("cond"), 4, 0)), tl)
+
+                def opened():
+                    p.if_(13, "GT", 5, lambda: (p.iconst(0, 1), p.sti(o("cond"), 4, 0), tl()))
+                p.ifz(0, "EQ", opened, closed)
+                return
 
             def off():
                 p.if_(13, "GT", 5, lambda: (p.iconst(0, 1), p.sti(o("cond"), 4, 0)))

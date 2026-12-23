@@ -911,9 +911,7 @@ class TG(OP.OG):
             p.ifz(0, "EQ", lambda: p.ipass(0, 12))
             for sh in (13, -17, 5):
                 p.lsh(14, 0, sh)
-                p.iop(13, 0, "AND", 14)
-                p.iop(0, 0, "OR", 14)
-                p.iop(0, 0, "-", 13)
+                p.xor(0, 0, 14, 13)
             p.lsh(0, 0, -8)
             p.iconst(12, -24)
             p.float_(0, 0, 12)

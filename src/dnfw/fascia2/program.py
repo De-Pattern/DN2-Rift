@@ -310,9 +310,7 @@ class V2(FP_.Gen):
         p.ld(15, at)
         for sh in (13, -17, 5):
             p.lsh(14, 15, sh)
-            p.iop(13, 15, "AND", 14)
-            p.iop(15, 15, "OR", 14)
-            p.iop(15, 15, "-", 13)
+            p.xor(15, 15, 14, 13)
         p.st(at, 15)
         if u01:
             p.lsh(15, 15, -8)
