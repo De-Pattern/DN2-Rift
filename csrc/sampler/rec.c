@@ -1951,10 +1951,25 @@ static void clip_set(int v)
         tn_touch();
     }
 }
+u32 smp_park_sets __attribute__((section(".data"))) = 0;    /* changes made (the gate reads it) */
+static void park_set(int v)                     /* 2026-12-23: PARK VOICES (park.asm), kept and sent as the GUARD is */
+{
+    extern u8 jmp_park, jmp_dirty;
+    extern void smp_sets_push(void);
+    v = v ? 1 : 0;
+    if (v == (int)jmp_park)
+        return;
+    jmp_park = (u8)v;
+    jmp_dirty |= 8u;
+    smp_sets_push();
+    smp_park_sets++;
+}
 static void set_change(int d)                   /* the selected row's value, D a step (0: YES, round) */
 {
-    extern u8 jmp_guard, jmp_clip;
-    if (smp_set_row == 1)
+    extern u8 jmp_guard, jmp_clip, jmp_park;
+    if (smp_set_row == 2)
+        park_set(d ? (d > 0) : !jmp_park);
+    else if (smp_set_row == 1)
         clip_set(d ? (d > 0) : !jmp_clip);
     else if (d)
         guard_set((int)jmp_guard + (d < 0 ? -1 : 1));
@@ -2693,7 +2708,10 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                 else if (code == K_YES)
                     set_change(0);
                 else if (code == K_UP || code == K_DOWN)
-                    smp_set_row = code == K_DOWN;
+                {                               /* 2026-12-23: three rows (PARK VOICES the third) */
+                    int r = smp_set_row + (code == K_DOWN ? 1 : -1);
+                    smp_set_row = r < 0 ? 0 : r > 2 ? 2 : r;
+                }
                 else if (code == K_NO)
                     smp_fb_menu = 3;            /* back to +DRIVE's menu, SETTINGS selected */
                 return (u32)it;

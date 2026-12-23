@@ -2403,11 +2403,11 @@ static const char *const guard_say0[3] = {"LEAVES A VOICE OUT BEFORE", "LEAVES A
 static const char *const guard_say1[3] = {"THE DSP CAN RUN LATE", "MORE VOICES, MAY CRACKLE", "FULL PATCHES CRACKLE"};   /* (two arrays: no 8-byte stride) */
 static int set_draw(void *c)
 {
-    extern u8 jmp_guard, jmp_clip;
+    extern u8 jmp_guard, jmp_clip, jmp_park;
     extern int smp_set_row;
     if (smp_fb_menu != 7)
         return 0;
-    int g = jmp_guard <= 2u ? jmp_guard : 0, row = smp_set_row == 1;
+    int g = jmp_guard <= 2u ? jmp_guard : 0, row = smp_set_row;
 #ifdef MOD_VERSION
     LABEL(c, 64, 57, "%s", "RIFT SETTINGS " MOD_VERSION);   /* 2026-12-21 (a tester: "can't find the RIFT version") */
 #else
@@ -2415,12 +2415,24 @@ static int set_draw(void *c)
 #endif
     hline(c, 0, 127, 55, 0);
     /* RIFT v0.51: two rows, the GUARD and MASTER CLIP; the selected one's value boxed, its arrows shown */
-    TEXT(c, FONT, 6, 43, 0, "%s", "GUARD");
-    TEXT(c, FONT, 92, 43, CENTRED, "%s", guard_name[g]);
-    TEXT(c, FONT, 6, 32, 0, "%s", "MSTR DRIVE");          /* RIFT v0.53: the master overdrive knob: stock's, or Longhand */
-    TEXT(c, FONT, 92, 32, CENTRED, "%s", jmp_clip ? "TAPE" : "STOCK");   /* RIFT v0.56: TAPE in LONGHAND's place */
-    box(c, 64, row ? 30 : 41, 121, row ? 40 : 51, 0);
-    if (!row) {
+    /* 2026-12-23: three rows, two in view (PARK VOICES, the third, scrolls the GUARD off) */
+    int top = row == 2 ? 32 : 43;
+    if (row < 2) {
+        TEXT(c, FONT, 6, 43, 0, "%s", "GUARD");
+        TEXT(c, FONT, 92, 43, CENTRED, "%s", guard_name[g]);
+    } else {
+        TEXT(c, FONT, 6, 32, 0, "%s", "PARK VOICES");
+        TEXT(c, FONT, 92, 32, CENTRED, "%s", jmp_park ? "ON" : "OFF");
+    }
+    int dy = row < 2 ? 32 : 43;
+    TEXT(c, FONT, 6, dy, 0, "%s", "MSTR DRIVE");          /* RIFT v0.53: the master overdrive knob: stock's, or Longhand */
+    TEXT(c, FONT, 92, dy, CENTRED, "%s", jmp_clip ? "TAPE" : "STOCK");   /* RIFT v0.56: TAPE in LONGHAND's place */
+    if (row == 1)
+        top = 32;
+    box(c, 64, top - 2, 121, top + 8, 0);
+    if (row == 2) {
+        LABEL(c, jmp_park ? 69 : 116, 34, "%s", jmp_park ? "<" : ">");
+    } else if (!row) {
         if (g > 0)
             LABEL(c, 69, 45, "%s", "<");
         if (g < 2)
@@ -2455,6 +2467,9 @@ static int set_draw(void *c)
     } else if (!row) {
         LABEL(c, 64, 20, "%s", guard_say0[g]);
         LABEL(c, 64, 13, "%s", guard_say1[g]);
+    } else if (row == 2) {
+        LABEL(c, 64, 20, "%s", jmp_park ? "SILENT FM TONE TRACKS REST:" : "SILENT TRACKS KEEP RUNNING");
+        LABEL(c, 64, 13, "%s", jmp_park ? "MORE TIME FOR RIFT" : "AS STOCK DOES");
     } else {
         LABEL(c, 64, 20, "%s", jmp_clip ? "KNOB: AIRWINDOWS TAPE" : "OVERDRIVE AND CLIP AS");
         LABEL(c, 64, 13, "%s", jmp_clip ? "INTO A SOFT CLIP" : "STOCK: HARD AT 0 DB");

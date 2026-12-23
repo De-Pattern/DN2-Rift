@@ -77,6 +77,7 @@ typedef signed char s8;
 #define SET_GUARD_SHIFT 1u                                      /* RIFT v0.31: flags bits 1..2, the GUARD */
 #define SET_GUARD_SET 8u                                        /* RIFT v0.31: flags bit 3, a GUARD chosen in RIFT SETTINGS */
 #define GUARD_DEFAULT 1u                                        /* RIFT v0.31 (owner, 2026-11-28): LOOSE, unless chosen */
+#define SET_PARK_OFF 32u                                        /* 2026-12-23: flags bit 5, PARK VOICES off (on in any older sector) */
 #define SET_CLIP 16u                                            /* RIFT v0.51: flags bit 4, MASTER CLIP on (off in any older sector) */
 _Static_assert(SET_SECTOR >= POOL_STORE_END && SET_SECTOR < LIB_SECTOR && SET_SECTOR >= STOCK_STORE_END,
                "the settings sector lies in our region, between the pool's image and the library");
@@ -88,6 +89,9 @@ u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
 u8 jmp_guard __attribute__((section(".data"))) = GUARD_DEFAULT;
 u8 jmp_clip_unit __attribute__((section(".data"))) = 0;   /* RIFT v0.54: the unit's last MSTR DRIVE: a project's without its own */
 u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MSTR DRIVE: 0 STOCK, 1 TAPE (v0.53..v0.55: LONGHAND) */
+/* 2026-12-23 (the owner: "include an on/off setting so I can test it"): RIFT SETTINGS' PARK VOICES: 1 park.asm rests the
+ * silent stock voices, 0 they render on as stock's do */
+u8 jmp_park __attribute__((section(".data"))) = 1;
 extern void smp_sets_push(void);
 u8 jmp_armed __attribute__((section(".data"))) = 0;       /* a cue to take on the next tick */
 u8 jmp_pending __attribute__((section(".data"))) = 0;     /* armed by us: the switch is ours */
@@ -128,7 +132,7 @@ void jmp_poll(void)
          * (its value no longer the power-on default) keeps the player's value; the others come from the sector.
          * Before, a change in the first moments skipped the read and wrote the defaults over the other two */
         u8 touched = jmp_dirty;
-        u8 on0 = jmp_on, g0 = jmp_guard, c0 = jmp_clip;
+        u8 on0 = jmp_on, g0 = jmp_guard, c0 = jmp_clip, p0 = jmp_park;
         jmp_loaded = 1;
         if (BLK_READ(SET_SECTOR, 512u, sector) == 0) {
             jmp_reads++;
@@ -141,6 +145,7 @@ void jmp_poll(void)
                  * gives LOOSE */
                 u32 g = (sector[2] >> SET_GUARD_SHIFT) & 3u;
                 jmp_guard = (sector[2] & SET_GUARD_SET) && g <= 2u ? (u8)g : (u8)GUARD_DEFAULT;
+                jmp_park = (sector[2] & SET_PARK_OFF) ? 0u : 1u;
                 extern u8 tn_drive_own;
                 {                               /* RIFT v0.54: the unit's last MSTR DRIVE; a project's own (tune.c) wins */
                     jmp_clip_unit = (sector[2] & SET_CLIP) ? 1u : 0u;
@@ -154,6 +159,8 @@ void jmp_poll(void)
                         jmp_on = on0;
                     if (touched & 2u)
                         jmp_guard = g0;
+                    if (touched & 8u)           /* 2026-12-23: PARK VOICES */
+                        jmp_park = p0;
                     if (touched & 4u) {         /* (REVIEW-v0.54 D-C4: the unit's last choice is the player's,
                                                  * even in a project with its own) */
                         jmp_clip_unit = c0;
@@ -173,7 +180,7 @@ void jmp_poll(void)
         sector[0] = SET_MAGIC;
         sector[1] = SET_VERSION;
         sector[2] = (jmp_on ? SET_JUMP : 0) | ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
-                    | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u);   /* RIFT v0.54: the unit's last MSTR DRIVE */
+                    | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u) | (jmp_park ? 0u : SET_PARK_OFF);   /* RIFT v0.54: the unit's last MSTR DRIVE */
         sector[3] = set_check(sector);
         if (BLK_WRITE(SET_SECTOR, 512u, sector) == 0)
             jmp_writes++;

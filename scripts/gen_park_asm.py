@@ -25,8 +25,13 @@ A voice's buffer is read only while it may be parked (a stock engine last block,
 its first sample at 2^-16 or over. A parked voice stays parked, its machine word rewritten every block, until a trigger bit for it, or a frame machine that
 is not a stock engine. The unpark leaves the frame alone: that block's unpack sees the voice's own machine.
 
-Registers: R4, R8 and R12 are the call's arguments; R4 is the displaced load, done at the end; R8 and R12 are only read.
-Everything else this uses is saved first and restored (R0-R3, R5-R7, R10, R11, R13-R15, I0, I4). M6 is 1 (the C runtime's).
+FM TONE's phases (dsp.PARK_PHASE, 2026-12-23): stock steps its four oscillators' phases (24 bits, voice + 0x14, + 0x98, + 0x11c,
++ 0x1a0) on every block, sounding or not, and a note restarts them only as PHASE RESET (slot 33) says. So the phases are kept on
+the quiet block before a park, their step over that block is measured as it parks, and each parked block adds it: with PHASE
+RESET off the next note finds them where stock would have left them, for a voice whose pitch stood still.
+
+Registers: R4, R8 and R12 are the call's arguments; R4 is the displaced load, done at the end; R12 is only read.
+Everything else this uses is saved first and restored (R0-R3, R5-R11, R13-R15, I0, I4). M6 is 1 (the C runtime's).
 It runs after MARK0 is stamped, so the guard's frame accounting has its time.
 """
 from __future__ import annotations
@@ -39,20 +44,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from dnfw.sampler import machines as SM  # noqa: E402
 from dnfw.waverider import dsp  # noqa: E402
 
 OUT = ROOT / "csrc" / "waverider" / "sharc" / "park.asm"
 REC, REC_STRIDE, REC_TYPE = 0x2554B8, 0x234, 0x1B4     # the track records, their machine type (sharc-voice-path.md)
 BUFFERS = 0x254A60                                     # the 16 track buffer pointers (32 floats each)
+FM_VOICES, FM_STRIDE, FM_PHASE = 0x2412A0, 0x240, 0x14  # FM TONE's voices; its first oscillator's phase (the others + 0x84 each)
 QUIET = 0x37800000                                     # 2^-16
 MAGIC = 0x5041524B                                     # "PARK": the state has been zeroed
-SAVED = ("R0", "R1", "R2", "R3", "R5", "R6", "R7", "R10", "R11", "R13", "R14", "R15")
+SAVED = ("R0", "R1", "R2", "R3", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R13", "R14", "R15")
 
 
 def emit() -> str:
     S = dsp.PARK_STATE_L2
     MAG, GATE, MASK, NPARK, BLOCKS, OFF = S, S + 4, S + 8, S + 12, S + 16, S + 20
     AGE, SAVE = S + 0x40, S + 0x80
+    PST, PPH = S + 0x100, S + 0x140                      # PARK_PHASE: 0 none, 1 phases kept, 2 steps known; 4 words a voice
     o = []
     a = o.append
     lab = lambda n: (a(f".GLOBAL {n}.;"), a(f"{n}.:"))                    # noqa: E731
@@ -67,6 +75,8 @@ def emit() -> str:
     a(f"// PLACEMENT IS FIXED: this code loads at PM sw {dsp.PARK_SW:#x} (L2 {dsp.PARK_L2_LOAD:#x}); entry_mark.asm jumps here.")
     a(f"// State (L2, zeros at load; zeroed again by the code until MAGIC is set): {MAG:#x} MAGIC, {GATE:#x} GATE (bit t: held),")
     a(f"// {MASK:#x} PARKED (bit t), {NPARK:#x} voices parked this block, {BLOCKS:#x} blocks run, {AGE:#x} AGE[16] (quiet blocks),")
+    if dsp.PARK_PHASE:
+        a(f"// {PST:#x} FM TONE's phases kept (1) or their steps known (2), a word a voice; {PPH:#x} the four, a voice.")
     a(f"// {SAVE:#x} the saved registers. PARK_BLOCKS = {dsp.PARK_BLOCKS}." + (f" {OFF:#x} OFF (nonzero: park nothing)." if dsp.PARK_SWITCH else ""))
     a("")
     a(".SECTION/PM seg_pmco;")
@@ -83,7 +93,8 @@ def emit() -> str:
     a("      COMP(R0, R1);")
     jmp("IF EQ", "wr_pa_ready")
     a("      R0 = 0x0;")
-    for w in (GATE, MASK, NPARK, BLOCKS, *((OFF,) if dsp.PARK_SWITCH else ()), *(AGE + 4 * t for t in range(16))):
+    for w in (GATE, MASK, NPARK, BLOCKS, *((OFF,) if dsp.PARK_SWITCH else ()), *(AGE + 4 * t for t in range(16)),
+              *((PST + 4 * t for t in range(16)) if dsp.PARK_PHASE else ())):
         a(f"      DM({w:#x}) = R0;")
     a(f"      DM({MAG:#x}) = R1;")
     lab("wr_pa_ready")
@@ -117,6 +128,15 @@ def emit() -> str:
     a("      R11 = 0x0;")
     if dsp.PARK_SWITCH:                                   # RIFT: the off word. Off: no voice parked, every count cleared
         a(f"      R0 = DM({OFF:#x});")
+        a(f"      R5 = {dsp.SMP_POOL_DDR + SM.SETS_AREA:#x};                 // RIFT SETTINGS' words from the ColdFire (link.c K_SETS)")
+        a("      I0 = R5;")
+        a("      R2 = DM(0, I0);")
+        a("      R5 = DM(3, I0);                  // PARK VOICES: 1 off")
+        a(f"      R3 = {SM.SETS_MAGIC:#x};")
+        a("      COMP(R2, R3);")
+        jmp("IF NE", "wr_pa_nosets")
+        a("      R0 = R0 OR R5;")
+        lab("wr_pa_nosets")
         a("      R0 = PASS R0;")
         jmp("IF EQ", "wr_pa_on")
         a("      R13 = 0x0;")
@@ -124,76 +144,178 @@ def emit() -> str:
             a(f"      DM({AGE + 4 * t:#x}) = R13;")
         jmp("", "wr_pa_store")
         lab("wr_pa_on")
-    for t in range(16):
-        bit, wi, odd = 1 << t, 37 + t // 2, t & 1
-        n = f"wr_pa_{t}"
-        a(f"      // voice {t}")
-        a(f"      R0 = {bit:#x};")
-        a("      R1 = R15 AND R0;")
-        jmp("IF NE", f"{n}_clear")                     # a trigger: unpark, start counting again
-        a(f"      R2 = DM({wi}, I0);               // its frame machine word")
-        if odd:
-            a("      R2 = LSHIFT R2 BY -16;")
-        else:
-            a("      R3 = 0xffff;")
-            a("      R2 = R2 AND R3;")
-        a(f"      R3 = {dsp.PARK_TYPES:#x};          // the last machine that is parked")
-        a("      COMP(R2, R3);")
-        jmp("IF GT", f"{n}_clear")                     # not a stock engine
-        a("      R1 = R13 AND R0;")
-        jmp("IF NE", f"{n}_write")                     # parked: stays parked
-        a("      R1 = R14 AND R0;")
-        jmp("IF NE", f"{n}_zero")                      # held
-        a(f"      R2 = DM({REC + REC_STRIDE * t + REC_TYPE:#x});   // what rendered last block")
-        a("      COMP(R2, R3);")
-        jmp("IF GT", f"{n}_zero")
-        a(f"      R2 = DM({BUFFERS + 4 * t:#x});")
-        a("      I4 = R2;")
-        a("      R5 = 0x0;                        // 0.0")
-        a(f"      R2 = {QUIET:#x};                 // 2^-16")
-        a("      R10 = 0x20;")
-        lab(f"{n}_peak")
-        a("      R6 = DM(I4, M6);")
-        a("      F7 = F5 - F6;")
-        a("      F6 = MAX(F6, F7);                // |x|")
-        a("      COMP(F6, F2);")
-        jmp("IF GE", f"{n}_zero")                      # a sample at 2^-16 or over: not quiet, and the rest unread
-        a("      R10 = R10 - 1;")
-        jmp("IF NE", f"{n}_peak")
-        a(f"      R2 = DM({AGE + 4 * t:#x});")
-        a("      R2 = R2 + 1;")
-        a("      R5 = 0xff;")
-        a("      R2 = MIN(R2, R5);")
-        a(f"      DM({AGE + 4 * t:#x}) = R2;")
-        a(f"      R5 = {dsp.PARK_BLOCKS:#x};")
-        a("      COMP(R2, R5);")
-        jmp("IF LT", f"{n}_next")
-        a("      R13 = R13 OR R0;                 // parked from this block")
-        lab(f"{n}_write")
-        a("      R11 = R11 + 1;")
-        a(f"      R2 = DM({wi}, I0);")
-        if odd:
-            a("      R5 = 0xffff;")
-            a("      R2 = R2 AND R5;")
-            a("      R5 = 0x40000;")
-        else:
-            a("      R5 = 0xffff0000;")
-            a("      R2 = R2 AND R5;")
-            a("      R5 = 0x4;")
-        a("      R2 = R2 OR R5;")
-        a(f"      DM({wi}, I0) = R2;               // MIDI for the unpack")
-        jmp("", f"{n}_next")
-        lab(f"{n}_clear")
-        a(f"      R5 = {0xFFFFFFFF ^ bit:#x};")
-        a("      R13 = R13 AND R5;")
-        lab(f"{n}_zero")
-        a("      R2 = 0x0;")
-        a(f"      DM({AGE + 4 * t:#x}) = R2;")
-        lab(f"{n}_next")
+    # the sixteen voices, a loop (2026-12-23; written out sixteen times until then: 3 KB of the DSP's image)
+    a("      R0 = 0x1;                        // bit t")
+    a(f"      R8 = {AGE:#x};                 // AGE + 4t")
+    a(f"      R9 = {REC + REC_TYPE:#x};                   // record t's machine type")
+    lab("wr_pa_voice")
+    a("      R1 = R15 AND R0;")
+    jmp("IF NE", "wr_pa_clear")                        # a trigger: unpark, start counting again
+    a(f"      R5 = {AGE:#x};")
+    a("      R7 = R8 - R5;                    // 4t")
+    a("      R5 = LSHIFT R7 BY -3;")
+    a("      R5 = LSHIFT R5 BY 2;")
+    a("      R5 = R5 + R12;")
+    a("      R2 = 0x94;")
+    a("      R5 = R5 + R2;")
+    a("      I0 = R5;                         // its frame machine word: R12 + 148 + 2t, in a 32-bit word")
+    a("      R2 = DM(0, I0);")
+    a("      R5 = 0x4;")
+    a("      R7 = R7 AND R5;                  // t odd: the high half")
+    jmp("IF EQ", "wr_pa_even")
+    a("      R2 = LSHIFT R2 BY -16;")
+    jmp("", "wr_pa_type")
+    lab("wr_pa_even")
+    a("      R3 = 0xffff;")
+    a("      R2 = R2 AND R3;")
+    lab("wr_pa_type")
+    a(f"      R3 = {dsp.PARK_TYPES:#x};                        // the last machine that is parked")
+    a("      COMP(R2, R3);")
+    jmp("IF GT", "wr_pa_clear")                        # not a stock engine
+    a("      R1 = R13 AND R0;")
+    jmp("IF NE", "wr_pa_write")                        # parked: stays parked
+    a("      R1 = R14 AND R0;")
+    jmp("IF NE", "wr_pa_zero")                         # held
+    a("      I4 = R9;")
+    a("      R2 = DM(0, I4);                  // what rendered last block")
+    a("      COMP(R2, R3);")
+    jmp("IF GT", "wr_pa_zero")
+    a(f"      R5 = {(BUFFERS - AGE) & 0xFFFFFFFF:#x};")
+    a("      R5 = R5 + R8;")
+    a("      I4 = R5;")
+    a("      R2 = DM(0, I4);")
+    a("      I4 = R2;                         // its track buffer")
+    a("      R5 = 0x0;                        // 0.0")
+    a(f"      R2 = {QUIET:#x};                 // 2^-16")
+    a("      R10 = 0x20;")
+    lab("wr_pa_peak")
+    a("      R6 = DM(I4, M6);")
+    a("      F3 = F5 - F6;")
+    a("      F6 = MAX(F6, F3);                // |x|")
+    a("      COMP(F6, F2);")
+    jmp("IF GE", "wr_pa_zero")                         # a sample at 2^-16 or over: not quiet, and the rest unread
+    a("      R10 = R10 - 1;")
+    jmp("IF NE", "wr_pa_peak")
+    a("      I4 = R8;")
+    a("      R2 = DM(0, I4);")
+    a("      R2 = R2 + 1;")
+    a("      R5 = 0xff;")
+    a("      R2 = MIN(R2, R5);")
+    a("      DM(0, I4) = R2;")
+    a(f"      R5 = {dsp.PARK_BLOCKS:#x};")
+    a("      COMP(R2, R5);")
+    jmp("IF LT", "wr_pa_next")
+    a("      R13 = R13 OR R0;                 // parked from this block")
+    lab("wr_pa_write")
+    a("      R11 = R11 + 1;")
+    a("      R2 = DM(0, I0);")
+    a("      R7 = PASS R7;")
+    jmp("IF EQ", "wr_pa_wreven")
+    a("      R5 = 0xffff;")
+    a("      R2 = R2 AND R5;")
+    a("      R5 = 0x40000;")
+    jmp("", "wr_pa_wr")
+    lab("wr_pa_wreven")
+    a("      R5 = 0xffff0000;")
+    a("      R2 = R2 AND R5;")
+    a("      R5 = 0x4;")
+    lab("wr_pa_wr")
+    a("      R2 = R2 OR R5;")
+    a("      DM(0, I0) = R2;                  // MIDI for the unpack")
+    jmp("", "wr_pa_next")
+    lab("wr_pa_clear")
+    a("      R5 = R13 AND R0;")
+    a("      R13 = R13 XOR R5;")
+    lab("wr_pa_zero")
+    a("      R2 = 0x0;")
+    a("      I4 = R8;")
+    a("      DM(0, I4) = R2;")
+    lab("wr_pa_next")
+    a("      R5 = 0x4;")
+    a("      R8 = R8 + R5;")
+    a(f"      R5 = {REC_STRIDE:#x};")
+    a("      R9 = R9 + R5;")
+    a("      R0 = LSHIFT R0 BY 1;")
+    a("      R5 = 0x10000;")
+    a("      COMP(R0, R5);")
+    jmp("IF NE", "wr_pa_voice")
     if dsp.PARK_SWITCH:
         lab("wr_pa_store")
     a(f"      DM({MASK:#x}) = R13;")
     a(f"      DM({NPARK:#x}) = R11;")
+    if dsp.PARK_PHASE:
+        offs = [FM_PHASE + 0x84 * k - 0xDC for k in range(4)]            # from the voice + 0xdc, in words: -50, -17, 16, 49
+        a("      // FM TONE's phases, a parked voice's stepped on")
+        a("      R11 = 0x0;                       // 4t")
+        a(f"      R14 = {FM_VOICES + 0xDC:#x};")
+        a(f"      R15 = {PPH:#x};")
+        a(f"      R7 = {REC + REC_TYPE:#x};")
+        a("      R10 = 0x10;")
+        lab("wr_pp_voice")
+        a(f"      R5 = {PST:#x};")
+        a("      R5 = R5 + R11;")
+        a("      I4 = R5;")
+        a("      R2 = R13;")
+        a("      R13 = LSHIFT R13 BY -1;")
+        a("      R1 = 0x1;")
+        a("      R1 = R2 AND R1;")
+        jmp("IF NE", "wr_pp_parked")
+        a("      R0 = 0x0;")
+        a("      DM(0, I4) = R0;")
+        a(f"      R5 = {AGE:#x};")
+        a("      R5 = R5 + R11;")
+        a("      I0 = R5;")
+        a("      R2 = DM(0, I0);")
+        a(f"      R5 = {dsp.PARK_BLOCKS - 1:#x};                        // the block before it may park")
+        a("      COMP(R2, R5);")
+        jmp("IF NE", "wr_pp_next")
+        a("      I0 = R7;")
+        a("      R2 = DM(0, I0);                  // what rendered last block: FM TONE is 0")
+        a("      R2 = PASS R2;")
+        jmp("IF NE", "wr_pp_next")
+        a("      R0 = 0x1;")
+        a("      DM(0, I4) = R0;")
+        a("      I0 = R14;")
+        a("      I4 = R15;")
+        for k, o4 in enumerate(offs):
+            a(f"      R2 = DM({o4 // 4}, I0);")
+            a(f"      DM({k}, I4) = R2;")
+        jmp("", "wr_pp_next")
+        lab("wr_pp_parked")
+        a("      R2 = DM(0, I4);")
+        a("      R2 = PASS R2;")
+        jmp("IF EQ", "wr_pp_next")
+        a("      R0 = 0x2;")
+        a("      DM(0, I4) = R0;")
+        a("      I0 = R14;")
+        a("      I4 = R15;")
+        a("      R5 = 0xffffff;")
+        a("      COMP(R2, R0);")
+        jmp("IF EQ", "wr_pp_add")
+        for k, o4 in enumerate(offs):
+            a(f"      R2 = DM({o4 // 4}, I0);")
+            a(f"      R3 = DM({k}, I4);")
+            a("      R2 = R2 - R3;")
+            a("      R2 = R2 AND R5;")
+            a(f"      DM({k}, I4) = R2;                // its step over one block")
+        lab("wr_pp_add")
+        for k, o4 in enumerate(offs):
+            a(f"      R2 = DM({o4 // 4}, I0);")
+            a(f"      R3 = DM({k}, I4);")
+            a("      R2 = R2 + R3;")
+            a("      R2 = R2 AND R5;")
+            a(f"      DM({o4 // 4}, I0) = R2;")
+        lab("wr_pp_next")
+        a("      R0 = 0x4;")
+        a("      R11 = R11 + R0;")
+        a(f"      R0 = {FM_STRIDE:#x};")
+        a("      R14 = R14 + R0;")
+        a("      R0 = 0x10;")
+        a("      R15 = R15 + R0;")
+        a(f"      R0 = {REC_STRIDE:#x};")
+        a("      R7 = R7 + R0;")
+        a("      R10 = R10 - 1;")
+        jmp("IF NE", "wr_pp_voice")
     lab("wr_pa_out")
     a(f"      R0 = DM({SAVE + 4 * len(SAVED):#x});")
     a("      I0 = R0;")

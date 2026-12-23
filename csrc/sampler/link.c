@@ -866,9 +866,9 @@ _Static_assert(WIRE_AREA >= TABLE_AREA + 0x20000u && WIRE_AREA + WIRE_BYTES <= T
  * a project's load (with the wirings) and when RIFT SETTINGS changes it */
 int smp_sets_due __attribute__((section(".data"))) = 0;            /* (the gate reads it) */
 u32 smp_sets_asked __attribute__((section(".data"))) = 0;
-static u32 sets_words[3] __attribute__((section(".data")));     /* RIFT v0.51: the third, MASTER CLIP (jmp_clip) */
+static u32 sets_words[4] __attribute__((section(".data")));     /* RIFT v0.51: the third, MASTER CLIP (jmp_clip); 2026-12-23: the fourth, PARK VOICES off (jmp_park) */
 u32 smp_sets_sent __attribute__((section(".data"))) = 0;           /* (ranges sent: the gate reads it) */
-_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 12u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
+_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 16u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
 void smp_sets_push(void)
 {
     smp_sets_due = 1;
@@ -1170,15 +1170,16 @@ static int next_range(void)
         return 1;
     }
     if (smp_sets_due) {                         /* RIFT v0.31: the settings' two words */
-        extern u8 jmp_guard, jmp_clip;
+        extern u8 jmp_guard, jmp_clip, jmp_park;
         smp_sets_due = 0;
         put_le32((u8 *)&sets_words[0], SETS_MAGIC);
         put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
         extern u8 ms_movd;                      /* RIFT v0.53: LONGHAND: 1 | the master overdrive knob << 8 (rectrig.c) */
         put_le32((u8 *)&sets_words[2], jmp_clip ? 2u | (u32)ms_movd << 8 : 0u);   /* RIFT v0.56: 2 TAPE (1 was LONGHAND) */
+        put_le32((u8 *)&sets_words[3], jmp_park ? 0u : 1u);     /* 2026-12-23: 1: park.asm rests no voice */
         l_kind = K_SETS;
         l_off = SETS_AREA;
-        l_end = SETS_AREA + 12u;
+        l_end = SETS_AREA + 16u;
         return 1;
     }
     if (wire_all && lig_wsize() <= WIRE_BYTES) {    /* RIFT v0.12: every wiring, the magic after */

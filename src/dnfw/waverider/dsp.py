@@ -266,6 +266,10 @@ PARK_BLOCKS = 8                                          # quiet blocks before a
 PARK_TYPES = 2                                           # frame machines 0..PARK_TYPES are parked: FM TONE, WAVETONE, FM DRUM. Not SWARMER (3):
 #   audit_park_trial.py on this image, 2026-12-23: its next note after a park differs by 1.2e-2 of a 0.0087 peak (the
 #   others: 0 to 3.8e-42). DN2 mk2 parks it (3) and lists it as not checked
+PARK_PHASE = True                                        # 2026-12-23 (owner: "build the parking fix"): a parked FM TONE voice's four
+#                                                          oscillator phases step on as they did in its last block, so with PHASE RESET off
+#                                                          the next note starts where it would have (gen_park_asm; False: they stand still)
+PARK_STATE_SPAN = 0x280 if PARK_PHASE else 0x100         # its state: the phases' steps at +0x100
 PARK_SWITCH = True                                       # a run-time off word (PARK_STATE_L2 + 0x14: nonzero = park nothing)
 FSC_SCRATCH_DM = MNM_RENDER_DM + MNM_RENDER_BYTES          # 0x2e6400 .. REGION's end 0x2e7000
 FSC_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x14940   # RIFT v0.49 (HAT's pages took the DSP image past the 1 MiB upload buffer): over the link (link_tables); 0x81220000 until v0.48
@@ -836,7 +840,7 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
         if PARK_ROOM - len(pk) < 64:
             raise DspError(f"park.asm ({len(pk)} bytes) leaves fewer than 64 bytes of its L2 room")
         out.append(("park.asm (wr_park) and its state, in L2 (Fresh Eyes 2; DN2 mk2's F48)", PARK_L2_LOAD,
-                    pk + bytes(PARK_ROOM - len(pk)) + bytes(0x100)))
+                    pk + bytes(PARK_ROOM - len(pk)) + bytes(PARK_STATE_SPAN)))
     code = obj["smear"]                          # RIFT v0.16: SMEAR's stage
     if SMEAR_L2_SPAN - len(code) < 256:
         raise DspError(f"smear.asm ({len(code)} bytes) leaves fewer than 256 bytes of its L2 room")
