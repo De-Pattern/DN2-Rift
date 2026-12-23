@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-23T13:56:34+00:00",
+ "updated": "2026-12-23T13:58:45+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
    "label": "v0.62-t13 \u00b7 full gate (laptop)",
-   "done": 65,
+   "done": 66,
    "total": 75,
-   "frac": 0.867,
-   "status": "running: sharc_memmap",
+   "frac": 0.88,
+   "status": "running: fine_knob",
    "state": "run",
    "last": [
-    "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received",
     "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
-    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard "
+    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
+    "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine"
    ],
-   "log_written": "08:56"
+   "log_written": "08:57"
   }
  ]
 }
