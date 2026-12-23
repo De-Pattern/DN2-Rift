@@ -273,6 +273,23 @@ def step_aud_post(init, sound, machines):
                 n_ = int(a["scene"][1:])
                 trn = tuple(t for t in range(n_) if (b - t * a["stagger"]) in strikes)
                 return og_frame(sound, machines, {t: (a["opanel"], 48.0 + 2 * t) for t in range(n_)}, trig=trn)
+            if a["scene"][0] in "ptc" and a["scene"][1:].isdigit():   # pN SPALL, tN STRATA, cN CONTOUR (2026-12-23, report 64): N tracks of one
+                n_ = int(a["scene"][1:])                              # machine on a heavy panel, notes 48 + 3 t, struck on the strike blocks (--stagger)
+                trn = tuple(t for t in range(n_) if (b - t * a["stagger"]) in strikes)
+                _kw = {k_: int(v_) for k_, v_ in (x.split("=") for x in (a.get("panel") or "").split(",") if x)}
+                _init = bool(__import__("os").environ.get("AUD_INIT"))             # AUD_INIT=1 in the environment: the machine's default panel; AUD_HEAVY_AT=B in the environment: the heavy one from block B (a knob, a lock or an LFO turning COHE, RING and BED on in a held note)
+                if __import__("os").environ.get("AUD_HEAVY_AT") and b >= int(__import__("os").environ["AUD_HEAVY_AT"]):
+                    _kw, _init = {}, False
+                if _init:
+                    _kw = {"TUNE": 64} if a["scene"][0] == "c" else {"DENS": __import__("dnfw.strata.machines", fromlist=["x"]).KNOB_DEFAULTS["DENS"]} if a["scene"][0] == "t" else {"DENS": __import__("dnfw.spall.machines", fromlist=["x"]).KNOB_DEFAULTS["DENS"]}
+                if a["scene"][0] == "p":
+                    from dnfw.spall import bench as SPB_
+                    return sp_frame(sound, machines, {t: ((SPB_.panel_knobs(**_kw) if _kw else _spl_heavy()), 48.0 + 3 * t) for t in range(n_)}, trig=trn)
+                if a["scene"][0] == "t":
+                    from dnfw.strata import bench as STB_
+                    return st_frame(sound, machines, {t: ((STB_.panel_knobs(**_kw) if _kw else _str_heavy()), 48.0 + 3 * t) for t in range(n_)}, trig=trn)
+                kn_ = CB.panel_knobs(**_kw) if _kw else _ctr_heavy()
+                return ct_frame(sound, machines, {t: (kn_, 48.0 + 3 * t) for t in range(n_)}, trig=trn)
             if a["scene"] == "d7":             # d7 (2026-12-13, the nineteenth report): dcrush's seven JUNCTION tracks with
                 from dnfw.junction import bench as JB7             # note-offs, which dcrush's frames never send. --ring "2,4,6":
                 if "dd_offs" not in a:                             # those tracks struck on the strike blocks and released
@@ -311,7 +328,7 @@ def step_aud_post(init, sound, machines):
             a.setdefault("_outs1", {})[str(E)] = [[(V.bits_f32(x) if isinstance(x, int) else float(x)) for x in rr["fsc"][b_][1]["out"]] if (b_ < len(rr.get("fsc", [])) and 1 in rr["fsc"][b_]) else [] for b_ in range(nb)]
         print(f"    track 1 by block: {heard1}", flush=True)
         byt, byz = {}, {}
-        if (a["scene"][0] in "sod" and a["scene"][1:].isdigit()) or a["scene"].startswith("f2x"):
+        if (a["scene"][0] in "sodptc" and a["scene"][1:].isdigit()) or a["scene"].startswith("f2x"):
             for t_ in range(int(a["scene"][3:] if a["scene"].startswith("f2x") else a["scene"][1:])):
                 pk_ = [(V.peak(rr["fsc"][b][t_]["out"]) if (b < len(rr.get("fsc", [])) and t_ in rr["fsc"][b]) else 0.0) for b in range(nb)]
                 byt[t_] = pk_

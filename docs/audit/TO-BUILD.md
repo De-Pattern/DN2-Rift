@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-23 morning (a firing at 05:43 ET): the sixty-fourth report: `wip/gap32` attacked (`816cbd59`, `f2b22833`): the reserve holds where measured; F120; F119 on every machine; F121; trials BC and BB
+
+`STABILITY-AUDIT.md`, "sixty-fourth report". Tree `f2b22833`. No unit risk. K 1.28, TAIL 328,000 (HARD 317,914,
+LIMIT 255,334: 62,500 apart on this tree); the GUARD setting on each line. Trial diff:
+`docs/audit/data/r64_trials_BB_BC_guard.diff`.
+
+- **The reserve (20,833), GUARD SAFE.** One voice made to cross HARD, worst end past HARD: STRATA 11,312 by a real
+  way (a held note on the default panel, 15,214, its heavy controls turned up, 45,751); 14,845 only when forced
+  to begin 6,469 before HARD (nearer than its first check, 12,710 in); FASCIA 2 10,750 forced (its one check is
+  after its body); CLAP 7,295; SPALL 4,905; CONTOUR 4,455; ORGAN 4,121. SILT 1 not measured (my scene does not
+  strike it). Each RIFT slot behind the cut voice adds about 550 (measured with 3 and 10 behind). So the real
+  STRATA case with sixteen RIFT tracks ends about 19,600 past HARD by arithmetic: 1,300 inside. **I found no
+  player-reachable case that passes P - TAIL.**
+- **Q1.** Is any sounding STRATA block cheaper than about 10,200? Then a voice can be let in nearer HARD than its
+  first check and the forced row is real. I found none (15,257 with DENS, SIZE and MASS at 0).
+- **F120 (sound; SAFE; STRATA measured, ORGAN, CONTOUR, SPALL by the same branch). A voice a new check cuts is let
+  in and cut again on every block.** `killed()` keeps the stored cost for every machine but FASCIA and SILT, so
+  WHOLE stays 15,214 while the voice costs 45,751: 13 of 13 blocks cut, 19 to 32 of each block's 32 samples
+  sounding, KILLS up one a block. Before STRATA's check the same note ran whole inside the old reserve.
+  - **Trial BC, 0 bytes**: that branch for every machine but JUNCTION (`EASE_STAMP` for `SSTAMP`, `NE` for `EQ`).
+    Measured: 1 block cut, WHOLE 26,129 or 33,099, then left out while the frame is that full.
+  - Scene: after the heavy panel comes on, KILLS rises by at most 2 in 12 blocks.
+- **F119 on this tree (function; GUARD OFF; every machine).** HARD moved, LIMIT did not: OFF now refuses any
+  ringing voice reached past LIMIT while SAFE plays everything under 50,000 a block. CYMBAL 2, KICK, heavy SPALL
+  and heavy STRATA: SAFE 2 of 2 notes and 8 to 10 blocks, OFF 1 of 2 and 2 to 3 blocks. **Trial BB (42 bytes,
+  as in report 63)** gives OFF SAFE's rows on CYMBAL 2, KICK and STRATA. I would not ship the smaller reserve
+  without it or another answer: OFF is the testers' workaround.
+- **F121 (sound).** The block after a cut starts at full level out of the fade's silence: a step of 0.69 to 0.79
+  of the note's peak on SPALL (0.07 in a block not cut). With BC it is one click, not a buzz. Proposed, not built:
+  a cut block counts as the gap `fade_in` already handles (AT left alone when KILLS moved).
+- **Read and right:** JTYPE's three uses on `816cbd59`; HALF_CREDIT, FLOOR_TO_HARD and the rooms read HARD and
+  LIMIT as words. Two comments still say P/16 (`guard.py:174`, `strata/program.py:155`).
+- **Not run:** BC and BB through `dstress`, `jorgan`, `dcrush`, `fsingle`; the busy patterns' LOST with them.
+
 ## 2026-12-22 evening (the scheduled 19:47 ET firing): the sixty-third report: F118's fix does not act (my F118 named the wrong line); F119; WRAP_FAST checked; a LOST forecast for stage 2
 
 `STABILITY-AUDIT.md`, "sixty-third report". Trees `65d0e6d4` (`wip/jfloor`) and `1a42af0c` (`wip/c2`). No unit

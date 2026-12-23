@@ -12655,3 +12655,213 @@ Not a finding; input to stage 2's design and to the scoreboard. The tool runs in
   would show; the 12-track pattern; SECOND-LOOK's item 5 (the save's reboot) read only; Q1 (yours, being
   measured); directions 3 and 4.
 - Findings F1 to F119. Undecided: F119. (F118: accepted; its fix as built does not act, section 1.)
+
+## 2026-12-23 morning (a firing at 05:43 ET, the minute `f2b22833` landed on `wip/gap32`; no message): the sixty-fourth report: the smaller reserve (`816cbd59`: HARD at P/32, every engine checked, a waiting strike first) attacked: the reserve holds where measured; F120 (a cut voice's cost is never learned: it is let in and cut on every block); F119 now takes in every machine on this tree; F121 (no fade in after a cut); trials BC (0 bytes) and BB again
+
+No correction to an earlier report this pass.
+
+New since report 63: `wip/j3` to `b61c88da` and its merge (`12f46ae2`); `wip/j3a`, `wip/j3b` (trials A32, B32);
+`wip/c2` to `250f8329`; `rc/v0.62-t13` = `wip/t13` `52fb739b`; `wip/smearfix` `4a5d88bb` (STRATA's own deadline);
+`wip/gap` to `561af9ab` (the fixed cost's two cuts; `guard.DL_ALL`: CONTOUR, SPALL, ORGAN, FASCIA 2 and STRATA's
+uncoupled path check the deadline); `wip/contour` `eb294506` (read only); **`wip/gap32` `816cbd59`, `f2b22833`: the
+trial the SCOREBOARD marks "not mergeable yet: the auditor has not attacked it"**. No new decision in
+`TAKEN-stability.md` (F119 is undecided), no project reply to the auditor. This pass is that attack.
+
+Frame for every table: `wip/gap32` at `f2b22833` (the trial's objects as committed in `816cbd59`), K 1.28,
+TAIL 328,000: P - TAIL 338,667, **HARD 317,914** (P/32 before it), **LIMIT 255,334** (unchanged: P/8 before it, so
+HARD - LIMIT is now 62,500, not 41,667). `scripts/audit_post.py` with three new scenes (`pN` SPALL, `tN` STRATA,
+`cN` CONTOUR, each on rprof's heavy panel). The GUARD setting is on each table. Trials were built in the scratch
+worktree only and removed; nothing was built for a unit.
+
+### 1. The reserve after HARD (20,833): it holds in every case I could make real; the least margin is about 1,300
+
+How a voice gets past HARD at all, on this tree: SAFE lets a sounding voice in only if 1.25 x its last whole cost
+ends by HARD, a strike only by its floor or its room, and OFF only before LIMIT, 62,500 earlier. So a voice crosses
+HARD only when it costs more than the guard expected. Two ways were used to make that happen:
+
+- **forced** (a harness lever): the slot's WHOLE and COST words set to 3,000 before every block (`--poke`), so the
+  guard lets the voice in anywhere up to 3,750 before HARD;
+- **real**: a held STRATA note on its default panel (15,214 a block) whose COHE, RING, BED and the rest come on in
+  the note (45,751 a block: a knob, a lock or an LFO), no word touched.
+
+One voice, track 0, no other RIFT slot in use. "d" is how far before HARD the voice began. GUARD SAFE.
+(`r64_dl_*_safe.json`, `r64_rise_t1_safe.json`; `scripts/audit_deadline_sweep.py`, `audit_deadline_table.py`.)
+
+| engine (panel) | a block's cost | how it was made to cross | worst end past HARD | where (d) | check fired past HARD by | from that check to our end |
+|---|---|---|---|---|---|---|
+| STRATA (heavy) | 45,766 | **real** (the note's controls turned up) | **11,312** | 24,001 | 3,117 | 8,195 |
+| STRATA (heavy) | 45,766 | forced, d 9,469 to 36,469 | 11,845 | 9,469 | 3,241 | 8,604 |
+| STRATA (heavy) | 45,766 | forced, d 6,469 | **14,845** | 6,469 | 6,241 | 8,604 |
+| FASCIA 2 (STRING, every colour) | 13,119 | forced, d 4,547 | 10,750 | 4,547 | 7,725 (its one check, after its body) | 3,025 |
+| JUNCTION CLAP, ringing | 32,200 | forced | 7,295 | about 10,500 | (not read) | |
+| SPALL (heavy) | 23,082 | forced | 4,905 | 10,560 | 2,262 | 2,643 |
+| CONTOUR (heavy) | 25,754 | forced | 4,455 | 20,564 | 2,131 | 2,324 |
+| ORGAN (the jorgan preset) | 13,913 | forced | 4,121 | 7,570 | 900 | 3,221 |
+| SILT 1 | | not measured: `audit_post.py`'s SILT scene does not strike its note in a 12-block run (a harness limit, as in reports 62 and 63) | | | | |
+
+The sweeps step d by 3,000, so each "worst" can be low by up to one gap between checks less what was caught
+(STRATA: 3,485 between checks, 3,241 caught: at most 250 more).
+
+**Each RIFT slot after the cut voice adds about 550.** Measured on slots left out after the last voice of a block
+(rested STRATA voices): our end comes 3,781 after that voice with 3 slots behind it, 7,588 with 10
+(`r64_t4_215.json`, `r64_t12_off_215.json`), against about 2,100 with none.
+
+| the cut voice | alone | 8 RIFT tracks (7 behind it) | 12 | 16 | the reserve |
+|---|---|---|---|---|---|
+| STRATA, real | 11,312 | 15,200 | 17,400 | **19,600** | 20,833 |
+| STRATA, forced at d 6,469 | 14,845 | 18,700 | 20,900 | 23,100 | 20,833 |
+| FASCIA 2, forced at d 4,547 | 10,750 | 14,600 | 16,800 | 19,000 | 20,833 |
+
+The 8, 12 and 16 columns are arithmetic from the two measured parts; no 16-track block was run.
+
+What I conclude, and what I do not:
+
+- **The reserve holds wherever a voice crossed HARD by a way a player can reach**, with about 1,300 to spare at
+  sixteen RIFT tracks behind a heavy STRATA voice, 9,500 with one track. Your options table said 17,800 for
+  STRATA; the cut path is shorter than the uncut one you measured (8,200 to 8,600 from the firing check to our
+  end, against 12,278 from the last check to the voice's end) and the slots behind it cost less than 5,500 until
+  there are about seven of them.
+- **The row that does not fit is a voice let in nearer to HARD than its own first check.** STRATA's heavy path
+  first reads the clock 12,710 after it begins; a voice that begins 6,469 before HARD therefore runs 6,241 past it
+  before anything can stop it. I could only make that with the forced lever. It needs a STRATA block under about
+  10,200 followed by a heavy one (1.25 x 10,200 = 12,710); the default panel's 15,214 puts the nearest real
+  start at 19,000, clear by 6,300. **Question Q1: is any sounding STRATA block cheaper
+  than about 10,200?** I found none: DENS, SIZE and MASS at 0 still cost 15,257 (`r64_rise_t1_dens0*_cal.json`). If
+  one exists this row is real, and a clock read before the first partial pass closes it.
+- **FASCIA 2's check is after its body**, so it bounds the colours, not the voice: a FASCIA 2 voice let in at d
+  runs its whole body (to 7,725 past HARD in the row above). That is safe only while its cost is fixed at
+  note-on and its floors cover the strike, which is the rule you wrote for it; a test that a FASCIA 2 voice's
+  ringing cost never rises in a note by more than a quarter would hold the reserve for it better than the check
+  does. Not a finding.
+- JUNCTION's strike and SILT 1 lean on their rooms (40,000 or the type's floor; SILT_TRIG_ROOM), which move with
+  HARD; read, not measured.
+
+Scene to hold it: the real row. A STRATA note held on its default panel, the frame raised until the slot is reached
+19,500 before HARD, then the heavy panel: our end at most HARD + 12,500 with one track, and the same with seven and
+fifteen sounding RIFT slots behind it (under P - TAIL).
+
+### 2. F120 (sound; GUARD SAFE, and OFF; STRATA measured, ORGAN, CONTOUR and SPALL by the same code; `wip/gap`, `wip/gap32`, and STRATA's part on `wip/smearfix`). A voice the new checks cut is let in again on every block, and cut again: its cost is never learned
+
+After a block its deadline met, the guard keeps the slot's stored cost, "not what it ran" (`gafter`'s `killed()`).
+F35/F36 made FASCIA's the larger of the two, F47 SILT's; every other machine keeps the stored word.
+That did not matter while those machines had no deadline. With `DL_ALL` they have one, and a voice whose cost rose
+in a note is now admitted on its old cost on every block, runs until a check fires, fades and is counted in KILLS,
+with WHOLE never moving.
+
+The real row of section 1, twenty blocks, GUARD SAFE (`r64_rise_t1_safe.json`, its `.dump.json`):
+
+| reached before HARD | blocks cut after the controls come on | WHOLE by block | samples of 32 that sound in the cut blocks | worst end past HARD |
+|---|---|---|---|---|
+| 19,501 | **13 of 13** | 15,214 on every one | 19 to 24 | 8,841 |
+| 21,001 | 13 of 13 | 15,214 | 21 to 28 | 10,811 |
+| 24,001 | 13 of 13 | 15,214 | 24 to 32 | 11,312 |
+| 30,001 | 13 of 13 | 15,214 | 28 to 32 | 8,797 |
+
+So the note is not left out and not rested: it plays the first half to three quarters of every block and is cut,
+1,500 times a second, for as long as the frame stays that full. Before STRATA had a check (`4a5d88bb`) the same note ran whole and ended
+26,000 past HARD (by arithmetic: 45,751 from 19,500 before it), inside the old reserve of 41,667 and unheard; so this
+buzz is new with the checks, and it is the price of the smaller reserve wherever a cost rises in a held note. On OFF the same code runs (the stored
+cost is not asked at all there); not measured on OFF.
+
+- Severity: sound. No unit risk (every block ends 9,400 or more before P - TAIL).
+- **Trial BC (0 bytes: one constant and one condition changed)**: in `killed()`, the branch that today says "SILT's
+  too" says "every machine's but JUNCTION's": `EASE_STAMP` for `SSTAMP`, `NE` for `EQ`. `fascia.asm` is the same
+  size. Measured, the same two rows (`r64_rise_t1_safe_BC.json`):
+
+| reached before HARD | blocks cut | WHOLE after the cut | then |
+|---|---|---|---|
+| 19,501 | **1** | 26,129 (what it ran) | left out on every later block (it cannot end by HARD from there), not rested |
+| 24,001 | 1 | 33,099 | the same |
+
+  One cut block, then silence while the frame is that full, in place of a buzz. It is not the note back: the note
+  does not fit under this tree's rule, and stage 2's steal is what gives it a voice. A voice left out this way is
+  tried again only when 1.25 x 26,129 fits, which is sooner than its true 45,751 would allow, so the first block
+  back can be cut once more and the word then rises again; I did not run that far.
+- JUNCTION is left as it is (`dkept`'s reason stands). LIGATURE has no check and never reaches `killed()`.
+- Scene: the row above. After the heavy panel comes on, KILLS rises by at most 2 in the next 12 blocks.
+
+### 3. F119 on this tree: GUARD OFF now leaves out every machine's ringing voice that SAFE plays, in a band 62,500 wide
+
+Report 63's F119: OFF tests `now <= LIMIT`, SAFE `now + 1.25 x WHOLE <= HARD`, so OFF is the stricter for any voice
+under (HARD - LIMIT) / 1.25. The trial moved HARD by 20,833 and left LIMIT where it was, so that line went from
+33,300 to **50,000**, which is every RIFT voice there is, and the band of clock where OFF refuses what SAFE plays
+went from 41,667 to 62,500. A note struck on a roomy block, the frame full from two blocks later, the slot reached
+past LIMIT (`r64_f119_*_g0.json`, `_g2.json`):
+
+| voice (a block's cost) | slot reached at | GUARD SAFE, `f2b22833` | GUARD OFF, `f2b22833` | GUARD OFF, trial BB |
+|---|---|---|---|---|
+| CYMBAL 2 (9,349) | 258,775 | `..hhhhhhhhhh` 2 of 2 hits | `..hhh.......` **1 of 2** | `..hhhhhhhhhh` 2 of 2 |
+| CYMBAL 2 | 295,775 | `..hhhhhhhhh.` 2 of 2 | `..hhh.......` 1 of 2 | `..hhhhhhhhh.` 2 of 2 |
+| KICK (15,485) | 258,769 | `..hhhhhhhhh.` 2 of 2 | `..hhh.......` 1 of 2 | |
+| KICK | 275,769 | `..hhhhhhhhh.` 2 of 2 | `..hhh.......` 1 of 2 | `..hhhhhhhhh.` 2 of 2 |
+| SPALL, heavy (22,806) | 258,740 and 280,740 | `..hhhhhhhhh.` 2 of 2 | `..hhh.......` 1 of 2 | |
+| STRATA, heavy (45,751) | 258,831 | `...hhhhhhhh.` 2 of 2 | `...hh.......` **1 of 2** | `...hhhhhhhh.` 2 of 2 |
+
+- On report 63's trees KICK played the same on both settings and a heavy STRATA voice was OFF's to win; here OFF
+  loses all four, and the second note of each is not started either. OFF is what testers turn to when notes go
+  missing. If `wip/gap32` ships without an answer to F119, OFF becomes the setting that plays least.
+- **Trial BB (report 63's, unchanged: 7 instructions, 42 bytes on this tree)** gives OFF SAFE's rows on all three
+  machines tried (last column), and SAFE's own CYMBAL row is the same with it. The other answer is to move LIMIT
+  with HARD (P - TAIL - 3P/32), which keeps the old band but gives OFF and every strike's halfway line 20,833
+  less room than SAFE's sounding voices get: BB is the smaller change in behaviour.
+- F119 stays one finding; this is its measure on SPALL, STRATA and KICK, which report 63 had not made.
+
+### 4. F121 (sound; every engine `timed_loop` checks, and STRATA; `wip/gap`, `wip/gap32`). The block after a cut starts at full level out of silence
+
+`timed_loop`'s fade halves the last sample until the block ends, so a cut block ends at zero; the next block the
+voice runs starts wherever its waveform is. Largest step between two samples, as a fraction of the note's peak
+(`r64_dl_*_safe.dump.json`; forced rows):
+
+| engine | largest step in a block that was not cut | at the first sample after a cut block |
+|---|---|---|
+| SPALL (heavy) | 0.07 | **0.69, 0.79** |
+| ORGAN (in its attack, peak 0.011) | 0.18 | 1.06, 2.08, 2.16 |
+| CONTOUR (heavy, FDBK up: a noisy patch) | 1.80 | 0.52 to 0.77 (masked by the patch) |
+| STRATA (heavy: a noisy patch) | 0.45 to 0.90 | 0.37 to 0.51 (masked) |
+
+- Severity: sound, and small beside F120: with BC a voice is cut once, so this is one click where there were
+  1,500 a second. On a tonal patch it is still a click at the note's own level.
+- Fix, not built: the walk already fades a voice in over its first block back after a gap (`fade_in`, by the slot's
+  AT word). A cut block could count as the gap: `mark()` and `keep_last()` leave AT alone on a block whose KILLS
+  moved (`gafter` has both words in R11 and R12 just above). I estimate 4 to 6 instructions in the shared leaf; I did
+  not build it, because `KILL0` is stored before `mark()` runs and the order needs your eye.
+- Scene: with BC, the block after the one cut block has no step over twice the patch's own largest.
+
+### 5. Read and found right
+
+- **JTYPE's three tenants on `816cbd59`** (the kept-once mask from `mnm_ages`, the type's room from JUNCTION's
+  `floor_code`, the TYPE tag from its `expect`): the mask is written and read inside `mnm_ages`, before the walk;
+  in the walk `floor_code` writes the room before `gbefore`'s `typed()` reads it, on every block of a JUNCTION
+  slot; `expect` writes the tag before `gafter`'s `keep()` and `jseed` read it, on trigger blocks only, which is
+  when they read. FASCIA's `fascia_floor` writes its own tag for its own slot. No reader meets another tenant's
+  value. One assert would keep it so: TYPE_ROOM needs `CYMBAL_V1` off (report 63's note) and KEPT_FIRST needs
+  no reader of JTYPE between `mnm_ages` and the first walk slot.
+- **HALF_CREDIT, FLOOR_TO_HARD, `guard_floor`'s credit in FASCIA 2 and TRIG_ROOM all read HARD and LIMIT as words**,
+  not P/16 as a constant: they moved with the trial. A strike asked against the halfway line gained 10,417, one
+  asked against HARD 20,833.
+- Two comments still say P/16 (`guard.py:174`, `strata/program.py:155`). Notes only.
+- `timed_loop`'s first-sample case: with `prev` (ORGAN) a block the ranks' check already met fades from the block
+  before's last sample; without it the first sample always runs, so the fade never reads the word before the
+  buffer.
+
+### 6. Standing asks
+
+1. To carry to DN2 mk2: F120's rule in general form (any voice with a deadline check must leave what it ran as its
+   cost, or it is cut every block). Worth one line in the next handoff if DN2 mk2's machines got checks the same
+   way; I did not look at its tree this pass.
+2. The ledger was not re-read this pass.
+3. Nothing new.
+
+### 7. Limits, slips, not done
+
+- Harness: ENTRY and TAIL are set by the scene, the frame's rise is a step between two blocks, one machine a
+  scene. The forced rows poke two guard words in emulator memory and say so. The 8, 12 and 16-track columns of
+  section 1 are arithmetic.
+- **My slips this pass.** (1) The first sweep aimed a second STRATA voice at HARD on GUARD OFF; on this tree OFF
+  stops 62,500 before HARD, so nothing crossed, and ten minutes went before I read LIMIT's value off the tree
+  (that reading is section 3). (2) SILT's scene still does not strike: no SILT row again.
+- Not done: SILT 1 and JUNCTION's strike past HARD; F120 on ORGAN, CONTOUR and SPALL with a real cost rise (read
+  from the same branch, not run); BC and BB through the runner's own scenes (`dstress`, `jorgan`, `dcrush`,
+  `fsingle`), where a side effect would show; BB with BC together; the busy patterns' LOST with either trial;
+  F121's fix; directions 3 and 4.
+- Findings F1 to F121. Undecided: F119 (now on every machine on `wip/gap32`), F120, F121.

@@ -1,0 +1,40 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index fbb13760..042c28f8 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -502,6 +502,11 @@ def _floor_after_mode(p) -> None:
+ OFF_MARGIN = 666_667 // 8
+ 
+ 
++import os as _os
++AUD_BB = bool(_os.environ.get("AUD_BB"))
++AUD_BC = bool(_os.environ.get("AUD_BC"))
++
++
+ def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
+     """RIFT v0.41: after expect(): the GUARD's OFF expects nothing of a sounding voice (GMASK 0); LOOSE's easing was
+     taken before the floor (_floor_after_mode). On a trigger block (R10 not 0) the expectation is at least
+@@ -521,7 +526,11 @@ def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
+         p.iop(9, 9, "MIN", 11)
+         return
+     p.ld(11, GMASK)
+-    p.iop(9, 9, "AND", 11)
++    if AUD_BB:                                 # audit trial BB (report 63): OFF asks min(what SAFE asks, 0), never more than SAFE
++        p.iop(11, 9, "AND", 11)
++        p.iop(9, 9, "MIN", 11)
++    else:
++        p.iop(9, 9, "AND", 11)
+     off = max(floor - OFF_MARGIN, 0) if raise_off else 0
+     # (the second review's 2-G3: the raise tests R10, the trigger bit, which every expect() hook overwrites: no machine
+     # with an expect() may have a floor over OFF_MARGIN until the raise comes before expect())
+@@ -1400,8 +1409,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                     p.iconst(13, FSTAMP)       # the others as before (JUNCTION's and SILT's short notes end after a few
+                     if WHOLE_FALLS and WHOLE_BUMP:   # (F45: a cut block's cost kept half again, so the next try is ~26 blocks on)
+                         p.if_(10, "EQ", 13, lambda: (p.lsh(12, 8, -1), p.iop(12, 12, "+", 8), p.iop(9, 9, "MAX", 12)),
+-                              (lambda: (p.iconst(13, SSTAMP), p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")))
+-                              if DEAD_RAN_ALL else None, kind="i")   # (F47: SILT's too; JUNCTION's kept cost stays as it was: dkept)
++                              (lambda: (p.iconst(13, EASE_STAMP if AUD_BC else SSTAMP), p.if_(10, "NE" if AUD_BC else "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")))
++                              if DEAD_RAN_ALL else None, kind="i")   # audit trial BC (report 64): every machine's but JUNCTION's   # (F47: SILT's too; JUNCTION's kept cost stays as it was: dkept)
+                     else:
+                         p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")   # blocks left out: dkept; R11: KILLS, kept)
+                 p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
