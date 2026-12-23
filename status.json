@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:32:30+00:00",
+ "updated": "2026-12-23T16:34:42+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 68,
    "total": 75,
    "frac": 0.907,
-   "status": "running: fine_knob",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
@@ -15,7 +15,7 @@
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine"
    ],
-   "log_written": "11:31"
+   "log_written": "11:34"
   }
  ]
 }
