@@ -1,5 +1,7 @@
 # SILT 2: a rewrite of SILT (design note, 2026-12-22)
 
+**Not in 0.62-t13** (2026-12-23): SILT 1 ships there (`silt.machines.SILT_V1` True), as it loses fewer notes in the busy patterns (12 and 28 against 17 and 33).
+
 The owner's order (2026-12-22): rewrite SILT as FASCIA was rewritten. Free hand, not identical, the same essence. SILT 1 stays behind a
 switch and archived; old SILT tracks open on SILT 2. No sign-off needed; demo WAVs beside SILT 1's.
 

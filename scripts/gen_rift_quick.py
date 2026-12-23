@@ -9,12 +9,16 @@ Served next to the MANUAL button on both patchers and linked from the manual's t
 """
 from __future__ import annotations
 
+import sys
 import argparse
 import base64
 import html
 import io
 import pathlib
 import subprocess
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+from dnfw.silt.machines import SILT_V1 as _SILT_V1   # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOGOS = ROOT / "src" / "dnfw" / "waverider" / "logos"
@@ -154,7 +158,7 @@ PAGES = [
                  ("MAT", "FIBER / SILT / SKIN / FLUID."), ("GEST", "BOW / SCRAPE / STACC / TREMO / SPICC / LEGNO / GLISS / FRACT / SWELL / QUAKE."),
                  ("MODE", "SOLO / MASS / MASS-8 / SWARM."), ("DIST", "Cluster layout and gliss motion."),
                  ("LOOP", "Repeat gesture while key is held."), ("SHAPE", "Soft / linear / exp / chaotic curve."),
-                 ("TUNE", "FREE / SCALE / MICRO / HARM."), ("QUAL", "ECO / NORMAL / DEEP (players; DSP cost).")))],
+                 ("TUNE", "FREE / SCALE / MICRO / HARM."), ("QUAL", "ECO / NORMAL / DEEP (%s; DSP cost)." % ("filaments" if _SILT_V1 else "players"))))],
          first=("BOWED ENSEMBLE", "SYN4 MAT FIBER + GEST BOW + MODE MASS -> SYN2 PRESS + ROSIN -> SYN3 SPRD"), foot="KNOB BY KNOB"),
     dict(id="ligature", title="LIGATURE", tag="SYNTH MACHINE", logo="ligature",
          sub="A modular patch: choose a wiring, edit its blocks, then automate per-block offsets.",

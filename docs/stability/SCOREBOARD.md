@@ -15,6 +15,8 @@ same day showed that number can be met by making ticks (last row), so the target
 | + a waiting strike first (`KEPT_FIRST`; off, not merged) | 1 | 16 | **17** | 15 | 12 | 26 | **38** | 12 |
 | **new engines, KICK and TOM at half rate** (2026-12-22 23:24) | 15 | 2 | **17** | 14 | 28 | 5 | **33** | 17 |
 | + KICK's expected cost and floor its own (`wip/j3`; not merged) | 15 | 2 | **17** | 14 | 28 | 5 | **33** | 17 |
+| **0.62-t13 as it ships: the same with SILT 1** (2026-12-23) | 10 | 2 | **12** | 14 | 23 | 5 | **28** | 17 |
+| SILT 2 under SILT 1's guard rule (floor 30,000, a kept strike half, its cost cleared; the review's B1 a; not shipped) | 14 | 3 | **17** | 14 | 28 | 5 | **33** | 17 |
 
 (12 tracks, last row: the owner's count, any block within 12 of the strike, says 13 never; by blocks played before the slot's next strike it is 12.)
 

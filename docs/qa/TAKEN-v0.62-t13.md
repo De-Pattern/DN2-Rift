@@ -1,0 +1,18 @@
+# 0.62-t13: the release review's items (REVIEW-v0.62-t13 on `qa/v0.62-t13`, `aa2a4a79`), decided 2026-12-23
+
+| item | decision | why |
+|---|---|---|
+| B1 the SILT count compares two guard rules | **run, the choice stands**: SILT 2 under SILT 1's rule (floor 30,000, a kept strike half, its cost cleared) loses 17 of 48 and 33 of 72, as under its own; SILT 1 loses 12 and 28. Worst end 312,606 (8 tracks) and 365,723 (12; one block past the line), SILT 1's 310,632 and 363,748 (one block) | both rows in `SCOREBOARD.md`. Trial (b), SILT 1 under a measured floor: not run |
+| B2 the manual and quick page describe SILT 2 | **taken**: both generated again; the quick page's QUAL follows `SILT_V1` | |
+| B3 what comes back with SILT 1 | **taken**: in the release post's known issues and the report to the owner | SILT 1 is what players have had since v0.61: nothing new to them |
+| B4 half-rate KICK and TOM outside the charter's likeness | **taken in part**: old-then-new renders are with the owner (`renders/junction-half/2026-12-22` in the bench), the choice is his; pitch, attack, decay and the negative control **owed**; the switch over LFO-driven TUNE **deferred** to the lighter JUNCTION | `HALF_LOW` False puts the old rate back |
+| B5 the tree was put together in its last commit | **taken**: every DSP part named in the review, and the rest of the touched ones, run on the build that goes to the gate | f23 failed there first: STRATA had no deadline on its COHE, RING, BED path; it has one now |
+| B6 lost notes | **taken**: in the post in plain words | |
+| C1 SLCE's 64th slice and old projects | **taken**: a line in the post; `smp_quant`'s names **deferred** | |
+| C2 `outputs_apart` | **deferred** to the next gate change | the gate runner's order is unchanged since t10 cleared |
+| C3 three steps edited after failing | **noted** | |
+| C4 the version's fit on RIFT SETTINGS | **deferred**: t10 shipped the same length, "0.62-T10" | |
+| C5 scoreboard row, SILT 2's DESIGN.md | **taken** (the row); DESIGN.md's top line added | |
+
+Found beside the review (DN2 mk2's F67): the gate's `stock` part compares four stock machines, but in the runner only SWARMER sounds (peak 0.009);
+WaveTone, FM Tone and FM Drum are silent, so their "bit-identical to stock" proves little. Open.
