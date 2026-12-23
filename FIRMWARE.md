@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t13 | 2026-12-23 | NEW ENGINES (TEST build): FASCIA and JUNCTION's CYMBAL rewritten; lighter STRATA, KICK and TOM; fewer lost notes in a full project (12 of 48, 28 of 72 in our two test patterns); slice 64 can be picked; CONTACT removed | `builds/test/v0.62-t13-NEWENGINES/` | yes |
 | v0.62-t10 | 2026-12-22 | TRUE TUNE (TEST build): TUNE on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION turns as the stock machines' does, [FUNC] included; the +Drive loader leaves a take alone while it is saved; RIFT SETTINGS shows the version | `builds/test/v0.62-t10-TRUETUNE/` | yes |
 | v0.62-t9 | 2026-12-22 | TRUE DASH (TEST build): the DSP identity check (UPDATE NOT FINISHED), LIGATURE removed for now, "--" only where a control does nothing, FASCIA's FORM recovery (F105) | `builds/test/v0.62-t9-TRUEDASH/` | yes |
 | v0.62-t6 | 2026-12-20 | LEAN 6 (TEST build): STRATA and CONTOUR retrigger with a fade (no click); JUNCTION's unused controls show "--"; SILT's short notes heard; FASCIA's quick release and busy retrigger fixed; LIGATURE's code smaller (same sound) | `builds/test/v0.62-t6-LEAN6/` | yes |
@@ -89,6 +90,25 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t13 · NEW ENGINES (TEST build)
+
+- **File:** `RIFT_v0.62-t13_NEWENGINES_OS1.11.syx` (`builds/test/v0.62-t13-NEWENGINES/`)
+- **sha256:** `5da04fc700ade1f0d911fb74520fe5251b44dc9a86fb4e0e4773b7ea0294e96b`
+- **Gate:** CLEARED TO FLASH, 2026-12-23 14:40 ET (the owner's laptop, bench run 51352360436)
+- **Source:** `52fb739b` (wip/t13 -> perf/engines), after 0.62-t10. 0.62-t11 and 0.62-t12 were never gated; their contents are here.
+
+What it adds since 0.62-t10:
+1. FASCIA 2 in FASCIA's place (`fascia.machines.FASCIA_V1` False; True: the old engine).
+2. JUNCTION's CYMBAL 2 (`CYMBAL_V1` False), KICK and TOM at half rate where no partial passes 1,000 Hz (`junction.live.HALF_LOW`; False: as before), its wrapper in registers (`program.WRAP_FAST`).
+3. STRATA slim, bit for bit the same sound (`strata.program.BY_PARTIAL`), and its own deadline on the COHE, RING, BED path (`DEADLINE`): the gate's f23 found a block 8,325 cycles past the frame's line without it.
+4. CONTACT out of the build (`contact.machines.ON_DSP` False). SILT stays SILT 1 (`silt.machines.SILT_V1` True): with SILT 2 the busy patterns lost more notes.
+5. SLCE reaches slice 64.
+
+Lost notes (`docs/stability/SCOREBOARD.md`), in the runner at the unit's clock: 8 RIFT tracks 12 of 48 (0.62-t9's engines 29), 12 tracks 28 of 72 (46). On 12 tracks one block of 1,000 ends past the line (the first).
+
+Known issues: kicks and other JUNCTION drums can still drop in a very full project; KICK and TOM are silent with INJ OPPOS or SCATTER and PICK BUS (every build so far); the metronome's click is recorded into takes and can start a THRES recording; FM Tone's RATIO B can read ERR on untouched tracks (choose FM Tone again); SILT 1's clicks on FLUID and MORPH, its quiet TREMO on FIBER and a first note about 15 ms late; after flashing, power off and on once; a restart while saving a long take loses the take.
+Tests: as the announcement (releases/v0.62-t13.md).
 
 ## v0.62-t10 · TRUE TUNE (TEST build)
 
