@@ -1,0 +1,135 @@
+  off   0 machine 1.00e+00 chain 0.00e+00 parked 0 20 s
+  on    0 machine 1.00e+00 chain 0.00e+00 parked 0 20 s
+  off   1 machine 1.00e+00 chain 0.00e+00 parked 0 23 s
+  on    1 machine 1.00e+00 chain 0.00e+00 parked 0 23 s
+  off   2 machine 1.00e+00 chain 2.64e-02 parked 0 26 s
+  on    2 machine 1.00e+00 chain 2.64e-02 parked 0 26 s
+  off   3 machine 1.00e+00 chain 6.97e-02 parked 0 29 s
+  on    3 machine 1.00e+00 chain 6.97e-02 parked 0 30 s
+  off   4 machine 1.00e+00 chain 1.12e-01 parked 0 32 s
+  on    4 machine 1.00e+00 chain 1.12e-01 parked 0 32 s
+  off   5 machine 1.00e+00 chain 1.19e-01 parked 0 34 s
+  on    5 machine 1.00e+00 chain 1.19e-01 parked 0 34 s
+  off   6 machine 1.00e+00 chain 1.19e-01 parked 0 36 s
+  on    6 machine 1.00e+00 chain 1.19e-01 parked 0 37 s
+  off   7 machine 1.00e+00 chain 1.19e-01 parked 0 38 s
+  on    7 machine 1.00e+00 chain 1.19e-01 parked 0 39 s
+  off   8 machine 1.00e+00 chain 1.19e-01 parked 0 41 s
+  on    8 machine 1.00e+00 chain 1.19e-01 parked 0 42 s
+  off   9 machine 1.00e+00 chain 1.19e-01 parked 0 43 s
+  on    9 machine 1.00e+00 chain 1.19e-01 parked 0 45 s
+  off  10 machine 1.00e+00 chain 1.19e-01 parked 0 45 s
+  on   10 machine 1.00e+00 chain 1.19e-01 parked 0 47 s
+  off  11 machine 1.00e+00 chain 1.18e-01 parked 0 47 s
+  on   11 machine 1.00e+00 chain 1.18e-01 parked 0 49 s
+  off  12 machine 1.00e+00 chain 1.18e-01 parked 0 49 s
+  on   12 machine 1.00e+00 chain 1.18e-01 parked 0 50 s
+  off  13 machine 1.00e+00 chain 1.18e-01 parked 0 51 s
+  on   13 machine 1.00e+00 chain 1.18e-01 parked 0 53 s
+  off  14 machine 1.00e+00 chain 1.18e-01 parked 0 53 s
+  on   14 machine 1.00e+00 chain 1.18e-01 parked 0 55 s
+  off  15 machine 1.00e+00 chain 1.18e-01 parked 0 55 s
+  off  16 machine 1.00e+00 chain 3.76e-02 parked 0 58 s
+  on   15 machine 1.00e+00 chain 1.18e-01 parked 0 58 s
+  off  17 machine 1.00e+00 chain 6.05e-03 parked 0 60 s
+  on   16 machine 1.00e+00 chain 3.76e-02 parked 0 61 s
+  off  18 machine 1.00e+00 chain 9.73e-04 parked 0 65 s
+  on   17 machine 1.00e+00 chain 6.05e-03 parked 0 66 s
+  off  19 machine 1.00e+00 chain 1.57e-04 parked 0 67 s
+  on   18 machine 1.00e+00 chain 9.73e-04 parked 0 68 s
+  off  20 machine 1.00e+00 chain 2.52e-05 parked 0 71 s
+  on   19 machine 1.00e+00 chain 1.57e-04 parked 0 71 s
+  off  21 machine 1.00e+00 chain 4.06e-06 parked 0 73 s
+  on   20 machine 1.00e+00 chain 2.52e-05 parked 0 74 s
+  off  22 machine 1.00e+00 chain 6.53e-07 parked 0 76 s
+  on   21 machine 1.00e+00 chain 4.06e-06 parked 0 77 s
+  off  23 machine 1.00e+00 chain 1.05e-07 parked 0 79 s
+  on   22 machine 1.00e+00 chain 6.53e-07 parked 0 79 s
+  off  24 machine 1.00e+00 chain 1.69e-08 parked 0 81 s
+  on   23 machine 1.00e+00 chain 1.05e-07 parked 0 82 s
+  off  25 machine 1.00e+00 chain 2.72e-09 parked 0 83 s
+  on   24 machine 1.00e+00 chain 1.69e-08 parked 0 84 s
+  off  26 machine 1.00e+00 chain 4.37e-10 parked 0 85 s
+  on   25 machine 1.00e+00 chain 2.72e-09 parked 0 86 s
+  off  27 machine 1.00e+00 chain 7.04e-11 parked 0 87 s
+  on   26 machine 1.00e+00 chain 4.37e-10 parked 0 91 s
+  off  28 machine 1.00e+00 chain 1.13e-11 parked 0 93 s
+  on   27 machine 1.00e+00 chain 7.04e-11 parked 0 93 s
+  off  29 machine 1.00e+00 chain 1.82e-12 parked 0 96 s
+  on   28 machine 1.00e+00 chain 1.13e-11 parked 0 97 s
+  off  30 machine 1.00e+00 chain 2.93e-13 parked 0 98 s
+  on   29 machine 1.00e+00 chain 1.82e-12 parked 1 99 s
+  off  31 machine 1.00e+00 chain 4.72e-14 parked 0 101 s
+  on   30 machine 1.82e-12 chain 4.04e-13 parked 1 102 s
+  off  32 machine 1.00e+00 chain 7.59e-15 parked 0 103 s
+  on   31 machine 4.04e-13 chain 5.86e-16 parked 1 104 s
+  off  33 machine 1.00e+00 chain 1.22e-15 parked 0 105 s
+  on   32 machine 5.86e-16 chain 8.95e-17 parked 1 107 s
+  off  34 machine 1.00e+00 chain 1.97e-16 parked 0 108 s
+  on   33 machine 8.95e-17 chain 1.37e-17 parked 1 109 s
+  off  35 machine 1.00e+00 chain 3.16e-17 parked 0 110 s
+  on   34 machine 1.37e-17 chain 2.08e-18 parked 1 111 s
+  off  36 machine 1.00e+00 chain 5.09e-18 parked 0 112 s
+  on   35 machine 2.08e-18 chain 3.17e-19 parked 1 113 s
+  off  37 machine 1.00e+00 chain 8.19e-19 parked 0 115 s
+  on   36 machine 3.17e-19 chain 4.84e-20 parked 1 116 s
+  off  38 machine 1.00e+00 chain 6.13e-20 parked 0 117 s
+  on   37 machine 4.84e-20 chain 7.37e-21 parked 1 119 s
+  off  39 machine 1.00e+00 chain 2.64e-02 parked 0 121 s
+  on   38 machine 7.37e-21 chain 1.12e-21 parked 0 122 s
+  off  40 machine 1.00e+00 chain 6.97e-02 parked 0 123 s
+  on   39 machine 1.00e+00 chain 2.64e-02 parked 0 124 s
+  off  41 machine 1.00e+00 chain 1.12e-01 parked 0 125 s
+  on   40 machine 1.00e+00 chain 6.97e-02 parked 0 126 s
+  off  42 machine 1.00e+00 chain 1.19e-01 parked 0 128 s
+  on   41 machine 1.00e+00 chain 1.12e-01 parked 0 130 s
+  off  43 machine 1.00e+00 chain 1.19e-01 parked 0 131 s
+  on   42 machine 1.00e+00 chain 1.19e-01 parked 0 133 s
+  off  44 machine 1.00e+00 chain 1.19e-01 parked 0 134 s
+  on   43 machine 1.00e+00 chain 1.19e-01 parked 0 135 s
+  off  45 machine 1.00e+00 chain 1.19e-01 parked 0 136 s
+  on   44 machine 1.00e+00 chain 1.19e-01 parked 0 137 s
+  off  46 machine 1.00e+00 chain 1.19e-01 parked 0 138 s
+  on   45 machine 1.00e+00 chain 1.19e-01 parked 0 140 s
+  off  47 machine 1.00e+00 chain 1.19e-01 parked 0 140 s
+  on   46 machine 1.00e+00 chain 1.19e-01 parked 0 142 s
+  off  48 machine 1.00e+00 chain 1.18e-01 parked 0 142 s
+  on   47 machine 1.00e+00 chain 1.19e-01 parked 0 144 s
+  off  49 machine 1.00e+00 chain 1.18e-01 parked 0 145 s
+  on   48 machine 1.00e+00 chain 1.18e-01 parked 0 146 s
+  off  50 machine 1.00e+00 chain 1.18e-01 parked 0 147 s
+  on   49 machine 1.00e+00 chain 1.18e-01 parked 0 149 s
+  off  51 machine 1.00e+00 chain 1.18e-01 parked 0 149 s
+  on   50 machine 1.00e+00 chain 1.18e-01 parked 0 152 s
+  off  52 machine 1.00e+00 chain 1.18e-01 parked 0 152 s
+  off  53 machine 1.00e+00 chain 3.76e-02 parked 0 154 s
+  on   51 machine 1.00e+00 chain 1.18e-01 parked 0 154 s
+  off  54 machine 1.00e+00 chain 6.05e-03 parked 0 156 s
+  on   52 machine 1.00e+00 chain 1.18e-01 parked 0 156 s
+  off  55 machine 1.00e+00 chain 9.73e-04 parked 0 158 s
+  on   53 machine 1.00e+00 chain 3.76e-02 parked 0 158 s
+  on   54 machine 1.00e+00 chain 6.05e-03 parked 0 160 s
+  on   55 machine 1.00e+00 chain 9.73e-04 parked 0 162 s
+WAVETONE track 1, notes [1, 38], held 14 blocks, AUDIBLE 0, G12_NOT 0, 162 s
+  machine unparked: 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00
+  machine parked:   1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 2e-12 4e-13 6e-16 9e-17 1e-17 2e-18 3e-19 5e-20 7e-21 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00 1e+00
+  chain   unparked: 0e+00 0e+00 3e-02 7e-02 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 4e-02 6e-03 1e-03 2e-04 3e-05 4e-06 7e-07 1e-07 2e-08 3e-09 4e-10 7e-11 1e-11 2e-12 3e-13 5e-14 8e-15 1e-15 2e-16 3e-17 5e-18 8e-19 6e-20 3e-02 7e-02 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 4e-02 6e-03 1e-03
+  chain   parked:   0e+00 0e+00 3e-02 7e-02 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 4e-02 6e-03 1e-03 2e-04 3e-05 4e-06 7e-07 1e-07 2e-08 3e-09 4e-10 7e-11 1e-11 2e-12 4e-13 6e-16 9e-17 1e-17 2e-18 3e-19 5e-20 7e-21 1e-21 3e-02 7e-02 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 1e-01 4e-02 6e-03 1e-03
+  FAIL note 1: it plays the pitch it was sent (1500 Hz, note 84 is 1047 Hz)
+  FAIL note 2: it plays the pitch it was sent (1500 Hz, note 91 is 1568 Hz)
+  parked blocks: 00000000000000000000000000000111111111000000000000000000
+  PASS note 1, machine: it sounds (peak 1.0000, floor 0.001)
+  PASS note 1, machine: bit for bit the same on all 19 blocks that can be heard
+  PASS note 1, chain: it sounds (peak 0.1193, floor 0.001)
+  PASS note 1, chain: bit for bit the same on all 19 blocks that can be heard
+  PASS note 1: its blocks under -96 dB differ by at most 0.0e+00
+  PASS note 1: parked from block 29; the tail it cuts is at most 3.8e-13 (-96 dB is 1.5e-05)
+  PASS note 2, machine: it sounds (peak 1.0000, floor 0.001)
+  PASS note 2, machine: bit for bit the same on all 17 blocks that can be heard
+  PASS note 2, chain: it sounds (peak 0.1193, floor 0.001)
+  PASS note 2, chain: bit for bit the same on all 17 blocks that can be heard
+  PASS note 2: its blocks under -96 dB differ by at most 6.1e-20
+  PASS note 2: struck on a parked voice
+  unparked, note 2 against note 1: differs by up to 6.6e-05
+  PASS control: one flipped bit is caught
+FAIL
