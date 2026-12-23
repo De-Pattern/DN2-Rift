@@ -94,6 +94,10 @@ IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips 
 # for bit); every V() access is an L1 one (about 1 cycle on the unit, not 4). False: the voice stays in L2, as before.
 VMIRROR = True
 
+# 2026-12-23 (the owner's two-day order): REGS. The sample's step worked in registers, not each value stored and loaded again, and a sine
+# leaf whose constants stay in registers between calls: the same operations in the same order on the same values, bit for bit. False: as before.
+REGS = True
+
 
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int):
@@ -383,6 +387,336 @@ class CG(OP.OG):
             self.icmp(m, "LT", mid, lambda: tree(lo, mid), lambda: tree(mid, hi))
         tree(0, 8)
 
+    # -- REGS: the step in registers ------------------------------------------------------------------
+    # Held through a sample: R8 = 0 (FLOAT's scale), F9 = 0.5, F10 = 0.25, F11 = two pi. Scratch: F12..F15. Values: F0..F7
+    def _consts(self) -> None:
+        p = self.p
+        p.iconst(8, 0)
+        p.fconst(9, 0.5)
+        p.fconst(10, 0.25)
+        p.fconst(11, float(OP.LV.TWO_PI))
+
+    def _floor13(self, x: int) -> None:
+        """F13 = floorf(Fx); R12"""
+        p = self.p
+        p.trunc(12, x)
+        p.float_(13, 12, 8)
+
+        def down():
+            p.fconst(12, 1.0)
+            p.fop(13, 13, "-", 12)
+        p.if_(x, "LT", 13, down)
+
+    def _fr(self, r: int) -> None:
+        """Fr = frac(Fr)"""
+        self._floor13(r)
+        self.p.fop(r, r, "-", 13)
+
+    def _sn(self) -> None:
+        """F15 = sin_turns(F15): o_sint's operations; its fold, 0.5 - r over 0.25 and -0.5 - r under -0.25, is 2 clip(r) - r (exact there, and r
+        itself between)"""
+        p = self.p
+
+        def body():
+            p.fop(14, 15, "+", 9)
+            self._floor13(14)
+            p.fop(15, 15, "-", 13)
+            p.fclip(13, 15, 10)
+            p.fop(13, 13, "+", 13)
+            p.fop(15, 13, "-", 15)
+            p.fop(15, 15, "*", 11)
+            p.fop(14, 15, "*", 15)
+            OP._horner(p, 13, 14, OP.SIN_C)
+            p.fop(14, 15, "*", 14)
+            p.fop(14, 14, "*", 13)
+            p.fop(15, 15, "+", 14)
+        p.call("c_sn", body)
+
+    def surf_regs(self, s: int) -> None:
+        """F15 = surface(s, F0, F1); F2..F5 its own. F0, F1, F6, F7 kept"""
+        p = self.p
+
+        def fc(r, x):
+            p.fconst(r, float(F(x)))
+
+        def y_half_q():                              # sin_turns(Fy' * 0.5 + 0.25), F4 the first sine: the product
+            p.fop(4, 4, "*", 15)
+        if s == 0:
+            p.fop(15, 0, "*", 9)
+            self._sn()
+            p.fpass(4, 15)
+            p.fop(15, 1, "*", 9)
+            p.fop(15, 15, "+", 10)
+            self._sn()
+            y_half_q()
+            p.fpass(15, 4)
+        elif s == 1:
+            p.fop(15, 0, "+", 1)
+            fc(2, 0.75)
+            p.fop(15, 15, "*", 2)
+            p.fop(15, 15, "+", 10)
+            self._fr(15)
+            p.fop(15, 15, "-", 9)
+            p.fabs(15, 15)
+            fc(2, 4.0)
+            p.fop(15, 2, "*", 15)
+            fc(2, 1.0)
+            p.fop(15, 15, "-", 2)
+        elif s == 2:
+            p.fop(2, 0, "*", 0)
+            fc(3, 4.0)
+            p.fop(2, 3, "*", 2)
+            fc(3, 3.0)
+            p.fop(2, 2, "-", 3)
+            p.fop(2, 0, "*", 2)
+            p.fop(4, 1, "*", 1)
+            fc(3, 2.0)
+            p.fop(4, 3, "*", 4)
+            fc(3, 1.0)
+            p.fop(4, 4, "-", 3)
+            p.fop(15, 2, "*", 4)
+            fc(3, 0.8)
+            p.fop(15, 15, "*", 3)
+        elif s == 3:
+            fc(2, 1.5)
+            p.fop(15, 1, "*", 2)
+            self._sn()
+            fc(2, 0.35)
+            p.fop(15, 2, "*", 15)
+            p.fop(3, 0, "*", 9)
+            p.fop(15, 3, "+", 15)
+            self._sn()
+        elif s == 4:
+            fc(2, 0.35)
+            p.fop(2, 0, "+", 2)
+            p.fop(2, 2, "*", 2)
+            p.fop(4, 1, "*", 1)
+            fc(3, 0.6)
+            p.fop(4, 4, "*", 3)
+            p.fop(15, 2, "+", 4)
+            fc(3, 1.5)
+            p.fop(15, 15, "*", 3)
+            self._sn()
+        elif s == 5:
+            p.fop(15, 0, "*", 9)
+            self._sn()
+            fc(3, 4.0)
+            p.fop(4, 15, "*", 3)
+            p.fop(15, 1, "*", 10)
+            p.fop(15, 15, "+", 10)
+            self._sn()
+            p.fop(4, 4, "*", 15)
+            p.fabs(2, 4)
+            fc(3, 1.0)
+            p.fop(2, 3, "+", 2)
+            FP_._recip_body(p, 2, 3, 15)
+            p.fop(15, 4, "*", 3)
+        elif s == 6:
+            p.fop(2, 0, "*", 1)
+            fc(3, 2.0)
+            p.fop(2, 2, "*", 3)
+            fc(3, 0.75)
+            p.fop(4, 0, "*", 3)
+            p.fop(15, 2, "+", 4)
+            self._sn()
+        else:
+            fc(3, 4.0)
+            p.fop(2, 0, "*", 3)
+            p.fop(2, 2, "+", 9)
+            p.fpass(15, 2)
+            self._fr(15)
+            p.fop(2, 2, "-", 15)
+            p.fop(2, 2, "*", 10)
+            fc(3, 3.0)
+            p.fop(5, 1, "*", 3)
+            p.fop(5, 5, "+", 9)
+            p.fpass(15, 5)
+            self._fr(15)
+            p.fop(5, 5, "-", 15)
+            fc(3, LV.THIRD)
+            p.fop(5, 5, "*", 3)
+            p.fop(15, 2, "*", 9)
+            self._sn()
+            p.fpass(4, 15)
+            p.fop(15, 5, "*", 9)
+            p.fop(15, 15, "+", 10)
+            self._sn()
+            y_half_q()
+            p.fpass(15, 4)
+
+    def surface_regs(self, word: str) -> None:
+        p = self.p
+        p.ld(2, self.L.C[word])
+
+        def tree(lo, hi):
+            if hi - lo == 1:
+                self.rt(f"c_r{lo}", lambda: self.surf_regs(lo))
+                return
+            mid = (lo + hi) // 2
+            p.iconst(3, mid)
+            p.if_(2, "LT", 3, lambda: tree(lo, mid), lambda: tree(mid, hi), kind="i")
+        tree(0, 8)
+
+    def step_regs(self, ix, iy, fb, ids) -> None:
+        """step(), in registers. Leaves z in F6 and in V("z") and c("zz")"""
+        p, C, V, c = self.p, self.L.C, self.V, self.c
+        ld, st = self.ld, self.st
+
+        def add_dr():                                # F15 + dr (F5)
+            p.fop(15, 15, "+", 5)
+        self._consts()
+        ld(0, V("z"))
+        p.ld(1, C["hi"])
+        p.ifz(1, "NE", lambda: (ld(1, V("zm")), p.fop(0, 0, "-", 1)))
+        ld(1, fb)
+        p.fop(0, 1, "*", 0)                          # ff
+        for ph, inc, r in (("px", ix, 6), ("py", iy, 7)):
+            ld(1, inc)
+            p.fop(1, 1, "+", 0)
+            ld(r, V(ph))
+            p.fop(r, r, "+", 1)
+            self._fr(r)
+            st(V(ph), r)
+        ld(15, V("pd"))
+        p.fconst(1, float(LV.ID_DRIFT))
+        p.fop(15, 15, "+", 1)
+        self._fr(15)
+        st(V("pd"), 15)
+        p.fconst(5, 0.0)
+        p.ld(4, C["drft"])
+
+        def drift():
+            self._sn()
+            p.fop(5, 4, "*", 15)
+        p.if_(4, "GT", 5, drift)
+        p.fop(15, 7, "+", 10)
+        add_dr()
+        self._sn()
+        p.fpass(7, 15)                               # uy
+        p.ld(1, C["fm"])
+        p.fop(1, 1, "*", 7)
+        p.fop(15, 6, "+", 1)
+        add_dr()
+        self._sn()                                   # ux
+        p.ld(2, C["sx"])
+        p.fop(2, 2, "*", 15)                         # x0
+        p.ld(3, C["sy"])
+        p.fop(3, 3, "*", 7)                          # y0
+        p.ld(4, C["ca"])
+        p.ld(5, C["sa"])
+        p.fop(0, 2, "*", 4)
+        p.fop(1, 3, "*", 5)
+        p.fop(0, 0, "-", 1)
+        p.fop(1, 2, "*", 5)
+        p.fop(7, 3, "*", 4)
+        p.fop(1, 1, "+", 7)
+        p.ld(2, C["cx"])
+        p.fop(0, 0, "+", 2)
+        p.ld(2, C["cy"])
+        p.fop(1, 1, "+", 2)                          # y
+        p.fop(2, 1, "*", 1)
+        p.ld(3, C["warp"])
+        p.fop(2, 3, "*", 2)
+        p.fop(0, 0, "+", 2)                          # x
+        self.surface_regs("s0")
+        p.fpass(6, 15)
+
+        def morph():
+            self.surface_regs("s1")
+            p.fop(15, 15, "-", 6)
+            p.fop(15, 7, "*", 15)
+            p.fop(6, 6, "+", 15)
+        p.ld(7, C["mo"])
+        p.fconst(5, 0.0)
+        p.if_(7, "GT", 5, morph)
+
+        def fold():
+            p.ld(2, C["fold1"])
+            p.fop(15, 6, "*", 2)
+            p.fop(15, 15, "*", 10)
+            self._sn()
+            p.fpass(6, 15)
+        p.ld(4, C["fold"])
+        p.fconst(5, 0.0)
+        p.if_(4, "GT", 5, fold)
+
+        def watch():
+            ld(0, V("zlo"))
+            ld(1, V("zhi"))
+            p.fop(0, 0, "MIN", 6)
+            p.fop(1, 1, "MAX", 6)
+            p.fop(2, 1, "-", 0)
+            p.fconst(3, float(LV.RESCUE_RANGE_TOL))
+
+            def still():
+                ld(4, V("st"))
+                p.fconst(3, 1.0)
+                p.fop(4, 4, "+", 3)
+
+            def moved():
+                p.fconst(4, 0.0)
+                p.fpass(0, 6)
+                p.fpass(1, 6)
+            p.if_(2, "LT", 3, still, moved)
+            st(V("st"), 4)
+            st(V("zlo"), 0)
+            st(V("zhi"), 1)
+            p.ld(3, C["mi"])
+            p.fop(4, 4, "*", 3)
+            p.fconst(3, 1.0)
+
+            def rescue():
+                ld(0, V("rs"))
+                p.if_(0, "LT", 9, lambda: (p.fconst(0, 1.0), st(V("rs"), 0), st(V("zm"), 6)))
+            p.if_(4, "GE", 3, rescue)
+        p.ld(0, C["wa"])
+        p.ifz(0, "NE", watch)
+        st(V("z"), 6)
+        st(c("zz"), 6)
+
+        def mean():
+            ld(0, V("zm"))
+            p.fop(1, 6, "-", 0)
+            p.ld(2, C["am"])
+            p.fop(1, 2, "*", 1)
+            p.fop(0, 0, "+", 1)
+            st(V("zm"), 0)
+        p.ld(0, C["hi"])
+        p.ifz(0, "NE", mean)
+
+    def tail_regs(self) -> None:
+        """GRIT's hold, the DC blocker, LEV and the output (F6 = z, from step_regs)"""
+        p, C, V, ld, st = self.p, self.L.C, self.V, self.ld, self.st
+        ld(0, V("gc"))
+        p.fconst(1, 0.0)
+
+        def held():
+            p.fconst(1, 1.0)
+            p.fop(0, 0, "-", 1)
+            ld(6, V("hold"))
+
+        def fresh():
+            p.ld(0, C["grit"])
+            st(V("hold"), 6)
+        p.if_(0, "GT", 1, held, fresh)
+        st(V("gc"), 0)
+        ld(1, V("dcx"))
+        p.fop(1, 6, "-", 1)
+        ld(2, V("dcy"))
+        p.fconst(3, float(LV.DC_R))
+        p.fop(2, 3, "*", 2)
+        p.fop(1, 1, "+", 2)                          # yy
+        st(V("dcx"), 6)
+        st(V("dcy"), 1)
+        p.ld(2, C["lev"])
+        p.fop(1, 1, "*", 2)
+        p.ld(12, C["outp"])
+        p.seti(4, 12)
+        p.sti(0, 4, 1)
+        p.iconst(13, 4)
+        p.iop(12, 12, "+", 13)
+        p.st(C["outp"], 12)
+
     # -- live.Voice.block --------------------------------------------------------------------------------
     def render(self) -> None:
         p, C, L = self.p, self.L.C, self.L
@@ -547,6 +881,9 @@ class CG(OP.OG):
                 self.icmp(Mv("a", C["hi"], isint=True), "NE", 0,
                           lambda: self.set(V("zm"), V("zm") + c("am") * (c("zz") - V("zm"))))
 
+        if REGS and LV.CENTRED and LV.RESCUE and LV.RESCUE_RANGE and LV.RESCUE_PERIOD:
+            step = self.step_regs                    # noqa: F811
+
         def tail():
             self.cmp(V("gc"), "GT", k(0.0), lambda: self.set(V("gc"), V("gc") - k(1.0)),
                      lambda: (self.set(V("hold"), c("zz")), self.set(V("gc"), c("grit"))))
@@ -558,6 +895,9 @@ class CG(OP.OG):
             self.ld(0, c("y1"))
             p.sti(0, 4, 0)
             self.bump("outp", 4)
+
+        if step == self.step_regs:
+            tail = self.tail_regs                    # noqa: F811
 
         def one():
             step(c("ix"), c("iy"), c("fb"), k(LV.ID_DRIFT))
