@@ -2102,23 +2102,21 @@ class JG(OP.OG):
         p.ldi(8, 0, 3)                          # v[a]
         p.ldi(12, 0, 1)                         # v[b]
         p.fconst(4, LV.SQ)
-        p.fop(0, 8, "-", 12)
-        p.par(("*", 2, 0, 4), ("+", 1, 8, 12))  # d; v[a] + v[b]
-        p.ldi(0, 0, 4)                          # j[e]
+        p.ldi(3, 0, 4)                          # j[e]
         p.ldi(5, o("damp"), 4)
         p.ldi(6, o("cc"), 4)
         p.ldi(7, o("ss"), 4)
-        p.fop(8, 1, "*", 4)                     # m
-        p.fop(1, 0, "*", 5)                     # u
+        # (2026-12-22: the same operations, each add beside a multiply that needs nothing from it: 9 instructions for 12)
+        p.par(("*", 1, 3, 5), ("-", 0, 8, 12))  # u; v[a] - v[b]
+        p.par(("*", 2, 0, 4), ("+", 0, 8, 12))  # d; v[a] + v[b]
+        p.fop(8, 0, "*", 4)                     # m
         p.fop(9, 2, "*", 6)                     # c d
         p.fop(13, 1, "*", 7)                    # s u
         p.par(("*", 10, 2, 7), ("-", 12, 9, 13))   # s d; dn
-        p.fop(14, 1, "*", 6)                    # c u
-        p.fop(0, 10, "+", 14)
+        p.par(("*", 14, 1, 6), ("+", 1, 8, 12))    # c u; m + dn
+        p.par(("*", 9, 1, 4), ("-", 2, 8, 12))     # v[a]; m - dn
+        p.par(("*", 10, 2, 4), ("+", 0, 10, 14))   # v[b]; s d + c u
         p.sti(0, 4, 0)                          # j[e]
-        p.fop(1, 8, "+", 12)
-        p.par(("*", 9, 1, 4), ("-", 2, 8, 12))  # v[a]; m - dn
-        p.fop(10, 2, "*", 4)
         p.sti(0, 3, 9)                          # v[a]
         p.sti(0, 1, 10)                         # v[b]
         p.ldi(7, o("tr"), 4)                    # tr, kept in F7
