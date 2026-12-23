@@ -75,3 +75,15 @@ own checks, and `dcrush` has not run on it.
 | `wip/next` | **6** (FASCIA 2, STRATA 4) | **16** (JUNCTION 7, STRATA 5, FASCIA 2, SILT 2) |
 
 No block past the line on either but block 0 (every build's).
+
+**2026-12-23 14:50, 0.62-t14 as it goes to the gate (`wip/t14`): the same with the day's engine savings (64-bit copies off).** SILT 1.
+
+| build | 8: never | ticks | **LOST** of 48 | on their block | 12: never | ticks | **LOST** of 72 | on their block |
+|---|---|---|---|---|---|---|---|---|
+| **0.62-t14** | 0 | 6 | **6** (FASCIA 2, SILT 2, JUNCTION 1, STRATA 1) | 19 | 0 | 17 | **17** (JUNCTION 7, STRATA 4, FASCIA 3, SILT 3) | 24 |
+
+Worst end 299,041 on 8 tracks, none past the line; on 12 only block 0 (373,600). The savings did not move LOST.
+
+**What the six on 8 tracks are (from the trace).** At ENTRY 185,000 the voices end at 286,000 to 294,000 with one or two stopped, and HARD stands at about 297,800: the frame is full, no rule
+finds room. At ENTRY 150,000 they end at 271,000 to 282,000 with one stopped: a SILT (25,000 ringing) misses by about 1,000 to 4,000. Ringing cycles there: SILT 25,000, STRATA and JUNCTION 14,000 each,
+CONTOUR 11,900, FASCIA 11,200, SPALL 11,300. **SILT is the voice whose cost decides the next step.**
