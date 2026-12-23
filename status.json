@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T13:27:07+00:00",
+ "updated": "2026-12-23T13:29:22+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 63,
    "total": 75,
    "frac": 0.84,
-   "status": "running: movd",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
@@ -15,7 +15,7 @@
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "08:26"
+   "log_written": "08:28"
   }
  ]
 }
