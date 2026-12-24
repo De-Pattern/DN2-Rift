@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-24T13:39:31+00:00",
+ "updated": "2026-12-24T13:41:41+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
    "label": "v0.62-t14 \u00b7 full gate (laptop)",
-   "done": 31,
+   "done": 32,
    "total": 75,
-   "frac": 0.413,
+   "frac": 0.427,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "CONTACT out of the build: a project's CONTACT track draws, pages and plays without a fault; MACHINE SEL",
     "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire",
     "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire): SILT, GEST BOW, MODE SOLO: ag",
-    "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):"
+    "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):",
+    "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC"
    ],
-   "log_written": "08:33"
+   "log_written": "08:40"
   }
  ]
 }
