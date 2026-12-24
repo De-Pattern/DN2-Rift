@@ -285,6 +285,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("tempoyes", "TEMPO + YES on a slice track is stock's (ColdFire)"),
        ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
+       ("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)"),
        ("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
@@ -5262,6 +5263,30 @@ def main() -> int:
             later("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   [mu_cmd, sorted(EMU_ENV.items())], mu_body)
+
+        # 0.62-t15 (the owner, 2026-12-23: FM TONE's RATIO B at ERR on tracks nobody had touched): twenty kits, one RIFT machine and fifteen stock ones
+        # in each, every value a pattern of its own, restored as at power-on, the UI run, MACHINE SEL through RIFT's families, saved. Every stock
+        # track's bytes must be stock firmware's own, run the same way; and one value moved by hand must be found (the control)
+        import emu_mirror as EMI                         # noqa: PLC0415
+        sv_cmds = [[a.venv, "-u", "scripts/emu_mirror.py", "--build", bdir, "--snapshot", snap, "--scenario", "values", *x,
+                    "--dump", work / f"stockval_{n}.bin"] for n, x in (("build", []), ("stock", ["--stock"]), ("moved", ["--move"]))]
+
+        def sv_body(tdir):
+            for n, c in zip(("build", "stock", "moved"), sv_cmds):
+                rc, out = run(f"stockval {n}", c, logs, env=EMU_ENV, trace=tdir)
+                if (rc != 0) != (n == "moved") or not (work / f"stockval_{n}.bin").exists():
+                    return False, f"{n}: rc {rc}: " + out[-700:]
+            mine, stk, mvd = ((work / f"stockval_{n}.bin").read_bytes() for n in ("build", "stock", "moved"))
+            bad = EMI.moved_from_stock(mine, stk)
+            if bad:
+                return False, f"{len(bad)} bytes of stock tracks are not stock's: {bad[:6]}"
+            if len(EMI.moved_from_stock(mvd, stk)) != 1:
+                return False, "the control: the value moved by hand was not found, alone"
+            return True, ("20 kits with a RIFT machine beside 15 stock ones, restored as at power-on, the UI and MACHINE SEL run, saved: every value of "
+                          "every stock track is stock firmware's; one value moved by hand is found")
+        later("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)",
+              "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)",
+              [*sv_cmds, sorted(EMU_ENV.items())], sv_body)
 
         # 0.62-t15 (DN2 mk2's cfframe): the frames the ColdFire itself builds, given to the DSP. Every other SHARC step makes its frames from
         # dnfw.waverider.frame, so a difference between that model and the firmware passed them all, and the runner's own step `frame` never ran.

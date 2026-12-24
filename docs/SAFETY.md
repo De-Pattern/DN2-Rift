@@ -144,3 +144,8 @@ recoverable over DIN MIDI, and is caught in the emulator before it gets there.
 **The firmware's own frames (step `cfframe`, 0.62-t15; from DN2 mk2).** Every other DSP step makes its frames in Python. This one has the emulated ColdFire build them, for each of RIFT's seven machines struck and
 held, checks the machine and panel words against the kit, and plays them on the DSP: each machine is heard and is its model's word for word. It also checks the ColdFire emulator's fractional products
 (`scripts/emulib/emacfix.py`); before that correction every panel word an emulated ColdFire sent was halved.
+
+**Stock tracks keep their values (step `stockval`, 0.62-t15).** Twenty kits, each with one RIFT machine and fifteen stock ones, every value a pattern of its own, are restored as at power-on; the UI runs, MACHINE SEL goes through
+RIFT's families, and the project is saved. Every value on every stock track has to be what stock firmware makes of the same project. One value moved by hand is the control, and has to be found. It covers loading and MACHINE SEL, not
+every gesture: what moved three values on a player's untouched FM TONE tracks (0.62-t4) is still not found.
+

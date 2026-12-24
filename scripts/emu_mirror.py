@@ -199,6 +199,26 @@ def scenario_values(m, a, last):
                                             and not SOUND_AT <= i < SOUND_AT + SOUND_BYTES]}   # kit 0's track 1: MACHINE SEL's
 
 
+SPARE_AT = 243                       # a stored sound's byte before its type: stock writes 0 there, RIFT keeps a setting of its own
+
+
+def moved_from_stock(mine: bytes, stock: bytes) -> list:
+    """0.62-t15: two --dump files of scenario values, the build's and stock's: the stock tracks' bytes that differ after the load and after the
+    save that follows the UI and MACHINE SEL, as (when, kit, track, byte, the build's, stock's). Track k % 16 of kit k is RIFT's own"""
+    n, out = len(stock) // 3, []
+    if len(mine) != len(stock) or not n or n % KIT_BYTES:
+        return [("size", len(mine), len(stock))]
+    for name, at in (("asked", 0), ("loaded", n), ("saved", 2 * n)):
+        for k in range(n // KIT_BYTES):
+            for t in range(16):
+                if t == k % 16 or name == "saved" and (k, t) == (0, 0):
+                    continue
+                o = at + k * KIT_BYTES + SOUND_AT + t * SOUND_BYTES
+                x, y = mine[o:o + SOUND_BYTES], stock[o:o + SOUND_BYTES]
+                out += [(name, k, t + 1, i, x[i], y[i]) for i in range(SOUND_BYTES) if x[i] != y[i] and i != SPARE_AT]
+    return out
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--build", required=True, help="a directory with the build's section_3_MAIN_OS.bin")
