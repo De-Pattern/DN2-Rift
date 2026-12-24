@@ -13584,3 +13584,176 @@ Which of my RIFT findings rest on parameter values read from a frame the emulate
 - Not done: F124 re-run; F122 on CONTOUR and ORGAN; BD2 through the gate's scenes; `dtail`, `park`, `jbusy`,
   `jhatk`, `dstrike` run on this tip; the alternate-pick scenes under `emacfix`; directions 3 and 4.
 - Findings F1 to F125. Undecided: F122, F123, F124, F125.
+
+## 2026-12-24 small hours (a firing at 03:05 ET; no message text seen): the sixty-eighth report: the deadline that moves with the RIFT slots behind (`40aa71db` to `2648d473`) attacked: it holds on every row I could make, the tightest by 729 cycles and not in the gate (F126); F122's and F124's port run (`gcut` passes here); PARK: DN2 mk2's moved-setting fault reproduced on RIFT's tip (F127)
+
+Tree: `rc/v0.62-t14` `2648d473` (the newest working commit; `wip/t14` is the same commit). GUARD **SAFE** on every
+row unless the row says OFF. K 1.28 (the runner's unit clock). TAIL none (HARD 500,001 before the slots are
+counted), the clock and jump are `dlall`'s. No unit risk in anything here. Data `docs/audit/data/r68_*`; tools
+`scripts/audit_dlall_slots.py`, `scripts/audit_park_moved.py`.
+
+Corrections to my own reports first:
+
+- **Report 67 said a slot behind the cut voice costs "about 890 in the slot's turn and about 390 more in the pass
+  at the walk's end", and my fix C counted on that split.** The 390 came from one difference (fifteen behind
+  against solo). Measured tonight the walk's end part is 11,099 with sixteen RIFT slots and 6,616 with eight
+  (560 a slot by that difference). I do not know the solo figure's make-up well enough to give one number a
+  slot; use the two measured totals.
+- **Report 67's rows assumed the walk goes in track order.** It does not on this tree: slots struck on the block
+  go first, then the sounding ones, then those at rest (read from the slot word at every clock read). So "fifteen
+  behind the cut voice" is what a unit has only when the cut voice is the first sounding one. The voice that
+  meets a deadline in a full project is more often the last sounding one, with only resting slots behind. Rows
+  for both below.
+- Nothing else withdrawn.
+
+### In short
+
+- **(a) `40aa71db`, `e45de346`, `2648d473` (F125 taken as my fix B, RIFT slots only): right, measured.** The DSP's
+  HARD word, read at every slot: 485,001 at the first of sixteen RIFT slots, 1,000 more at each, 500,001 at the
+  last and at the walk's end; the same on GUARD OFF; a slot whose machine changes on that block and a slot struck
+  on it are counted. Every row is within the room kept. F125 is closed for me.
+- **F126 (test gap; SAFE measured, OFF one row).** The row with the least room is not the gate's. `dlall` asks
+  the first slot with fifteen behind (room 41,041; my worst there 38,988). The last sounding slot of sixteen RIFT
+  tracks has 26,041, and SILT, when the deadline passes just after its last check, ends the walk **25,312** after
+  it: **729 cycles spare (2.8 %)**, measured two ways. Two smaller things in the same place: STRATA's slot costs
+  1,001 to 1,012 after a deadline and a struck slot 1,046 to 1,050, against `HARD_BEHIND` 1,000.
+- **(a) `ee6c0b82` (F122, F124): `gcut` passes on my bench, every row yours.** F124's own check (`dlall`, STRATA
+  FREE) was queued and not run: the time went to PARK. Read: right as read.
+- **F127 (sound; PARK VOICES on; DN2 mk2's F70, reproduced on RIFT's tip).** `step_park` with one frame word
+  changed three blocks after the voice is parked (Syn Ratio C, slot 26, mk2's case): the next note differs from
+  the unparked voice's by as much as the note itself (0.0025 against a peak of 0.0021) on every block the scene
+  watches; with nothing moved the difference is 3.7e-9. t14 is the first build where PARK acts on a unit, and it
+  is not published yet.
+- Backlog: 0 at the start (F122, F124, F125 taken; F123 taken for t15's runner), 2 at the end (F126, F127).
+
+### 1. (a) The deadline that counts the RIFT slots behind
+
+**Read.** `tail_limit` leaves HARD at max(LIMIT, P - TAIL - P/32 - P/128). Before the walk a loop counts the slots
+of types 18 to the last RIFT type and takes 1,000 for each off HARD; each RIFT slot reached puts 1,000 back; a
+HARD of 0 (no frame timed yet) is left alone. So the count does not depend on the walk's order. A LIGATURE-type
+slot from an old project is counted although it costs nothing: 1,000 too careful, harmless. HARD can now stand
+under LIMIT, but only where P - TAIL - 26,041 is within 15,000 of LIMIT's floor of P/4, a TAIL over 0.71 P: no
+frame that still plays reaches it. The count loop is about 130 instructions on every block (about 170 cycles).
+
+**Measured** (`2648d473`, GUARD SAFE but one row, K 1.28, sixteen RIFT tracks but one row; the ringing block but
+one row; unit cycles; "left" is from the jump to the walk's end):
+
+| case | where the cut voice stands (RIFT slots behind) | HARD at its read | jump at | left | worst with the stretch before it | room kept | spare |
+|---|---|---|---|---|---|---|---|
+| STRATA, fifteen at rest | first (15) | 485,001 | its last check | 29,757 | 33,862 (gap 4,105) | 41,041 | 7,179 |
+| the same, GUARD **OFF** | first (15) | 485,001 | its last check | 29,757 | 33,862 | 41,041 | 7,179 |
+| STRATA, the fifteen change to SILT on that block | first (15) | 485,001 | its last check | 29,825 | 33,930 | 41,041 | 7,111 |
+| STRATA, **sixteen struck on one block** (the strike block) | first (15) | 485,001 | its checks 7 to 9 of 10 | 30,524 | 34,629 | 41,041 | 6,412 |
+| SILT, fifteen at rest | first (15) | 485,001 | its check 3 of 3 | 33,021 | 37,372 (gap 4,351) | 41,041 | 3,669 |
+| SILT, fifteen at rest | first (15) | 485,001 | just after its check 3 (not cut) | 24,944 | **38,988** (14,044 uncut before it) | 41,041 | 2,053 |
+| STRATA, eight sounding, eight heard | last sounding (0) | 500,001 | its last check | 11,636 | 15,741 | 26,041 | 10,300 |
+| SILT ringing, the other fifteen struck on that block (they go first) | last (0) | 500,001 | its check 3 | 19,380 | 23,731 | 26,041 | 2,310 |
+| the same | last (0) | 500,001 | just after its check 3 (not cut) | 11,303 | **25,347** | 26,041 | **694** |
+| SILT, **sixteen sounding, sixteen heard** | last sounding (0) | 500,001 | just after its check 3 (not cut) | 11,268 | **25,312** | 26,041 | **729** |
+
+- Every run returns. HARD at the walk's end is 500,001 in every run: the walk leaves it as `tail_limit` set it.
+- A slot passed after the deadline, each read to the next: SILT at rest 908 to 911; STRATA at rest 1,001 to
+  1,006; a slot whose machine changed on that block 1,007 to 1,012; a struck slot 1,046 to 1,050. Your note says
+  "the most measured is 992": the slot's own add-back (a type test, a load, an add, a store) has put STRATA just
+  over. Fifteen struck slots are 750 over the 15,000 held for them; the first slot's rows have the room.
+- The walk's end part after the last slot's read: 11,099 with sixteen RIFT slots (every sixteen-track row), 6,616
+  with eight.
+- Not run: FASCIA 2 behind or cut (my case name did not match; no row), JUNCTION, ORGAN, SPALL, CONTOUR on this
+  tip (report 67 had them 90 to 110 under STRATA a slot), K 2 and 3, a TAIL measured instead of none.
+
+### 2. F126 (test gap; `2648d473`; SAFE measured): the gate asks the first slot, and the last sounding slot is the tight one
+
+**What.** `dlall`'s rows with fifteen behind put the cut voice first. On a unit with sixteen RIFT tracks sounding,
+the voice that meets the deadline is the last in the walk's order: none behind, room 26,041. From that room come
+SILT's stretch after its last check (14,044, the longest unchecked stretch of any engine I have timed; STRATA's
+is 5,042) and the walk's end part with sixteen RIFT slots (11,099). 14,044 + 169 + 11,099 = 25,312.
+
+**Smallest reproduction** (4 minutes):
+
+    cd $DN2/rift      # a scratch tree at 2648d473
+    AUD_TRK=15 AUD_NT=16 AUD_EVENT=sound AUD_BUSY=30000 AUD_JUMP=600000 DLALL_ONLY=SILT AUD_NJ=1 DT2_SECTIONS=../sec111 \
+      PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_dlall_slots.py --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu
+
+**Before and after.** Before `HARD_BEHIND` (P/32 alone, 20,833) this row was 4,479 past the room; now it is 729
+inside. So the change fixed it; nothing holds it there. A 3 % rise in SILT's tail or in the end part (one more
+word scanned a slot) passes the line with every gate row green.
+
+**What a player would have** if it slipped: nothing audible by itself; RIFT's part ending past P - TAIL by the
+overshoot on such blocks, as F125.
+
+**Fixes.**
+- **The scene (0 DSP bytes):** a `dlall` row with sixteen of the case's machine sounding, the jump just after the
+  last one's last check, against `hard_margin(P)`. SILT and STRATA, as your fifteen-behind rows.
+- **A fourth deadline check in SILT's last stretch** (about 4 instructions at the call: the leaf is there). It
+  takes the 14,044 to about 7,000 and gives the last slot about 7,000 spare, the first slot the same. This is the
+  one I would take: it also shortens the worst time past a check on every SILT block (your 19,532).
+- `HARD_BEHIND` 1,050 (0 bytes): covers the struck slot. Costs the first slot 750 of room with fifteen behind.
+
+### 3. (a) `ee6c0b82`: F122 and F124
+
+| item | checked how | verdict |
+|---|---|---|
+| F122: `WHOLE_FALLS_ALL`, `PROBE_SILENT_ALL` | read; **`gcut` run on `2648d473`: PASS, 1,130 s** (`r68_gcut.log`) | right. STRATA SAFE and OFF: cut, heard again at block 61; SPALL: at 45; both controls never heard again; the load left on: every try silent; F120's and F119's rows pass as before. My BD2 is what was built, opened to every stamp but SILT's and JUNCTION's |
+| F124: `strata.program.CUT_RAMP`, `guard.cut_ramp` | read only | right as read: a cut FREE block is a line from the voice's last kept sample (from 0 if it did not run the block before) to 0, 32 samples. `dlall`'s STRATA FREE row not run by me this pass (queued, stopped for PARK): owed |
+
+### 4. F127 (sound; `2648d473`; PARK VOICES on): a parked FM TONE voice does not take a setting that moves while it is parked
+
+DN2 mk2's handoff of this morning (its audit F70) says RIFT's `park.asm`, which mk2 took, has this fault. RIFT's
+tip has no rule for it (`gen_park_asm.py`: the voice is parked on silence and woken by a note, nothing reads its
+page). Reproduced in RIFT's own scene:
+
+    cd $DN2/rift
+    AUD_MOVE=1 DT2_SECTIONS=../sec111 PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_park_moved.py \
+        --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu          # 3 min; AUD_MOVE=0: the scene as it is
+
+`step_park` unchanged but for one frame word: parked at block 30; from block 33 slot 26 of the voice's page
+(Syn Ratio C) is 0x6000 and stays, in every arm; the next note at block 40.
+
+| | the parked voice against the unparked one, largest difference a block (blocks 41 to 46) | the unparked note's peak a block | the scene's check "within 1e-7" |
+|---|---|---|---|
+| nothing moved (the gate's scene) | 1.4e-9 to 3.7e-9 | 0.0125 to 0.046 | PASS |
+| slot 26 moved while parked | **0.00084, 0.0014, 0.0025, 0.0025, 0.0025, 0.0025** | 0.00049, 0.0013, 0.0020, 0.0021, 0.0021, 0.0020 | **FAIL** |
+
+- The difference is as large as the note on every block of the six, and is not falling at the scene's end (4.7 ms
+  after the strike). How long it lasts I did not measure: the run with the note 207 blocks after the move was
+  still going when the pass ended. mk2 gives 20 to 50 ms on its tree.
+- With this value the note itself is quiet and far off pitch (the scene's "in tune" check fails in the unparked
+  arm too: that is the value, not a fault). It is mk2's case, taken so the two reports compare; a level or a
+  filter word would be the musical row. Not run.
+- **What a player would have** (t14, PARK VOICES on): a stock FM TONE track silent for over a second, a knob
+  turned, a kit or pattern loaded, or an LFO running on it meanwhile; its next note starts from the old value
+  and slides to the new one. Not a crash, not a unit risk.
+- **Fix, mk2's** (`scripts/gen_park_asm.py` on mk2's `stab/v117`): park only when the page (frame slots 25 to 65)
+  has stood still for 192 blocks, wake on the block it moves; a sum of the page a block, about 90 instructions a
+  voice, state in the last 0x80 bytes of PARK's 0x300. Not built or measured by me on RIFT. A 0-byte stopgap
+  for t14: ship with PARK VOICES defaulting to off and say why in the post.
+- **The scene that holds it**: mk2's two rows in `step_park` ("a setting moved while parked", "moved just before
+  the park"); `audit_park_moved.py` is the first of them for RIFT's scene.
+
+mk2's other fault in that handoff (a setting wakes a resting send effect with no time held for it) is in
+`wip/t15`'s `c3972501` only, not in t14. Not checked on t15 this pass: the first thing to run there.
+
+### 5. Standing asks
+
+1. For DN2 mk2: F126's arithmetic applies to any guard that keeps one flat reserve after its last check. A line,
+   not drafted.
+2. The ledger (last updated 12-23 09:17): the two RIFT rows marked "no answer found" stand as in report 66 (L2
+   tables of 12-05; the outside builder's ports of 12-19). mk2's loop-counts handoff is answered in the bench's
+   INDEX ("tried, nothing to take"); its two-faults handoff has no decision yet: F127 is my reading of its second
+   half.
+3. Nothing new on S1 or S2.
+
+### 6. Limits, slips, not done
+
+- The container's clock ran slow again; the LOG's times are estimates.
+- A harness limit: the clock is `dlall`'s (a busy figure before the walk, a jump at one read). The rows give
+  what the walk costs after a deadline, not how often a unit reaches one.
+- My slip: the tool's first "with the gap" column added the stretch after the last check to a cut voice's time
+  (two cases that cannot both happen); the table above uses the right stretch for each row, the logs keep the
+  tool's printed figure.
+- My slip: for a few minutes the long PARK run and the short one ran together (two runner jobs at once).
+- My slip: `q2`'s `dlall` run was stopped by me to make room for PARK and not started again.
+- Not done: F124's `dlall` row; FASCIA 2 rows; `fxrest` and trial AL on `wip/t15`; the alternate-pick scenes
+  under `emacfix` (direction 4); direction 3; PARK with a level or filter word, and with the setting moved just
+  before the park.
+- Findings F1 to F127. Undecided: F126, F127.

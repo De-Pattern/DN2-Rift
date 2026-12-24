@@ -1,0 +1,11 @@
+step 3dlall: every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)
+    SILT, track 15 of 16, event none, GUARD SAFE: reads on the ringing block 36; by track {15: 5, 0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2, 11: 2, 12: 2, 13: 2, 14: 3}; the cut track's reads [1, 2, 3, 4, 5]; HARD at each track's first read [486001, 487001, 488001, 489001, 490001, 491001, 492001, 493001, 494001, 495001, 496001, 497001, 498001, 499001, 500001, 485001]; the block 69350 from the first read to the walk's end; heard 1 of 16; KILLS 0
+      jump at read 2 (the cut track's 2 of 5): returns True, KILLS 0 -> 3, HARD at the read 485001, at the walk's end 500001; 29709 to the walk's end, with the gap 14044: 43753; the room kept 41041 (PAST; without the gap within); heard 1, next block 1
+        reads after the jump, each to the next: [136, 136, 4493, 344, 910, 908, 910, 908, 910, 908, 910, 908, 911, 909, 911, 909, 911, 909, 770, 11099]
+      jump at read 3 (the cut track's 3 of 5): returns True, KILLS 0 -> 2, HARD at the read 485001, at the walk's end 500001; 31365 to the walk's end, with the gap 14044: 45409; the room kept 41041 (PAST; without the gap within); heard 1, next block 1
+        reads after the jump, each to the next: [136, 6285, 344, 910, 908, 910, 908, 910, 908, 910, 908, 911, 909, 911, 909, 911, 909, 770, 11099]
+      jump at read 4 (the cut track's 4 of 5): returns True, KILLS 0 -> 1, HARD at the read 485001, at the walk's end 500001; 33021 to the walk's end, with the gap 14044: 47065; the room kept 41041 (PAST; without the gap within); heard 1, next block 1
+        reads after the jump, each to the next: [8077, 344, 910, 908, 910, 908, 910, 908, 910, 908, 911, 909, 911, 909, 911, 909, 770, 11099]
+  PASS  measured
+WAVs:
+  PASS  (322 s; report: out/waverider/m5_report.json)

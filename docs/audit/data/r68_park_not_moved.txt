@@ -1,0 +1,9 @@
+  PASS  it sounds, and in tune (the note sent, or an octave of it)
+  PASS  it is parked in the silence, three blocks or more, and unparked by the note
+  PASS  the next note is the unparked voice's, within 1e-7
+  PASS  control: the phases left standing, the same note differs
+  PASS  PARK VOICES OFF parks nothing, nor does a DSP the settings have not reached; on, the same blocks park it
+  PASS  twelve silent blocks park nothing; it takes 1500 (a second)
+  PASS  stock's own handler hands park.asm each receive page, and it acts on it: {0: (2894288, 1, 1), 1: (2898384, 1, 1)}
+  PASS  a machine over PARK_TYPES (WAVETONE) is never parked
+  PASS  (163 s; report: out/waverider/m5_report.json)

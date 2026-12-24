@@ -2609,3 +2609,30 @@ before 0.62-t7's notes are written.**
   set from the measured strike, FORM back, and "SAFE: the first trig after it sounds".
 - Still open: report 51's Q1 to Q3 (F106's mask among them); report 48's Q1, Q2.
 - Rows: `docs/audit/data/r52_fformkill_rows.txt`, `r52_trial_x_k212_rows.txt`.
+
+## 2026-12-24 small hours (a firing at 03:05 ET; no message text seen): the sixty-eighth report: the moving deadline attacked; F126; F122's port run; PARK: F127
+
+`STABILITY-AUDIT.md`, "sixty-eighth report". Tip `2648d473` (`rc/v0.62-t14`). GUARD SAFE (one row OFF). No unit risk found.
+
+- **(a) `40aa71db`, `e45de346`, `2648d473`: right, measured.** HARD read on the DSP at every slot: 485,001 at the
+  first of sixteen RIFT slots, 1,000 more a slot, 500,001 at the last and at the walk's end; OFF the same; a slot
+  that changes machine or is struck on the block is counted. Every row within its room. F125 closed.
+- **The walk's order is struck, then sounding, then at rest** (read from the slot word). Your `dlall` rows put
+  the cut voice first with fifteen behind (room 41,041; my worst 38,988, SILT with the deadline just after its
+  last check).
+- **F126 (test gap).** The tight row is the last sounding slot of sixteen RIFT tracks: room 26,041, SILT ends the
+  walk 25,312 after a deadline that passes just after its last check (14,044 uncut + 169 + the end part 11,099):
+  **729 spare**, measured with sixteen heard and again with the fifteen others struck (694). No gate row is
+  there. Also: STRATA's slot is 1,001 to 1,012 after a deadline, a struck slot 1,046 to 1,050, against 1,000.
+- **Q1.** For F126: the `dlall` row alone, or also a fourth check in SILT's last stretch (about 4 instructions;
+  the 14,044 is the longest unchecked stretch I have timed in any engine, and it is your 19,532)?
+- **(a) `ee6c0b82`: `gcut` PASS on my bench (1,130 s), every row yours.** F124's `dlall` row: read only, owed.
+- **F127 (sound; PARK VOICES on): mk2's F70 reproduced on RIFT's tip.** `step_park` with slot 26 of the parked
+  voice's page moved three blocks after the park: the next note differs from the unparked voice's by 0.0025
+  against a peak of 0.0021, every block watched; unmoved 3.7e-9. `scripts/audit_park_moved.py`, 3 minutes.
+  t14 is the first build where PARK acts on a unit.
+- **Q2.** F127 before t14's gate: mk2's rule (the page still for 192 blocks, a wake when it moves, about 90
+  instructions a voice), or PARK VOICES off by default for t14 with a line in the post?
+- Not run: FASCIA 2 rows; `fxrest` with mk2's trial AL on `wip/t15` (their handoff's first half: the first thing
+  I would run there); F124's row; the alternate-pick scenes under `emacfix`.
+- Rows: `docs/audit/data/r68_*`.

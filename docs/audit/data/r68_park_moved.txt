@@ -1,0 +1,10 @@
+  FAIL  it sounds, and in tune (the note sent, or an octave of it)
+  PASS  it is parked in the silence, three blocks or more, and unparked by the note
+  FAIL  the next note is the unparked voice's, within 1e-7
+  FAIL  control: the phases left standing, the same note differs
+  PASS  PARK VOICES OFF parks nothing, nor does a DSP the settings have not reached; on, the same blocks park it
+  PASS  twelve silent blocks park nothing; it takes 1500 (a second)
+  PASS  stock's own handler hands park.asm each receive page, and it acts on it: {0: (2894288, 1, 1), 1: (2898384, 1, 1)}
+  PASS  a machine over PARK_TYPES (WAVETONE) is never parked
+  FAIL  (168 s; report: out/waverider/m5_report.json)
+NUMBERS {"moved_at": 33, "diff_by_block": [1.057e-26, 0.0008381, 0.001422, 0.002487, 0.002477, 0.002485, 0.002482], "peak_by_block": [8.591e-27, 0.0004909, 0.001265, 0.00204, 0.002059, 0.002053, 0.002048], "parked_on_by_block": null, "parked_at": 30, "far": 0.00248661229852587, "control": 0.0008845213742461056, "peak": 0.0021, "hz": 22857.1}
