@@ -9533,8 +9533,8 @@ def step_dtail(init, sound, machines) -> dict:
                  ("CYMBAL", dict(RING=120)), ("CYMBAL", dict(DEC=127))]
     nb, late, again = 44, 12, 30
     checks, out = {}, {}
-    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "3.5").split(","))
-    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5):
+    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "4.5").split(","))
+    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5; 0.62-t14, the reserve P/32 and lighter drums: none at 3.5 and 4, so 4.5):
     # each alone, admitted on the true time, and at block 12 the clock a frame on from its Nth read in the walk (1 the guard admits it, 2..9 its own checks)
     alone = [(f"the clock jumps at read {n_} of block 12, {ty_} alone", lambda b: 1, ty_, 0)
              for ty_ in ("KICK", "TOM") for n_ in map(int, os.environ.get("DTAIL_READS", "2,5,9").split(","))]
