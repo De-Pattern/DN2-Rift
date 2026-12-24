@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-23 evening (the scheduled 19:47 ET firing): the sixty-sixth report: F122 on OFF and SPALL; F123 (the runner after stock's chain); F124 (a click where the deadline cuts STRATA FREE; `dlall` fails on the tip); the first-check question answered
+
+`STABILITY-AUDIT.md`, "sixty-sixth report". Tree `wip/t14` `578baca5`. No unit risk. K 1.28, TAIL 328,000; the
+GUARD setting on each line. Data `docs/audit/data/r66_*`.
+
+- **`dlall` fails on `578baca5` on my bench (F124).** `DLALL_ONLY=STRATA`: "STRATA FREE ringing, check 7 of 13"
+  and "check 13 of 13": "no step past twice its own where it comes back". The cut block ends at -0.197 (not 0)
+  and the next begins at -0.016: a step of 0.18 against the voice's own 0.044. Also, not tested by the step: cut
+  at check 1 the block is all zeros after a block that ended at -0.585 (a step of 0.587). The heavy STRATA panel
+  passes. `scripts/audit_dlall_join.py` prints the samples. With `dtail` (report 65) that is two steps I expect
+  the gate to stop on for 0.62-t14, if the laptop agrees with my bench.
+- **F122 on GUARD OFF: the same row as SAFE** (STRATA: cut once, silent 152 of 152, WHOLE 35,341). **On SPALL,
+  SAFE**: needs 11,258, has 17,000, cut once, WHOLE 17,001, silent 152 of 152. CONTOUR and ORGAN not reached.
+- **F123 (test gap): after stock's chain your runner hears tracks 1, 3, .. 15 only.** Sixteen KICKs: 0.1555 on
+  every track at the walk, 0 after the chain on tracks 2, 4, .. 16. mk2's cause 2 (the SIMD byte store); cause 1
+  is not in `m2_init_9a6cd04f3db7.snap` (it is in the older `75fdd2cdcbab`). With mk2's G14 as a trial
+  (`r66_trial_G14_fixups.diff`, the gate's own snapshot reused): all sixteen heard; `stock` hears WaveTone
+  (0.0697, was 0) and passes; `gmode`, `gfloor`, `smp`, `link`, `flexlevel`, `mixcut`, `warmflash`, `l2unready`,
+  `ligoff`, `cntoff`, `dhold` pass every check. `dcrush` unfinished, `jorgan` not run. `sharc_audible.py`
+  already has the repair at one site, for `park_proof.py` only.
+- **Your note in TAKEN (a strike's first check).** It holds, by more than the note says: the room line
+  (40,000; SILT 30,000) does not read the ask, so every strike has at least 60,833 (SILT 50,833) from the yes to
+  P - TAIL, on every GUARD setting. Against that: STRATA 20,538, JUNCTION 23,955 to 27,872 (yours), SILT 12,900
+  (yours), ORGAN 6,151, SPALL 4,660, CONTOUR 3,315. None reaches it at K 2 or K 3 (arithmetic; the nearest is
+  STRATA, K 3.8). TOM and FASCIA 2 not timed.
+- **What gives with the clock is a check passed just before the deadline**: STRATA 13,616 of 20,833 for one
+  voice (used up at K 1.96), ORGAN 11,758, SPALL 9,664, CONTOUR 9,122.
+- **Report 64's sixteen-track figure, on the tip: about 21,900, 1,000 past P - TAIL at K 1.28** (13,616 and 550
+  for each of fifteen RIFT slots behind the cut voice). Arithmetic, not run; the 550 is from `f2b22833`. The row
+  to run: `dlall`'s STRATA case with fifteen rested RIFT tracks behind it.
+- Report 64's Q1 on the tip: clear by 3,180 (was 6,300). Is any sounding STRATA block cheaper than about 9,000?
+- Still open: F122's decision and report 65's Q1 (the quarter for a machine with a deadline); the ledger's two
+  RIFT rows (L2 tables; the outside builder's ports).
+
 ## 2026-12-23 afternoon (the scheduled 13:47 ET firing): the sixty-fifth report: F119, F120, F121 ported right; F122 (a voice cut once stays silent after its cost is back down); trials BD, BD2, BE
 
 `STABILITY-AUDIT.md`, "sixty-fifth report". Tree `wip/t14` `9191d438`. No unit risk. K 1.28, TAIL 328,000; the

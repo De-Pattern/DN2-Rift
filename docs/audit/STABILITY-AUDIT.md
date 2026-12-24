@@ -13062,3 +13062,297 @@ voice asked is 4,000 to 5,000 of that.
 - Not done: F122 on GUARD OFF; on ORGAN, CONTOUR, SPALL; BD2 through `dlall`, `dstress`, `jorgan`, `fsingle`,
   `lsoak`; BE on any pattern; F121 measured; PARK and the metronome attacked; directions 3 and 4.
 - Findings F1 to F122. Undecided: F122.
+
+## 2026-12-23 evening (the scheduled 19:47 ET firing; no message): the sixty-sixth report: F122 on GUARD OFF and on SPALL (the same lasting silence); F123 (test gap: after stock's chain the gate's runner hears every second track only; DN2 mk2's G14 tried on RIFT's gate steps); F124 (a click where the deadline cuts STRATA on its FREE panel; `dlall` fails on the tip on my bench); the strike's first check against the reserve, answered
+
+No correction to an earlier finding. One limit of my own tools, found this pass (section 3): `audit_ligoff.py`
+and `audit_warm_regs.py` read the track buffers after stock's chain, where the runner is deaf on tracks 2, 4, ..
+16. I have not re-run them. `audit_post.py` and the other tools behind my guard tables listen at the walk's own
+output, before the chain (`rr["fsc"]`), and are not touched. One figure of report 64 is brought up to date in
+section 4 (the sixteen-track arithmetic).
+
+New since report 65: `cd68b3c0` (TAKEN: a strike's time to its first check, "for the auditor to attack"),
+`fee23036` (`dcrush`, `fformkill` on the P/32 reserve), `578baca5` (`gmode`'s first load at three cycles an
+instruction), `f289189d`, `4933123e` (SCOREBOARD: 0.62-t14, LOST 6 of 48 and 17 of 72), `wip/silt2-14` `a20a40f3`
+(a trial, not for a build; not read further). No decision on F122 yet. One project doc for the runner:
+`claude/HANDOFF-dn2mk2-to-rift-and-auditor-runner-heard-only-four-voices-2026-12-23.md` (18:24 ET). Backlog at the
+start: 1 (F122).
+
+Frame for every table: **`wip/t14` at `578baca5`** (the DSP objects are `9191d438`'s: the three commits since
+touch scripts, a test and documents only), K 1.28, TAIL 328,000: P - TAIL 338,667, HARD 317,914, LIMIT 255,334.
+**The GUARD setting is on each table.** Nothing was built for a unit; trials are in the scratch worktree only.
+
+### In short
+
+- **F122 is the same on GUARD OFF** (measured: cut once, silent on all 152 blocks after, the same words as SAFE),
+  **and on SPALL** (GUARD SAFE: a voice that ran every block at 11,258 is cut once and then silent for 152
+  blocks, WHOLE 17,001, with 17,000 of room). CONTOUR's row was not reached (section 2). 0.62-t14's tree.
+- **F123 (test gap): on the gate's runner every even-numbered track is exact silence after stock's voice
+  chain.** Sixteen equal KICKs: the walk writes 0.1555 on all sixteen; after the chain tracks 1, 3, .. 15 carry
+  0.0104 to 0.0109 and tracks 2, 4, .. 16 carry 0. It is DN2 mk2's second cause (a byte store in SIMD wrote one
+  voice of each pair); their first cause is not in RIFT's snapshot. With mk2's G14 all sixteen come out at one
+  level, the stock step then hears WaveTone (0.0697, silent before) and still passes, and **eleven more of the gate's steps that listen there pass every check with it** (`dcrush` not finished, `jorgan` not run)**.
+  `sharc_audible.py` already repairs the same loop for `park_proof.py` only.
+- **F124 (sound; every GUARD setting; the tip): where its deadline cuts a STRATA voice on the FREE panel there is
+  a click.** Cut at its first check, the block is all zeros after a block that ended at -0.585: a step of 0.587,
+  13 times the voice's own largest. Cut at a later check, the cut block ends at -0.197 and the next begins at
+  -0.016: a step of 0.18, 4 times. **`dlall` fails two checks on `578baca5` on my bench for the second**; the
+  first it does not look at. The heavy STRATA panel passes.
+- **The question in TAKEN (a strike's first check): the reasoning holds, with more room than the note claims,
+  and through K 3.** From the guard's yes a strike has the reserve plus its room (40,000; SILT 30,000) before
+  P - TAIL whatever it asked, on every GUARD setting. The link that gives first as the clock rises is the other
+  one: a voice that passed its last check just before the deadline. On the figures of your own table that one
+  is used up at K 1.50 for one STRATA voice (section 4).
+
+### 1. (a) The new commits
+
+- `fee23036`: read. `dcrush` and `fformkill` now take the reserve from `G.HARD_MARGIN`; `dcrush`'s slack is the
+  smaller of its old slack and P/32 where a tail is set. Right for what they hold. The deadline is now asked to
+  act in one of the two tail cases, not each: the note in the code says why (71 skips keep the frame at a tail
+  of 0.50 P). `dlall` is the step that holds each engine's cut.
+- `578baca5`: read. `gmode`'s first load runs at K 3 and the sixteen struck together stay at K 2. A scene moved
+  to where today's lighter engines still load the frame; the same kind of repair `dtail` and `grest` need
+  (report 65, section 4).
+- `cd68b3c0`: section 4.
+- No commit ports a finding of mine this time.
+
+### 2. F122 again: GUARD OFF, SPALL (and CONTOUR not reached)
+
+Report 65's scene: one voice on track 0, struck at block 2 on a roomy frame, the frame full from block 5, the
+heavy panel on for blocks 7, 8 and 9, then the default panel again; 160 blocks; `audit_post.py --scene t1|p1|c1`
+with `AUD_INIT=1 AUD_HEAVY_AT=7 AUD_LIGHT_AT=10`. Tip `578baca5`, K 1.28, TAIL 328,000.
+
+| machine | GUARD | room before HARD | default panel a block | block 7 | blocks 8 to 159 | WHOLE after |
+|---|---|---|---|---|---|---|
+| STRATA | SAFE (report 65's row, run again) | 30,001 | 11,559 | cut once | silent, 152 of 152 | 35,341 |
+| STRATA | **OFF** | 30,001 | 11,559 | cut once | **silent, 152 of 152** | 35,341 |
+| SPALL | SAFE, ENTRY as STRATA's | about 31,600 | 11,258 | plays (heavy 21,958 fits) | plays, 158 of 160 | back to 11,252 |
+| SPALL | **SAFE**, ENTRY 14,618 later | about 17,000 | 11,258 | cut once | **silent, 152 of 152** | 17,001 |
+| CONTOUR | SAFE, ENTRY as STRATA's | about 31,100 | 11,854 | plays (heavy 17,146 fits) | plays, 158 of 160 | back to 11,849 |
+
+Files `docs/audit/data/r66_f122_*.json`. Every block ends 13,276 or more inside P - TAIL: no unit risk.
+
+- **OFF is not a way round it.** The OFF row is the SAFE row to the cycle (ends 325,391 and 325,390). OFF asks
+  min(what SAFE asks, 0), and SAFE's ask is under 0 here, as report 65 said by the code. A tester who switches
+  the GUARD off for a vanishing pad hears the same.
+- **SPALL shows the trap's width.** The voice needs 11,258 and has 17,000. It is cut on the first heavy block
+  after running 17,001; from then on it is asked 1.25 x 17,001 = 21,251, which 17,000 never holds. The word is
+  "what the voice ran before the cut", so it lands just under the room the voice had, and a quarter over that
+  can never fit while the frame stays as it is. Any machine with a check and no fall of WHOLE does this.
+- CONTOUR at STRATA's ENTRY has too much room to be cut (its heavy panel costs 17,146). The row that would cut
+  it (room about 15,800) was not run; nor ORGAN (my tool has no ORGAN scene). By the code they are SPALL's case.
+- Trials BD, BD2 and BE of report 65 stand as given; nothing new on them this pass.
+
+### 3. F123 (test gap; the gate's runner, every tree to date): after stock's voice chain the runner hears tracks 1, 3, .. 15 only
+
+DN2 mk2 found this evening that its runner let only voices 1, 5, 9 and 13 through stock's chain (`sw 0x1c8ef1`),
+from two causes. RIFT's runner is the same file family, so I measured it on the tip.
+
+`scripts/audit_chain_voices.py` (new, read-only): sixteen tracks on one machine, one panel, one note, all struck
+at block 2, eight blocks. Per track, the peak of the walk's own output (before the chain) and of the track
+buffer at the end of the dispatch (after it, where `run_blocks` fills `"buffers"`).
+
+| runner | init snapshot's three per-voice states (mk2's cause 1) | tracks heard after the chain, sixteen KICKs |
+|---|---|---|
+| the tip's, as the gate runs it (`m2_init_9a6cd04f3db7.snap`) | all sixteen voices equal: **cause 1 is not here** | **1, 3, 5, .. 15** (0.0104 on track 1, 0.0109 on the rest); 2, 4, .. 16 exactly 0 |
+| the same with mk2's G14 (trial, `AUD_G14=1`) | the same | **all sixteen** (0.0104 on track 1, 0.0109 on the other fifteen) |
+| the older snapshot in the bench (`m2_init_75fdd2cdcbab.snap`), with or without G14 | (not printed in the run I kept) | 1, 5, 9, 13 only: mk2's first cause as well |
+
+The walk's own output is 0.1555 on all sixteen tracks in every row: RIFT's machines are not at fault, and
+nothing here says anything about a unit. Sixteen ORGAN voices give the same picture
+(`r66_chain_none.json`, `r66_chain_g14.json`).
+
+**The cause is mk2's second one.** Stock's loop over the sixteen trigger bytes runs in SIMD, eight turns of
+two voices. The runner stores one byte a turn, so the amp never opens for the second voice of each pair.
+`scripts/sharc_audible.py` on this tree (from `wip/park`) already knows the loop ("F57, trial AD") and repairs
+it at that one site, but only `park_proof.py` loads it: "no other step loads it, so the gate's runner and its
+start-up snapshot stand".
+
+**What it means for the gate.** A check made after the chain on track 2, 4, .. 16 compares silence with
+silence. The functions of `sharc_waverider_m5.py` that listen there:
+
+- they decide something by it: `step_stock`, `step_filters_stock`, `step_smp`, `step_link`, `step_flexlevel`,
+  `step_perc`, `_off_checks` (`ligoff`, `cntoff`), `step_warmflash`, `step_l2unready`, `step_jorgan`,
+  `step_dcrush`, `step_dhold`, `step_mixcut`, `step_gmode`, `step_gfloor`;
+- seventeen more only ask that every buffer is finite (the stress and chord steps): on eight tracks the
+  question is asked of zeros.
+
+The clearest case is the step the shipping rule names, "types 0-4 bit-identical to stock". Its four stock
+machines sit on tracks 2 to 5. Peaks of the stock image's run after the chain, 14 blocks:
+
+| track | machine | the gate's runner | with G14 |
+|---|---|---|---|
+| 2 | WaveTone | 0 | **0.0697** |
+| 3 | FM TONE | 0 | 0 |
+| 4 | FM DRUM | 0 | 0 |
+| 5 | SWARMER | 0.0091 | 0.0091 |
+
+Both runs pass every check (`r66_stock_step_plain.log`, `r66_stock_step_G14.log`). So today the step compares
+one sounding stock machine with stock, and with G14 two; "non-zero bits on tracks 1 to 15" is met by -0.0 on
+the silent ones (mk2's F67, already with you). FM TONE and FM DRUM stay silent after the chain in both; your
+park work has the runner on which FM TONE sounds.
+
+**The trial: mk2's G14 on RIFT's listening steps.** G14 as mk2 wrote it (Types 3d and 4d get their second
+SIMD element, one byte or short up; a store of a register with no complement writes both), behind `AUD_G14=1`
+in the scratch tree's `sharc_dn2_fixups.py` (`r66_trial_G14_fixups.diff`). The init snapshot is the gate's own,
+copied to the name the changed file asks for: it was made without G14, so engine init itself is not re-run
+under the rule. That is a limit of this trial.
+
+| step | checks, all PASS with G14 | seconds on my bench |
+|---|---|---|
+| `stock` (and its filter part) | 8 and 3 | 105 |
+| `gmode` | 9 | 331 |
+| `gfloor` | 8 | 81 |
+| `smp` | 17 | 248 |
+| `link` | 4 | 85 |
+| `flexlevel` | 10 | 445 |
+| `mixcut` | 5 | 398 |
+| `warmflash` | 5 | 214 |
+| `l2unready` | 5 | 115 |
+| `ligoff`, `cntoff` | 14 each | 117, 127 |
+| `dhold` | 7 | 569 |
+| `dcrush` | stopped by me after 14 minutes, no verdict | |
+| `jorgan` | not run | |
+
+No check failed. I ran only `stock` both ways; the other rows have no plain run of mine beside them, so they say
+"G14 breaks none of these", not "these now test more". Verdicts in `r66_G14_steps_verdicts.txt`. The 17 steps
+that only ask for finite buffers were not run.
+
+- Severity: test gap. No fault in the firmware is shown.
+- Fix: take G14 into `sharc_dn2_fixups.py` (about 12 lines, mk2's `dec01e15`), rebuild the init snapshot under
+  it, then run every step once. 0 DSP bytes. mk2's handoff suggests the same.
+- The scene that holds it: sixteen equal voices struck together, every track's peak after the chain within a
+  few per cent of track 2's (`audit_chain_voices.py` is that scene; six lines in `step_stock` would do).
+- **Not measured: whether stock's chain costs the same number of cycles with the amps open.** The runner's
+  figures for stock's part (TAIL where a scene lets the runner make it, `functime`) were taken with eight amps
+  shut. Scenes that set TAIL from the unit's 328,000 are not touched. Worth one row when G14 is in.
+
+### 4. (b) The question in TAKEN: a strike's time to its first check, any other machine's ask, K 2 and 3
+
+The note says a strike passes P - TAIL before its first check only if it costs over its ask by more than the
+reserve. That is true, and the code gives more than that. Two lines hold a strike back (`gbefore`):
+
+1. `now + ask` must not pass the halfway line (HARD - 31,290 on this frame), or HARD itself for the floors
+   asked against HARD (`FLOOR_TO_HARD`, `F82_FLOOR_HARD`);
+2. `now` must not pass max(HARD, LIMIT) less the room: 40,000, SILT 30,000, CYMBAL 2 19,000. This line does
+   not read the ask at all, and it is tested on every GUARD setting.
+
+So from the guard's yes to P - TAIL a strike always has **S = 20,833 + max(room, ask + 31,290 or ask)**. An ask
+of nothing still leaves 60,833 (SILT 50,833). GUARD OFF does not shorten it: OFF asks min(SAFE's ask, 0), so it
+lets a strike in later than SAFE only where `now` is still under LIMIT, 83,333 before P - TAIL.
+
+| machine | to its first check on a strike, K 1.28 | S, the least it has | the clock at which the two meet |
+|---|---|---|---|
+| CONTOUR | 3,315 (my bench, the tip) | 60,833 | K 23 |
+| SPALL | 4,660 (my bench, the tip) | 60,833 | K 17 |
+| ORGAN | 6,151 (my bench, the tip) | 60,833 | K 12.7 |
+| SILT 1 | 12,900 (your table, `92b28eb3`) | 50,833 | K 5.0 |
+| STRATA | 20,538; FREE panel 16,461 (my bench, the tip) | 60,833 | K 3.8 |
+| JUNCTION KICK | 23,955 (your note) | 75,623 (asks 23,500 or more) | K 4.0 |
+| JUNCTION SNARE | 27,269 | 90,123 (38,000) | K 4.2 |
+| JUNCTION HAT | 27,872 | 87,123 (35,000) | K 4.0 |
+| JUNCTION CLAP | 26,972 | 97,623 (45,500) | K 4.6 |
+| JUNCTION CYMBAL 2 | under its whole strike, 19,225 | 61,623 (9,500) | over K 4.1 |
+
+The last column is arithmetic (the K 1.28 figure times K / 1.28), not a run: `dlall`'s clock is fixed at 1.28.
+**At K 2 and K 3 no strike reaches P - TAIL before its first check.** The nearest is STRATA: at K 3 its first check comes 48,100 after the yes, 12,700 inside.
+Not in the table: TOM (not in your note; my `dlall` run did not reach JUNCTION) and FASCIA 2 (your table of
+this morning had it without a check; it has one now and I did not time it).
+
+**The link that does give with the clock is the second one**, and it does not depend on any ask: a voice
+passes a check just before the deadline, runs to its next check or, after its last, to its end, and then the
+walk finishes. `dlall` holds this at K 1.28 against 20,833:
+
+| machine | after a check just passed (K 1.28, one voice, fifteen tracks not RIFT's) | of the reserve | used up at |
+|---|---|---|---|
+| CONTOUR | 9,122 (my bench, the tip) | 44 % | K 2.9 |
+| SPALL | 9,664 (my bench, the tip) | 46 % | K 2.8 |
+| ORGAN | 11,758 (my bench, the tip) | 56 % | K 2.3 |
+| STRATA, heavy panel | 13,616 (my bench, the tip: 4,101 between checks, then 9,513 to the walk's end) | 65 % | K 1.96 |
+| STRATA, FREE panel | 10,527 (my bench, the tip) | 51 % | K 2.5 |
+
+So for one voice the second link holds to about K 2 (STRATA) and gives before K 3 for all four, by arithmetic
+from the K 1.28 rows. I do not count that as a finding: the unit's clock is 1.28 by the owner's calibration, the
+reserve was sized on it, and at K 2 stock's own tail would not be 328,000 either (a harness limit: K scales our
+part alone).
+
+**The sixteen-track figure of report 64, brought up to date, is the row to look at.** Report 64 measured about
+550 for each RIFT slot walked after the cut voice and put a heavy STRATA voice at 19,600 of 20,833 with fifteen
+behind it. That was from the real-way row (the check fired 3,117 past HARD). `dlall`'s figure is the worst
+phase (the deadline passes just after a check: one whole gap, 4,101 on the tip), and it is 13,616. With fifteen
+slots behind: 13,616 + 8,250 = **about 21,900, 1,000 past P - TAIL at K 1.28**. Arithmetic from two measured
+parts, not run; the 550 was measured before today's cuts to the fixed cost and may be lower now. No unit risk
+(the frame's own tail is held at its peak; the worst is one late block). A scene would settle it: `dlall`'s
+STRATA case with fifteen rested RIFT tracks behind the voice, the same P/32 asked. If it is real, the smallest
+answer is one more read of the clock in STRATA's last stretch (10,526 from its last check to the end today).
+
+**Report 64's Q1 on the tip** (a STRATA voice let in nearer HARD than its first check): the default panel now
+costs 11,559 (was 15,214), so the guard lets it begin 14,449 before HARD; the heavy path's first check is 11,269
+after the voice begins (`r66_f122_t1_safe.json`, blocks 5 and 7). Clear by 3,180, where it was 6,300. The
+question stands with a new figure: is any sounding STRATA block cheaper than about 9,000?
+
+One more case the note does not name, a ringing voice. It has no room line, only its ask (1.25 x WHOLE, or
+WHOLE in the kept window). A ringing voice whose WHOLE is honest cannot pass its first check late, because
+WHOLE is at least the time to that check. Your table has SILT 1's ringing first check at 21,913, over the
+reserve by 1,080; it is safe only because no SILT voice is ever asked under 1,080. Nothing to do; a line in
+`dlall` that prints the ringing figure against reserve + the machine's least ask would keep it honest.
+
+### 5. F124 (sound; every GUARD setting; `578baca5`): a click where the deadline cuts STRATA on its FREE panel; `dlall` fails on it
+
+Found by running `dlall` for STRATA on the tip (`DLALL_ONLY=STRATA`, 535 s): two checks FAIL, both "no step
+past twice its own where it comes back" (the check `6af686bd` added for F121), on STRATA FREE's ringing block
+cut at check 7 and at check 13 of 13. Everything else in the STRATA rows passes. CONTOUR, SPALL and ORGAN were run earlier
+and stopped by me before the step printed its verdicts: each row shows one kill and the walk ending inside
+P/32, but the join was not judged for them. If the laptop's runner agrees with my bench, 0.62-t14's gate stops at `dlall`.
+
+The numbers (`scripts/audit_dlall_join.py`, new: `dlall` itself with track 0's samples kept;
+`r66_dlall_join_strata_free.json`). The voice rings at a peak of 0.626; its own largest sample-to-sample step
+is 0.0436. Block 12 is the cut block.
+
+| run | block 12 (the cut block) | step into it (11 to 12) | step out of it (12 to 13) |
+|---|---|---|---|
+| no cut (control) | plays, -0.585 to -0.348 | 0.002 | 0.019 |
+| cut at check 1 of 13 | **all zeros** | **0.587 (13.5 x its own)** | 0.018 |
+| cut at check 7 of 13 | -0.522 falling to **-0.197**, not to 0 | 0.065 (1.5 x) | **0.182 (4.2 x)**: block 13 begins at -0.016 |
+| cut at check 13 of 13 | -0.510 falling to **-0.180** | 0.077 (1.8 x) | **0.165 (3.8 x)** |
+
+- **The late cut**: the cut block is faded, but not to nothing: it ends at about a third of the voice's level,
+  and the next block fades in from nothing. 0.18 is 29 % of the note's peak in one sample. This is what `dlall`
+  catches.
+- **The early cut**: the block is zeroed with no fade from the last sample the voice gave (-0.585 to 0 in one
+  sample, the note's whole level). `dlall` does not test this join: its checks are "the cut block no louder than
+  the voice" (0 passes) and the step where the voice comes back.
+- The heavy STRATA panel at its check 1 keeps a cut block of 0.636, CONTOUR 0.584 and SPALL 0.767 (the peaks
+  `dlall` prints), so the zeroed block is the FREE panel's path. ORGAN's cut block at its check 1 is 0.004
+  against a voice of 0.025: it may be the same early step at a low level; not looked at. I did not read where in
+  STRATA's code the two panels differ.
+- What a player hears: on a frame full enough for the deadline to act, a STRATA pad on a FREE panel ticks on
+  each cut.
+- Severity: sound. No unit risk (every cut ends the walk 8,288 to 8,541 after the check, inside P/32).
+- Fix: not built. Both joins want the same thing: on a deadline cut, the block ramps from the slot's last good
+  sample to 0 (CLICKLESS's fade for a voice left out), whatever the voice had written. I cannot give its bytes
+  without building it.
+- The scene: `dlall`'s check, and beside it the step from the block before into the cut block, held to the same
+  twice-its-own.
+
+### 6. Standing asks
+
+1. For DN2 mk2: nothing new from RIFT that has passed a gate. F123 is mk2's own finding coming the other way;
+   RIFT's side of it is in section 3 (cause 1 absent here, cause 2 present, G14 tried).
+2. The ledger (`49bcd9c`, 09:17 ET, unchanged since report 65): RIFT rows still "no answer found": L2 tables
+   (2026-12-05); the outside builder's ports, DENS and L1 (2026-12-19).
+3. Nothing new on S1 or S2.
+
+### 7. Limits, slips, not done
+
+- The G14 trial used the gate's init snapshot under a new name; init was not re-run under G14.
+- My `dlall` run on the tip was stopped after CONTOUR, SPALL and ORGAN (about five minutes a machine on this
+  bench), then run for STRATA alone, both panels. SILT 1, JUNCTION and FASCIA 2 were not run.
+- My slip: the first G14 batch died at once on a missing `time` program and I read fifteen empty logs before
+  seeing it (ten minutes).
+- My slip: I first reused the wrong snapshot for the trial (`75fdd2cdcbab`, the older one) and saw four tracks,
+  not eight. It became the table's third row.
+- Not done: the sixteen-track STRATA row run; F124's early cut on other machines' panels; F122 on ORGAN and CONTOUR at a room that cuts them; BD2 through `dlall`, `dstress`, `jorgan`,
+  `fsingle`, `lsoak`; the chain's cost with the amps open; report 64's open rows (SILT 1 and JUNCTION's strike
+  past HARD); PARK and the metronome attacked; directions 3 and 4.
+- Findings F1 to F124. Undecided: F122, F123, F124.

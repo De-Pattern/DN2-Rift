@@ -1,0 +1,104 @@
+step 3dlall: every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)
+    dlall STRATA ringing, check 1 of 8: KILLS 1, 9513 cycles to the walk's end, peaks [0.654, 0.636, 0.352, 0.653, 0.654]
+    dlall STRATA ringing, check 5 of 8: KILLS 1, 9103 cycles to the walk's end, peaks [0.654, 0.636, 0.441, 0.653, 0.654]
+    dlall STRATA ringing, check 8 of 8: KILLS 1, 8290 cycles to the walk's end, peaks [0.654, 0.636, 0.624, 0.654, 0.654]
+    dlall STRATA ringing: 13614 cycles after a check just passed (between two checks 4101, from the last to the end 10526); from its admission to its first check 14472
+    dlall STRATA strike, check 1 of 8: KILLS 1, 9515 cycles to the walk's end, peaks [0.0, 0.0, 0.103, 0.406, 0.456]
+    dlall STRATA strike, check 5 of 8: KILLS 1, 9106 cycles to the walk's end, peaks [0.0, 0.0, 0.161, 0.327, 0.451]
+    dlall STRATA strike, check 8 of 8: KILLS 1, 8292 cycles to the walk's end, peaks [0.0, 0.0, 0.123, 0.219, 0.495]
+    dlall STRATA strike: 13616 cycles after a check just passed (between two checks 4101, from the last to the end 10528); from its admission to its first check 20538
+    dlall STRATA FREE ringing, check 1 of 13: KILLS 1, 8538 cycles to the walk's end, peaks [0.598, 0.0, 0.388, 0.511, 0.598]
+    dlall STRATA FREE ringing, check 7 of 13: KILLS 1, 8415 cycles to the walk's end, peaks [0.598, 0.522, 0.437, 0.594, 0.635]
+    dlall STRATA FREE ringing, check 13 of 13: KILLS 1, 8288 cycles to the walk's end, peaks [0.598, 0.514, 0.454, 0.585, 0.626]
+    dlall STRATA FREE ringing: 10525 cycles after a check just passed (between two checks 1183, from the last to the end 10525); from its admission to its first check 10384
+    dlall STRATA FREE strike, check 1 of 13: KILLS 1, 8541 cycles to the walk's end, peaks [0.0, 0.0, 0.044, 0.186, 0.325]
+    dlall STRATA FREE strike, check 7 of 13: KILLS 1, 8418 cycles to the walk's end, peaks [0.0, 0.0, 0.084, 0.22, 0.291]
+    dlall STRATA FREE strike, check 13 of 13: KILLS 1, 8291 cycles to the walk's end, peaks [0.0, 0.0, 0.084, 0.22, 0.291]
+    dlall STRATA FREE strike: 10527 cycles after a check just passed (between two checks 335, from the last to the end 10527); from its admission to its first check 16461
+  FAIL  STRATA FREE ringing, check 7 of 13: no step past twice its own where it comes back
+  FAIL  STRATA FREE ringing, check 13 of 13: no step past twice its own where it comes back
+  PASS  STRATA: control: no jump, no kill
+  PASS  STRATA ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 1 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 1 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 1 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 1 of 8: the next note heard
+  PASS  STRATA ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 5 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 5 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 5 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 5 of 8: the next note heard
+  PASS  STRATA ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 8 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 8 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 8 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 8 of 8: the next note heard
+  PASS  STRATA ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 1 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 1 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 1 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 1 of 8: the next note heard
+  PASS  STRATA strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 5 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 5 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 5 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 5 of 8: the next note heard
+  PASS  STRATA strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 8 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 8 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 8 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 8 of 8: the next note heard
+  PASS  STRATA strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA FREE: control: no jump, no kill
+  PASS  STRATA FREE ringing, check 1 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 1 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 1 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 1 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 1 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 1 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 1 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing, check 7 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 7 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 7 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 7 of 13: the cut block no louder than the voice
+  FAIL  STRATA FREE ringing, check 7 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 7 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 7 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing, check 13 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 13 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 13 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 13 of 13: the cut block no louder than the voice
+  FAIL  STRATA FREE ringing, check 13 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 13 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 13 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA FREE strike, check 1 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 1 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 1 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 1 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 1 of 13: the next note heard
+  PASS  STRATA FREE strike, check 1 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike, check 7 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 7 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 7 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 7 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 7 of 13: the next note heard
+  PASS  STRATA FREE strike, check 7 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike, check 13 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 13 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 13 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 13 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 13 of 13: the next note heard
+  PASS  STRATA FREE strike, check 13 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike: a check passed just before the deadline: the walk still ends within P/32
+  FAIL  (535 s; report: out/waverider/m5_report.json)
