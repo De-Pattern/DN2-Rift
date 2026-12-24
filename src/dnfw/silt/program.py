@@ -128,10 +128,9 @@ LAST_CHECK = True               # 0.62-t15 (the auditor's F126): a fourth look a
 #                                 passes (TAIL_PASS), which ran unchecked: up to 14,044 cycles after the third. Past the deadline there the passes are left
 #                                 out for this block and it is a line from the voice's last sample to 0 (guard.cut_ramp). False: as it was
 
-LIGHT = True                    # 2026-12-24 (the owner's two-day order): a note struck in a crowded frame (fascia2.slot's test: our voices ended the last
+LIGHT = True                    # 2026-12-24 (the owner's two-day order): a note struck in a crowded frame (guard.if_crowded: our voices ended the last
 #                                 frame with less than LIGHT_SPARE left before LIMIT) is LIGHT for its whole length: no second string in SOLO, QUAL
 #                                 ECO's players in the ensemble modes. L4[7] = QUAL_LIGHT, latched at the strike as QUAL is. A note with room: as before
-LIGHT_SPARE = 60_000
 QUAL_LIGHT = 3
 
 IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
@@ -804,16 +803,7 @@ class SG(OP.OG):
             p.trunc(0, 0)
             self.st(V("L4", j), 0)
         if LIGHT:
-            from ..perc import guard as G        # noqa: PLC0415
-            p.ld(8, G.OURS_END)
-            p.ld(9, G.MARK0)
-            p.iop(8, 8, "-", 9)
-            p.ld(9, G.PERIOD)
-            p.iop(8, 8, "+", 9)                  # our voices' end, cycles into the frame before
-            p.ld(9, G.LIMIT)
-            p.iop(9, 9, "-", 8)
-            p.iconst(12, LIGHT_SPARE)
-            p.if_(9, "LT", 12, lambda: self.iset(V("L4", 7), QUAL_LIGHT), kind="i")
+            GD.if_crowded(p, lambda: self.iset(V("L4", 7), QUAL_LIGHT))
         self.set(c("spread"), c("e16"))
         p.iconst(0, LV.NSEC)
         p.st(C["cnt1"], 0)
