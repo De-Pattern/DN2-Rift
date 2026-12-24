@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-24T22:29:27+00:00",
+ "updated": "2026-12-24T22:31:44+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
    "label": "v0.62-t14 \u00b7 full gate (laptop)",
-   "done": 69,
+   "done": 70,
    "total": 75,
-   "frac": 0.92,
-   "status": "running: fine_knob",
+   "frac": 0.933,
+   "status": "running: tune_knob",
    "state": "run",
    "last": [
-    "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
-    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set "
+    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
+    "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine"
    ],
-   "log_written": "17:29"
+   "log_written": "17:30"
   }
  ]
 }
