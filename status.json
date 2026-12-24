@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T12:34:15+00:00",
+ "updated": "2026-12-24T12:36:22+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 21,
    "total": 75,
    "frac": 0.28,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
@@ -15,7 +15,7 @@
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
     "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the"
    ],
-   "log_written": "07:33"
+   "log_written": "07:35"
   }
  ]
 }
