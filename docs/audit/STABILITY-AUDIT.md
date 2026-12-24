@@ -14205,3 +14205,123 @@ The edge, KICK, ENTRY swept at the hit's block alone (`AUD_E=196000,216000,4000`
 - F130's rows are one panel each for SILT MASS, SILT SOLO and FASCIA 2 COUPLED. The mechanism does not depend on the panel.
 - No helper agents. One heavy job at a time. No message to the owner: no unit risk; whether LIGHT should exist per note at all (F131) is a
   sound decision the build session already holds under his two-day order.
+
+## 2026-12-24 evening (a firing at about 16:28 ET by the container's slow clock, twenty minutes after `rc/v0.62-t15` was pushed; no message text seen): the seventy-first report: the send effects' rest (`fxrest.asm`) attacked on the DSP: its wake rule, its sends and its cost arithmetic hold; a cost word that falls only while its effect runs (F133); the tempo word wakes the chorus and the reverb too (F134); no scene moves fxrest's clock (F135); `287482dc` and `a9eb5720` read
+
+Tree: `rc/v0.62-t15` = `wip/t15` at `a9eb5720` (the newest working branch). Every row ran on the DSP in the runner, inside RIFT's own step
+`fxrest` (its `play`, its settled state, its settings), GUARD as that step leaves it (SAFE, the default; OFF not run: `fx_expect` is emitted
+once, in `tail_limit`, and I did not check that OFF takes another path). Costs are on the runner's memory clock at K 1.0 (instructions + 0.9 x
+(4 L2 + 10 DDR)); where I give a unit figure it is that times 1.28, arithmetic only. `rc/v0.62-t14` (in its full gate as I write) has no
+fxrest: nothing here touches it. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.** Report 70 said of fxrest "read, nothing found". Run, three things are found (below); the reading
+was too quick to stand for a check. Within this pass: I first took the design note's 78,800 for the reverb against the 48,570 its cost word
+holds as "30,000 cycles of stock's reverb run after the plate and are never counted". Measured (trial G), the stretch after the plate's end is
+3,557; the reverb's whole call is 53,280 at the step's settings. The first reading is withdrawn before it reached anyone.
+
+### In short
+
+- **Holds: the sends are final when the guard reads them.** One of track 1's settings after another moved in the frame (73 of them, 152
+  blocks): the 57 words `fx_expect` reads (16 sends for each effect, six input sends, three between the effects) are the same at the walk's
+  entry (PERC_SW) and where the first effect is called, in every block. The sends are the frame's parameters 86 (delay), 87 (reverb) and 88
+  (chorus); a value set in the frame of block n is in the words in block n + 1, already at the walk's entry, in one step (no glide). So an
+  effect the guard left out cannot be woken by a send in that block, as docs/fx-rest.md says. What the frame does not carry (an LFO or a
+  lock on a send, if the DSP works it after these words) is not covered by this: Q2.
+- **Holds: an effect that runs is always closed in its own frame.** 40 blocks never at rest, the reverb's PRE, DEC, FREQ and two more of its
+  settings moved every block: fxrest's `RAN` is 0 at every block's end, all three ran in every block. So no stretch is ever closed a frame
+  late (which would read as a whole frame of cost).
+- **Holds: the cost arithmetic.** With fxrest's own two `EMUCLK` reads set from the memory clock (trial E; no scene does this, F135), the
+  three cost words are 57,729, 32,017 and 48,570, block after block, the same with a burst going through; my own stopwatch on the same
+  stretches (call to the next effect's call, the reverb's call to the plate's end) gives 57,678, 31,964 and 48,532. `SPENT` is their sum
+  (138,316), and what the guard holds (TAILX less TAIL) is 138,315 while all three run.
+- **F133 (sound; SAFE; direction 2's rule: a peak word must fall on blocks its owner is left out too): an effect's cost falls only on
+  blocks the effect runs.** The easing (1/4096) is in the close of an effect that ran. An effect at rest that the guard still counts (a
+  send to it is open, nothing is sounding through it: any kit with a reverb send on a track that is not playing) is counted at the word as
+  it stood when it last ran, for as long as it rests. Measured two ways: the word set to 400,000 with a chorus send open and all three at
+  rest: 400,000 on each of the next 38 blocks, held 400,000, LIMIT 183,334 where it was 401,040; the same with the effects running: 399,903,
+  399,806, ... 396,324 after 37 blocks (97 a block). And without touching the word: ONE reading 300,000 cycles long (what an interrupt
+  inside the stretch would add to a single frame's EMUCLK difference) at block 6, effects running: the chorus's word goes 57,729 to
+  357,729, LIMIT falls from 401,040 to 166,666 (its floor, P/4) on the next block; at rest from block 12: the word stands at 357,294 on
+  every block to the end, LIMIT 226,040. To come back within a tenth of its true cost the chorus has to RUN about 7,100 blocks (4.7 s of
+  sound through it); at rest it never does. Before 0.62-t15 the same long reading went into TAIL, which eases on every frame.
+  Fix BG (not assembled): a reading counts only as far as the last one reached too, as `TAIL_TWO` does for TAIL: in the close, `R1 =
+  DM(R_LAST, I4); DM(R_LAST, I4) = R4; R4 = MIN(R4, R1);` before the `MAX`: three instructions (about 16 bytes of fxrest's own L2 room,
+  which has 344 free past its 64 kept; no image byte outside it) and record word 15, which no record uses (8 + at most 7 settings). One
+  long frame then moves nothing. It does not make the word fall at rest (easing it there would leave a wake unpaid for after a long rest);
+  what stands at rest is then a cost seen twice running.
+- **F134 (function; maybe the reason the saving is not seen on a synced unit): a tempo word that moves wakes all three effects, and only
+  the delay follows tempo.** Each record keeps its own copy of the tempo word (0x26C3B8) and any changed bit counts as a moved setting.
+  Measured: all three at rest, the word's lowest bit changed on every block from block 5: block 5 rests (trial AL), from block 6 the chorus,
+  the delay and the reverb run on every block, their ages held at a quarter of NEED. The guard counts them from block 6 (their ages), so
+  nothing runs unpaid: what is lost is the saving, all 138,000 to 145,000 cycles of it, for as long as the word moves. Whether the word moves
+  on a unit under an external MIDI clock (the ColdFire's measured tempo wanders by a few hundredths of a BPM there) is the question I cannot
+  answer in the runner, whose frames carry one tempo: Q1, and item 36 for the owner. Fix BH (not assembled): the tempo's difference is
+  dropped unless the record is the delay's: after `R0 = DM(THIS)`: `R1 = rec(1); COMP(R0, R1); IF NE R2 = R2 XOR R2;` (three instructions,
+  about 16 bytes, fxrest's own room; no word). The chorus and the reverb (136,000 of the 170,000 the design counts) then rest whatever the
+  clock does; the delay still wakes with tempo, as it must.
+- **F135 (test gap): no scene moves fxrest's clock, so no scene has the guard holding time for the send effects except by a poke.** Every
+  memory-clock scene sets R8 after `R8 = EMUCLK;` in perc, smp, fascia (and smear). fxrest reads EMUCLK into R4 and R1, and is in none of
+  the lists. Measured in step `fxrest` as it stands: the three cost words and `SPENT` are 0 on every block of a run with all three effects
+  running. So in `dlall`, `gcut`, `dstrike`, the replays and the soak the effects cost the guard nothing, as before t15 (the runner has no
+  TAIL reading either), and the code that sets the reserve on a unit (the close: the difference, the MAX, the easing; `fx_spent`; TAIL less
+  SPENT_LAST) runs only on zeros. `fxrest`'s own guard check pokes the costs. A row for it: trial E's first part (the two reads set from
+  the clock, `scripts/audit_fxrest.py`), with the three words within 1 % of the stretches and `held` their sum; then F133's one long reading
+  as the control for BG.
+- **(a) `287482dc` (CONTROL ALL kept inside a machine): right as read; not run here** (no ColdFire build on my bench; `ctrlall` is the
+  build session's). The rule is "while [TRK] is held, a write to slots 25 to 65 of another kit track whose machine differs, either machine
+  ours, is dropped". The hook is stock's one setter (0x40037b74; one reference to it in the image, a table at 0x401db878, no direct call),
+  so it is not CONTROL ALL alone that passes through it. Q3: does a MIDI CC or NRPN for another track, a sound loaded to it, or a
+  LIVE REC write reach that setter while [TRK] is held (as it is for half a second at every track change)? If one does, it is dropped on
+  those tracks. Three rows `ctrlall` does not have: the active track on FM TONE and the others ours (the code covers it, the scene does
+  not); [TRK] + knob, then [NO] (stock puts every track back: the same-machine tracks must come back, the others never moved); a CC to
+  another machine's track while [TRK] is held (must arrive).
+- **(a) `a9eb5720` (the test for the reverb's way back): right.** The way back through `wr_fxrest` is also what trial B ran 40 times.
+- **Smaller, for docs/fx-rest.md.** "One at rest about a thousand in all": measured 3,055 for the three at rest (828, 856, 856 from each
+  site to stock's caller going on, the rest between). "Reverb 78,800": 53,280 at the step's settings (call to the plate's end 48,532, 3,557
+  after it, of which fxrest's close is 1,111): which settings give 78,800? Not in any cost word: fxrest's own work before each call and the
+  reverb's 3,557 after the plate: 6,453 of the 144,768 the three take from the first site to the reverb's caller going on. On a unit that
+  part is in TAIL (TAIL is the tail less SPENT); after a long rest a wake is short of it by about 3,400 (4,400 at K 1.28), a tenth of
+  HARD's P/16. No finding.
+
+### 1. What ran
+
+`scripts/audit_fxrest.py`: `step_fxrest`'s source with trials put in before its own scenes (two frame hooks and four read-outs added to
+`play`; nothing else changed), run through the runner's `main` with `--steps fxrest`. Trials A to D in one run (about 25 minutes), E and G
+with `AUD_ONLY=E` (10 minutes each; `AUD_G=1` for G). Data: `docs/audit/data/r71_fxrest_*.log`.
+
+| trial | what | result |
+|---|---|---|
+| A | 152 blocks, never at rest; from block 2 one of track 1's parameters 25 to 99 set to 0x5500 for two blocks, in turn; the 57 send words read at PERC_SW and at the chorus's site | no block where the two readings differ; moved words: 0x2579d8 by parameter 86, 0x25798c by 87, 0x257a24 by 88, each one block after the frame, 0 to 0x3f2b56ad in one step |
+| B | 40 blocks, a burst at block 8, the reverb's settings 41, 42, 43, 46, 47 moved every block | `RAN` 0 at every block's end; ran {chorus, delay, reverb} every block; costs and `SPENT` 0 (the clock stands: F135) |
+| C | a chorus send open, the chorus's cost word set to 400,000 at block 2 | at rest: 400,000, held 400,000, LIMIT 183,334, blocks 2 to 39. Running: 399,903 at block 2, 396,324 at block 39, held 396,420, LIMIT 186,914 |
+| D | all three at rest from block 1; the tempo word XOR 1 or 2 from block 5 | ran: none in blocks 1 to 5; all three in blocks 6 to 11; ages 25,001 (the step's NEED 100,000, a quarter and one) |
+| E | fxrest's EMUCLK reads on the memory clock, K 1.0 | costs 57,729 / 32,017 / 48,570 (+-1) on 14 silent blocks and 18 with the burst; `SPENT` 138,316; one reading + 300,000 at block 6: chorus 357,729, held 438,315, LIMIT 166,666 from block 7; at rest from 12: 357,294, held 357,294, LIMIT 226,040 to block 39 |
+| G | the stretches by my own stopwatch, running and at rest | running: chorus site to caller 58,114 (call to the delay's site 57,678); delay 32,859 (31,964); reverb 53,280 (call to the plate's end 48,532; the plate's end to the caller 3,557); the three 144,768. At rest: 828, 856, 856; the three 3,055 |
+
+Harness limits, said plainly: the runner has no TAIL reading, so nothing here shows TAIL and the costs sharing a frame as they do on a
+unit; the frame carries one tempo and no LFO; the step's reverb settings are its own (`SET`), not a kit's.
+
+### 2. F133, the smallest reproduction
+
+    AUD_ONLY=E DT2_SECTIONS=../sec111 PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_fxrest.py \
+        --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu
+
+Its third part: a chorus send open on track 3, all three running, the R4 read of block 6 given 300,000 more, rest forced from block 12.
+Before: the table's row E. After (BG, by its arithmetic, not run): block 6's reading is taken as min(357,729, 57,729); nothing moves.
+The scene that would hold it: that part as a row of `fxrest`, "one long reading leaves the three costs within 1 %".
+
+Why it matters more at rest than running: on SAFE the limit is P less TAILX less P/8. A stale 300,000 in one cost word is 45 % of a
+frame taken from RIFT's voices for as long as the kit keeps that send open and silent. How often a unit gives one long reading I do not
+know; `TAIL_TWO` was written (my F16) because TAIL's readings do it, and the FUNC line's tail figure (TAILX now) would show it as a jump
+that never comes back while nothing plays through the effect.
+
+### 3. For DN2 mk2 (standing ask 1)
+
+fxrest came from mk2 v1.17. F133 and F134 are in its code as RIFT took it, if mk2's records and easing are the same (not read this
+pass). One line for the build session's next handoff; not drafted.
+
+### 4. Not done
+
+`dlall`'s other rows on the tip (STRATA FREE, the JUNCTION strikes after RENOTE, LASTOF16); the hit cache after a machine change away and
+back (read only: `fresh` clears the key when the slot's magic is gone; whether every other machine's state overwrites that word is not
+checked); FASCIA 2's line and its full cost; direction 4 under `emacfix`; the ledger (standing ask 2) not re-read; GUARD OFF on any row.

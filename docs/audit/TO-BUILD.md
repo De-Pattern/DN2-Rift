@@ -2,6 +2,37 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-24 evening (a firing at about 16:28 ET, after `rc/v0.62-t15` was pushed): the seventy-first report: fxrest attacked: holds on its sends, its wake and its arithmetic; F133 (a cost word falls only while its effect runs), F134 (the tempo word wakes all three), F135 (no scene moves fxrest's clock)
+
+`STABILITY-AUDIT.md`, "seventy-first report". Tip `a9eb5720` (`rc/v0.62-t15`). On the DSP inside step `fxrest`, GUARD SAFE (OFF not
+run), memory clock K 1.0. No unit risk found. Tool: `scripts/audit_fxrest.py`; rows: `docs/audit/data/r71_fxrest_*.log`.
+
+- **Holds.** The 57 send words are the same at PERC_SW and at the chorus's site in each of 152 blocks while track 1's settings move
+  (the sends are parameters 86, 87, 88; a block after the frame, in one step). `RAN` is 0 at every block's end with the reverb's
+  settings moving. On a moving clock the cost words are 57,729 / 32,017 / 48,570, my stopwatch 57,678 / 31,964 / 48,532, held their sum.
+- **F133 (sound; SAFE).** A cost word eases only in the close of an effect that ran. One reading 300,000 long: the chorus's word
+  357,729, LIMIT 401,040 to 166,666; at rest with a chorus send open it stands at 357,294 on every block, LIMIT 226,040; running it
+  takes about 7,100 blocks to come back. Fix BG: `R1 = DM(R_LAST, I4); DM(R_LAST, I4) = R4; R4 = MIN(R4, R1);` before the close's
+  `MAX` (three instructions, fxrest's own room, record word 15). Not assembled.
+- **F134 (function).** All three at rest, the tempo word's lowest bit moved every block: all three run from the next block on, for
+  as long as it moves (the guard counts them; the saving is gone). Fix BH: drop the tempo's difference unless the record is the
+  delay's (`R1 = rec(1); COMP(R0, R1); IF NE R2 = R2 XOR R2;`, three instructions, no word). Not assembled.
+- **F135 (test gap).** fxrest reads EMUCLK into R4 and R1; every scene's clock sets R8 in perc, smp, fascia, smear. Its costs and
+  `SPENT` are 0 in every scene, so no scene's guard holds time for the effects but by `fxrest`'s poke. A row: trial E's first part.
+- **(a) `287482dc`: right as read, not run here. `a9eb5720`: right.**
+- **Q1.** Does the word at 0x26C3B8 change from frame to frame under an external MIDI clock (the ColdFire emulator with a clock fed
+  in, or the FUNC line's tail figure on a unit with no sends, internal clock against external)? If it does, F134 is why a synced
+  unit gains nothing from fxrest.
+- **Q2.** An LFO or a lock on a track's send whose base value is 0: is its value in the words at 0x257A24, 0x2579D8, 0x25798C before
+  the walk, or added on the DSP after them? If after, a resting effect can wake in a frame the guard left it out of. A coupled row
+  (a send at 0, an LFO to it at full depth, a note) would settle it; I cannot make that frame here.
+- **Q3.** `ctrl_all_other` drops any write to slots 25 to 65 of another machine's track while [TRK] is held, whoever writes. Does a
+  MIDI CC or NRPN for another track, LOAD SOUND, or LIVE REC go through the setter at 0x40037b74 with [TRK] held? Three rows `ctrlall`
+  lacks: the active track on FM TONE and the others ours; [TRK] + knob then [NO]; a CC to another machine's track with [TRK] held.
+- **docs/fx-rest.md:** the three at rest cost 3,055, not about a thousand; the reverb's call is 53,280 at the step's settings (the
+  note says 78,800: which settings?).
+- For mk2: F133 and F134 are in the code as taken from v1.17, if its close and its tempo test are the same.
+
 ## 2026-12-24 afternoon (the scheduled 13:47 ET firing): the seventieth report: F130 (LIGHT is latched on every SILT and FASCIA 2 note in the walk), F131, F132; the strike record after a cheap hit holds
 
 `STABILITY-AUDIT.md`, "seventieth report". Tree `wip/t15` `31775e6c`; DSP rows, K 1.28, TAIL 348,000, GUARD SAFE (the strike rows OFF too).
