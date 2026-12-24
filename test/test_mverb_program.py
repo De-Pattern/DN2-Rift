@@ -1,6 +1,8 @@
 """RIFT v0.21: the master reverb's DSP program (run mode) is live.Verb bit for bit: its lines' clearing,
 an impulse and noise through every control's range, the controls moving, a NaN input, and a negative
 control."""
+import pathlib
+
 import numpy as np
 import pytest
 
@@ -8,6 +10,7 @@ from dnfw.mverb import live as L
 from dnfw.mverb import program as P
 from dnfw.perc import machines as PM
 from dnfw.perc.dsl import Mem, flt, bits
+from dnfw.waverider import dsp
 
 LY = P.layout()
 
@@ -108,7 +111,15 @@ def test_emits():
     text = P.program(LY)
     n = sum(1 for x in text.splitlines() if x.startswith("      ") and not x.strip().startswith("//"))
     print("instructions", n)
-    assert 300 < n < 1400 and "JUMP 0xb83715" in text
+    assert 300 < n < 1400
+    back = f"JUMP {P.RESUME_SW:#x};"                      # stock's FX function, after the call
+    assert P.RESUME_SW == 0xB83715
+    if dsp.FXREST:                                        # 0.62-t15: through fxrest.asm, and from there back to stock
+        assert f"JUMP {dsp.FXR_SW:#x};" in text and back not in text
+        rest = (pathlib.Path(__file__).resolve().parents[1] / "csrc/waverider/sharc/fxrest.asm").read_text()
+        assert back in rest
+    else:
+        assert back in text
 
 
 def test_the_kept_loop_still_matches(monkeypatch):
