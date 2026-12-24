@@ -535,3 +535,11 @@ first after a boot, which every build has.
 **A strike's time to its first check (dlall on 0.62-t14, 2026-12-23).** JUNCTION's is over the reserve (KICK 23,955, SNARE 27,269, HAT 27,872, CLAP 26,972 cycles against 20,833), and dlall prints it without a check.
 From the code: a strike is let in only where its ask fits before the halfway line between LIMIT and HARD, so it passes P - TAIL only if it costs over its ask by more than the reserve. JUNCTION never asks under half
 its table (KICK 23,500, SNARE 38,000, HAT 35,000, CLAP 45,500, CYMBAL 9,500); the largest shortfall is CYMBAL's, 19,225 - 9,500 = 9,725. For the auditor to attack: any other machine's ask, and the clock at K 2 and 3.
+
+**For the audit at `rc/v0.62-t14` (2026-12-23, 23:00).** Attack first:
+- `HARD_MARGIN` 5: the reserve is P/32 (20,833), it was P/16. dlall's worst time past a check just passed is SILT ringing, 19,532.
+- `junction.program.HALF_CREDIT` (your report 37's trial D, in since t14): a JUNCTION strike is asked against the halfway line between LIMIT and HARD. It let in
+  strikes the controls of `dstrike`, `jbusy` and `jhatk` expected refused; the controls moved to where a strike is refused now, each with its twin that plays.
+- A strike's time to its first check: FASCIA 2's dearest is COUPLED with every colour, 33,955, asked at 37,500 against HARD (`slot.strike_floor`; not halved when kept).
+- `park.asm` had never acted on a unit: its bounds were the runner's page (0x2c0478), stock's are 0x2c29d0 and 0x2c39d0. Fixed in 924c5306; `step_park` now runs stock's own
+  handler on both pages. PARK acts on hardware for the first time in t14 (FM TONE alone, switch PARK VOICES).
