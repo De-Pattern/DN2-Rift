@@ -14053,7 +14053,7 @@ it. Nothing here is a unit risk.
 - **The scene that holds it.** One SILT track and one FASCIA 2 track, a note struck in the walk at ENTRY 20,000 and again at an ENTRY that
   leaves under 60,000, with nothing set but the clock and the entry (no `OURS_END` poke): the first is full (its `light`/`L4[7]` word, or its
   cost against the control's), the second LIGHT. `audit_silt_light.py` and `audit_f2_light.py` are that, without verdicts.
-- **Not checked for A:** the runner's `smp` step (the sampler against its model: the model is the same program, so it should follow), `gtail`,
+- **Checked for A:** the runner's `smp` step on the trial tree: PASS, 18 of 18 (280 s; `r70_fixA_smp_step.txt`). **Not checked for A:** `gtail`,
   the memmap's footprint for smp.asm (it loses a writer of `OURS_END` and `WORST`), a frame with sample voices and no RIFT machine at all.
   Nothing of A is on `audit/stability`: the line is yours to change.
 

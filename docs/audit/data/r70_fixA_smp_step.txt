@@ -1,0 +1,18 @@
+  PASS  every run returns every block
+  PASS  the sample machines are entered from PERC's tail, once a block
+  PASS  every rendered sample track's buffer and state, every block of every run, are bit-exact to dnfw.sampler.program run on the DSP's memory at its entry
+  PASS  v0.18: ONESHOT plays KICK from the pool as the DT2's reader does (max error < 2^-13)
+  PASS  TUNE +12 is higher (more zero crossings)
+  PASS  v0.51: TUNE's fraction reaches the rate: +0.50 plays at 2^(0.5/12), -0.01 at 2^(-3/256/12) (each within 0.1 %; v0.50 played 1 and 2^(-1/12))
+  PASS  in the mixed run, GRID's slice and the looping hat sound (peak > 0.05); the reversed snare, which starts at its quiet end, sounds (> 0.01) and grows
+  PASS  RIFT: PERC's type beside them (read as FM Tone: no PERC engine) leaves the mixed run whole (its sample tracks bit-exact, above)
+  PASS  v0.15: STRETCH (twice) and REPITCH at 140 BPM sound (peak > 0.05), bit-exact (above) (RIFT v0.16: no WERP)
+  PASS  v0.18: CFAD is gone (the DT2's ONESHOT has no such control): its record changes nothing; the loop sounds
+  PASS  v0.19: SLICE plays BEAT's own slices, by SLCE and by the note (peak > 0.05; bit-exact above)
+  PASS  v0.33: an entry outside the pool (below, above, too long, past its end, an unknown format, no frames) plays as an empty slot: silent, finite, bit-exact (above)
+  PASS  SAMP 0 (OFF), an empty slot and no trigger are silent
+  PASS  v0.45: a FASCIA voice (type 18, triggered, its controls set) beside ONESHOT: FASCIA's buffer is FASCIA's program's (bit-exact to its model every block), ONESHOT sounds and is bit-exact
+  PASS  v0.45 (the v0.44 review's T-C1): until READY's magic a sample track is silent and its voice off, even triggered; with READY the next trig plays (the control: the same trig with READY set sounds at once)
+  PASS  a second note restarts the sample
+  PASS  nothing non-finite or above 4.0 in any sample buffer
+  PASS  (280 s; report: out/waverider/m5_report.json)

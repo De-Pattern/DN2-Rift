@@ -17,7 +17,7 @@ No unit risk. `rc/v0.62-t14` is not touched by any of it. Data `docs/audit/data/
   emulator's own clock and the test says "room" (so `dlall`'s SILT is the full voice: the same five figures with the word set to room).
 - **Fix A, assembled and run in a second scratch tree: `G.end_mark(p)` out of `sampler/program.py`'s tail** (`r70_fixA.diff`). smp.asm 9
   instructions and 42 bytes smaller, nothing else changes. With it the DSP's figure equals what the frame before left (180,715), SILT is
-  full with room (41,774), FASCIA 2's `light` is 0 with room. To check before taking it: `smp`, `gtail`, the memmap footprint of smp.asm, a
+  full with room (41,774), FASCIA 2's `light` is 0 with room. `smp` passes on it here (18 of 18). To check before taking it: `gtail`, the memmap footprint of smp.asm, a
   frame with sample voices and no RIFT machine. B (a word made at `entry()`) and C (LIGHT off for t15) are in the report.
 - **F131 (sound), once F130 is fixed: a line on one track alternates full and LIGHT** (the last frame holds the slot's own note). On fix A
   assembled, SILT MASS, ENTRY 105,000, six notes: 41,774, 31,916, 42,170, 31,943, 42,163, 31,987. With the slot's own last cost taken out
