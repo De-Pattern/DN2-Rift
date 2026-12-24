@@ -569,3 +569,12 @@ runaway out of the filters, the sends and the master. **DN2 mk2's gate reuse (68
 **The auditor's report 69 (2026-12-24).** F127's port holds over the rest of the frame. **F128 taken into 0.62-t15**: PARK's page sum is rotated one bit before each word, so two settings exchanged on one block wake a parked voice; `step_park` has the case. The rotation is made
 from a shift and two adds (the emulator does not run ROT by register, and selas does not take the immediate form), so it is three instructions a word, 60 a watched voice a block, not the auditor's 20. **F129** (VARY moves feedback's edge from hit to hit) and **trial BF**: deferred to FASCIA 2's
 feedback rework, which waits for the owner's ears. **Q1**: undecided until then. **Q2**: taken, as above. `dlall`'s rows for `67123c18` are awaited from the build session's own DSP parts and the auditor's next pass.
+
+**The auditor's report 70 (2026-12-24): all three taken into 0.62-t15 (8e91bc22).** **F130**: true, and older than it says: FASCIA 2 has been LIGHT on every note since 0.62-t13 as released (the same mark, the same test), so the lost notes counted for t13, t14 and
+t15's first tests were counted with it. Fix A: the voices' end marked once, at the walk's end (`guard.END_MARK_TWICE` puts it back). **F131**: `guard.if_crowded`, one copy for both engines, asks whether a FULL note would leave LIGHT_SPARE, the slot's own last cost taken out.
+Scene `lights`: only the clock, TAIL and ENTRY set; with room six notes full, crowded six LIGHT, a line one way at four ENTRYs across the edge, for SILT and FASCIA 2. **F132**: the plain sum, shifted up 8, added to the rotated one: no pair stands by its place
+(one in 98,000 random exchanges still did, by its values). 80 cycles a watched voice a block more. Its first form (8e91bc22) halted the
+emulator on an even-numbered track: two 16-bit adds read as one 32-bit compute (types 2c and 2b share their first bits; the emulator chooses by looking ahead). Nothing on the chip is
+known to be wrong with it, but what the gate cannot run it cannot check: the sum is combined in R10 instead, and `scripts/check_widths.py`, now part of the gate's `hwrules` step, holds
+every instruction of every DSP object to the width the assembler gave it. No other object had one.
+
