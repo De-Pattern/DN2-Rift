@@ -22,6 +22,10 @@ Stages, each measured before the next:
    SNARE and CLAP tried the same way and rejected: the worst band moves by about 7 dB at their defaults (CLAP's own spread from hit to hit is 3 dB).
 1d. **The branch rotation packed: built**, bit for bit: KICK 240, SNARE 672, CLAP 768 cycles a block less. KICK now 36,508 at the strike, 20,980 to 18,968 held.
    None of 1 to 1d changes the notes lost on the busy patterns (SCOREBOARD.md). **Not the strike block either** (2026-12-23): a kick struck again with the same knobs costs 14,800 to 18,000 on its first block. The guard's reserve is what refuses it.
+1e. **The random draw only where it counts: built** (`live.LAZY_DRAW`, 2026-12-24; False: as before). A junction branch drew a random number every sample; a conducting one never used it and one under its lower
+   threshold passes nothing. Left out on 94 to 100 % of them. Instructions a block at the defaults (the model's run mode): SNARE 15,982 -> 14,594, HAT 16,070 -> 14,525, CLAP 17,547 -> 14,615; KICK 8,251 -> about 8,100,
+   TOM about the same. The DSP equals the model bit for bit. Only the random sequence differs from the old engine: 20 of 25 random settings identical in every third-octave band, the rest within the old engine's own spread from seed
+   to seed (CLAP at its default over 8 seeds: median band 0.26 dB, worst 1.9 dB; two old seeds differ by up to 4.7 dB).
 (Low priority since 2026-12-23: matters only when the knobs or the note change between hits.)
 2. The strike block (`trig`, knobs read and scaled: KICK 45,163 against 30,466 the block after): what can move off it, bit for bit.
 3. The junction edges of SNARE, HAT and CLAP (CLAP's branches: about 33,000 of its 44,319 instructions): first bit-exact; a changed model only within a

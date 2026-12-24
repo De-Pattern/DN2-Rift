@@ -50,6 +50,7 @@ DEADLINE = True                         # RIFT v0.50: the voice fades out and en
 WRAP_FAST = True                        # 2026-12-22 (docs/junction2-plan.md, stage 1): the per-sample wrapper (DC blocker, the two
 #                                         saturations, output, fade, peak, counter) in registers; bit for bit. False: through scratch words
 EDGE_FLAT = True                         # 2026-12-23: edge_fast's junction with fewer branches; bit for bit. False: as before
+assert EDGE_FLAT or not LV.LAZY_DRAW     # (the draw left out is written for the flat junction only)
 EDGE_SQ = True          # False: the rotation's constant loaded again for every edge, as before (2026-12-23)
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
@@ -2155,12 +2156,16 @@ class JG(OP.OG):
         p.ldi(7, o("tr"), 4)                    # tr, kept in F7
         p.fconst(1, 0.0)
 
-        def junction():
+        def draw():
             V2 = self.Vi("rng")
             from ..fascia.program import _xs_body
             _xs_body(p, 2, V2.off)              # jbi's xorshift, inline: R15
             p.iconst(12, -31)
             p.float_(15, 15, 12)                # r
+
+        def junction():
+            if not LV.LAZY_DRAW:
+                draw()
             p.fop(6, 9, "-", 10)                # dv in F6
             p.ldi(0, o("diode"), 4)
 
@@ -2178,12 +2183,16 @@ class JG(OP.OG):
                     absd()
             else:
                 p.ifz(0, "NE", plain, absd)     # ad in F13
-            p.ldi(0, o("jit"), 4)
-            p.fop(0, 0, "*", 15)
-            p.fconst(1, 1.0)
-            p.fop(0, 1, "+", 0)
-            p.ldi(1, o("th"), 4)
-            p.fop(5, 1, "*", 0)                 # ton in F5
+
+            def onset():
+                p.ldi(0, o("jit"), 4)
+                p.fop(0, 0, "*", 15)
+                p.fconst(1, 1.0)
+                p.fop(0, 1, "+", 0)
+                p.ldi(1, o("th"), 4)
+                p.fop(5, 1, "*", 0)             # ton in F5
+            if not LV.LAZY_DRAW:
+                onset()
 
             def trans():                        # (rare: page 4's JUNC TRANS) through the compiler's words
                 p.st(self.L.C["dv"], 6)
@@ -2203,8 +2212,11 @@ class JG(OP.OG):
                 p.ldi(10, 0, 1)
                 if EDGE_SQ:
                     p.fconst(4, LV.SQ)
-            self.ld(0, self.Vi("trans"))
-            p.ifz(0, "NE", trans)
+            def opening():
+                self.ld(0, self.Vi("trans"))
+                p.ifz(0, "NE", trans)
+            if not LV.LAZY_DRAW:
+                opening()
             p.ldi(2, o("tl"), 4)                # tl in F2
             p.ldi(0, o("cond"), 4)
 
@@ -2228,6 +2240,19 @@ class JG(OP.OG):
                     p.fop(1, 1, "+", 0)
                     p.st(self.L.C["flow"], 1)
                 tl = lambda: p.if_(13, "GT", 2, pull)                             # noqa: E731
+
+                if LV.LAZY_DRAW:                # (live.LAZY_DRAW: open and past tl is the only case that needs the random onset)
+                    def tries():
+                        p.fpass(8, 13)          # ad: the draw's own work is in R13, R14 (F8: free after the rotation)
+                        draw()
+                        p.fpass(13, 8)
+                        onset()
+                        opening()
+                        p.ldi(2, o("tl"), 4)
+                        p.if_(13, "GT", 5, lambda: (p.iconst(0, 1), p.sti(o("cond"), 4, 0), pull()))
+                    p.ifz(0, "EQ", lambda: p.if_(13, "GT", 2, tries),
+                          lambda: p.if_(13, "LT", 2, lambda: (p.iconst(0, 0), p.sti(o("cond"), 4, 0)), tl))
+                    return
 
                 def closed():                   # over the lower threshold it conducts still; under it, it opens
                     p.if_(13, "LT", 2, lambda: (p.iconst(0, 0), p.sti(o("cond"), 4, 0)), tl)

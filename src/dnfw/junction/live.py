@@ -41,6 +41,8 @@ HALF_TYPES = ("HAT",)                    # (REVIEW-v0.53-2 2H-B1: CYMBAL's edges
 # 2026-12-22 (docs/junction2-plan.md): KICK's and TOM's networks turn slowly (their defaults under 210 Hz), so a hit none of whose
 # rotations passes HALF_TOP with its DROP runs at the half rate too, with the DC blocker's pole where the full rate has it
 # (DC_R2: HAT's stays at 12.5 Hz). A faster hit keeps the full rate. False: every KICK and TOM at the full rate, as before
+LAZY_DRAW = True                       # 0.62-t15 (2026-12-24, the owner's two-day order): a junction draws its random number only when it is open and past its
+#                                        lower threshold: a conducting one never used it, and one below that threshold passes nothing. False: every sample, as before
 HALF_LOW = True
 LOW_TYPES = ("KICK", "TOM")
 HALF_TOP = F(1000.0)
@@ -610,9 +612,11 @@ class Voice:
                     v[a] = F(F(m + dn) * SQ)
                     v[b] = F(F(m - dn) * SQ)
                     if h.tr[e] > F(0.0):
-                        r = xs_bi(self.rng)
                         dv = F(v[a] - v[b])
                         ad = dv if h.diode[e] else F(abs(dv))
+                        if LAZY_DRAW and not cond[e] and not ad > h.tl[e]:
+                            continue
+                        r = xs_bi(self.rng) if not (LAZY_DRAW and cond[e]) else F(0.0)
                         ton = F(h.th[e] * F(F(1.0) + F(h.jit[e] * r)))
                         if h.trans:                 # TRANS: the junction opened further by node 0's voltage
                             ton = F(ton * recip(F(F(1.0) + F(F(4.0) * F(abs(v[0]))))))
