@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T14:38:15+00:00",
+ "updated": "2026-12-24T14:40:22+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play",
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N"
    ],
-   "log_written": "09:35"
+   "log_written": "09:38"
   }
  ]
 }
