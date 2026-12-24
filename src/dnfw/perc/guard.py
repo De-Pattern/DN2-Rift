@@ -1869,6 +1869,23 @@ def timed_loop(p, cnt: int, outp: int, dead: int, n: int, sample, every: int = 4
 KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike's cost word cleared (kept_floor)
 
 
+LIGHT_SPARE = 60_000
+
+
+def if_crowded(p, yes) -> None:
+    """2026-12-24: YES() when our voices ended the last frame with less than LIGHT_SPARE left before LIMIT (fascia2.slot.crowded's test): a note
+    struck now is LIGHT for its whole length. OURS_END is written as our voices finish, MARK0 less PERIOD is where that frame began. Clobbers R8, R9, R12"""
+    p.ld(8, OURS_END)
+    p.ld(9, MARK0)
+    p.iop(8, 8, "-", 9)
+    p.ld(9, PERIOD)
+    p.iop(8, 8, "+", 9)
+    p.ld(9, LIMIT)
+    p.iop(9, 9, "-", 8)
+    p.iconst(12, LIGHT_SPARE)
+    p.if_(9, "LT", 12, yes, kind="i")
+
+
 def floor_to_hard(p) -> None:
     """2026-12-22 (F82's rule for a machine whose floor is its dearest strike measured, x 1.28): R13, the floor, less half of HARD - LIMIT, which
     budget_strike's halfway line adds back: the floor is asked against HARD. HARD under LIMIT (not yet set): no change. Clobbers R11, R12"""

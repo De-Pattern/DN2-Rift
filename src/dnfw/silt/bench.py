@@ -10,6 +10,7 @@ import numpy as np
 from ..fascia import bench as FB
 from ..fascia import machines as FM
 from ..organ import live as OL
+from ..perc import guard as GD
 from ..perc.dsl import Mem, flt
 from . import live as LV
 from . import program as P
@@ -69,10 +70,15 @@ class Dsp:
         self.base = table_mem(self.L)
         for t in range(16):
             self.base[FB.P.BUFFERS + 4 * t] = BUF0 + 128 * t
+        self.base[GD.LIMIT] = 400_000              # 2026-12-24: a frame with room (guard.if_crowded); crowded(True): none left, a note is LIGHT
         self.fill = fill
         self.mem = Mem(self._read)
         self.frame = {}
         self.steps = 0
+
+    def crowded(self, on: bool) -> None:
+        self.base[GD.LIMIT] = 0 if on else 400_000
+        self.mem.w.pop(GD.LIMIT, None)
 
     def _read(self, a: int) -> int:
         if a in self.frame:
@@ -95,9 +101,9 @@ class Dsp:
 
 
 def compare(knobs_of, events: dict, blocks: int, slot: int = 0, dsp: Dsp | None = None,
-            offs=(), vels: dict | None = None, stop_at_first=True):
+            offs=(), vels: dict | None = None, stop_at_first=True, light=()):
     """slot SLOT for BLOCKS blocks; EVENTS: block -> note (a trig); OFFS: the blocks with a note-off;
-    KNOBS_OF(block) -> the 32 knobs. -> (dsp output, live output, first mismatching block or None)"""
+    KNOBS_OF(block) -> the 32 knobs. LIGHT: the blocks that find the frame crowded. -> (dsp output, live output, first mismatching block or None)"""
     dsp = dsp or Dsp()
     v = LV.SlotVoice(slot)
     a, b, first = [], [], None
@@ -107,6 +113,8 @@ def compare(knobs_of, events: dict, blocks: int, slot: int = 0, dsp: Dsp | None 
         note = events.get(k, 60.0)
         vel = (vels or {}).get(k, 127)
         off = k in offs
+        dsp.crowded(k in light)
+        v.light = k in light
         f = Frame()
         f.silt(slot, words, note, trig, vel, off)
         got = dsp.block(f, [slot])[slot]

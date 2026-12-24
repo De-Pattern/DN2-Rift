@@ -26,6 +26,7 @@ from ..fascia import program as FP_
 from ..fascia.program import E, Kc, Mv, Fn, St, recip, ab, mx, _xs_leaf, STRIDE, BLOCK, BUFFERS
 from ..organ import program as OP
 from ..organ.program import exp2f, expf, sin_turns
+from ..perc import guard as GD_
 from ..perc import program as PP
 from ..perc.dsl import Mem, f32, bits, flt
 from . import live as LV
@@ -46,6 +47,11 @@ PR = St().w("ph", "sp", "spn", "amp", "da", "walk", "lvl", "off", "birth", "cpa"
             "lr", "kf", "l2k", "jk", "nz").w("mr", n=4)
 RW = PR.n
 VOICE.w("rec", n=N * RW)
+# Off (2026-12-24): it saved 2,500 cycles a block of 17,700 and took the highs 15 to 28 dB down (HARM, STRING): too much sound for too little time
+LIGHT = False                           # 2026-12-24 (the owner's two-day order): a note struck in a crowded frame (guard.if_crowded) sounds at most
+LIGHT_N = LV.LIGHT_N                    # its first LIGHT_N partials for its whole length (DENS capped). False: as before
+if LIGHT:
+    VOICE.w("light")
 VOICE_WORDS = VOICE.n
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]
 assert 4 * VOICE_WORDS <= STRIDE
@@ -535,6 +541,9 @@ class TG(OP.OG):
         V, c, R = self.V, self.c, self.R
         self.new_note()
         self.iset(V("on"), 1)
+        if LIGHT:
+            self.iset(self.Vi("light"), 0)
+            GD_.if_crowded(p, lambda: self.iset(self.Vi("light"), 1))
         # the seed's start word: SEEDW[SEED]
         self.to_int("si", self.e("SEED"))
         p.ld(0, C["si"])
@@ -706,6 +715,8 @@ class TG(OP.OG):
         self.cmp(c("mass"), "LT", k(-0.5), lambda: self.set(c("mass"), k(-0.5)))
         self.set(c("nmass"), k(0.0) - c("mass"))
         self.set(c("dens"), k(1.0) + q("DENS") * k(N - 1))
+        if LIGHT:
+            self.icmp(self.Vi("light"), "NE", 0, lambda: self.cmp(c("dens"), "GT", k(LIGHT_N), lambda: self.set(c("dens"), k(LIGHT_N))))
         self.set(c("fo"), k(1.5) + self.bip("FORM") * k(1.5))
         self.set(c("fw"), ab(self.bip("FORM")) * k(0.8))
         self.set(c("fw1"), k(1.0) - c("fw"))

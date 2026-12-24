@@ -128,6 +128,11 @@ LAST_CHECK = True               # 0.62-t15 (the auditor's F126): a fourth look a
 #                                 passes (TAIL_PASS), which ran unchecked: up to 14,044 cycles after the third. Past the deadline there the passes are left
 #                                 out for this block and it is a line from the voice's last sample to 0 (guard.cut_ramp). False: as it was
 
+LIGHT = True                    # 2026-12-24 (the owner's two-day order): a note struck in a crowded frame (guard.if_crowded: our voices ended the last
+#                                 frame with less than LIGHT_SPARE left before LIMIT) is LIGHT for its whole length: no second string in SOLO, QUAL
+#                                 ECO's players in the ensemble modes. L4[7] = QUAL_LIGHT, latched at the strike as QUAL is. A note with room: as before
+QUAL_LIGHT = 3
+
 IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
 
 BODY_PAR = True   # 2026-12-18 (engines-lean.md): the body's four resonators as multifunctions (bit-exact). False: as before
@@ -797,6 +802,8 @@ class SG(OP.OG):
             self.ld(0, c(f"e{24 + j}"))
             p.trunc(0, 0)
             self.st(V("L4", j), 0)
+        if LIGHT:
+            GD.if_crowded(p, lambda: self.iset(V("L4", 7), QUAL_LIGHT))
         self.set(c("spread"), c("e16"))
         p.iconst(0, LV.NSEC)
         p.st(C["cnt1"], 0)
@@ -1441,6 +1448,8 @@ class SG(OP.OG):
         self.iset(c("nsec"), 0)
 
         def ens():
+            if LIGHT:
+                self.icmp(qual, "EQ", QUAL_LIGHT, lambda: self.iset(qual, 0))
             self.icmp(qual, "EQ", 0, lambda: self.set(c("qn"), k(LV.QN_MASS[0])),
                       lambda: self.icmp(qual, "EQ", 1, lambda: self.set(c("qn"), k(LV.QN_MASS[1])),
                                         lambda: self.set(c("qn"), k(LV.QN_MASS[2]))))
@@ -1461,7 +1470,10 @@ class SG(OP.OG):
                 p.iop(0, 0, "MAX", 12)
                 p.st(C["nsec"], 0)
             self.cmp(c("voices"), "GT", k(0.01), lambda: self.icmp(mat, "EQ", 0, on, lambda: self.icmp(mat, "EQ", 2, on)))
-        self.icmp(mode, "GE", 1, ens, solo)
+        if LIGHT:
+            self.icmp(mode, "GE", 1, ens, lambda: self.icmp(qual, "NE", QUAL_LIGHT, solo))
+        else:
+            self.icmp(mode, "GE", 1, ens, solo)
         self.set(c("base_c"), (c("cents") - c("glp")) - c("ov"))
         # uk's divisor: max(1, nsec - 1)
         p.ld(0, C["nsec"])

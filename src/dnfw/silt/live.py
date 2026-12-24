@@ -229,6 +229,7 @@ class Voice:
         self.w_off = False
         self.seed = seed
         self.waiting = None                    # a note that came during the clear
+        self.light = False                     # 2026-12-24: the next note is LIGHT (program.LIGHT; the guard says so at the strike)
 
     def lines(self):
         """the slot's DDR lines in order: br, nk, the filaments"""
@@ -272,6 +273,8 @@ class Voice:
         s.t_note = F(0.0); s.strike = F(1.0); s.burst = F(0.0); s.vib_env = F(0.0)
         s.gl_amt = F(0.0)
         s.L4 = [int(P[24 + c]) for c in range(8)]
+        if s.light:
+            s.L4[7] = 3                        # program.QUAL_LIGHT
         dist = s.L4[3]; tune = s.L4[6]
         spread = F(P[16])
         for k in range(NSEC):
@@ -615,9 +618,9 @@ class Voice:
         # filaments
         nsec = 0
         if mode >= 1:
-            nsec = QN_MASS[qual]
+            nsec = QN_MASS[0 if qual == 3 else qual]
             nsec = max(1, int(F(F(nsec) * (F(0.25) + F(0.75) * voices) * (F(0.4) + F(0.6) * s.vel)) + F(0.5)))
-        elif voices > F(0.01) and (mat == 0 or mat == 2):
+        elif voices > F(0.01) and (mat == 0 or mat == 2) and qual != 3:
             nsec = max(1, int(F(QN_SOLO[qual]) * voices + F(0.5)))
         sper = [F(0.0)] * NSEC
         base_c = cents - glp - ov

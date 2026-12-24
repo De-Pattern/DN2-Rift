@@ -39,6 +39,21 @@ def test_program_is_live(name):
     assert np.abs(b).max() > 0.001
 
 
+@pytest.mark.skipif(not P.LIGHT, reason="LIGHT is off")
+@pytest.mark.parametrize("name,changes", [("fiber_strands", True), ("fiber", False), ("fiber_mass_deep", True), ("skin_bow", True), ("fluid_stacc_mass", True)])
+def test_a_note_struck_in_a_crowded_frame_is_light_for_its_length(name, changes):
+    """2026-12-24: LIGHT is decided at the strike (block 26) and kept while the frame has room again; the note after it (block 66), struck with room,
+    is what it is without LIGHT's test. And LIGHT leaves out what it should: the light note is not the full one where there is a second string"""
+    kn = B.panel_knobs(**CASES[name])
+    ev = {26: 48.0, 66: 55.0}
+    a, b, first = B.compare(lambda k: kn, ev, 90, light=(26,))
+    assert first is None, first
+    full, _b, first = B.compare(lambda k: kn, ev, 90)
+    assert first is None, first
+    assert np.array_equal(a[:26 * 32], full[:26 * 32])
+    assert np.array_equal(a[26 * 32:66 * 32], full[26 * 32:66 * 32]) != changes
+
+
 def test_moving_knobs_then_another_material():
     A = B.panel_knobs(MAT="FIBER", MODE="MASS")
     S = B.panel_knobs(MAT="SKIN", GEST="STACC")
