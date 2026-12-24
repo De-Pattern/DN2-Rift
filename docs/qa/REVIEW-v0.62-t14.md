@@ -194,3 +194,61 @@ Every run. The engines' rewrites beyond their commit messages (KNOBS_FAST, XOR1,
 OUT_REGS, REGS, DRIFT_LINE, BUS_LEAN's sound). `metro.asm` and pvmix's add line by line (where the click now sits
 against the master stage and the USB outputs was not established). The memory map's new footprints. The DSP image's
 size. The screens as drawn. The bench's newest report itself. SILT 1 against SILT 2 again.
+
+## Second part (04:05 UTC): the four places the build session named
+
+The firing's line came after the first part was pushed: look hardest at `HARD_MARGIN` 5, `HALF_CREDIT`, park.asm
+and metro.asm. Park is B1, B2 and B5 above. The other three, still by reading:
+
+### B6. Does parking move stock's TAIL? The runner cannot say, and the reserve that would cover it is spent
+
+`guard.py:553` (`tail_limit`), `guard.py:35-37`, `dsp.py` (the park's note). TAIL is "the voice chain, FX, mix"
+after our voices (v0.32's own words), held at its peak and **eased by 1/4096 a frame**, so about 2.7 s after stock's
+tail falls the estimate has followed it most of the way down. The park's note counts a parked voice's 12,400 cycles
+as ENTRY. That is the engine's render. Whether stock's per-voice **chain** in the tail is also skipped for a voice
+whose machine word reads MIDI is not stated anywhere in the tree, and it is the natural reading of how stock treats
+a MIDI track. If it is skipped, then on the block an FM chord wakes N parked voices the tail is longer than the
+estimate HARD was computed from, by N chains, and nothing in that block can see it: the tail runs after the walk.
+What stands between that and a late frame is the reserve, which this same build halves to P/32 = 20,833 cycles, of
+which `dlall`'s worst time past a check already takes 19,532 (TAKEN-stability): 1,301 cycles are left.
+
+The runner cannot show this either way: with no idle time TAIL stays 0 there, and the unit scenes set it by hand
+(`LSOAK_UNIT`: 348,000). **Only a unit can answer, and it is one photo:** the FUNC line's raw TAIL on a project of
+silent FM TONE tracks, PARK VOICES ON against OFF. Equal: this finding is void. Lower with ON: the tail's estimate
+must not ease below what the awake voices would cost (hold the peak while any voice is parked, or add the parked
+count times the chain's cost to TAIL), before P/32 and parking ship together. Until that photo exists, P/32 **or**
+parking, not both, is the cautious build.
+
+### HARD_MARGIN 5 and HALF_CREDIT: the arithmetic holds; one scene to name
+
+- Checked by hand from `tail_limit` and `junction/program.py:2517`: with a tail measured, HARD - LIMIT is 3P/32 =
+  62,500, the halfway credit 31,250, so a JUNCTION strike is let in only if its ask ends 31,250 before HARD. At the
+  other extreme (TAIL at its largest valid reading, 0.6875 P, LIMIT on its P/4 floor) HARD - LIMIT shrinks to
+  about 20,833 and the credit to 10,417. Even there KICK (ask at least 23,500, first check at 23,955), SNARE, HAT,
+  CLAP and CYMBAL 2 (ask at least 9,500, whole cost 19,225) reach their first deadline check before HARD or end
+  inside the reserve. So C4's "an argument, not a step" stands as worded, and the argument is right for JUNCTION on
+  every tail the guard accepts. TAKEN-stability's sentence ("passes P - TAIL only if it costs over its ask by more
+  than the reserve") understates it: on an ordinary tail the overrun would have to pass 52,083.
+- What the arithmetic does not cover is B6: all of it takes TAIL as true for the block.
+- **C8. `jorgan` at K 2 under HALF_CREDIT.** v0.59 turned `KEPT_HALF` off because the owner's jorgan pattern ducked
+  a chord note about 32 blocks at the drums' first hits when a hit was let in early (`junction/program.py:2377`).
+  HALF_CREDIT lets every JUNCTION strike in up to 31,250 cycles earlier, the same direction. `bb4a086a` names
+  `dstrike`, `jbusy` and `jhatk`; it does not name `jorgan`. If it ran green on this tree, one line in TAKEN saying
+  so closes this.
+
+### metro.asm and pvmix's add
+
+Read whole (`metro.asm`, 12 instructions; `sampler/program.py:4200`). The registers are the call's scratch, the mute
+falls back to stock's own path, the buffer is cleared as it is added and the flag only stands while a click plays.
+Nothing found that could leave a stale click or a stuck flag. Three things a player could hear, none run here:
+
+- **C9. A hot mix is hard-clipped on click blocks.** The add clips mix + click at just under full scale
+  (`0x3F7FFFFF`), and only on blocks where a click plays. Stock put the click in before its master stage, whose
+  limiter took the sum. With the mix near full scale the click now arrives as a short hard clip of the music, in
+  the headphones though not in the take. The `metro` scene's "heard as stock's" should be repeated with a mix at
+  -1 dBFS; scaling the click, or the sum, would be gentler than a clip.
+- **C10. The click no longer passes MSTR DRIVE, the compressor or the master volume stage** if those sit between
+  stock's call and our add (the tap is "after the master stage" by the comment). Its level against the music then
+  changes with those settings where stock's did not. One line in the manual if so.
+- **C11. Where the USB main stream is taken** against pvmix's add was not established: if before, the click is gone
+  from the computer's main input too (which most would want, and stock does not do).
