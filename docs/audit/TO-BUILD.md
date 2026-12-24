@@ -2636,3 +2636,30 @@ before 0.62-t7's notes are written.**
 - Not run: FASCIA 2 rows; `fxrest` with mk2's trial AL on `wip/t15` (their handoff's first half: the first thing
   I would run there); F124's row; the alternate-pick scenes under `emacfix`.
 - Rows: `docs/audit/data/r68_*`.
+
+## 2026-12-24 midday (the scheduled 13:47 ET firing; no message): the sixty-ninth report: PARK's wake rule over the rest of the frame (holds); F128; Q-R-43 measured (F129); trial BF
+
+`STABILITY-AUDIT.md`, "sixty-ninth report". Tip `67123c18` (`wip/t15`; it holds `rc/v0.62-t14`'s PARK commits). PARK rows on the DSP
+(PARK VOICES on); FDBK rows in the design model. No unit risk found.
+
+- **(a) `d37d360e` (F127): right.** `park` passes on my bench. The moved-while-parked case repeated for parameters 66 to 99 and the
+  header's LEVEL and FILTER (34 words outside the sum): the voice stays parked and the next note is the unparked voice's, 7.5e-9 at
+  most. Only the engine's page needs watching.
+- **F128 (sound, small; PARK VOICES on).** The page is a plain sum: slots 26 and 28 exchanged on one block leave it standing, the
+  voice stays parked, the next note is off by 0.083 against a peak of 0.046 (the move alone: 0.091). Fix: `R5 = ROT R5 BY 1;`
+  before the add in `wr_ps_word` (one instruction, 20 cycles a watched voice a block). `AUD_PAIR=1 AUD_WORDS=99
+  scripts/audit_park_cover.py`, 8 minutes. mk2's sum is the same code.
+- **(a) `448240b5` (F126): read only.** `dlall` owed (first thing next pass, with F124's row and the strike rows after `67123c18`).
+- **Q-R-43 (a): the edge is not at 29 to 32 except at DEC 0.** Held MODAL note, C4: MEMB first holds at FDBK 30, 13, 8, 6 for DEC
+  0, 32, 64, 96; CHIME at 17, 3, 2, 1. By note at DEC 0 (MEMB): 17, 30, 61 at C2, C4, C6. Table in the report, section 3.
+- **F129 (sound): Q-R-43 (b) reproduced in the model, with VARY up.** MEMB, DEC 0, FDBK 30, VARY 127, eight seeds: -30 dB to gone,
+  3 s into a held note. VARY 0: every hit the same (your result). Also the note and the length. To ask the tester: VARY's value,
+  whether the trigs differ in note, their length.
+- **Trial BF (model only):** `fb_g` times the body's least `(1 - r) / |amp|`, worked out at the strike. DEC drops out of the edge
+  from DEC 32 up (MEMB, C4: 65, 69, 73); the note's share and DEC 0 do not. Not ready to build; it is a direction for the taper.
+- **Q1.** For the taper: is the aim one knob value for the edge whatever DEC, MATL and the note (then BF's direction, with the
+  note's share found), or only "later than today at the defaults" (then a plain curve on the knob does it, and the edge still moves
+  from 2 to 60 with the patch)?
+- **Q2.** F128: the rotate in t15, or left as it is with a line in TAKEN (a kit with two settings exchanged is rare)?
+- `67123c18` (JUNCTION, same knobs and another note): read, nothing found; its timing rows owed with `dlall`.
+- Rows: `docs/audit/data/r69_*`.

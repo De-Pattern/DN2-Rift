@@ -13757,3 +13757,194 @@ mk2's other fault in that handoff (a setting wakes a resting send effect with no
   under `emacfix` (direction 4); direction 3; PARK with a level or filter word, and with the setting moved just
   before the park.
 - Findings F1 to F127. Undecided: F126, F127.
+
+## 2026-12-24 midday (the scheduled 13:47 ET firing; no message): the sixty-ninth report: the ports of F126 and F127 read, PARK's wake rule attacked over everything else the frame carries for a track (holds; one gap, F128); Q-R-43 (FASCIA 2's FDBK) measured in the model: where a held note first sustains itself, and a named cause for "the same patch differs from hit to hit" (F129); trial BF; the JUNCTION strike change read
+
+Trees: `wip/t15` at `67123c18` (the newest working branch; it holds `rc/v0.62-t14`'s `d37d360e` and `cf392116`). The PARK rows ran on
+the DSP in the runner (PARK VOICES on; the guard plays no part in them). The FDBK rows are the design model (`fascia2/model.py`, which
+the DSP equals bit for bit by the build session's tests): no guard setting applies. Nothing here is a unit risk.
+
+**Corrections to my own earlier reports: none this pass.**
+
+### In short
+
+- **(a) `d37d360e` (F127, PARK and a setting moved while parked): right, and wider than its test.** The runner's `park` step passes on
+  my bench on `67123c18` (its own two cases: far 2.6e-29 and 0.0). I repeated its "moved while parked" case for everything else the frame
+  carries for the track and that the page's sum does not cover: parameters 66 to 99 (filter, amp, pan, volume, the bit and rate
+  reduction, overdrive) and the header's LEVEL and FILTER words, 34 words. The voice stays parked through each move, as the code
+  says, and the next note is the unparked voice's every time: the largest difference 7.5e-9 (the gate's bound is 1e-7), where the move
+  itself changes the note by up to 0.050. So only the engine's own page needs watching, and that is what is summed.
+- **F128 (sound, small; PARK VOICES on): the page is watched by a plain sum, and two settings exchanged on one block leave it standing.**
+  Rows in section 2. A rotate in the sum's loop closes it: one instruction, 20 cycles a watched voice a block.
+- **(a) `448240b5` (F126, SILT's fourth look at the clock): read, not run.** The code is what I asked for; the cut block is `cut_ramp`'s
+  line. `dlall` did not fit this pass (the bench came back without the tip's init snapshot: 18 minutes; then PARK had the runner).
+- **Q-R-43 (a), FDBK sustains for ever: the knob value where it starts is far lower than the bench note says, at any DEC but 0.**
+  Held MODAL note, C4, MALLET: at DEC 0 it first sustains at FDBK 30 (MEMB), 36 (PLATE), 22 (BELL), 17 (CHIME), 43 (GLASS): your
+  "between 29 and 32". At DEC 32: 13, 13 to 16, 7, 3 to 4, 15. At DEC 64 (the default is 69): 8, 8, 4 to 6, 2, 8. And it moves with the
+  note: MEMB at DEC 0 is 17 at C2, 30 at C4, 61 at C6. The tester's "above about 14" is DEC about 32. A taper fitted at DEC 0 would
+  put the edge at the knob's middle only there.
+- **F129 (sound; Q-R-43 (b) reproduced in the model): with VARY up, the same patch at FDBK's edge holds on some hits and dies on
+  others.** MEMB, DEC 0, FDBK 30, VARY 127, eight hits that differ only in the seed: the level 3 s into the held note is -30, -30, -32,
+  -33, -52, -73, -84 dB and gone (-180). VARY 64: -32 to -42 and one gone. VARY 0: the same on every hit, at any seed and
+  velocity. Two more ways the same patch differs without VARY: the note (above), and the note's length (a held note sustains, a
+  released one fades by REL).
+- **Trial BF (the model only): FDBK's push scaled by the body's least loss.** It takes DEC out of the edge from DEC 32 up (MEMB at
+  C4: 65, 69, 73 at DEC 32, 64, 96, against 13, 8, 6 today); the note's share and DEC 0 are left. Not a finished taper: section 4.
+- **`67123c18` (JUNCTION, the last hit's knobs with another note): read.** The key is the 32 knobs compared word by word, CYMBAL 2
+  clears it, a crossing of the half-rate line takes the whole way. Not measured: the whole strike is about 450 instructions dearer than
+  before (your figure), and `dlall`'s strike-to-first-check rows (KICK 23,955, SNARE 27,269, HAT 27,872, CLAP 26,972 on t14) are the
+  whole strike's. Owed with `dlall`.
+
+### 1. (a) `d37d360e`: PARK wakes on a moved setting
+
+Read: the sum of frame slots 25 to 65 (20 words and a half) every block for a voice on a parked machine; a different sum sets
+`STILL` to 193; a parked voice with `STILL` not 0 is cleared (woken), an awake one is not parked until `STILL` has counted down. The
+voice that is woken runs on the block the move arrives, as the unparked one does. That is mk2's rule.
+
+What the sum does not cover is the rest of the track's slot and the header. Stock smooths some of those too (volume, pan, filter
+frequency), so each was a candidate for the same fault. `scripts/audit_park_cover.py` (the runner's own `step_park`, its moved case
+repeated for each word; the word is set 0x2000 away from its value two blocks after the park and kept, in the parked run and in
+the unparked one). `wip/t15` `67123c18`, PARK VOICES on:
+
+| word moved while parked | still parked after | the move itself (unparked, moved against unmoved) | parked against unparked, both moved |
+|---|---|---|---|
+| slot 26 (the step's own case) | no: woken on the block | 0.048 | 2.6e-29 |
+| 67 FREQ | yes | 0.041 | 1.4e-9 |
+| 66, 68, 69, 76, 77, 79 (filter) | yes | 0.0008 to 0.014 | 3.7e-9 at most |
+| 81 amp attack | yes | 0.045 | 2.3e-10 |
+| 83, 84 amp decay, sustain | yes | 0.0001 to 0.0002 | 3.7e-9 |
+| 90 volume | yes | 0.023 | 1.9e-9 |
+| 95, 96, 98 (bit reduction, rate reduction, overdrive) | yes | 0.0005 to 0.050 | 4.2e-9 at most |
+| header FILTER (180) | yes | 0.0020 | 4.4e-11 |
+| 70 to 75, 78, 80, 82, 85 to 89, 91, 92, 97, 99, header LEVEL (116) | yes | 0 (to 3e-8): the move changes nothing in this note | 7.5e-9 at most |
+
+Every row within the step's own 1e-7. So whatever stock smooths outside the engine's page runs for a parked voice as well, or is
+not smoothed: the park skips the engine alone. All 36 rows: `docs/audit/data/r69_park_cover_rows.txt`. Limits: one value a word, one
+note; pan (89) and the sends change nothing in the track's own buffer, which is what the step reads, so those rows say nothing
+either way; header LEVEL moved by 0x2000 changed nothing in the unparked note either (it may be the step's frame that does not use
+it), so that row is empty too.
+
+### 2. F128 (sound, small; `67123c18`; PARK VOICES on): two settings exchanged on one block do not wake the voice
+
+- **What.** The page is watched by a plain 32-bit sum. Two slots an even number apart sit in the same half of their words, so the
+  sum stands when one goes up by what the other goes down: two values exchanged (a kit or a pattern whose sound has, say, two
+  operators' settings the other way round), or two LFOs of one shape and opposite depth.
+- **Smallest reproduction.** `AUD_PAIR=1 AUD_WORDS=99 ... scripts/audit_park_cover.py`: the values of two slots changed over two
+  blocks after the park.
+
+| two slots exchanged while parked (their values) | still parked after | the move itself | parked against unparked, both moved |
+|---|---|---|---|
+| 26 and 28 (0x300, 0x78) | yes, to the note | 0.091 | **0.083** |
+| 26 and 30 (0x300, 0) | yes, to the note | 0.091 | **0.083** |
+| 27 and 29 (0x300, 0x3f00) | yes | 0.0004 | 7.5e-9 (the note hardly hears these two) |
+| 25 and 31 (0, 0); 26 and 27 (0x300, 0x300) | yes | 0 | 3.7e-9 (equal values: nothing moved; no control) |
+
+  The note's peak in this step is 0.046, and slot 26 moved alone is woken on the block and comes out at 2.6e-29. So an exchange
+  that the note hears is played as if nothing had moved, then glides: F127's fault, for this one kind of move. The two bold rows are
+  equal to every digit because the note reads slot 26's coarse byte only (0 in both) and not slots 28 or 30. I have no control row
+  with two slots in different halves of a word and different values (26 and 27 hold the same value in this frame); the single-slot
+  rows are the control that a changed sum wakes it.
+- **Severity.** Sound, and narrow: it takes two of the 41 slots moving by equal and opposite amounts on the same block, in slots an
+  even number apart. A hand on a knob never does it. A kit or pattern change can; two LFOs can, block after block.
+
+- **Fix.** Rotate the running sum by one bit before each add (`R5 = ROT R5 BY 1;` in `wr_ps_word`'s loop): one instruction, 6
+  bytes of code, 20 cycles a block for each voice on a parked machine. An exchange then changes the sum unless the two slots hold
+  the same value. (mk2 has the same sum: the same line there.)
+- **The scene that holds it.** `step_park`'s moved case once more with two slots exchanged (the tool's case, as it is).
+
+### 3. Q-R-43 (a) and (b): where FDBK starts to hold a note, and why the same patch differs from hit to hit (F129)
+
+The model's feedback is a push of fixed size (a `tanh` of the body's output with a gain of 1 + 30 FDBK, times `FB_MODES` x FDBK, less
+as the body gets louder). So it has an edge: under it the push loses to the body's own loss and the note dies as it would; over it the
+note is held at a level the knob sets, for as long as the key is down. Where the edge is depends on the body's loss, which is DEC,
+MATL and the note. Measured (MALLET, MODAL, velocity 0.8, held; "holds": the level at 3 s is at least 0.7 of the level at 2 s; one
+seed; `scripts/audit_q43_taper.py`, `BF=0`):
+
+| MATL | DEC 0: C2 / C4 / C6 | DEC 32 | DEC 64 | DEC 96 |
+|---|---|---|---|---|
+| MEMB | 17 / 30 / 61 | 7 / 13 / 28 | 4 / 8 / 17 | 3 / 6 / 11 |
+| PLATE | 20 / 36 / 72 | 7 / (13 to 16) / 30 | 4 / 8 / 17 | 2 / 5 / 11 |
+| BELL | 16 / 22 / 44 | 5 / 7 / 16 | 2 / (4 to 6) / 37* | 2 / (3 to 4) / 5 |
+| CHIME | 18 / 17 / 30 | 3 / (3 to 4) / 7 | 2 / 2 / 51* | 1 / 1 / 1 |
+| GLASS | 25 / 43 / 89 | 8 / 15 / 32 | 4 / 8 / 18 | 2 / (6 to 8) / 11 |
+
+(In brackets: C4 cells where the bisection landed on a level that wobbles and I took the value from the direct rows,
+`r69_q43_mid_dec_rows.txt`. With a star: a C6 cell where it did the same and I have no direct row; the true edge is lower. The raw
+table is `r69_q43_edge_table_tip.txt`.) Other bodies at DEC 0, C4: BAR 49, COUPLED 34, STRING and
+TUBE 55; at DEC 64 all of them hold at FDBK 4, the lowest I tried (`r69_q43_edge_by_body_note_dec.txt`; that file's DEC 64 and 127
+rows only show "still sounding at 1.5 s", which a long DEC does without feedback: the table above is the one to use).
+
+- At the default DEC (69) every MODAL material holds from FDBK 8 or lower at C4, CHIME from 2. The knob has 119 of its 127
+  steps past the edge there. That is the tester's (a), and it is the scale, as you wrote; but the edge is not near 30.
+- Over the edge nothing depends on the hit: four seeds and velocities 0.3, 0.65 and 1.0 give the same held level, and the squeal is
+  up within 120 ms at the latest (`r69_q43_onset_rows.txt`; 1,140 held notes by seed in `r69_q43_edge_by_seed.json`: no cell differs
+  by more than 3 dB between seeds). So your "not reproduced" is right for VARY 0.
+
+**F129 (sound; the model at `67123c18`): with VARY up the edge moves from hit to hit.** VARY scatters each note's ratios and levels
+by its seed, and with them the body's least loss. Eight hits of one patch, held 3 s, the level over the last 0.1 s
+(`scripts/audit_q43_e.py`, `r69_q43_vary_rows.txt`):
+
+| patch (MODAL, MALLET, C4) | VARY 0 | VARY 64 | VARY 127 |
+|---|---|---|---|
+| MEMB, DEC 0, FDBK 30 | -37 (every seed; the seed sweep, at 2 s) | -32 to -42, one hit gone (-120) | -30, -30, -32, -33, -52, -73, -84, gone |
+| MEMB, DEC 0, FDBK 32 | -28 | -27 to -30 | -26 to -33 |
+| MEMB, DEC 32, FDBK 14 | -28 on all eight | -28 to -41 | -30 to -54 |
+| MEMB, DEC 32, FDBK 12 | -55 on all eight | -56 to -68 | -57 to -80 |
+| CHIME, DEC 32, FDBK 4 | (not run) | -22 to -27 | -22 to -33 |
+
+"From a short hit to a sustained note" is the first and third rows. Two FDBK steps over the edge the spread is 3 to 7 dB; from
+there up it closes. Whether the tester had VARY up I do not know: the question for him is VARY's value, whether the trigs had
+different notes, and how long they were. Without VARY two things still make one patch differ: the note (the edge at C2 is about
+half the knob value it is at C4, so a line across two octaves holds its low notes and not its high ones) and the length (the push
+works while the key is down; after it the note fades by REL whatever FDBK is).
+
+- **Severity:** sound. No slot is kept: a released note fades (your finding; not run again here).
+- **Fix:** none of its own; it goes with the taper. A knob whose edge sits where a player can find it, and stays there, makes the
+  band where VARY decides narrow in knob steps too. VARY could also leave the least-damped mode's loss alone (it would then move
+  the colour and not the edge); not tried.
+- **The scene that holds it:** the model's: eight seeds at the edge + 2 with VARY 127, the late levels within 6 dB. It needs the
+  edge to be a known knob value first.
+
+### 4. Trial BF (the model only; 0 DSP bytes measured, none written): FDBK's push scaled by the body's least loss
+
+`fb_g` times `min over the live modes of (1 - r) / |amp|`, over the same figure for MEMB at DEC 0 and C4 (so that cell does not
+move). It is worked out at the strike from words the strike already has; a block costs nothing more. The same table with it
+(`BF=1`, `r69_q43_edge_table_trial_bf.txt`; "-": no hold to 127):
+
+| MATL | DEC 0: C2 / C4 / C6 | DEC 32 | DEC 64 | DEC 96 |
+|---|---|---|---|---|
+| MEMB | 17 / 30 / 61 | 35 / 65 / - | 37 / 69 / - | 36 / 73 / - |
+| PLATE | 20 / 36 / 72 | 37 / 69 / - | 37 / 70 / - | 34 / 64 / - |
+| BELL | 22 / 30 / 59 | 33 / 50 / 101 | 31 / 46 / 95 | 33 / 48 / 89 |
+| CHIME | 34 / 32 / 56 | 35 / 35 / 65 | 33 / 24 / 45 | 14 / 7 / 1 |
+| GLASS | 25 / 43 / 89 | 39 / 73 / - | 38 / 71 / - | 33 / 64 / - |
+
+- From DEC 32 to 96 the edge no longer moves with DEC (MEMB at C4: 65, 69, 73; today 13, 8, 6) and the materials but CHIME agree
+  within a third.
+- Left: the note (the edge still doubles over two octaves: a factor of the fundamental's frequency is missing from my scale, I did
+  not find which); DEC 0, which sits at half the others (its losses are not the ones `(1 - r)` of the modes alone gives: DAMP's
+  share, I think); CHIME at DEC 96 (its longest mode is not its loudest).
+- It changes saved patches, as any taper does: at the default DEC a patch with FDBK between 8 and about 65 that holds today would
+  not. That is the owner's question you already have on your list; this table is what "the knob's middle" would mean at C4 with BF.
+- I would not build it as it is. It shows that the edge can be put at one knob value by a scale worked out at the strike; the
+  note's share needs finding first.
+
+### 5. Standing asks
+
+1. Fixes to carry to DN2 mk2: F128's rotate applies to mk2's sum as it is (its F70 fix is the same code). A line here, no draft.
+2. The crossing ledger: not read this pass (the bench and the sweeps took the time). Owed.
+3. S1, S2: nothing new landed.
+
+### 6. Limits, slips, not done
+
+- The bench was rebuilt (`audit_bench_setup.sh`, then `sharc_waverider_voice.py` for the tip's init snapshot, `a15dc9989350`:
+  the setup script does not make it; 18 minutes). The container's clock ran slow again.
+- **Not run:** `dlall` on `67123c18` (F126's row as built, F124's row, the strike-to-first-check figures after `67123c18`);
+  `fxrest` with mk2's trial AL; `gcut` again; any FASCIA 2 row on the DSP. The first thing next pass: `dlall`.
+- My slips: the first PARK run's two-slot cases stopped on a mistake in my tool (a tuple of the wrong length), and the second on a
+  value that went under 0; the third run exchanges the two values. The first edge sweep at DEC 64 and 127 had no FDBK 0 row and
+  read a long DEC as a hold; the direct rows and the bisection replace it. The sweeps' scripts keep my bench's paths.
+- The FDBK figures are one velocity (0.8) and MALLET unless a row says otherwise; BOW and BLOW have their own drive and were not
+  run. The DSP was not run for any of section 3 or 4.
+- No helper agents. No message to the owner: no unit risk, and the one decision (the taper changes saved patches) is already on
+  the build session's list for him.
