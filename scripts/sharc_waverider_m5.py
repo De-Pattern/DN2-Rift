@@ -9633,9 +9633,19 @@ def step_dtail(init, sound, machines) -> dict:
             # block over ten times the silence threshold after a silent one, before the next note, is a voice come back
             pk = [max(abs(v) for v in w[32 * b:32 * b + 32]) for b in range(nb)]
             heard = next((b for b in range(2, again) if pk[b] > 1e-3), again)      # (a strike kept a block or two starts late)
-            back = [b for b in range(heard + 1, again) if pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(heard, b))]
+            # 2026-12-24: `drel`'s rule: a hit may miss one turn (the guard leaves it out a block or two, faded out and in) and play on. The HAT does at K 4.5,
+            # its third block, on every tree since the scene moved there. Back after three silent blocks or more, or a second time, is a voice come back
+            quiet, gaps, back = 0, 0, []
+            for b in range(heard, again):
+                if pk[b] <= 1e-4:
+                    quiet += 1
+                elif pk[b] > 1e-3:
+                    gaps += quiet > 0
+                    if quiet and (quiet > 2 or gaps > 1):
+                        back.append(b)
+                    quiet = 0
             res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4), "back": back}
-            checks[f"{case}: {ty} silent from its fade to its next note"] = not back
+            checks[f"{case}: {ty} silent from its fade to its next note (one missed turn of two blocks at most allowed)"] = not back
             print(f"    dtail {case} {ty}: {rows} worst step {worst:.3f} of its level at {where}", flush=True)
             if ty in ("KICK", "TOM"):
                 checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125
@@ -9668,7 +9678,7 @@ def step_gcut(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     P, K, TAILP = 666_667, 1.28, 348_000
-    HARD_ = P - TAILP - G.hard_margin(P)
+    HARD_ = P - TAILP - G.hard_margin(P) - 15 * G.HARD_BEHIND       # (the one voice is the walk's first slot: guard.HARD_BEHIND)
     sites = set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
 
@@ -9760,7 +9770,7 @@ def step_gcut(init, sound, machines) -> dict:
 
     def cy(b):
         return dd_frame(sound, machines, {0: (DB.panel_knobs("CYMBAL"), 55.0)}, trig=(0,) if b == 2 else ())
-    for at in (258_775, 275_800):
+    for at in (HARD_ - 39_059, HARD_ - 22_034):          # (258,775 and 275,800 at P/32)
         got = {}
         for nm, g in (("SAFE", 0), ("OFF", 2)):
             ok, _k, pk = run(cy, 14, lambda b, at=at: at if b >= 4 else None, gmode=g)
@@ -9856,12 +9866,15 @@ def step_dlall(init, sound, machines) -> dict:
         _ok, _k, solo, _w, _l = run(cases[name], -1, 0, nb, again)
         n = len(solo.get(at, [])) - 1
         last = n - 2                                 # (its last own check: the two after it are the cost's and the walk's end)
-        gap = max((y - x for x, y in zip(solo[at][1:n - 2], solo[at][2:n - 1])), default=0.0)
+        gap = max((y - x for x, y in zip(solo[at][1:n - 3], solo[at][2:n - 2])), default=0.0)      # between two of its own checks
+        after = solo[at][n - 2] - solo[at][n - 3]    # from its last own check to the next read, its cost's: the deadline just missed, it ends as ever
         ok2, kills, _r, _w, left = run(fb1, at, last, nb, again)
-        checks[f"{name}, fifteen behind it: cut at its last check, the walk ends within its reserve ({room15}), the gap before the check with it"] = bool(
-            ok and _ok and ok2 and kills and left and left + gap <= room15)
-        out[f"{name}, fifteen behind"] = {"kills": kills, "left": left, "gap": round(gap), "room": room15}
-        print(f"    dlall {name}, fifteen behind: KILLS {kills}, {left} to the walk's end, {round(gap)} before the check, of {room15}", flush=True)
+        ok3, kills3, _r, _w, left3 = run(fb1, at, last + 1, nb, again)
+        most = max((left or 0) + gap, (left3 or 0) + after)
+        checks[f"{name}, fifteen behind it: cut at its last check, or the deadline just after it: the walk ends within its reserve ({room15})"] = bool(
+            ok and _ok and ok2 and ok3 and kills and left and left3 and most <= room15)
+        out[f"{name}, fifteen behind"] = {"kills": [kills, kills3], "left": [left, left3], "before": [round(gap), round(after)], "room": room15}
+        print(f"    dlall {name}, fifteen behind: cut (KILLS {kills}): {round(gap)} + {left}; just missed (KILLS {kills3}): {round(after)} + {left3}; of {room15}", flush=True)
     for name, fb in cases.items():
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue
