@@ -156,6 +156,11 @@ ColdFire change. **Next: the sampler's pages, lists and naming.**
   wait; they are answered into a dead port and dropped one by one at 0 ms, by reading: fine).
 - *Simpler?* The cause of the owner's stall is, by the tree's own words, not known and may not be RIFT's. The
   counters alone would have told which row it is. The task is defensible; the repairs were rightly left off.
+- *Checked and clean, by reading:* each request moved to the new task (1, 3, 10, 16, 21, 23, 24, 27, 29, 31, 34 to 36, 38 to 40)
+  for a write to state another task owns: none but PEEK's and READ's kept sector, both guarded here, and TIMING (40)
+  clearing its own peak words (harmless). INFO does not touch the allocator's sort scratch. RENAME was read for
+  bounds (the name's length, the folder's limits, a taken name, the write refused): nothing found; a project's
+  slots keep their own copies of names, so a rename breaks no project.
 - *First five minutes:* connect, HELLO, the lists: all reads, all in the new task, none in the gate (B4).
 
 **The users' reports, each with a cause** (ids from QA's assessment of 2026-12-23):
