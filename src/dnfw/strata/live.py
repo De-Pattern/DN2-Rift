@@ -71,6 +71,7 @@ INV63 = F(F(1.0) / F(63.0))
 HALF = F(0.5)
 BDT = F(F(BLOCK) * DT)                                       # a block in seconds
 INC_MAX = F(0.45)
+LIGHT_N = 5.0                                               # program.LIGHT: a LIGHT note's partials at most
 WALK_K = F(0.995)
 WALK_STEP = F(0.02)
 MRPH_DEPTH = F(0.08)
@@ -144,9 +145,12 @@ class Voice:
         self.rng = [0x2545F491 + slot]
         self.eseed = 0
         self.vel = F(1.0)
+        self.light = False                                  # 2026-12-24: the next note is LIGHT (program.LIGHT; the guard says so at the strike)
+        self.lit = False
 
     def note_on(self, seed_k: int, vel: int):
         self.on = True
+        self.lit = self.light
         s = (0x2545F491 + (int(seed_k) * SEED_MUL)) & 0xFFFFFFFF
         st = [s]
         for k in range(N):
@@ -249,6 +253,8 @@ class Voice:
         if mass < F(-0.5):
             mass = F(-0.5)
         dens = F(F(1.0) + F(q["DENS"] * F(N - 1)))
+        if self.lit and dens > F(LIGHT_N):
+            dens = F(LIGHT_N)
         # v0.41 (the review's S-B1): the formant's centre from the first partial (0) to 3 octaves above it, and
         # never all of the level: the dry part at least 0.2 (until then left of 64 aimed under every partial)
         fo = F(F(1.5) + F(bip(k["FORM"]) * F(1.5)))

@@ -48,7 +48,7 @@ PR = St().w("ph", "sp", "spn", "amp", "da", "walk", "lvl", "off", "birth", "cpa"
 RW = PR.n
 VOICE.w("rec", n=N * RW)
 LIGHT = True                            # 2026-12-24 (the owner's two-day order): a note struck in a crowded frame (guard.if_crowded) sounds at most
-LIGHT_N = 5.0                           # its first LIGHT_N partials for its whole length (DENS capped). False: as before
+LIGHT_N = LV.LIGHT_N                    # its first LIGHT_N partials for its whole length (DENS capped). False: as before
 if LIGHT:
     VOICE.w("light")
 VOICE_WORDS = VOICE.n
