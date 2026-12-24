@@ -253,6 +253,7 @@ def base_frame(sound, machines, *, t0=5, others=None, overrides=None, note=0x3C0
     # carries (read through the USB probe, 2026-09-30)
     track0 = {**machines.get(1, {}), TUN1: TUN1_ZERO, **(overrides or {})}
     f = FR.init_frame(sound, t0, trigger=trigger, track0=track0)
+    f.put(0xA58, 4400)                       # the master tuning, 440.0 Hz (REVIEW-v0.62-t14 B5): at 0 every FM TONE note was 0 Hz, silent
     f.header(FR.NOTE, 0, note)
     for t, m in (others or {}).items():
         f.header(FR.MACHINE, t, m)
@@ -13321,11 +13322,6 @@ def step_sstress(init, sound, machines) -> dict:
 
 def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -> dict:
     others = {1: 1, 2: 0, 3: 2, 4: 3}                       # WaveTone, FM Tone, FM Drum, Swarmer
-
-    def base_frame(*a_, **k_):                              # REVIEW-v0.62-t14 B5: in tune (frame +0xa58, 0 until then): FM TONE and the rest are heard,
-        f_ = globals()["base_frame"](*a_, **k_)             # not compared in silence
-        f_.put(0xA58, 4400)
-        return f_
 
     def frames(t0):
         return lambda b: base_frame(sound, machines, t0=t0, others=others, trigger=(b == 1),
