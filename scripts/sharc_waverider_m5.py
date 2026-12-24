@@ -3876,7 +3876,7 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
         return base_frame(sound, machines, t0=ONE, trigger=b == n + 5,
                           overrides=smp_words({SM.SAMP_REC: slot + 1})).to_bytes()
     state, taps, dac, played, halt = init, [], [], [], None
-    page_l = 0x2C0478
+    page_l = m4.RX_BASE
     for b in range(n + 8):
         cur["b"] = b
         rr = run_blocks(state, lambda _b, b=b: frame(b), 1,
@@ -3952,6 +3952,28 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"halt": halt, "entry": [hex(w) for w in words], "back_peak": round(back, 4),
                         "blocks": len(taps)}}
+
+
+def park_through_handler(init) -> dict:
+    """2026-12-23 (from DN2 mk2): the per-frame handler (sw 0x1c9d6b) run whole, as the audio task calls it, up to the engine's entry (sw 0x1c2712),
+    a frame with a note on voice 1 in the page it is about to read -> {page: (R12 at the engine, the blocks park.asm got past its bounds, its GATE)}.
+    The other checks give the call its address themselves: until this day one no unit has, which park.asm's bounds had been written for"""
+    out = {}
+    for page in (0, 1):
+        i7 = m2.word_reg(init, "I7")
+        r = init.fresh_call(0x1C9D6B, regs={"I6": i7, "I7": i7 - 16, "MODE1": 0}, return_address=0x123456)
+        s = r.state
+        at = 0x2C29D0 + (page << 12)
+        m2.poke(s, 0x2C0450, page)                     # the page the link has just filled (sw 0x1ca020)
+        for k in range(0, 0xABC, 4):
+            m2.poke(s, at + k, 0)
+        m2.poke(s, at, 3)                              # the command: a block
+        m2.poke(s, at + 32, 1 << 16)                   # mask 34: a note on voice 1
+        m2.poke(s, dsp.PARK_STATE_L2, 0)               # its MAGIC: a clean start
+        got = []
+        fx.run(r, 60_000, m4.fixups({0x1C2712: lambda q: got.append(m2.word_reg(q, "R12"))}), stop_at={0x1C2715})
+        out[page] = (got[0] if got else None, m2.word(r.state, dsp.PARK_STATE_L2 + 16), m2.word(r.state, dsp.PARK_STATE_L2 + 4))
+    return out
 
 
 def step_park(init, sound, machines) -> dict:
@@ -4036,6 +4058,7 @@ def step_park(init, sound, machines) -> dict:
             other |= parked(wt)
     except RuntimeError as e:
         return {"ok": False, "checks": {"every block ran and the voice parked": False}, "numbers": {"halt": str(e)}}
+    through = park_through_handler(init)
     peak = lambda x: max(map(abs, x))                                                    # noqa: E731
     far = lambda k: max(abs(x - y) for q in range(second, end) for x, y in zip(rows["off"][q], rows[k][q]))   # noqa: E731
     note = [x for q in range(second + 3, end) for x in rows["off"][q]]
@@ -4048,6 +4071,8 @@ def step_park(init, sound, machines) -> dict:
         "the next note is the unparked voice's, within 1e-7": far("on") <= 1e-7,
         "control: the phases left standing, the same note differs": far("ctl") > 1e-3,
         "PARK VOICES OFF parks nothing": not switched,
+        f"stock's own handler hands park.asm each receive page, and it acts on it: {through}": all(
+            v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
     }
     return {"ok": all(checks.values()), "checks": checks,
@@ -4085,8 +4110,8 @@ def step_metro(init, sound, machines) -> dict:
 
         def at_read(r):
             idx = m2.word(r.state, 0x268A38) or 0
-            m2.poke(r.state, 0x2C0478 + (idx << 8) + 0xA54, struct.unpack_from("<I", fr["f"], 0xA54)[0])
-            m2.poke(r.state, 0x2C0478 + (idx << 8) + 0xA7C, struct.unpack_from("<I", fr["f"], 0xA7C)[0])
+            m2.poke(r.state, m4.RX_BASE + (idx << 8) + 0xA54, struct.unpack_from("<I", fr["f"], 0xA54)[0])
+            m2.poke(r.state, m4.RX_BASE + (idx << 8) + 0xA7C, struct.unpack_from("<I", fr["f"], 0xA7C)[0])
 
         def at_player(r):                        # the control: stock's own call, R4 the main mix
             if stock_call:
@@ -4107,7 +4132,7 @@ def step_metro(init, sound, machines) -> dict:
                 return {"halt": rr.get("halt")}
             st0 = rr["state"]
             idx = m2.word(st0.state, 0x268A38) or 0
-            base = 0x2C0478 + (idx << 8)
+            base = m4.RX_BASE + (idx << 8)
             h = []                               # the recorder's status in the SPI reply: h[0] its state, h[3] the meter's peak
             for k in range(8):
                 w = m2.word(st0.state, SM.REPLY_PAGES[0] + SM.REPLY_TAIL + 4 * k) or 0

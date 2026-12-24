@@ -59,6 +59,10 @@ QUIET = 0x37800000                                     # 2^-16
 MAGIC = 0x5041524B                                     # "PARK": the state has been zeroed
 SAVED = ("R0", "R1", "R2", "R3", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R13", "R14", "R15")
 
+# stock's two receive pages (sw 0x1ca020: 0x2c29d0 + (DM(0x2c0450) << 12); docs/link-research.md). Until 2026-12-23 the bounds were 0x2c0000 and
+# 0x2c2000, from the place the runner put the frame (0x2c0478): on a unit nothing would ever have been parked (DN2 mk2 found it)
+RX_LO, RX_HI = 0x2C29D0, 0x2C39D0 + 0x1000
+
 
 def emit() -> str:
     S = dsp.PARK_STATE_L2
@@ -105,10 +109,10 @@ def emit() -> str:
     a(f"      R0 = DM({BLOCKS:#x});")
     a("      R0 = R0 + 1;")
     a(f"      DM({BLOCKS:#x}) = R0;")
-    a("      R0 = 0x2c0000;                   // R12 must be the frame source in L1 block 1, or nothing is done")
+    a(f"      R0 = {RX_LO:#x};                   // R12 must be one of stock's two receive pages, or nothing is done")
     a("      COMP(R12, R0);")
     jmp("IF LT", "wr_pa_out")
-    a("      R0 = 0x2c2000;")
+    a(f"      R0 = {RX_HI:#x};")
     a("      COMP(R12, R0);")
     jmp("IF GE", "wr_pa_out")
     a("      I0 = R12;")

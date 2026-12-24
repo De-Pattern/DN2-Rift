@@ -114,10 +114,10 @@ wr_pa_ready.:
       R0 = DM(0x200e2c10);
       R0 = R0 + 1;
       DM(0x200e2c10) = R0;
-      R0 = 0x2c0000;                   // R12 must be the frame source in L1 block 1, or nothing is done
+      R0 = 0x2c29d0;                   // R12 must be one of stock's two receive pages, or nothing is done
       COMP(R12, R0);
       IF LT JUMP 0xbf10ee;                 // -> wr_pa_out.
-      R0 = 0x2c2000;
+      R0 = 0x2c49d0;
       COMP(R12, R0);
       IF GE JUMP 0xbf10ee;                 // -> wr_pa_out.
       I0 = R12;

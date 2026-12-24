@@ -79,7 +79,9 @@ PARK = True                     # Fresh Eyes 2 (DN2 mk2's F48): run park.asm bef
 PARK_BACK = 0x1C9FBC            # where it jumps back to (the handler's cjump)
 PARK_LAST: dict = {}
 UNPACK_CALLER = 0x1C9FC2        # where sw 0x1c9e76 resumes after it
-RX_BASE, RX_PAGE = 0x2C0478, 0x2C08E8     # the frame source R12, and the stack argument
+# 2026-12-23: the frame where the unit has it (stock's receive page 0, sw 0x1ca020). At 0x2c0478, as until now, RX_PAGE's output overwrote
+# its tail (the click's words), and park.asm's bounds had been written for an address no unit has
+RX_BASE, RX_PAGE = 0x2C29D0, 0x2C08E8     # the frame source R12, and the stack argument
 RX_INDEX = 0x268A38             # the double-buffer index both are offset by
 UNPACK_LOCAL = 0x284800         # a scratch stand-in for the caller's 10-word local
 AMP_RETURN = 0x1C99D3           # the dispatch resumes here after the amp stage

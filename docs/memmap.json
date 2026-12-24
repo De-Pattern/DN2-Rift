@@ -65,9 +65,10 @@
     "smear",
     "block_count",
     "mverb",
-    "page_slip"
+    "page_slip",
+    "entry_mark"
    ],
-   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard) (RIFT v0.57: mverb counts the plate's wipe in BLOWN_COUNT, REVIEW-v0.57 W-B1; the laptop gate's memmap step, 2026-12-12) (RIFT 0.62-t3: page_slip.asm counts the audio task's skipped passes in SLIPS, 0x2de130; DN2 mk2's F28)"
+   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard) (RIFT v0.57: mverb counts the plate's wipe in BLOWN_COUNT, REVIEW-v0.57 W-B1; the laptop gate's memmap step, 2026-12-12) (RIFT 0.62-t3: page_slip.asm counts the audio task's skipped passes in SLIPS, 0x2de130; DN2 mk2's F28) (2026-12-23: entry_mark.asm stamps MARK0 at stock's handler; the runner's step park runs that handler now)"
   },
   {
    "lo": "0x2def00",
@@ -240,24 +241,34 @@
    "why": "2026-12-19 (the auditor's F91): smp sets it after copying the DT2 reader's table into L2 and clears it on its not-ready path; FASCIA's walk entry (fascia.program.READY_CLEARS) also clears it on any block the link's READY lacks its magic, so a copy taken from another firmware's words is taken again. Both write 0 or TABLE_MAGIC only; smp alone reads it"
   },
   {
-   "lo": "0x2c050c",
-   "hi": "0x2c052c",
+   "lo": "0x2c2a64",
+   "hi": "0x2c2a84",
    "name": "the frame source's machine words, page 0",
    "owners": [
     "stock",
     "park"
    ],
-   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it"
+   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it (2026-12-23: at stock's real receive pages, 0x2c29d0 and 0x2c39d0, and the runner's second index 0x100 up; it was the runner's own place, 0x2c0478)"
   },
   {
-   "lo": "0x2c060c",
-   "hi": "0x2c062c",
-   "name": "the frame source's machine words, page 1",
+   "lo": "0x2c2b64",
+   "hi": "0x2c2b84",
+   "name": "the frame source's machine words, page 0",
    "owners": [
     "stock",
     "park"
    ],
-   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it"
+   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it (2026-12-23: at stock's real receive pages, 0x2c29d0 and 0x2c39d0, and the runner's second index 0x100 up; it was the runner's own place, 0x2c0478)"
+  },
+  {
+   "lo": "0x2c3a64",
+   "hi": "0x2c3a84",
+   "name": "the frame source's machine words, page 0",
+   "owners": [
+    "stock",
+    "park"
+   ],
+   "why": "R12 + 148 + 2t; the per-block routine copies the frame from R12. park.asm (Fresh Eyes 2, DN2 mk2's F48) writes 4 (MIDI) into a parked stock voice's word before the copy, stock's unpack reads it (2026-12-23: at stock's real receive pages, 0x2c29d0 and 0x2c39d0, and the runner's second index 0x100 up; it was the runner's own place, 0x2c0478)"
   },
   {
    "lo": "0x268c94",
