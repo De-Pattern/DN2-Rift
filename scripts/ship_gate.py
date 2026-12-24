@@ -5295,7 +5295,7 @@ def main() -> int:
 
         def ca_body(tdir):
             rc, out = run("ctrlall", ca_cmd, logs, env=EMU_ENV, trace=tdir)
-            return rc == 0, ("[TRK] held, each of SMEAR's page 1 knobs turned: the other SMEAR track follows, the 14 FM TONE tracks keep every value"
+            return rc == 0, ("[TRK] held, each of SMEAR's page 1 knobs turned: the other SMEAR track follows, the 14 FM TONE tracks keep every value; from an FM TONE track the SMEAR ones keep theirs; with the guard off they don't"
                              if rc == 0 else out[-900:])
         later("ctrlall", "CONTROL ALL from a RIFT page: tracks with another machine keep their settings (ColdFire)",
               "CONTROL ALL from a RIFT page: tracks with another machine keep their settings (ColdFire)",
@@ -5306,7 +5306,7 @@ def main() -> int:
         # Track 1 is set to each of RIFT's machines, struck and held (scripts/emu_cf_frame.py); the frame's machine and panel words must be the
         # kit's; then the runner plays the sequence: each machine heard, each voice its model's word for word. First the emulator's fractional
         # products against the manual (emulib/emacfix.py)
-        if (ROOT / "scripts/emu_cf_frame.py").exists():
+        if True:                                         # (a missing script stops the gate here: REVIEW-v0.62-t15 C2)
             import emu_cf_frame as CF                    # noqa: PLC0415
             cf_dir = work / "cfframe"
             em_cmd = [a.venv, "scripts/emulib/emacfix.py"]

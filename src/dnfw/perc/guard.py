@@ -1870,19 +1870,31 @@ KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike
 
 
 LIGHT_SPARE = 60_000
+END_MARK_TWICE = False           # True: end_mark at the sampler's tail too, as v0.45..0.62-t14 (F130: LIGHT on every note)
 
 
-def if_crowded(p, yes) -> None:
-    """2026-12-24: YES() when our voices ended the last frame with less than LIGHT_SPARE left before LIMIT (fascia2.slot.crowded's test): a note
-    struck now is LIGHT for its whole length. OURS_END is written as our voices finish, MARK0 less PERIOD is where that frame began. Clobbers R8, R9, R12"""
+def if_crowded(p, yes, t_word: int, cost: int, full: int) -> None:
+    """2026-12-24 (the auditor's F130, F131): YES() when a full note struck now would leave less than LIGHT_SPARE before LIMIT: the last frame's end,
+    less what this slot cost in it (its COST word), plus FULL, a full note's block. So a line on one track is LIGHT on every note or on none: the
+    answer does not depend on whether the note it replaces was full. OURS_END is the walk's end of the last frame until this frame's walk ends,
+    MARK0 less PERIOD is where that frame began. Clobbers R8, R9, R12, I1"""
     p.ld(8, OURS_END)
     p.ld(9, MARK0)
     p.iop(8, 8, "-", 9)
     p.ld(9, PERIOD)
     p.iop(8, 8, "+", 9)
+    p.ld(9, t_word)
+    p.lsh(9, 9, 2)
+    p.iconst(12, cost)
+    p.iop(9, 12, "+", 9)
+    p.seti(1, 9)
+    p.ldi(9, 0, 1, "the slot's last cost")
+    p.iconst(12, COST_MASK)
+    p.iop(9, 9, "AND", 12)
+    p.iop(8, 8, "-", 9)
     p.ld(9, LIMIT)
     p.iop(9, 9, "-", 8)
-    p.iconst(12, LIGHT_SPARE)
+    p.iconst(12, LIGHT_SPARE + full)
     p.if_(9, "LT", 12, yes, kind="i")
 
 

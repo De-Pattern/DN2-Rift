@@ -221,38 +221,59 @@ def scenario_ctrlall(m, a, last):
     sound = lambda t: m.read(kit + 52 + 1163 * t, 0xE0)                                  # noqa: E731
     words = lambda b: [struct.unpack_from(">H", b, 20 + 2 * k)[0] for k in range(101)]   # noqa: E731
     types = [sound(t)[0xDE] for t in range(16)]
-    TRK = divmod(16 - 1, 8)
+    TRK, TRIG = divmod(16 - 1, 8), lambda t: divmod(25 + t - 2, 8)                       # noqa: E731
+    sym = json.loads((HERE.parent / "src/dnfw/mods/waverider_code.json").read_text())["layout"]
     rows, floor, was = {}, {}, [words(sound(t)) for t in range(16)]
+
+    def turn(tag, enc, held, d, act):
+        """knob ENC turned 40 detents D's way, with [TRK] held or not; ACT the active track's index -> what moved, by track"""
+        nonlocal was
+        if held:
+            m.pc = panel.panelin.press(m.m, panel.profile, *TRK)
+            panel.settle(2_000_000)
+        for _ in range(40):                               # past the knob's rest guard (emu_fine_swap)
+            m.pc = panel.panelin.encoder(m.m, panel.profile, enc, d)
+            panel.settle(200_000)
+        if held:
+            m.pc = panel.panelin.release(m.m, panel.profile, *TRK)
+        panel.settle(5_000_000)
+        now = [words(sound(t)) for t in range(16)]
+        rows[tag] = {t + 1: [(k, x, y) for k, (x, y) in enumerate(zip(was[t], now[t])) if x != y] for t in range(16) if now[t] != was[t]}
+        floor[tag] = all(was[1][k] == 0 for k, x, y in rows[tag].get(act + 1, []))       # a value at 0 has nowhere to go down to
+        was = now
     for held in (False, True):
         for enc in range(8):
-            if held:
-                m.pc = panel.panelin.press(m.m, panel.profile, *TRK)
-                panel.settle(2_000_000)
-            for _ in range(40):                           # past the knob's rest guard (emu_fine_swap)
-                m.pc = panel.panelin.encoder(m.m, panel.profile, enc, -1 if held else 1)
-                panel.settle(200_000)
-            if held:
-                m.pc = panel.panelin.release(m.m, panel.profile, *TRK)
-            panel.settle(5_000_000)
-            now = [words(sound(t)) for t in range(16)]
-            rows[f"{'TRK + ' if held else ''}{'ABCDEFGH'[enc]}"] = {
-                t + 1: [(k, x, y) for k, (x, y) in enumerate(zip(was[t], now[t])) if x != y] for t in range(16) if now[t] != was[t]}
-            if held:                                      # what track 2 had to move: a value at 0 has nowhere to go down to
-                floor["TRK + " + "ABCDEFGH"[enc]] = all(was[1][k] == 0 for k, x, y in rows["TRK + " + "ABCDEFGH"[enc]].get(1, []))
-            was = now
+            turn(f"{'TRK + ' if held else ''}{'ABCDEFGH'[enc]}", enc, held, -1 if held else 1, 0)
     try:
         panel.screen("ctrlall")
     except Exception as e:                                # noqa: BLE001 (the picture is only for reading)
         rows["screen"] = str(e)
+    page = {k: v for k, v in rows.items() if k.startswith("TRK")}
+    other = lambda v, act: [t for t in v if types[t - 1] != types[act] and any(25 <= c[0] <= 65 for c in v[t])]     # noqa: E731
+    reached = sorted({t for v in page.values() for t in other(v, 0)})
+    follows = [k for k, v in page.items() if 1 in v and 2 in v]
+    ok = (types == [types[0]] * 2 + [0] * 14 and all(1 in v for v in page.values()) and len(follows) >= 5
+          and all(k in follows or floor[k] for k in page) and not reached)
+    back, ctl = [], []
+    if not a.stock:                                       # FM TONE's track 3 active, ours behind it: ours keep theirs, FM TONE's follow
+        m.pc = panel.panelin.press(m.m, panel.profile, *TRK)
+        panel.settle(1_000_000)
+        panel.tap(TRIG(3), after=1_000_000)
+        m.pc = panel.panelin.release(m.m, panel.profile, *TRK)
+        panel.settle(5_000_000)
+        ok = ok and m.read(0x42431A6C, 1)[0] == 2
+        for enc in (4, 5):
+            turn(f"track 3, TRK + {'ABCDEFGH'[enc]}", enc, True, 1, 2)
+        fm = [v for k, v in rows.items() if k.startswith("track 3")]
+        back = sorted({t for v in fm for t in other(v, 2)})
+        ok = ok and not back and all(3 in v and 4 in v for v in fm)
+        m.write(sym["ca_on"], struct.pack(">I", 0))       # the control: the guard off, the same turn reaches ours
+        turn("control, TRK + E", 4, True, 1, 2)
+        ctl = other(rows["control, TRK + E"], 2)
+        ok = ok and bool(ctl)
     for k, v in rows.items():
         print("  ", k, v)
-    reached = sorted({t for k, v in rows.items() if k.startswith("TRK") for t in v if t != 1
-                      and types[t - 1] != types[0] and any(25 <= c[0] <= 65 for c in v[t])})
-    held = {k: v for k, v in rows.items() if k.startswith("TRK")}
-    follows = [k for k, v in held.items() if 1 in v and 2 in v]
-    return {"types": types, "rows": rows, "reached": reached, "follows": follows, "at_floor": [k for k in held if floor[k]],
-            "ok": types == [types[0]] * 2 + [0] * 14 and all(1 in v for v in held.values()) and len(follows) >= 5 and all(k in follows or floor[k] for k in held)
-            and not reached}
+    return {"types": types, "rows": rows, "reached": reached, "follows": follows, "reached from FM TONE": back, "control reaches": ctl, "ok": ok}
 
 
 SPARE_AT = 243                       # a stored sound's byte before its type: stock writes 0 there, RIFT keeps a setting of its own

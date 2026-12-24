@@ -106,13 +106,17 @@ def test_light_is_latched_at_the_strike(body):
 
 
 @pytest.mark.parametrize("mark0", (5_000_000, 100_000))              # (100,000: the clock wrapped during the frame before)
-@pytest.mark.parametrize("spare,light", ((S.LIGHT_SPARE, 0), (S.LIGHT_SPARE - 1, 1), (-50_000, 1), (400_000, 0)))
-def test_light_by_the_last_frames_spare_time(mark0, spare, light):
+@pytest.mark.parametrize("own", (0, 13_000, 31_000))
+@pytest.mark.parametrize("over,light", ((0, 0), (-1, 1), (-110_000, 1), (300_000, 0)))
+def test_light_by_the_last_frames_spare_time(mark0, over, light, own):
+    """OWN: what this slot's last note cost in that frame: the answer is the same whatever it was (the auditor's F131)"""
     from dnfw.perc import guard as G
+    spare = G.LIGHT_SPARE + S.FULL_NOTE + over - own
     r = Rig()
     r.L.light = "guard"
     for a, x in ((G.MARK0, mark0), (G.PERIOD, 666_667), (G.LIMIT, 500_000), (G.OURS_END, mark0 - 666_667 + 500_000 - spare)):
         r.mem.put(a, x & 0xFFFFFFFF)
+    r.mem.put(r.L.cost + 4 * r.t, own | 5 << G.STAMP_SHIFT)      # (stamped, as the guard keeps it)
     k = panel(BODY="MODAL")
     r.frame(words(k), True, False, 57, 100)
     a = r.dsp()

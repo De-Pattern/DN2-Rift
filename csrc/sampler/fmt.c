@@ -336,7 +336,8 @@ static int org_unlegacy(u8 *s, int slot, int value)
  * SMEAR's TUNE, FRZ and SAMP are FM TONE's slots 25, 28 and 43, and FM TONE then shows ERR and sounds wrong. A knob brushed
  * while [TRK] is held to change tracks does it too. So while [TRK] is held, a machine page's slot (25..65) is not written to a
  * track with another machine, where either machine is ours. The same machine's tracks still follow, and so do the filter, the
- * amp and the FX; stock machines among themselves are as stock. CTRL_ALL_KEEP 0: as before */
+ * amp and the FX; stock machines among themselves are as stock. Only a write that comes from a knob just turned: a MIDI write that
+ * arrives while [TRK] is held goes through (REVIEW-v0.62-t15 B4). CTRL_ALL_KEEP 0: as before; ca_on 0 the same, live (the gate's control) */
 #ifndef CTRL_ALL_KEEP
 #define CTRL_ALL_KEEP 1
 #endif
@@ -345,10 +346,13 @@ static int org_unlegacy(u8 *s, int slot, int value)
 #define CA_ACTIVE (*(volatile u8 *)0x42431A6Cu)
 #define CA_KEY_HELD ((int (*)(u32))0x4011F7E4u)     /* (code) -> 1 while held, from the key matrix */
 u32 ca_kept __attribute__((section(".data"))) = 0;  /* writes kept from another machine's track (the gate reads it) */
+int ca_on __attribute__((section(".data"))) = 1;
 static int ctrl_all_other(const u8 *s, int slot)
 {
     u32 t = CA_ACTIVE;
-    if (slot < 25 || slot > 65 || t > 15u || !CA_KIT)
+    if (slot < 25 || slot > 65 || t > 15u || !CA_KIT || !ca_on)
+        return 0;
+    if (!smp_knob_d || *(volatile u32 *)0x4058E8D4u - smp_knob_at > KNOB_FRESH)
         return 0;
     const u8 *act = (const u8 *)(CA_KIT + 52u + 1163u * t);
     int d = (int)((u32)s - (CA_KIT + 52u));

@@ -28,8 +28,7 @@ FLOOR_BODY, FLOOR_COUPLED, FLOOR_FED, FLOOR_COLOUR = 25_000, 6_000, 6_500, 6_500
 FLOOR = FLOOR_BODY + FLOOR_COUPLED + FLOOR_FED + FLOOR_COLOUR      # the most of it
 FLOOR_COLOURS = ("BUZZ", "CLIK", "TREM", "FOLD", "LPG", "DUST", "WATR", "BEND")      # (CHAR, AIR and VARY cost nothing of note)
 LIGHT = True                               # False: every note in full
-LIGHT_SPARE = 60_000                       # LIGHT: our voices ended the last frame with less than this left before LIMIT (a heaviest
-#                                            strike's FLOOR and a quarter more): the note struck now is the cheaper one
+FULL_NOTE = 20_000                         # a full note's block in the guard's cycles: what guard.if_crowded asks room for before a note is LIGHT
 MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
@@ -76,6 +75,7 @@ class Layout(P.Layout):
         self.fl = fascia
         self.state, self.state2 = fascia.state, fascia.state2
         self.t_word = fascia.C["t"]
+        self.cost = fascia.cost
         self.stolen, self.strikes, self.quiet = fascia.stolen, fascia.strikes, fascia.quiet
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
         self.lines, self.lines_stride = lines, lines_stride
@@ -293,19 +293,9 @@ class Slot(P.V2):
         p.st(C["semis"], 4)
 
     def crowded(self) -> None:
-        """light = LIMIT - (OURS_END - the last frame's MARK0) < LIGHT_SPARE, both the frame before's: OURS_END is written as our
-        voices finish, MARK0 less PERIOD is where that frame began"""
-        p = self.p
-        p.ld(8, G.OURS_END)
-        p.ld(9, G.MARK0)
-        p.iop(8, 8, "-", 9)
-        p.ld(9, G.PERIOD)
-        p.iop(8, 8, "+", 9)                       # our end, cycles into the frame before
-        p.ld(9, G.LIMIT)
-        p.iop(9, 9, "-", 8)
-        p.st(self.L.C["nz"], 9)
+        """light = 1 when a full note struck now would leave less than LIGHT_SPARE before LIMIT (guard.if_crowded)"""
         self.iset(self.i("light"), 0)
-        self.icmp(self.i("nz"), "LT", LIGHT_SPARE, lambda: self.iset(self.i("light"), 1))
+        G.if_crowded(self.p, lambda: self.iset(self.i("light"), 1), self.L.t_word, self.L.cost, FULL_NOTE)
 
     def carry(self, out: bool) -> None:
         """the voice's words between L2 and L1: STATE and the modes it has (two sets for COUPLED; the count bounded, so a

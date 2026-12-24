@@ -623,6 +623,10 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
                                "on": (got.get(t, {}).get("state") or [0])[0],
+                               # 0.62-t15: SILT's latched QUAL (3, silt.program.QUAL_LIGHT: struck LIGHT)
+                               **({"silt_light": int(got[t]["state"][SLP.VOICE["L4"] + 7] == SLP.QUAL_LIGHT)}
+                                  if SLM.SILT_V1 and model[t]["type"] == SLP.TYPE and t in got
+                                  and len(got[t].get("state", [])) > SLP.VOICE["L4"] + 7 else {}),
                                **({"light": got[t]["state"][F2_LIGHT_AT]} if not FSM.FASCIA_V1 and model[t]["type"] == FSM.TYPE and t in got
                                   and len(got[t].get("state", [])) > F2_LIGHT_AT else {}),
                                "model_steps": model[t]["steps"],
@@ -819,7 +823,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1213,6 +1217,12 @@ def main(argv=None):
             results["3o_park"] = step_park(init, sound, machines)
             gc.collect()
             show(results["3o_park"])
+
+        if "lights" in steps:
+            print("step 3q: LIGHT only when the frame is crowded, and a line all one way (0.62-t15)", flush=True)
+            results["3q_lights"] = step_lights(init, sound, machines)
+            gc.collect()
+            show(results["3q_lights"])
 
         if "fxrest" in steps:
             print("\nstep 3x: silent send effects rest, and wake in the same block (0.62-t15)")
@@ -4010,6 +4020,82 @@ def park_through_handler(init) -> dict:
         fx.run(r, 60_000, m4.fixups({0x1C2712: lambda q: got.append(m2.word_reg(q, "R12"))}), stop_at={0x1C2715})
         out[page] = (got[0] if got else None, m2.word(r.state, dsp.PARK_STATE_L2 + 16), m2.word(r.state, dsp.PARK_STATE_L2 + 4))
     return out
+
+
+def step_lights(init, sound, machines) -> dict:
+    """0.62-t15 (the auditor's F130, F131; REVIEW-v0.62-t15 B1): a note is struck LIGHT when the frame is crowded, in full when it is not, and a
+    line on one track is all one or all the other. One SILT (default panel) and one FASCIA 2 (COUPLED) track, six notes, each replacing the last,
+    struck in the walk; only the clock (K 1.28), TAIL (348,000) and ENTRY are set, never the guard's own words for the last frame (that is how F130
+    passed: every note was LIGHT from v0.62-t13 on). ENTRY 20,000: six full. The voices' room gone: six LIGHT. Four ENTRYs across the edge: from
+    the second note on all the same, full below it and LIGHT above."""
+    from dnfw.fascia2 import bench as B2                     # noqa: PLC0415
+    from dnfw.perc import guard as G                         # noqa: PLC0415
+    from dnfw.silt import bench as SLB                       # noqa: PLC0415
+    from dnfw.fascia import bench as FB                      # noqa: PLC0415
+    from dnfw.fascia2 import machines as F2M, slot as F2S    # noqa: PLC0415
+    P, K, TAILP, STEP, N = 666_667, 1.28, 348_000, 6, 6
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    notes = (55, 57, 59, 60, 62, 64)
+
+    def fascia(note, trig):
+        f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+        f.header(FR.MACHINE, 0, FSM.TYPE)
+        for c, w in B2.words(B2.panel(BODY="COUPLED", SPRD=90, DEC=90)).items():
+            f.param(0, F2M.SLOTS[c][1], w)
+        f.header(FR.NOTE, 0, FB.note_word(note))
+        f.header(FSP.VEL_OFFSET, 0, 100 << 8)
+        if trig:
+            f.trigger(0)
+        return f.to_bytes()
+    kn = SLB.panel_knobs()
+    engines = {"SILT": (30, SLP.FULL_NOTE, "silt_light", lambda n, tr: sl_frame(sound, machines, {0: (kn, n, 110)}, trig=(0,) if tr else ())),
+               "FASCIA 2": (2, F2S.FULL_NOTE, "light", fascia)}
+
+    def line(name, entry):
+        warm, _full, word, frame = engines[name]
+        hits = [warm + STEP * i for i in range(N)]
+        now, seen = {"b": 0}, {}
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            b = now["b"]
+            seen[b] = (((m2.word(r.state, G.OURS_END) or 0) - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF, m2.word(r.state, G.LIMIT) or 0,
+                       (m2.word(r.state, FSC_L.cost) or 0) & G.COST_MASK)
+            m2.poke(r.state, G.TAIL, TAILP)
+            m2.poke(r.state, G.MARK0, ((b + 1) * P - entry) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int((b + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def frames(b):
+            now["b"] = b
+            return frame(notes[max(0, sum(1 for h in hits if h <= b) - 1)], b in hits)
+        rr = run_blocks(init, frames, warm + STEP * N, extra_hooks={dsp.PERC_SW: at_perc, **{x: clock for x in sites}})
+        got = []
+        for h in hits:                                       # (the block after the strike: a slot struck again strikes one later)
+            x = rr["fsc"][h + 2].get(0, {}) if h + 2 < len(rr["fsc"]) else {}
+            got.append(x.get(word))
+        heard = bool(rr["ok"]) and V.peak(rr["fsc"][hits[-1] + 2][0]["out"]) > 1e-5
+        end, limit, own = seen[hits[1]]
+        return got, heard, limit - (end - own - entry)       # LIMIT less everything in the frame but ENTRY and this slot's note
+    checks, numbers = {}, {}
+    for name, (_w, full, _word, _f) in engines.items():
+        got, heard, room = line(name, 20_000)
+        edge = room - full - G.LIGHT_SPARE                   # the ENTRY where a full note leaves LIGHT_SPARE
+        rows = {"20000": got}
+        checks[f"{name}: with room, six notes in full, heard"] = heard and got == [0] * N
+        top, _h, _r = line(name, edge + 30_000)
+        rows[str(edge + 30_000)] = top
+        checks[f"{name}: crowded, six notes LIGHT"] = top == [1] * N
+        side = {}
+        for d in (-6_000, -2_500, 2_500, 6_000):
+            side[d] = line(name, edge + d)[0]
+            rows[str(edge + d)] = side[d]
+        checks[f"{name}: across the edge a line is one or the other from its second note on"] = all(len(set(x[1:])) == 1 for x in side.values())
+        checks[f"{name}: in full 6,000 before the edge, LIGHT 6,000 past it"] = side[-6_000][1:] == [0] * (N - 1) and side[6_000][1:] == [1] * (N - 1)
+        numbers[name] = {"edge": edge, "light by ENTRY": rows}
+        print(f"    {name}: the edge at ENTRY {edge}; LIGHT by ENTRY: {rows}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": numbers}
 
 
 def step_park(init, sound, machines) -> dict:

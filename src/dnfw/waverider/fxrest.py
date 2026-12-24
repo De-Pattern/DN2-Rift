@@ -33,6 +33,7 @@ TEMPO = 0x26C3B8
 QUIET_EXP = -25
 QUIET_BITS = struct.unpack("<I", struct.pack("<f", 2.0 ** QUIET_EXP))[0]
 
+COST_MOST = 160_000                        # the most one effect's record holds: twice the reverb's 78,800 in the runner
 ROOM = 0x400                               # the code, then the state (zeros but for the records' constants)
 STATE_BYTES = 0x100
 LOAD = 0x200E2400                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)

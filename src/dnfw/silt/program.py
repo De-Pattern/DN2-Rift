@@ -132,6 +132,7 @@ LIGHT = True                    # 2026-12-24 (the owner's two-day order): a note
 #                                 frame with less than LIGHT_SPARE left before LIMIT) is LIGHT for its whole length: no second string in SOLO, QUAL
 #                                 ECO's players in the ensemble modes. L4[7] = QUAL_LIGHT, latched at the strike as QUAL is. A note with room: as before
 QUAL_LIGHT = 3
+FULL_NOTE = 25_000              # a full SOLO note's block in the guard's cycles (the auditor's 24,972): what if_crowded asks room for
 
 IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
 
@@ -162,6 +163,7 @@ class Layout:
         self.fl = fascia
         self.state, self.state2 = fascia.state, fascia.state2
         self.t_word = fascia.C["t"]
+        self.cost = fascia.cost
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
         self.tables, self.lines = tables, lines
         at = fascia.arrays
@@ -803,7 +805,7 @@ class SG(OP.OG):
             p.trunc(0, 0)
             self.st(V("L4", j), 0)
         if LIGHT:
-            GD.if_crowded(p, lambda: self.iset(V("L4", 7), QUAL_LIGHT))
+            GD.if_crowded(p, lambda: self.iset(V("L4", 7), QUAL_LIGHT), self.L.t_word, self.L.cost, FULL_NOTE)
         self.set(c("spread"), c("e16"))
         p.iconst(0, LV.NSEC)
         p.st(C["cnt1"], 0)

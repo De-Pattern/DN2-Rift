@@ -70,6 +70,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("park",),              # 2026-12-23: a silent FM TONE voice parked, its next note as unparked; the switch; two controls
           ("fxrest",),            # 0.62-t15: silent send effects rest and wake in the block of an input; stock's own calls the control
           ("metro",),             # 2026-12-23: the metronome's click heard, in no MAIN take, no THRES start; stock's own call the control
+          ("lights",),            # 2026-12-24: SILT and FASCIA 2 LIGHT only in a crowded frame, and a line all one way (F130, F131)
           ("gcut",),              # 2026-12-23: the auditor's F119 and F120 at the smaller reserve
           ("dlall",),             # 2026-12-23: every engine cut at its own deadline checks, the walk ending within the reserve (P/32)
           ("dstrike",),           # RIFT v0.54 (3E-B1): a strike expected at its last measured strike of the TYPE

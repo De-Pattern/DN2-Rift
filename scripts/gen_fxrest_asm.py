@@ -97,6 +97,8 @@ def emit() -> str:
     a(f"      R0 = DM({FX.R_COST}, I4);")
     a("      R1 = LSHIFT R0 BY -12;")
     a("      R0 = R0 - R1;                    // its highest, eased by 1/4096 a block it runs")
+    a(f"      R1 = {FX.COST_MOST:#x};")
+    a("      R4 = MIN(R4, R1);                // (one long reading, an interrupt's say, is not held for as long as it rests: REVIEW-v0.62-t15 B3)")
     a("      R0 = MAX(R0, R4);")
     a(f"      DM({FX.R_COST}, I4) = R0;")
     a(f"      R0 = DM({FX.R_HEARD}, I4);")

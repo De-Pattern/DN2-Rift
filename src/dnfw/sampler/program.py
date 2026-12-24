@@ -3667,7 +3667,8 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")
     p.jump("LT", top)
-    G.end_mark(p)                            # v0.32: our voices' time, for the guard's limit
+    if G.END_MARK_TWICE:                     # (0.62-t15, the auditor's F130: the walk's end marks on every frame; marked here too, the walk's strikes
+        G.end_mark(p)                        # read this frame's mark for the last frame's end, and every note was LIGHT)
     from ..waverider import dsp as _dsp      # noqa: PLC0415
     p.e(f"JUMP {next_sw:#x};", "smear.asm's wr_smr (RIFT v0.16), then fascia.asm's wr_fsc" if next_sw == _dsp.SMEAR_SW
         else "fascia.asm's wr_fsc (v0.45), then ping.asm's tail (which restores)")
