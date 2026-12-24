@@ -286,6 +286,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
        ("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)"),
+       ("ctrlall", "CONTROL ALL from a RIFT page: tracks with another machine keep their settings (ColdFire)"),
        ("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
@@ -5287,6 +5288,18 @@ def main() -> int:
         later("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)",
               "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)",
               [*sv_cmds, sorted(EMU_ENV.items())], sv_body)
+
+        # 0.62-t15 (the same report, its cause): [TRK] held and a knob turned on a page of ours wrote its slot and range into every other machine's
+        # track (fmt.c ctrl_all_other). Tracks 1 and 2 on SMEAR, the rest FM TONE: track 2 follows each knob, no FM TONE track moves
+        ca_cmd = [a.venv, "-u", "scripts/emu_mirror.py", "--build", bdir, "--snapshot", snap, "--scenario", "ctrlall"]
+
+        def ca_body(tdir):
+            rc, out = run("ctrlall", ca_cmd, logs, env=EMU_ENV, trace=tdir)
+            return rc == 0, ("[TRK] held, each of SMEAR's page 1 knobs turned: the other SMEAR track follows, the 14 FM TONE tracks keep every value"
+                             if rc == 0 else out[-900:])
+        later("ctrlall", "CONTROL ALL from a RIFT page: tracks with another machine keep their settings (ColdFire)",
+              "CONTROL ALL from a RIFT page: tracks with another machine keep their settings (ColdFire)",
+              [ca_cmd, sorted(EMU_ENV.items())], ca_body)
 
         # 0.62-t15 (DN2 mk2's cfframe): the frames the ColdFire itself builds, given to the DSP. Every other SHARC step makes its frames from
         # dnfw.waverider.frame, so a difference between that model and the firmware passed them all, and the runner's own step `frame` never ran.

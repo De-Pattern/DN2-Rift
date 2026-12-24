@@ -331,6 +331,33 @@ static int org_unlegacy(u8 *s, int slot, int value)
     return nv << 8;
 }
 
+/* 0.62-t15 (FM TONE's ERR on RATIO, tracks nobody touched): stock's CONTROL ALL ([TRK] held, a knob turned) writes the active
+ * track's control to the same slot of all sixteen sounds. On a page of ours that slot is another control on another machine:
+ * SMEAR's TUNE, FRZ and SAMP are FM TONE's slots 25, 28 and 43, and FM TONE then shows ERR and sounds wrong. A knob brushed
+ * while [TRK] is held to change tracks does it too. So while [TRK] is held, a machine page's slot (25..65) is not written to a
+ * track with another machine, where either machine is ours. The same machine's tracks still follow, and so do the filter, the
+ * amp and the FX; stock machines among themselves are as stock. CTRL_ALL_KEEP 0: as before */
+#ifndef CTRL_ALL_KEEP
+#define CTRL_ALL_KEEP 1
+#endif
+#define K_TRK 16u
+#define CA_KIT (*(volatile u32 *)0x800052A0u)
+#define CA_ACTIVE (*(volatile u8 *)0x42431A6Cu)
+#define CA_KEY_HELD ((int (*)(u32))0x4011F7E4u)     /* (code) -> 1 while held, from the key matrix */
+u32 ca_kept __attribute__((section(".data"))) = 0;  /* writes kept from another machine's track (the gate reads it) */
+static int ctrl_all_other(const u8 *s, int slot)
+{
+    u32 t = CA_ACTIVE;
+    if (slot < 25 || slot > 65 || t > 15u || !CA_KIT)
+        return 0;
+    const u8 *act = (const u8 *)(CA_KIT + 52u + 1163u * t);
+    int d = (int)((u32)s - (CA_KIT + 52u));
+    if (s == act || d < 0 || d > 15 * 1163 || d % 1163)     /* the active one, or not one of the kit's sixteen */
+        return 0;
+    int a = (signed char)act[SOUND_TYPE], b = (signed char)s[SOUND_TYPE];
+    return a != b && (a > 4 || b > 4) && CA_KEY_HELD(K_TRK);
+}
+
 int smp_samp_direct __attribute__((section(".data"))) = 0;   /* v0.55: smp_set_samp's own write */
 int smp_quant(u8 *s, int slot, int value, u32 id)
 {
@@ -338,6 +365,10 @@ int smp_quant(u8 *s, int slot, int value, u32 id)
         extern u32 smp_samp_turned;
         smp_samp_turned = *(volatile u32 *)0x4058E8D4u;    /* (as below, for every SAMP write) */
         return smp_samp_direct > 0 ? smp_samp_direct << 8 : value;
+    }
+    if (CTRL_ALL_KEEP && ctrl_all_other(s, slot)) {
+        ca_kept++;
+        return *(volatile u16 *)(s + SOUND_VALUES + 2 * slot);
     }
     if (!fsc_q_off && (signed char)s[SOUND_TYPE] == ORG_TYPE)
         value = org_unlegacy(s, slot, value);

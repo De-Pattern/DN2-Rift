@@ -199,6 +199,62 @@ def scenario_values(m, a, last):
                                             and not SOUND_AT <= i < SOUND_AT + SOUND_BYTES]}   # kit 0's track 1: MACHINE SEL's
 
 
+def scenario_ctrlall(m, a, last):
+    """2026-12-24 (FM TONE's ERR on untouched tracks: frame slots 25, 28 and 43 moved alike): CONTROL ALL from a page of ours. Tracks 1 and 2
+    hold SMEAR (--stock: WAVETONE), the others FM TONE; [TRK] held, each knob of the page up turned; then every track's settings read in the live kit.
+    Track 2
+    follows track 1 on every knob; a track whose machine is not the active one's keeps its machine's own settings (slots 25..65). (Stock against
+    stock moves the knob in the same place on the page, held to its own range; before 0.62-t15 a page of ours wrote its raw slot and range.)"""
+    from emulib.panel import Panel          # noqa: PLC0415
+    panel = Panel(m, png_dir=a.png_dir or "out/ctrlall-screens")
+    panel.settle(20_000_000)
+    app = guest(m, APP)
+    for t in range(16):
+        guest(m, COMMIT, app + 0xF4, t, (1 if a.stock else 9) if t < 2 else 0, 1, 1)
+        panel.settle(3_000_000)
+    panel.settle(20_000_000)
+    try:
+        panel.screen("page")
+    except Exception:                                     # noqa: BLE001
+        pass
+    kit = struct.unpack(">I", m.read(0x800052A0, 4))[0]
+    sound = lambda t: m.read(kit + 52 + 1163 * t, 0xE0)                                  # noqa: E731
+    words = lambda b: [struct.unpack_from(">H", b, 20 + 2 * k)[0] for k in range(101)]   # noqa: E731
+    types = [sound(t)[0xDE] for t in range(16)]
+    TRK = divmod(16 - 1, 8)
+    rows, floor, was = {}, {}, [words(sound(t)) for t in range(16)]
+    for held in (False, True):
+        for enc in range(8):
+            if held:
+                m.pc = panel.panelin.press(m.m, panel.profile, *TRK)
+                panel.settle(2_000_000)
+            for _ in range(40):                           # past the knob's rest guard (emu_fine_swap)
+                m.pc = panel.panelin.encoder(m.m, panel.profile, enc, -1 if held else 1)
+                panel.settle(200_000)
+            if held:
+                m.pc = panel.panelin.release(m.m, panel.profile, *TRK)
+            panel.settle(5_000_000)
+            now = [words(sound(t)) for t in range(16)]
+            rows[f"{'TRK + ' if held else ''}{'ABCDEFGH'[enc]}"] = {
+                t + 1: [(k, x, y) for k, (x, y) in enumerate(zip(was[t], now[t])) if x != y] for t in range(16) if now[t] != was[t]}
+            if held:                                      # what track 2 had to move: a value at 0 has nowhere to go down to
+                floor["TRK + " + "ABCDEFGH"[enc]] = all(was[1][k] == 0 for k, x, y in rows["TRK + " + "ABCDEFGH"[enc]].get(1, []))
+            was = now
+    try:
+        panel.screen("ctrlall")
+    except Exception as e:                                # noqa: BLE001 (the picture is only for reading)
+        rows["screen"] = str(e)
+    for k, v in rows.items():
+        print("  ", k, v)
+    reached = sorted({t for k, v in rows.items() if k.startswith("TRK") for t in v if t != 1
+                      and types[t - 1] != types[0] and any(25 <= c[0] <= 65 for c in v[t])})
+    held = {k: v for k, v in rows.items() if k.startswith("TRK")}
+    follows = [k for k, v in held.items() if 1 in v and 2 in v]
+    return {"types": types, "rows": rows, "reached": reached, "follows": follows, "at_floor": [k for k in held if floor[k]],
+            "ok": types == [types[0]] * 2 + [0] * 14 and all(1 in v for v in held.values()) and len(follows) >= 5 and all(k in follows or floor[k] for k in held)
+            and not reached}
+
+
 SPARE_AT = 243                       # a stored sound's byte before its type: stock writes 0 there, RIFT keeps a setting of its own
 
 
@@ -223,7 +279,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--build", required=True, help="a directory with the build's section_3_MAIN_OS.bin")
     p.add_argument("--snapshot", required=True)
-    p.add_argument("--scenario", default="roundtrip", choices=("roundtrip", "type", "values"))
+    p.add_argument("--scenario", default="roundtrip", choices=("roundtrip", "type", "values", "ctrlall"))
     p.add_argument("--stock", action="store_true", help="install nothing: the control")
     p.add_argument("--types-last", type=int, default=None, help="the build's last type (default: dnfw's)")
     p.add_argument("--json", default=None)
@@ -277,9 +333,9 @@ def main() -> int:
         return m.read(IMAGE + off, n)
 
     res: dict = {"scenario": a.scenario, "stock": a.stock, "types_last": last}
-    if a.scenario in ("type", "values"):
+    if a.scenario in ("type", "values", "ctrlall"):
         try:
-            res.update((scenario_type if a.scenario == "type" else scenario_values)(m, a, last))
+            res.update({"type": scenario_type, "values": scenario_values, "ctrlall": scenario_ctrlall}[a.scenario](m, a, last))
         except UcError as exc:
             faults.append(f"UcError {exc}")
             res["ok"] = False

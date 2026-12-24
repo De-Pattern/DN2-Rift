@@ -149,3 +149,6 @@ held, checks the machine and panel words against the kit, and plays them on the 
 RIFT's families, and the project is saved. Every value on every stock track has to be what stock firmware makes of the same project. One value moved by hand is the control, and has to be found. It covers loading and MACHINE SEL, not
 every gesture: what moved three values on a player's untouched FM TONE tracks (0.62-t4) is still not found.
 
+**CONTROL ALL stays inside a machine (step `ctrlall`, 0.62-t15).** [TRK] held, each knob of a SMEAR page turned: the other SMEAR track follows, and no FM TONE track's setting moves. Until 0.62-t15 a RIFT page wrote its own slot and range
+into every track, whatever its machine; FM TONE then showed ERR on RATIO B on tracks nobody had touched (`csrc/sampler/fmt.c`, `ctrl_all_other`).
+
