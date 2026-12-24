@@ -8043,13 +8043,14 @@ def step_jbusy(init, sound, machines) -> dict:
     line: ENT 199K), from block 30 to 46 the stock's part 240,000 (a busy moment), then back. A hit starts when 4 of
     its first 6 blocks are heard (fsingle's rule since REVIEW-v0.60 T-B1). Checks: at 185,000 every SNARE hit before
     the busy moment after the first two (the seed's two steps) starts, and every one after it; at 199,000 the SNARE
-    starts again after the busy moment (every hit). The control: guard.JSEED_DOWN off, 185,000: the SNARE starts no
-    hit before the busy moment (the table refused for good, v0.60)."""
+    starts again after the busy moment (every hit). The control: every seed cleared (v0.60's
+    rule) at E_CTL: the SNARE starts no hit before the busy moment (the table refused for good), and with the seeds it does."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB
     P, K, TAILP, ES = 666_667, float(os.environ.get("J_K", "1")), int(os.environ.get("J_TAIL", 310_000)), 240_000
     s0, s1, nb = 30, 46, 110
+    E_CTL = int(os.environ.get("J_ECTL", 212_000))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     kits = {0: DB.panel_knobs("KICK"), 1: DB.panel_knobs("SNARE")}
@@ -8102,7 +8103,11 @@ def step_jbusy(init, sound, machines) -> dict:
     ok, st, before, after = run(199_000)
     checks["199,000: every run returns"] = ok
     checks[f"199,000: the SNARE starts every hit after the busy moment ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
-    ok, st, before, after = run(185_000, control=True)
+    # (0.62-t14, HALF_CREDIT: the table itself fits at 185,000 now; the control and its twin where it does not, E_CTL)
+    ok, st, before, after = run(E_CTL)
+    checks[f"{E_CTL:,}: every run returns"] = ok
+    checks[f"{E_CTL:,}: the SNARE starts a hit before the busy moment, by its seeds ({sum(st[h] for h in before)} of {len(before)})"] = any(st[h] for h in before)
+    ok, st, before, after = run(E_CTL, control=True)
     checks[f"control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment ({sum(st[h] for h in before)} of {len(before)})"] = ok and not any(st[h] for h in before)
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
@@ -8219,7 +8224,7 @@ def step_jhatk(init, sound, machines) -> dict:
     its trigger on which JUNCTION's strike routine (j_trig) ran and the track is heard (the auditor's F87, report 38:
     reading it from a changed STRIKE record missed a repeat that measures exactly the record; "heard" alone counts the
     old ring). A KICK at 150,000 too (its repeats measure the same twice). Checks, each type: every hit starts, the third and fourth within one block of their trigger, and our part
-    ends by P - TAIL on every block. The control (HAT 150,000, each block's fall undone: v0.61's record): one hit of 4."""
+    ends by P - TAIL on every block. The control (HAT at E_CTL, each block's fall undone: v0.61's record): one hit of 4, where every hit starts with it."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB
@@ -8290,9 +8295,15 @@ def step_jhatk(init, sound, machines) -> dict:
         checks[f"{kind} {E}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
         checks[f"{kind} {E}: the third and fourth within one block of their trigger ({late[hits[2]]}, {late[hits[3]]})"] = all(late[h] is not None and late[h] <= 1 for h in hits[2:])
         checks[f"{kind} {E}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
-    ok, late, worst = run("HAT", 150_000, control=True)
+    # (0.62-t14, HALF_CREDIT: at 150,000 a repeat's 1.25 x its first fits without the fall; the control and its twin where it does not)
+    E_CTL = int(os.environ.get("JHATK_ECTL", 200_000))
+    ok, late, worst = run("HAT", E_CTL)
     n = sum(v is not None for v in late.values())
-    checks[f"control (HAT 150,000, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
+    checks[f"HAT {E_CTL:,}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
+    checks[f"HAT {E_CTL:,}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
+    ok, late, worst = run("HAT", E_CTL, control=True)
+    n = sum(v is not None for v in late.values())
+    checks[f"control (HAT {E_CTL:,}, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
@@ -9969,7 +9980,7 @@ def step_dstrike(init, sound, machines) -> dict:
             b = b_now["b"]
             base = (b + 1) * P
             seen[b] = {"strike": m2.word(r.state, G.STRIKE), "cost": m2.word(r.state, FSC_L.cost),
-                       "skips": m2.word(r.state, G.SKIPS), "limit": m2.word(r.state, G.LIMIT)}
+                       "skips": m2.word(r.state, G.SKIPS), "limit": m2.word(r.state, G.LIMIT), "hard": m2.word(r.state, G.HARD)}
             if poke is not None and b == hit:
                 m2.poke(r.state, G.STRIKE, poke(seen[b]["strike"]) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
@@ -10003,7 +10014,7 @@ def step_dstrike(init, sound, machines) -> dict:
         if table - lo < 12_000 or tested:
             continue
         tested += 1
-        room = (lo + table) // 2                   # where the walk starts: this far before LIMIT
+        room = (lo + table) // 2                   # where the walk starts: this far before the strike's line
         # (case, STRIKE[0] at block 16, room, the strike plays)
         for case, poke, rm, plays in (("measured", None, room, True),
                                       ("control: STRIKE cleared", lambda w_: 0, room, False),
@@ -10015,7 +10026,9 @@ def step_dstrike(init, sound, machines) -> dict:
                                       # (REVIEW-v0.54 S-B1) the type's heavy NORM panel at block 16, the same TYPE record:
                                       # another tag, so the table, not the light strike's measure: left out
                                       ("control: a heavier panel on the same record", "heavy", room, False)):
-            uu = seen[hit]["limit"] - rm - pre.get(hit, 0)
+            # (0.62-t14, program.HALF_CREDIT: the strike's line is halfway from LIMIT to HARD, so the room is counted from there)
+            line = seen[hit]["limit"] + (max(seen[hit]["hard"] - seen[hit]["limit"], 0) // 2 if getattr(DPg, "HALF_CREDIT", False) else 0)
+            uu = line - rm - pre.get(hit, 0)
             if uu <= 0:
                 checks[f"{ty} {case}: room to build it"] = False
                 continue
