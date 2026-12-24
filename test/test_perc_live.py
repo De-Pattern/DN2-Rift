@@ -176,7 +176,12 @@ def test_the_program_assembles_from_the_model():
     if PP.RIFT:   # RIFT: the chain's head only (the save, the voice order, the guard), no voice
         assert 1000 < len(lines) < 5000 and "table" not in text.lower().split("wr_perc.:", 1)[1].split("jump", 1)[0]
         code = [ln for ln in lines if not ln.strip().startswith(".")]
-        assert code[-1].strip().startswith(f"JUMP {dsp.SMP_SW:#x};")   # nothing after the jump: no voice, no subroutine
+        # after the closing jump: the quiet meter's one leaf (2026-12-23, 04b05270) and nothing else: no voice, no other subroutine
+        at = [k for k, ln in enumerate(code) if ln.strip().startswith(f"JUMP {dsp.SMP_SW:#x};")]
+        labels = [ln for ln in text.split(f"JUMP {dsp.SMP_SW:#x};")[-1].splitlines() if "_sub_" in ln and ln.endswith(".:")]
+        assert len(at) == 1 and labels == ["wr_pk_sub_quiet.:"]
+        leaf = [ln.strip() for ln in code[at[0] + 1:]]
+        assert leaf[-1] == "JUMP (M14, I12);" and len(leaf) < 250 and not any("CJUMP" in ln or ln.startswith("I12 =") for ln in leaf)
         return
     assert 5000 < len(lines) < 34000          # (v0.29: the voice order and resting took it past 30,000; the L2 span is the real bound, test_waverider_dsp)
     assert f"JUMP {dsp.SMP_SW:#x};" in text
