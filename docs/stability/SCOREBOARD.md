@@ -18,7 +18,9 @@ same day showed that number can be met by making ticks (last row), so the target
 | **0.62-t13 as it ships: the same with SILT 1** (2026-12-23) | 10 | 2 | **12** | 14 | 23 | 5 | **28** | 17 |
 | SILT 2 under SILT 1's guard rule (floor 30,000, a kept strike half, its cost cleared; the review's B1 a; not shipped) | 14 | 3 | **17** | 14 | 28 | 5 | **33** | 17 |
 | 0.62-t14 at `4fbd504d`: a reserve of P/32 whatever stood behind the voice (not shipped: the auditor's F125) | | | **6** | | | | **17** | |
-| **0.62-t14 as it goes to the gate: the deadline counts the slots behind it** (`HARD_BEHIND`, 2026-12-24) | 0 | 8 | **8** | 17 | 8 | 13 | **21** | 21 |
+| 0.62-t14 at `e45de346`: the deadline counts all sixteen slots behind it (`HARD_BEHIND`; not shipped) | 0 | 8 | **8** | 17 | 8 | 13 | **21** | 21 |
+| **0.62-t14 as gated** (`cf392116`; measured on `2648d473`, the same engines): only RIFT's slots counted | 0 | 7 | **7** | 18 | 6 | 13 | **19** | 21 |
+| 0.62-t15, first tests: the same with stock's chorus, delay and reverb at rest (nothing sent to them) | 0 | 3 | **3** | 28 | 0 | 9 | **9** | 34 |
 
 (12 tracks, last row: the owner's count, any block within 12 of the strike, says 13 never; by blocks played before the slot's next strike it is 12.)
 

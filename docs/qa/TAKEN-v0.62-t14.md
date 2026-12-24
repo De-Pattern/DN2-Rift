@@ -28,7 +28,7 @@ under 1,000 cycles a slot still to pass, about 385 a RIFT slot after the last. `
 `HARD_MARGIN2`: P/128 more. The first slot keeps 41,041 (0.62-t13's flat reserve: 41,667; the worst measured, with the gap before the check: 37,146), the last 26,041.
 `dlall` has rows with fifteen behind.
 
-Its price: 8 of 48 and 21 of 72 notes lost, 6 and 17 before it (0.62-t13: 12 and 28). Those figures counted all sixteen slots; the gated source counts RIFT's alone (2648d473; `jhatk`'s HAT beside stock tracks at entry 200,000 never started otherwise), measured again before the post.
+Its price: 8 of 48 and 21 of 72 notes lost, 6 and 17 before it (0.62-t13: 12 and 28). Those figures counted all sixteen slots; the gated source counts RIFT's alone (2648d473; `jhatk`'s HAT beside stock tracks at entry 200,000 never started otherwise), measured: 7 of 48 and 19 of 72.
 
 `dtail`'s HAT misses its third block at K 4.5 and plays on, on every tree since the scene moved to that load, before F122 too: `drel`'s rule (one missed turn a hit, two blocks at most) is its rule now.
 

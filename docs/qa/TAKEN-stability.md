@@ -554,3 +554,6 @@ its table (KICK 23,500, SNARE 38,000, HAT 35,000, CLAP 45,500, CYMBAL 9,500); th
 
 **Report 67's data (a cut with fifteen RIFT tracks behind it), 2026-12-23: taken into 0.62-t14** (`guard.HARD_BEHIND`, `HARD_MARGIN2`; docs/qa/TAKEN-v0.62-t14.md has the figures). Sounding tracks behind cost what
 resting ones do. To attack: the 1,000 a slot (the most measured is 992, STRATA's own tail in it) and the 385 a RIFT slot after the walk.
+
+**DN2 mk2's audit F68 and F70 (its passes 28 and 29), 2026-12-24.** F70 (a parked voice blind to its settings): in 0.62-t14. F68 (a resting send effect woken by a setting, no time held for it): in 0.62-t15, trial AL and its check.
+**A block past the line on both twelve-track runs (t14 374,335, t15 374,340) is block 0**: twelve strikes on the first block after a cold start, and older trees do it too. Every later block ends inside. A unit runs many blocks before its first note; to be explained, not yet done.
