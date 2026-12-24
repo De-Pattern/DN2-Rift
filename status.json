@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T18:08:28+00:00",
+ "updated": "2026-12-24T18:10:38+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on "
    ],
-   "log_written": "13:04"
+   "log_written": "13:10"
   }
  ]
 }
