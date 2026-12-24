@@ -1,0 +1,120 @@
+step 3gmode: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)
+  PASS  every block returns, every buffer finite, under each setting
+  PASS  GMODE as the words say (SAFE 0 for none, a wrong magic, a 3)
+  PASS  no words, a wrong magic, a 3: SAFE bit for bit
+  PASS  SAFE leaves voices out on this load (the control)
+  PASS  our voices end inside the frame (SAFE, LOOSE by 0.8; OFF by 0.95)
+  PASS  the voices struck together: LOOSE leaves out no more than SAFE (fewer without BUDGET_STRIKE), OFF fewer than LOOSE, each running further into the frame
+  PASS  OFF still ends inside the frame (by 0.95) with all sixteen struck
+  PASS  a cost JUNCTION measured speaks: more voices left out than with FASCIA's cost or garbage (none)
+  PASS  FASCIA's cost and garbage alike: neither speaks for JUNCTION
+  PASS  (328 s; report: out/waverider/m5_report.json)
+step 3gfloor: the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)
+  PASS  every run returns every block
+  PASS  (a) LOOSE, 22,500 of room: the struck FASCIA note left out and kept
+  PASS  (a) SAFE decides the same (LOOSE eases no floor)
+  PASS  (a) the control: 45,000 of room plays it
+  PASS  (a) the kept note sounds on the blocks after
+  PASS  (b) OFF, 7,000 of room: a FASCIA strike left out and kept
+  PASS  (b) OFF, the same room: a sounding FASCIA voice plays
+  PASS  (b) the control: SAFE leaves that sounding voice out
+  PASS  (79 s; report: out/waverider/m5_report.json)
+step 3b: the sample machines
+  PASS  every run returns every block
+  PASS  the sample machines are entered from PERC's tail, once a block
+  PASS  every rendered sample track's buffer and state, every block of every run, are bit-exact to dnfw.sampler.program run on the DSP's memory at its entry
+  PASS  v0.18: ONESHOT plays KICK from the pool as the DT2's reader does (max error < 2^-13)
+  PASS  TUNE +12 is higher (more zero crossings)
+  PASS  v0.51: TUNE's fraction reaches the rate: +0.50 plays at 2^(0.5/12), -0.01 at 2^(-3/256/12) (each within 0.1 %; v0.50 played 1 and 2^(-1/12))
+  PASS  in the mixed run, GRID's slice and the looping hat sound (peak > 0.05); the reversed snare, which starts at its quiet end, sounds (> 0.01) and grows
+  PASS  RIFT: PERC's type beside them (read as FM Tone: no PERC engine) leaves the mixed run whole (its sample tracks bit-exact, above)
+  PASS  v0.15: STRETCH (twice) and REPITCH at 140 BPM sound (peak > 0.05), bit-exact (above) (RIFT v0.16: no WERP)
+  PASS  v0.18: CFAD is gone (the DT2's ONESHOT has no such control): its record changes nothing; the loop sounds
+  PASS  v0.19: SLICE plays BEAT's own slices, by SLCE and by the note (peak > 0.05; bit-exact above)
+  PASS  v0.33: an entry outside the pool (below, above, too long, past its end, an unknown format, no frames) plays as an empty slot: silent, finite, bit-exact (above)
+  PASS  SAMP 0 (OFF), an empty slot and no trigger are silent
+  PASS  v0.45: a FASCIA voice (type 18, triggered, its controls set) beside ONESHOT: FASCIA's buffer is FASCIA's program's (bit-exact to its model every block), ONESHOT sounds and is bit-exact
+  PASS  v0.45 (the v0.44 review's T-C1): until READY's magic a sample track is silent and its voice off, even triggered; with READY the next trig plays (the control: the same trig with READY set sounds at once)
+  PASS  a second note restarts the sample
+  PASS  nothing non-finite or above 4.0 in any sample buffer
+  PASS  (246 s; report: out/waverider/m5_report.json)
+step 3c: the sample link
+  PASS  the three runs return every block
+  PASS  WaveTone, FM Tone, FM Drum and Swarmer sound in the stock run (tracks 1..4)
+  PASS  with a link packet every block (16 blocks: pool words and four commands), tracks 1..15 bit-identical to the run without, and to the stock image's
+  PASS  the commands arrived by the TDM link: the status echoes the last (STOP, sequence 4)
+  PASS  (82 s; report: out/waverider/m5_report.json)
+step 3f: a FLEX take's level (v0.50)
+  PASS  v0.50: a FLEX take of a track at v0.50's unity (GAIN -24 since v0.63) reaches its track's chain at its source's level less the corrected runner's 4 dB (v0.42): the take's render against the source's, within 0.5 dB (RMS)
+  PASS  v0.50: .. and comes out of the amp within 1 dB of that (the chain compresses a little)
+  PASS  v0.50 negative control: the RECORDER's command (no GAIN: v0.49's scaling) renders the same take over 4 dB under its source
+  PASS  v0.63: GAIN 0 records the same take 6 dB over GAIN -6, frame for frame where unclipped (within 1 %), and clipped at full scale, never past it
+  PASS  v0.63 (TRK_HW_DB, the owner's number): GAIN 0's take plays TRK_HW_DB over GAIN -TRK_HW_DB's on the runner (6 dB less the corrected runner's 4, within 0.5 dB, v0.42) -- the check above at GAIN -6 holds only because TRK_HW_DB is applied
+  PASS  v0.63 negative control: the frame-for-frame comparison at 0 dB is refused
+  PASS  v0.75: the source track at LEVEL 100 records the take as before, frame for frame (within 1 %)
+  PASS  v0.75: at LEVEL 20, x (20/100)^2 = 0.04 frame for frame; at 127, x (127/100)^2 = 1.613
+  PASS  v0.75: the RECORDER's command (no GAIN) ignores the LEVEL bits: the same take as without them
+  PASS  v0.75 negative control: LEVEL 20's take is not LEVEL 100's
+  PASS  (442 s; report: out/waverider/m5_report.json)
+step 3mixcut: SILT, FASCIA and CONTOUR with FDBK up together: who is heard (RIFT v0.32 diagnosis)
+  PASS  every block returns
+  PASS  every buffer finite
+  PASS  K1: each machine heard throughout once struck (no voice left out)
+  PASS  K3: SILT, FASCIA and CONTOUR each heard, never out longer than a rest from block 8 (none silenced for the note)
+  PASS  K3 LOOSE (no turns): at least two of SILT, FASCIA and CONTOUR heard in 14 of the last 16 blocks
+  PASS  (396 s; report: out/waverider/m5_report.json)
+step 3warmflash: after a firmware update's warm restart (the owner's unit, 2026-12-20): every word of ours the image does not load left stale, READY's magic stale, the link's tables late: FASCIA heard and equal to a clean start once they are in
+  PASS  every block returns (both runs)
+  PASS  every track buffer finite (both runs)
+  PASS  control: every note heard
+  PASS  after the link's tables: every note heard
+  PASS  after the link's tables: track 0 equals the control's from block 24, sample for sample
+  PASS  (211 s; report: out/waverider/m5_report.json)
+step 3l2unready: the Stability Auditor's F91 (report 41, 2026-12-19): the sample reader's L2 copy taken from another firmware's words (READY's magic already in DDR, the reader's table zero) on a warm restart; link.c's LINK_UNREADY zeros READY before the tables and the walk (fascia.program.READY_CLEARS) clears the copy's flag: a kick after the tables are in is the control's, bit for bit, and the L2
+  PASS  ran
+  PASS  the control sounds
+  PASS  kick at 12 the control's
+  PASS  kick at 30 the control's
+  PASS  the L2 copy is the table
+  PASS  (112 s; report: out/waverider/m5_report.json)
+step 3ligoff: a project's LIGATURE tracks while LIGATURE is out of the build: silent, harmless (2026-12-20)
+  PASS  every block returns (both runs)
+  PASS  the type-21 tracks silent (peak 0)
+  PASS  every track buffer finite
+  PASS  the FASCIA track equals its model on every block (40 voice-blocks)
+  PASS  the FASCIA track heard
+  PASS  the FASCIA track alone: the same output, bit for bit
+  PASS  type 21 reads the silent engine slot, not FM Tone's engine (the auditor's F102)
+  PASS  every block returns (both runs)
+  PASS  the type-21 tracks silent (peak 0)
+  PASS  every track buffer finite
+  PASS  the FASCIA track equals its model on every block (40 voice-blocks)
+  PASS  the FASCIA track heard
+  PASS  the FASCIA track alone: the same output, bit for bit
+  PASS  type 21 reads the silent engine slot, not FM Tone's engine (the auditor's F102)
+  PASS  (115 s; report: out/waverider/m5_report.json)
+step 3cntoff: a project's CONTACT tracks while CONTACT is out of the build: silent, harmless (2026-12-22)
+  PASS  every block returns (both runs)
+  PASS  the type-27 tracks silent (peak 0)
+  PASS  every track buffer finite
+  PASS  the FASCIA track equals its model on every block (40 voice-blocks)
+  PASS  the FASCIA track heard
+  PASS  the FASCIA track alone: the same output, bit for bit
+  PASS  type 27 reads the silent engine slot, not FM Tone's engine (the auditor's F102)
+  PASS  every block returns (both runs)
+  PASS  the type-27 tracks silent (peak 0)
+  PASS  every track buffer finite
+  PASS  the FASCIA track equals its model on every block (40 voice-blocks)
+  PASS  the FASCIA track heard
+  PASS  the FASCIA track alone: the same output, bit for bit
+  PASS  type 27 reads the silent engine slot, not FM Tone's engine (the auditor's F102)
+  PASS  (124 s; report: out/waverider/m5_report.json)
+step 3dhold: a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)
+  PASS  every block returns
+  PASS  far apart: each late block left the note out (a fade), and only those
+  PASS  far apart: the note heard to the end
+  PASS  in a row: one fade (the first), none after (the voice ran not the block before)
+  PASS  in a row (the control): stopped, silent to the end
+  PASS  in a row: the stopped slot's buffer never repeats a block
+  PASS  both: heard before the first late block
+  PASS  (566 s; report: out/waverider/m5_report.json)
