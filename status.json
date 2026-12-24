@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T16:33:47+00:00",
+ "updated": "2026-12-24T16:36:02+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 48,
    "total": 75,
    "frac": 0.64,
-   "status": "running: slides",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
@@ -15,7 +15,7 @@
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
     "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued"
    ],
-   "log_written": "11:31"
+   "log_written": "11:34"
   }
  ]
 }
