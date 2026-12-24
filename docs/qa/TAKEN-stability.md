@@ -559,3 +559,10 @@ resting ones do. To attack: the 1,000 a slot (the most measured is 992, STRATA's
 **A block past the line on both twelve-track runs (t14 374,335, t15 374,340) is block 0**: twelve strikes on the first block after a cold start, and older trees do it too. Every later block ends inside. A unit runs many blocks before its first note; to be explained, not yet done.
 
 **The auditor's report 68 (2026-12-24).** F125 closed by the auditor on `2648d473`. **F126 taken into 0.62-t15**: SILT looks at the clock a fourth time, after its samples and before its body, FORM and output passes (`silt.program.LAST_CHECK`); past the deadline there the passes are left out for that block and it is `guard.cut_ramp`'s line. Its longest stretch without a look: 14,044 -> 9,048. `dlall` has the auditor's row (the last of sixteen sounding, only `hard_margin` kept): SILT 5,016 + 13,054 and 9,048 + 11,267 of 26,041 (25,312 before). **F127** is mk2's F70: in 0.62-t14 (d37d360e). `HARD_BEHIND` stays 1,000: a struck slot's 1,050 is covered in the first slot's rows, as the auditor measured.
+
+**Block 0 past the line, explained (2026-12-24).** The twelve-track replays end block 0 at 374,340, past 368,667, on every tree. LIMIT there is the guard's start-up value, 400,000: no frame has been measured yet. From block 1 it is 285,406
+and no block passes the line. On a unit block 0 is the first frame after power-on, before any project plays. A scene's artefact; nothing to fix.
+
+**The auditor's fix (C), a left-out slot's output check skipped: deferred (2026-12-24).** It gives back about 400 cycles a silent RIFT slot and none where notes are lost (every track sounding), and it narrows `sanitize`, which keeps a
+runaway out of the filters, the sends and the master. **DN2 mk2's gate reuse (68411a22): taken**, with its test: no input is hashed less, and a file changed under a step now keeps no pass.
+
