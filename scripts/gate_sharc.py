@@ -68,6 +68,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("qwrap",),             # RIFT v0.53 (Q-R-12's 64 steps): held FASCIA and STRATA across pattern wraps past the deadline
           ("dtail",),             # RIFT v0.53 (YT-1): no click when the walk leaves a voice out or the deadline meets it
           ("park",),              # 2026-12-23: a silent FM TONE voice parked, its next note as unparked; the switch; two controls
+          ("fxrest",),            # 0.62-t15: silent send effects rest and wake in the block of an input; stock's own calls the control
           ("metro",),             # 2026-12-23: the metronome's click heard, in no MAIN take, no THRES start; stock's own call the control
           ("gcut",),              # 2026-12-23: the auditor's F119 and F120 at the smaller reserve
           ("dlall",),             # 2026-12-23: every engine cut at its own deadline checks, the walk ending within the reserve (P/32)

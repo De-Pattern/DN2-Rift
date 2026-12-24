@@ -3160,7 +3160,7 @@ def tdm_tx(p: Prog, L: Layout) -> None:
             p.st(SM.LINK_BUF + 4 * unit, 8)
         word16(G.LIMIT, 39)
         word16(G.MARK, 40, G.MARK0)
-        word16(G.TAIL, 41)
+        word16(G._fx().TAILX if G._fx() else G.TAIL, 41)      # (0.62-t15: with the send effects that may run: what the limit is made from)
         # (v0.42's review, B2: WORST signed, so a frame past LIMIT reads as its overrun, not 0: unit 42 =
         # WORST / 16 + 0x8000, held in 0x0000..0xFFFE; 0xFFFF: no reading since the last packet)
         p.ld(8, G.WORST)

@@ -1972,7 +1972,7 @@ wr_sm_else_146.:
       R12 = 0xffff;
       R8 = MIN(R8, R12);
       DM(0x2dfa20) = R8;
-      R8 = DM(0x2de01c);
+      R8 = DM(0x200e2720);
       R12 = 0x0;
       R8 = MAX(R8, R12);
       R8 = LSHIFT R8 BY -4;

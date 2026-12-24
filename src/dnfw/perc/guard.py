@@ -410,6 +410,7 @@ def entry(p) -> None:
     p.comment("v0.27: the frame's length (MARK0 - the last MARK0) and the limit, 0.6 of it")
     keep = p.label("gkeep")
     ok = p.label("gok")
+    fx_spent(p)
     p.ld(8, MARK0)
     p.ld(9, PREV)
     p.st(PREV, 8)
@@ -551,6 +552,68 @@ def _budget_quarter(p) -> None:
     p.if_(13, "NE", 11, lambda: (p.lsh(13, 12, -2), p.iop(12, 12, "+", 13)), kind="i")
 
 
+def _fx():
+    """dnfw.waverider.fxrest where the build has it (dsp.FXREST), or None"""
+    from ..waverider import dsp, fxrest         # noqa: PLC0415
+    return fxrest if dsp.FXREST else None
+
+
+def fx_spent(p) -> None:
+    """0.62-t15 (DN2 mk2 v1.17): what the send effects took in the last frame (fxrest.asm's count), read once a frame whatever its length."""
+    FX = _fx()
+    if not FX:
+        return
+    p.comment("0.62-t15: the send effects' time in the last frame")
+    p.ld(8, FX.SPENT)
+    p.st(FX.SPENT_LAST, 8)
+    p.iconst(8, 0)
+    p.st(FX.SPENT, 8)
+
+
+def fx_expect(p) -> None:
+    """0.62-t15 (DN2 mk2 v1.17): R8 (TAIL, the stock's tail without its send effects) += the highest cost of every send effect that may run this
+    frame (docs/fx-rest.md): one that is not resting, or that a send could wake: a track's or an external input's send that is
+    not 0, or one from an effect that may run. The sends are the ones this very frame uses (stock works them out before our
+    voices run), so an effect left out here cannot wake in it. Emit only. Clobbers R2, R3, R9-R12, I4."""
+    from ..waverider import fxrest as FX
+    p.comment("0.62-t15 (DN2 mk2 v1.17): and the send effects that may run this frame")
+    at, n = FX.INPUT_SENDS
+    p.iconst(12, at)
+    p.seti(4, 12)
+    p.ldpost(9, 4)
+    for _ in range(n - 1):
+        p.ldpost(12, 4)
+        p.iop(9, 9, "OR", 12)                  # R9: any external input's send
+    p.iconst(2, 0)                             # R2: a send to the delay from the chorus; R3: to the reverb from either
+    p.iconst(3, 0)
+    for k, e in enumerate(FX.EFFECTS):
+        r = FX.rec(k)
+        p.ipass(10, 9)
+        p.iconst(12, e.sends)
+        p.seti(4, 12)
+
+        def any_send():
+            p.ldpost(12, 4)
+            p.iop(10, 10, "OR", 12)
+        p.loop_r(11, 16, any_send)
+        if k:
+            p.iop(10, 10, "OR", 2 if k == 1 else 3)
+        p.ld(11, r + 4 * FX.R_AGE)
+        p.ld(12, r + 4 * FX.R_NEED)
+        p.if_(11, "LT", 12, lambda: p.iconst(10, 1), kind="i")
+
+        def may_run(k=k, r=r):
+            p.ld(12, r + 4 * FX.R_COST)
+            p.iop(8, 8, "+", 12)
+            if k == 0:
+                p.ld(2, FX.CHORUS_TO_DELAY)
+                p.ld(3, FX.CHORUS_TO_REVERB)
+            elif k == 1:
+                p.ld(12, FX.DELAY_TO_REVERB)
+                p.iop(3, 3, "OR", 12)
+        p.ifz(10, "NE", may_run)
+
+
 def tail_limit(p) -> None:
     """v0.32: LIMIT = min(0.6 P, max(P - TAIL - P/8, P/4)), P the frame's length (R9 on entry).
     TAIL: the last frame's busy stretch after our entry (idle_load's AFTER moved on: the idle
@@ -585,6 +648,11 @@ def tail_limit(p) -> None:
         p.iop(8, 8, "MIN", 10)                 # a reading counts only as far as the last one reached too
     elif TAIL_RAW:
         p.st(TAIL_R1, 8)                       # (Ask 3: the reading itself, for the FUNC line)
+    if _fx():
+        p.ld(12, _fx().SPENT_LAST)
+        p.iop(8, 8, "-", 12)                   # less the send effects: TAIL is the tail without them
+        p.e("R8 = PASS R8;")
+        p.jump("LE", no)
     p.ld(10, TAIL)
     p.iop(8, 8, "MAX", 10)
     p.st(TAIL, 8)
@@ -593,6 +661,9 @@ def tail_limit(p) -> None:
     p.lsh(10, 8, -12)
     p.e("R8 = R8 - R10;", "eased by 1/4096 (about 3 s)")
     p.st(TAIL, 8)
+    if _fx():
+        fx_expect(p)                           # R8 += the send effects that may run
+        p.st(_fx().TAILX, 8)
     p.ld(10, MARK)
     p.st(PREV_MARK, 10)
     p.e("R10 = R13 - R8;", "P - TAIL")
@@ -613,7 +684,7 @@ def tail_limit(p) -> None:
     # tail taken as 0.19 P: it measures about 0.29 P with few voices, but no reading at all means no idle time, a frame
     # already full, where the guard's own 0.6 P has spoken first)
     p.ld(8, LIMIT)
-    p.ld(10, TAIL)
+    p.ld(10, _fx().TAILX if _fx() else TAIL)
     hk = p.label("hkeep")
     hn = p.label("hnone")
     p.e("R10 = PASS R10;")

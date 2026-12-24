@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import pathlib
+import re
 import struct
 
 import pytest
@@ -207,6 +208,11 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
                | set(range(idle_off, idle_off + 6)) | set(range(call_off, call_off + 6))
                | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6))
                | set(range(rz_off, rz_off + 6)) | set(range(me_off, me_off + 6)))
+    for site, stock_b, ours in dsp.fxrest_jumps():      # 0.62-t15: the three send effects' calls
+        at = dsp.sw_to_load(site)
+        assert bootstream.read_span(stock7, at, 6) == stock_b and bootstream.read_span(built, at, 6) == ours != stock_b
+        off = bootstream.spans(stock7, at, 6)[0][0]
+        allowed |= set(range(off, off + 6))
     assert diff and set(diff) <= allowed
 
 
@@ -774,3 +780,36 @@ def test_every_gate_step_is_one_the_runner_runs():
     asked = {s for p in GS.parts() for s in p}
     assert len(asked) > 60 and not asked - runs, sorted(asked - runs)
     assert "no_such_step" not in runs
+
+
+def test_t15_the_send_effects_calls_and_their_wrapper(stock7):
+    """fxrest.asm: at stock's three calls (their bytes checked), in L2 clear of everything, its records as it loads, every
+    register but the C runtime's scratch saved, every effect jumped to with its arguments"""
+    from dnfw.waverider import dsp, fxrest as FX
+    jumps = dsp.fxrest_jumps()
+    assert [j[0] for j in jumps] == [0x1C1BE1, 0x1C1C58, 0x1C1D11]
+    for (_site, sj, ours), e in zip(jumps, FX.EFFECTS):
+        assert len(sj) == len(ours) == 6 and sj != ours
+    out = dsp.section7(stock7)
+    for site, sj, ours in jumps:
+        assert bootstream.read_span(stock7, dsp.sw_to_load(site), 6) == sj
+        assert bootstream.read_span(out, dsp.sw_to_load(site), 6) == ours
+    spans = {w: (a, p) for w, a, p in dsp.l2_spans()}
+    (at, payload), = [v for w, v in spans.items() if w.startswith("park.asm")]       # fxrest.asm lies in park.asm's room
+    payload = payload[FX.LOAD - at:]
+    assert FX.LOAD == dsp.FXR_L2_LOAD and payload.startswith(dsp.objects()["fxrest"])
+    assert dsp.PARK_L2_LOAD + len(dsp.objects()["park"]) + 64 <= FX.LOAD and FX.STATE + FX.STATE_BYTES <= dsp.METRO_L2_LOAD
+    state = payload[FX.ROOM:]
+    for k, e in enumerate(FX.EFFECTS):
+        w = struct.unpack_from("<16I", state, FX.rec(k) - FX.STATE)
+        assert w[FX.R_AGE] == w[FX.R_COST] == 0 and w[FX.R_NEED] == e.need and w[FX.R_IN] == e.inp
+        assert w[FX.R_OUT] == e.out and w[FX.R_COUNT] == e.count and w[FX.R_HEARD] == e.heard
+        assert FX.R_SET + e.count <= 16
+    lines = [ln.split("//", 1)[0] for ln in (pathlib.Path(__file__).resolve().parents[1] / "csrc/waverider/sharc/fxrest.asm").read_text().splitlines()]
+    written = {m.group(1) for ln in lines for m in [re.match(r"\s*[RF](\d+) = ", ln)] if m}
+    assert written <= {"0", "1", "2", "4", "8", "12"}, written
+    assert {m.group(0) for ln in lines for m in [re.match(r"I\d+ = ", ln.strip())] if m} <= {"I0 = ", "I4 = ", "I12 = "}
+    for e in FX.EFFECTS:
+        assert any(f"JUMP {e.stock:#x};" in ln for ln in lines)
+    # each longer than what it could still play: the delay's line, the plate's pre-delay and tank, in blocks
+    assert FX.DELAY.need > 524288 // 32 and FX.REVERB.need > (16384 + 24000) // 32 and FX.CHORUS.need > 1280 // 32

@@ -520,7 +520,11 @@ def program(L: Layout, prefix: str = "mv") -> str:
     g = body(p, L)
     for k_, r in enumerate(SAVE):
         p.e(f"{r} = DM({L.save + 4 * k_:#x});")
-    p.e(f"JUMP {RESUME_SW:#x};", "the FX function, after the stock core's call")
+    from ..waverider import dsp as _D            # noqa: PLC0415
+    if _D.FXREST:                                # 0.62-t15: fxrest.asm closes the reverb's time and silence, then goes on to RESUME_SW
+        p.e(f"JUMP {_D.FXR_SW:#x};", "fxrest.asm, which goes back to the FX function, after the stock core's call")
+    else:
+        p.e(f"JUMP {RESUME_SW:#x};", "the FX function, after the stock core's call")
     g.emit_rts()
     p.emit_subs()
     p.lines.append(f".wr_{prefix}..end:")

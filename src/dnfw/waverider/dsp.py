@@ -282,6 +282,12 @@ METRO_SW = 0xB80000 + (METRO_L2_LOAD - 0x20000000) // 2
 METRO_FLAG = PARK_STATE_L2 + 0x280                        # nonzero: the player wrote METRO_BUF this block
 METRO_BUF = PARK_STATE_L2 + 0x300                         # 64 floats, L then R, zeros between clicks
 METRO_SITE_SW, METRO_PLAYER_SW = 0x1C3093, 0x1CA84E
+# 0.62-t15 (from DN2 mk2 v1.17, docs/fx-rest.md): stock's chorus, delay and reverb rest while they are silent: about 168,000 of a frame's 666,667 cycles
+# when nothing is sent to them. fxrest.asm stands at the engine's three calls (CJUMP; its two pushes stay) and at mverb.asm's end; its code and state are in
+# park.asm's room, between it and metro.asm. False: stock's calls, the guard's tail as it was
+FXREST = True
+FXR_L2_LOAD = PARK_L2_LOAD + 0x700                       # 0x200e2300
+FXR_SW = 0xB80000 + (FXR_L2_LOAD - 0x20000000) // 2
 METRO_SITE_STOCK = sharc_object.load_bytes(bytes.fromhex("1804001ca84e"))      # CJUMP 0x1ca84e (DB)
 METRO_SITE_NEW = sharc_object.load_bytes((0x1804 << 32 | METRO_SW).to_bytes(6, "big"))
 if METRO:
@@ -485,7 +491,23 @@ def objects() -> dict[str, bytes]:
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "page_slip", "slip_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
-                         "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ()) + (("metro",) if METRO else ())}
+                         "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ()) + (("metro",) if METRO else ())
+            + (("fxrest",) if FXREST else ())}
+
+
+def fxrest_jumps() -> list[tuple[int, bytes, bytes]]:
+    """(site sw, the stock CJUMP there, ours) for each send effect"""
+    if not FXREST:
+        return []
+    from . import fxrest as FX
+    out = []
+    for e, j in zip(FX.EFFECTS, _code()["fxrest_jumps"], strict=True):
+        stock = sharc_object.load_bytes(bytes.fromhex(f"180400{e.stock:06x}"))
+        ours = sharc_object.load_bytes(bytes.fromhex(j["object_parcels_be"]))
+        if int(j["at_sw"], 16) != e.site or len(ours) != len(stock):
+            raise DspError(f"the {e.name}'s jump is not one CJUMP at sw {e.site:#x}")
+        out.append((e.site, stock, ours))
+    return out
 
 
 def pvmix_object() -> bytes:
@@ -854,8 +876,15 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
         if FSC_L2_LOAD + len(code) + 256 > PARK_L2_LOAD:
             raise DspError(f"fascia.asm ({len(code)} bytes) runs into park.asm at {PARK_L2_LOAD:#x}")
         pk = obj["park"]
+        if FXREST:
+            from . import fxrest as FX
+            fxr = obj["fxrest"]
+            if FX.LOAD != FXR_L2_LOAD or FX.ROOM - len(fxr) < 64 or FXR_L2_LOAD - PARK_L2_LOAD - len(pk) < 64 \
+                    or FX.STATE + FX.STATE_BYTES > METRO_L2_LOAD:
+                raise DspError(f"fxrest.asm ({len(fxr)} bytes) or park.asm ({len(pk)}) outgrows its L2 room, or fxrest.py has it elsewhere")
+            pk = pk + bytes(FXR_L2_LOAD - PARK_L2_LOAD - len(pk)) + fxr + bytes(FX.ROOM - len(fxr)) + FX.state_bytes()
         if METRO:
-            if METRO_L2_LOAD - PARK_L2_LOAD - len(pk) < 64 or len(obj["metro"]) > 192:
+            if METRO_L2_LOAD - PARK_L2_LOAD - len(pk) < 0 or len(obj["metro"]) > 192:
                 raise DspError(f"park.asm ({len(pk)} bytes) or metro.asm ({len(obj['metro'])}) outgrows its L2 room")
             pk = pk + bytes(METRO_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["metro"]
         if PARK_ROOM - len(pk) < 64:
@@ -955,6 +984,9 @@ def placements() -> list[dict]:
                             "(metro.asm: the click into its own buffer, for after the recorder's tap)",
                     "load_address": f"{sw_to_load(METRO_SITE_SW):#010x}", "bytes": 6,
                     "stock": METRO_SITE_STOCK.hex(), "new": METRO_SITE_NEW.hex()})
+    for site, stock_j, ours in fxrest_jumps():
+        out.append({"what": f"patch: the engine's call of a send effect at sw {site:#x} -> fxrest.asm (silent, it rests)",
+                    "load_address": f"{sw_to_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
     return out
 
 
@@ -1186,6 +1218,10 @@ def section7(stock: bytes) -> bytes:
         if bootstream.read_span(stock, sw_to_load(METRO_SITE_SW), 6) != METRO_SITE_STOCK:
             raise DspError(f"sw {METRO_SITE_SW:#x} is not the stock `CJUMP 0x1ca84e (DB)` (the metronome's player)")
         bootstream.write_span(out, sw_to_load(METRO_SITE_SW), METRO_SITE_NEW)
+    for site, stock_j, ours in fxrest_jumps():
+        if bootstream.read_span(stock, sw_to_load(site), len(stock_j)) != stock_j:
+            raise DspError(f"sw {site:#x} is not stock's call of a send effect")
+        bootstream.write_span(out, sw_to_load(site), ours)
     result = bytes(out)
     if DEAD_REVERB:
         result = _drop_dead(result, stock)
