@@ -1,0 +1,49 @@
+{
+ "SILT": {
+  "behind": 15,
+  "sounding": false,
+  "gmode": "default (SAFE)",
+  "control behind: kills": 0,
+  "ringing: solo reads": 6,
+  "ringing: solo block": 39521,
+  "ringing: reads with behind": 36,
+  "ringing: block with behind (no jump)": 68880,
+  "ringing: gap between two checks (solo)": 4351,
+  "ringing jump 2/6": {
+   "solo_kills": 3,
+   "solo_left": 10288,
+   "behind_kills": 3,
+   "behind_left": 29482,
+   "heard_cut": 1,
+   "heard_next": 1,
+   "returns": true
+  },
+  "ringing jump 3/6": {
+   "solo_kills": 2,
+   "solo_left": 11944,
+   "behind_kills": 2,
+   "behind_left": 31138,
+   "heard_cut": 1,
+   "heard_next": 1,
+   "returns": true
+  },
+  "ringing jump 4/6": {
+   "solo_kills": 1,
+   "solo_left": 13601,
+   "behind_kills": 1,
+   "behind_left": 32795,
+   "heard_cut": 1,
+   "heard_next": 1,
+   "returns": true
+  },
+  "ringing jump 5/6": {
+   "solo_kills": 0,
+   "solo_left": 5488,
+   "behind_kills": 0,
+   "behind_left": 24682,
+   "heard_cut": 1,
+   "heard_next": 1,
+   "returns": true
+  }
+ }
+}
