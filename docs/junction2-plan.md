@@ -26,6 +26,9 @@ Stages, each measured before the next:
    threshold passes nothing. Left out on 94 to 100 % of them. Instructions a block at the defaults (the model's run mode): SNARE 15,982 -> 14,594, HAT 16,070 -> 14,525, CLAP 17,547 -> 14,615; KICK 8,251 -> about 8,100,
    TOM about the same. The DSP equals the model bit for bit. Only the random sequence differs from the old engine: 20 of 25 random settings identical in every third-octave band, the rest within the old engine's own spread from seed
    to seed (CLAP at its default over 8 seeds: median band 0.26 dB, worst 1.9 dB; two old seeds differ by up to 4.7 dB).
+1f. **A hit with the last hit's knobs and another note or velocity: built** (`program.RENOTE`, `live.TUNE_LAST`, 2026-12-24; False: as before). Only the branches' rates and the injection are worked out again; the note's
+   pitch now multiplies after the knobs' rows (the same product but for its rounding). Strike, instructions (run mode, defaults): KICK 17,977 -> 10,955, SNARE 26,547 -> 18,711, CLAP 28,246 -> 21,831. A moved knob still costs
+   the whole hit (about 450 more than before). Checked bit for bit over 45 random panels with other notes, velocities, a knob moved and put back, and KICK and TOM notes across the half-rate line.
 (Low priority since 2026-12-23: matters only when the knobs or the note change between hits.)
 2. The strike block (`trig`, knobs read and scaled: KICK 45,163 against 30,466 the block after): what can move off it, bit for bit.
 3. The junction edges of SNARE, HAT and CLAP (CLAP's branches: about 33,000 of its 44,319 instructions): first bit-exact; a changed model only within a

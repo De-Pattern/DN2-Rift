@@ -41,6 +41,8 @@ HALF_TYPES = ("HAT",)                    # (REVIEW-v0.53-2 2H-B1: CYMBAL's edges
 # 2026-12-22 (docs/junction2-plan.md): KICK's and TOM's networks turn slowly (their defaults under 210 Hz), so a hit none of whose
 # rotations passes HALF_TOP with its DROP runs at the half rate too, with the DC blocker's pole where the full rate has it
 # (DC_R2: HAT's stays at 12.5 Hz). A faster hit keeps the full rate. False: every KICK and TOM at the full rate, as before
+TUNE_LAST = True                       # 0.62-t15 (2026-12-24): the note's pitch multiplies the rates after the knobs' rows (all of them multiply), not before: the same
+#                                        product but for its rounding, so a hit with the last hit's knobs keeps everything but the rates and the injection
 LAZY_DRAW = True                       # 0.62-t15 (2026-12-24, the owner's two-day order): a junction draws its random number only when it is open and past its
 #                                        lower threshold: a conducting one never used it, and one below that threshold passes nothing. False: every sample, as before
 HALF_LOW = True
@@ -180,7 +182,7 @@ class Hit:
         elif pitch == "INHARM":                 # stretched, the higher the more
             rate = [F(r * exp2f(F(F(0.12) * F(i)))) for i, r in enumerate(rate)]
         tune = exp2f(F(semis * F(1.0 / 12.0)))
-        A["rate"] = [F(r * tune) for r in rate]
+        A["rate"] = [F(r * tune) for r in rate] if not TUNE_LAST else rate
         pn = F(_q(kn[2]) - PCT["PNCH"])
         g_inj = exp2f(F(F(2.0) * pn))
         P["ilen"] = F(P["ilen"] * exp2f(F(F(-2.0) * pn)))
@@ -189,6 +191,8 @@ class Hit:
         A["leak"] = [F(x * dec) for x in A["leak"]]
         for (ci, tgt, which, kind, amt) in T["rows"]:
             _apply(_T.TARGETS[tgt], which, _T.KINDS[kind], amt, kn[ci], A, P)
+        if TUNE_LAST:
+            A["rate"] = [F(r * tune) for r in A["rate"]]
         inj, pv, pj = A["inj"], A["pv"], A["pj"]
         if st["INJ"]:
             tot = F(0.0)

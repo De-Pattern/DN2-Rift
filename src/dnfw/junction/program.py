@@ -42,6 +42,9 @@ TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this
                                         # v0.51: the guard's gbefore leaves such a voice out first, its note kept: a backstop)
 HIT_CACHE = True                        # RIFT v0.51: a hit with the last hit's knobs, note and velocity reuses its words
 IDLE_SKIP = True                        # RIFT v0.53 (optimization): an idle JUNCTION slot skips its 32 knobs' read
+RENOTE = True                           # 0.62-t15 (2026-12-24, the owner's two-day order: strikes under 15,000): the last hit's knobs with another note or
+#                                         velocity: only the rates and the injection anew (live.TUNE_LAST). False: everything, as before
+assert not RENOTE or (HIT_CACHE and LV.TUNE_LAST)
 DEAD_TAIL = True                        # RIFT v0.53 (YT-1, "errors and clicks"): a voice the deadline met is not ended
 TAIL_K = 0.97                           # in its block: its last sample decays by TAIL_K a sample (-40 dB in about 150
 TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, nothing else computed, and it ends under TAIL_END.
@@ -81,9 +84,10 @@ MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADL
 MET.w("hlf", "ti", "np0", "np1", "np2", "np3")     # RIFT v0.53 (live.HALF): the half-rate network, the hit's type index, its last four steps
 MET.w("cy")                                     # 2026-12-22: the last hit was CYMBAL 2's (names.CYMBAL_V1; cym2_program)
 MET.w("kok").w("key", n=34).w("cmem", "cbias", "ctune", "csemis")   # RIFT v0.51: the last hit's key and hand-ons (HIT_CACHE)
+MET.w("rate0", n=EM).w("inj0", n=NM)           # 0.62-t15 (RENOTE): the last hit's rates before its note, its injection before its velocity
 MET_WORDS = MET.n
 MET_COPY = MET["kok"]                           # RIFT v0.52 (O2): the words vcopy moves to L1; the cache's (kok on) stay in L2
-assert MET_COPY + 1 + 34 + 4 == MET_WORDS
+assert MET_COPY + 1 + 34 + 4 + EM + NM == MET_WORDS
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
     from ..waverider import dsp as _d
     return 0x2E4800 <= _d.JUNCTION_METAL_L1 and _d.JUNCTION_METAL_L1 + 4 * MET_WORDS <= _d.MNM_RENDER_DM
@@ -689,6 +693,65 @@ class JG(OP.OG):
         p.iop(12, 12, "+", 13)
         p.seti(ireg, 12)
 
+    def home_ptr(self, word: str, met: str) -> None:
+        """WORD: the address of MET's word in the slot's L2 home"""
+        p, C = self.p, self.L.C
+        p.ld(12, C["vl2"])
+        p.iconst(13, 4 * (VOICE_WORDS + MET[met]))
+        p.iop(12, 12, "+", 13)
+        p.st(C[word], 12)
+
+    def semis_tune(self) -> None:
+        """PITCH's semis and the tune (live.Hit), from TUNE, PITCH and the note"""
+        c, ci, p = self.c, self.ci, self.p
+        self.opt(4)
+        p.ld(0, self.L.C["o"])
+        p.st(self.L.C["pm"], 0)
+        self.set(c("semis"), self.e(1) - k(64.0))
+        self.icmp(ci("pm"), "NE", 1, lambda: self.set(c("semis"), c("semis") + (c("nn") - k(60.0))))
+
+    def renote(self) -> None:
+        """0.62-t15: the last hit's knobs, another note or velocity. The voice still holds every word of that hit; the rates are its rates before the
+        note (rate0) times this note's tune, the injection its own before the velocity (inj0) times this one's. KICK and TOM: a note that crosses
+        HALF_TOP changes the network's rate and with it the losses: X 0, and the caller derives everything"""
+        p, C, L = self.p, self.L.C, self.L
+        c, V, Vi = self.c, self.V, self.Vi
+        self.semis_tune()
+        self.set(c("tune"), exp2f(c("semis") * k(float(F(1.0 / 12.0)))))
+        self.home_ptr("pa", "rate0")
+        self.ptr_to("pb", ("v", "rate"))
+        self.fz(c("en"))
+
+        def rate():
+            self.ptr(3, "pa")
+            self.ptr(4, "pb")
+            self.set(Mv("i", 4, 0), Mv("i", 3, 0) * c("tune"))
+            self.set(c("en"), mx(c("en"), Mv("i", 4, 0) * (k(1.0) + mx(Mv("i", 4, VOICE["drop"] - VOICE["rate"]), k(0.0)))))
+        self.each(Vi("E"), rate, [("pa", 4), ("pb", 4)])
+        self.setw("x", 1)
+
+        def low():                              # does the half rate still hold (or still not)?
+            self.setw("y", 0)
+            self.cmp(c("en"), "LE", k(LV.HALF_TOP), lambda: self.setw("y", 1))
+            self.setw("kq", 0)
+            self.icmp(self.M("hlf", isint=True), "NE", 0, lambda: self.setw("kq", 1))
+            p.ld(0, C["y"])
+            p.ld(1, C["kq"])
+            p.if_(0, "NE", 1, lambda: self.setw("x", 0), kind="i")
+        if LV.HALF and LV.HALF_LOW:
+            for ty in LV.LOW_TYPES:
+                self.ld(0, self.M("ti", isint=True))
+                p.iconst(1, TYPES.index(ty))
+                p.if_(0, "EQ", 1, lambda: self.rt("j_relow", low), kind="i")
+        self.home_ptr("pa", "inj0")
+        self.ptr_to("pb", ("v", "inj"))
+
+        def inj():
+            self.ptr(3, "pa")
+            self.ptr(4, "pb")
+            self.set(Mv("i", 4, 0), Mv("i", 3, 0) * c("vv"))
+        self.each(Vi("N"), inj, [("pa", 4), ("pb", 4)])
+
     def trig(self) -> None:
         """live.Hit and Voice.trig. RIFT v0.50 (the owner: "free up cpu"; the stability plan's flat strikes): when the 32
         knobs, the note and the velocity are the last hit's (MET's key, kok), every word Hit derives is still in the
@@ -735,8 +798,18 @@ class JG(OP.OG):
         p.loop_r(10, NK, one_knob, one=11)
         p.ifz(3, "NE", lambda: (p.iconst(0, 0), p.st(C["x"], 0)))
         home()
-        cmpw(c("nn"), CM("key", NK))
-        cmpw(c("vv"), CM("key", NK + 1))
+        if RENOTE:                              # X: the knobs are the last hit's; SRC (trig_derive's, free here): note and velocity too
+            p.ld(0, C["x"])
+            p.st(C["src"], 0)
+            self.ld(1, c("nn"))
+            self.ld(2, CM("key", NK))
+            p.if_(1, "NE", 2, lambda: (p.iconst(0, 0), p.st(C["src"], 0)), kind="i")
+            self.ld(1, c("vv"))
+            self.ld(2, CM("key", NK + 1))
+            p.if_(1, "NE", 2, lambda: (p.iconst(0, 0), p.st(C["src"], 0)), kind="i")
+        else:
+            cmpw(c("nn"), CM("key", NK))
+            cmpw(c("vv"), CM("key", NK + 1))
 
         def again():
             home()
@@ -763,8 +836,30 @@ class JG(OP.OG):
             self.set(CM("ctune"), c("tune"))
             self.set(CM("csemis"), c("semis"))
             self.iset(CM("kok", isint=True), 1)
-        p.ld(0, C["x"])
-        p.ifz(0, "NE", again, anew)
+            if RENOTE:
+                self.setw("pa", self.L.A["ar"] + 4 * (AR_NODE + NM))
+                self.home_ptr("pb", "inj0")
+
+                def keep_inj():
+                    self.ptr(3, "pa")
+                    self.ptr(4, "pb")
+                    self.set(Mv("i", 4, 0), Mv("i", 3, 0) * c("g_inj"))
+                self.each(NM, keep_inj, [("pa", 4), ("pb", 4)])
+        if RENOTE:
+            def noted():                        # (X 0 after it: everything after all)
+                self.rt("j_renote", self.renote)
+                home()
+                self.set(CM("key", NK), c("nn"))
+                self.set(CM("key", NK + 1), c("vv"))
+                self.set(CM("ctune"), c("tune"))
+                self.set(CM("csemis"), c("semis"))
+                self.set(self.P("mem"), CM("cmem"))
+                self.set(self.P("bias"), CM("cbias"))
+            p.ld(0, C["src"])
+            p.ifz(0, "NE", again, lambda: (p.ld(0, C["x"]), p.ifz(0, "NE", noted), p.ld(0, C["x"]), p.ifz(0, "EQ", anew)))
+        else:
+            p.ld(0, C["x"])
+            p.ifz(0, "NE", again, anew)
         self.hit_state()
         self._trig_layers()
 
@@ -883,11 +978,7 @@ class JG(OP.OG):
         self.fz(self.P("bias"))
         self.fz(self.P("mem"))
         # PITCH: semis, HARM, INHARM, the tune
-        self.opt(4)
-        p.ld(0, C["o"])
-        p.st(C["pm"], 0)
-        self.set(c("semis"), self.e(1) - k(64.0))
-        self.icmp(ci("pm"), "NE", 1, lambda: self.set(c("semis"), c("semis") + (c("nn") - k(60.0))))
+        self.semis_tune()
 
         def harm():
             self.set(c("r0"), self.ar("rate", 0))
@@ -921,7 +1012,8 @@ class JG(OP.OG):
             self.each(Vi("E"), one, [("pp", 4)])
         self.icmp(ci("pm"), "EQ", 2, harm, lambda: self.icmp(ci("pm"), "EQ", 3, inharm))
         self.set(c("tune"), exp2f(c("semis") * k(float(F(1.0 / 12.0)))))
-        self._scale(self.ar("rate"), Vi("E"), c("tune"))
+        if not LV.TUNE_LAST:
+            self._scale(self.ar("rate"), Vi("E"), c("tune"))
         # PNCH, DEC
         self.set(c("pn"), self.e(2) * k(LV.INV127) - k(LV.PCT["PNCH"]))
         self.set(c("g_inj"), exp2f(k(2.0) * c("pn")))
@@ -933,6 +1025,12 @@ class JG(OP.OG):
         self.rt("j_rows", self.rows)
         # page 4
         self.rt("j_page4", self.page4)
+        if RENOTE:                              # the rates before the note, kept in the slot's L2 home
+            self.setw("pa", L.A["ar"])
+            self.home_ptr("pb", "rate0")
+            self.each(EM, lambda: (self.ptr(3, "pa"), self.ptr(4, "pb"), self.set(Mv("i", 4, 0), Mv("i", 3, 0))), [("pa", 4), ("pb", 4)])
+        if LV.TUNE_LAST:
+            self._scale(self.ar("rate"), Vi("E"), c("tune"))
 
     def plunk_hit(self) -> None:
         """RIFT v0.47: live.Hit's CYMBAL plunk (RING over 96) and Voice.trig's start of it"""

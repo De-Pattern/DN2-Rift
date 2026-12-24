@@ -382,3 +382,27 @@ def test_v062_bus_is_never_silent(ty, inj, behv):
             L.BUS_LEAN = True
         v = L.Voice(0)
         assert np.array_equal(old, np.concatenate([v.block(kn, trig=k == 1, note=60.0, vel=1.0) for k in range(20)]))
+
+
+@pytest.mark.skipif(not P.RENOTE, reason="RENOTE is off")
+@pytest.mark.parametrize("ty", ["KICK", "SNARE", "HAT", "CLAP", "TOM"])
+def test_a_hit_with_the_same_knobs_and_another_note_or_velocity(ty):
+    """0.62-t15 (RENOTE): the slot derives only the rates and the injection again; the output is a whole new hit's, bit for bit. The notes cross KICK's
+    and TOM's half-rate line both ways; a knob moved and put back takes the whole way"""
+    kn = B.panel_knobs(ty)
+    moved = list(kn)
+    moved[3] = (moved[3] + 17) % 128
+    dsp, v = B.Dsp(), L.Voice(0)
+    hits = [(48.0, 100), (55.0, 100), (55.0, 60), (96.0, 127), (36.0, 127), (36.0, 127), (43.0, 90), (48.0, 90)]
+    low = set()
+    for k in range(5 * len(hits)):
+        note, vel = hits[k // 5]
+        words = B.knobs_words(moved if k // 5 == 6 else kn)
+        f = B.Frame()
+        f.dd(0, words, note, k % 5 == 0, vel)
+        got = dsp.block(f, [0])[0]
+        want = v.block(B.knobs_seen(words), k % 5 == 0, B.FB.note_seen(note), np.float32(np.float32(vel) * L.INV127))
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), k
+        low.add(v.h.low)
+    assert len(low) == (2 if ty in L.LOW_TYPES else 1)
+
