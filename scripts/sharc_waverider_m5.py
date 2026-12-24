@@ -10047,7 +10047,7 @@ def step_dlall(init, sound, machines) -> dict:
     def unit(r):
         return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
 
-    def run(fb, at, jump, nb, again):
+    def run(fb, at, jump, nb, again, every=False, busy=BUSY, far=JUMP):
         now, reads, seen = {"b": 0}, {}, {}
         when = {}                                    # block: the unit time at each read, and at the walk's end
 
@@ -10058,14 +10058,14 @@ def step_dlall(init, sound, machines) -> dict:
             eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
             if b == at and jump and reads[b] >= jump:
                 seen.setdefault("from", unit(r))
-                eff += JUMP + 70_000 * (at == 2)     # (a strike is let in only to halfway between LIMIT and HARD)
+                eff += far + 70_000 * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
 
         # the frame busy before the walk (its clock at BUSY there, 185,000 before HARD, which is 625,000 with no TAIL set), then JUMP at the check: not a
         # whole frame at the check, which the guard would take for the voice's own cost (DEAD_RAN) and leave it out for good
         def at_walk(r):
             if now["b"] == at:
-                seen["busy"] = max(0, BUSY - 70_000 * (at == 2) - getattr(r, "steps_n", 0))
+                seen["busy"] = max(0, busy - 70_000 * (at == 2) - getattr(r, "steps_n", 0))
 
         def at_perc(r):
             base = (now["b"] + 1) * P
@@ -10079,7 +10079,7 @@ def step_dlall(init, sound, machines) -> dict:
 
         def frame(b):
             now["b"] = b
-            return fb((0,) if b in (2, again) else ())
+            return fb((tuple(range(16)) if every else (0,)) if b in (2, again) else ())
         hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk, dsp.PING_SW: at_end, **{a_: clock for a_ in sites}}
         rr = run_blocks(init, frame, nb, extra_hooks=hooks)
         st = rr.pop("state", None)
@@ -10094,7 +10094,7 @@ def step_dlall(init, sound, machines) -> dict:
     room15 = G.hard_margin(P) + 15 * G.HARD_BEHIND
     for name, fb1 in {"SILT": lambda tr: sl_frame(sound, machines, {t: (SLB.panel_knobs(), 55.0, 110) for t in range(16)}, trig=tr),
                       "STRATA": lambda tr: st_frame(sound, machines, {t: (_str_heavy(), 48.0) for t in range(16)}, trig=tr)}.items():
-        if only and "BEHIND" not in only.split(","):
+        if only and not {"BEHIND", "LASTOF16"} & set(only.split(",")):
             continue
         nb, again, at = (42, 60, 38) if name == "SILT" else (16, 40, 12)
         ok, _k, when, _w, _l = run(fb1, -1, 0, nb, again)
@@ -10110,6 +10110,24 @@ def step_dlall(init, sound, machines) -> dict:
             ok and _ok and ok2 and ok3 and kills and left and left3 and most <= room15)
         out[f"{name}, fifteen behind"] = {"kills": [kills, kills3], "left": [left, left3], "before": [round(gap), round(after)], "room": room15}
         print(f"    dlall {name}, fifteen behind: cut (KILLS {kills}): {round(gap)} + {left}; just missed (KILLS {kills3}): {round(after)} + {left3}; of {room15}", flush=True)
+        # 0.62-t15 (the auditor's F126): sixteen sounding, the deadline met by the last of them: none behind it, so only hard_margin(P) is kept, and
+        # from it come its longest stretch without a check and the walk's end for sixteen slots. (The frame hardly busy before the walk, so all sixteen run)
+        if only and "BEHIND" not in only.split(",") and "LASTOF16" not in only.split(","):
+            continue
+        room0 = G.hard_margin(P)
+        ok, _k, whole, w16, _l = run(fb1, -1, 0, nb, again, every=True, busy=30_000)
+        tm = whole.get(at, [])
+        n = len(tm) - 1
+        heard = sum(max(abs(v) for v in b_) > 1e-4 for b_ in w16[at:at + 1])
+        gap, after = tm[n - 3] - tm[n - 4], tm[n - 2] - tm[n - 3]         # the last voice's: between its last two checks; after the last
+        okc, killc, _r, _w, leftc = run(fb1, at, n - 2, nb, again, every=True, busy=30_000, far=600_000)
+        okm, killm, _r, _w, leftm = run(fb1, at, n - 1, nb, again, every=True, busy=30_000, far=600_000)
+        most = max((leftc or 0) + gap, (leftm or 0) + after)
+        checks[f"{name}, the last of sixteen sounding: cut at its last check, or the deadline just after it: the walk ends within {room0} (F126)"] = bool(
+            ok and okc and okm and heard and killc and leftc and leftm and most <= room0)
+        out[f"{name}, the last of sixteen"] = {"reads": n, "kills": [killc, killm], "left": [leftc, leftm], "before": [round(gap), round(after)], "room": room0}
+        print(f"    dlall {name}, the last of sixteen ({n} reads): cut (KILLS {killc}): {round(gap)} + {leftc}; just missed (KILLS {killm}): "
+              f"{round(after)} + {leftm}; of {room0}", flush=True)
     for name, fb in cases.items():
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue

@@ -124,6 +124,10 @@ PLA = ("sper", "sbt", "lb", "isk", "slp", "sbow", "sdx", "sdy", "sw", "scnt", "p
 ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6}
 
 
+LAST_CHECK = True               # 0.62-t15 (the auditor's F126): a fourth look at the clock, after the samples and before the body, FORM and output
+#                                 passes (TAIL_PASS), which ran unchecked: up to 14,044 cycles after the third. Past the deadline there the passes are left
+#                                 out for this block and it is a line from the voice's last sample to 0 (guard.cut_ramp). False: as it was
+
 IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
 
 BODY_PAR = True   # 2026-12-18 (engines-lean.md): the body's four resonators as multifunctions (bit-exact). False: as before
@@ -1690,7 +1694,13 @@ class SG(OP.OG):
             self.icmp(mat, "EQ", 0, lambda: (self.line_index(0), self.line_index(1)))
         if TAIL_PASS:
             self.players_copy(out=True)         # (their rows are the passes' from here)
-            self.tail_passes()
+            if DEADLINE and LAST_CHECK and not p.run:
+                from ..perc import guard as G
+                self.icmp(self.ci("dead"), "EQ", 0, lambda: self.clock_check(0))
+                p.ld(1, C["nsmp"])
+                p.ifz(1, "NE", self.tail_passes, lambda: G.cut_ramp(p, self.L.t_word))
+            else:
+                self.tail_passes()
         self.mirror(False)
         if LV.LONG_TAIL:
             self.set(V("lvl"), c("lvl"))
@@ -1727,34 +1737,38 @@ class SG(OP.OG):
         """RIFT v0.50 (the owner, 2026-12-05: no CPU burst, ever): after 8, 16 and 24 samples, the clock against the
         guard's LIMIT; past it, the block's last sample written fades to 0 over the rest and the voice rests (as a
         faded note: fade_blk's way). Emit only: the model's clock never moves"""
-        from ..perc import guard as G
         p, C = self.p, self.L.C
-        ci = self.ci
-
-        def check():
-            p.e("R8 = EMUCLK;", "the deadline")
-            p.ld(9, G.MARK0)
-            p.e("R8 = R8 - R9;")
-            p.ld(10, G.HARD)
-            p.ld(11, G.LIMIT)
-            p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
-
-            def die():
-                G.count_kill(p)
-                self.iset(ci("dead"), 1)
-                if TAIL_PASS:                   # the samples done: 8, 16 or 24
-                    p.ld(1, C["si"])
-                    p.st(C["nsmp"], 1)
-                    return
-                p.ld(12, C["outp"])
-                p.seti(3, 12)
-                p.ldi(1, -1, 3)                 # the last sample written this block
-                p.st(C["dl"], 1)
-            p.if_(8, "GT", 10, die, kind="i")
         p.ld(0, C["cnt0"])
         p.iconst(1, 7)
         p.iop(1, 0, "AND", 1)
-        p.ifz(1, "EQ", lambda: (p.iconst(1, BLOCK), p.if_(0, "NE", 1, check, kind="i")))
+        p.ifz(1, "EQ", lambda: (p.iconst(1, BLOCK), p.if_(0, "NE", 1, self.clock_check, kind="i")))
+
+    def clock_check(self, kept: int | None = None) -> None:
+        """the clock against the deadline; past it the kill is counted, dead = 1, and nsmp the samples kept (KEPT, or those done)"""
+        from ..perc import guard as G
+        p, C, ci = self.p, self.L.C, self.ci
+        p.e("R8 = EMUCLK;", "the deadline")
+        p.ld(9, G.MARK0)
+        p.e("R8 = R8 - R9;")
+        p.ld(10, G.HARD)
+        p.ld(11, G.LIMIT)
+        p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
+
+        def die():
+            G.count_kill(p)
+            self.iset(ci("dead"), 1)
+            if TAIL_PASS:                   # the samples done: 8, 16 or 24
+                if kept is None:
+                    p.ld(1, C["si"])
+                else:
+                    p.iconst(1, kept)
+                p.st(C["nsmp"], 1)
+                return
+            p.ld(12, C["outp"])
+            p.seti(3, 12)
+            p.ldi(1, -1, 3)                 # the last sample written this block
+            p.st(C["dl"], 1)
+        p.if_(8, "GT", 10, die, kind="i")
 
     def bowf(self) -> None:
         """bow += (tgt - bow) (att if tgt != 0 else rel)"""
