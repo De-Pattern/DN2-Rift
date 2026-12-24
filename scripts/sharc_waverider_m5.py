@@ -4091,7 +4091,8 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     back; NEVER, the build with a rest it never reaches; REST, resting from block 1 (their silent-block counts set there: the
     real figures are 1.4 and 11 s) after SETTLE blocks in which stock's smoothing of the settings ends. A burst comes in at
     block HIT; the delay's own echo is far longer than a run, so a burst is also put in its line, where it reads next, and
-    its smoothed time (it glides for seconds) made the same in both. Checks: NEVER is PLAIN bit for bit (nothing an effect sees
+    its whole state (its place and its smoothed time, which glides for seconds: a unit's rest is 11 s, after
+    it has ended) taken from NEVER at the burst. Checks: NEVER is PLAIN bit for bit (nothing an effect sees
     or leaves has changed); REST runs none of the three up to the burst, on zeros; the burst wakes each in its own
     block, and what it then plays is NEVER's (the chorus and the delay within 1e-6, -80 dB; the reverb, whose slow
     movement stood still, within 1 dB of level); a burst into one wakes that one alone; a setting that moves makes a resting effect run;
@@ -4103,6 +4104,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     PLATE_FRAME_PRE = 2586                     # the frame's FX slot: the reverb's PRE, DEC, FREQ, GAIN words
     HIT, N, SETTLE, FAR = 8, 70, 300, 100_000               # (the reverb clears its lines for its first 17 blocks)
     LINE, LINE_N, DIST, READ_AT, TIME = (0x80059230, 0x80259230), 524_288, 0x80459230, 0x80459238, 0x8045936C   # the delay's
+    DELAY_WORDS = (0x80459230, 0x80459230 + 0x400)
     SET = {25: 0, 26: 0x2000, 27: 0, 28: 0x4000, 29: 0, 30: 0, 31: 0x7F00,                  # chorus, depth 0
            32: 0x0100, 33: 0, 34: 0x4000, 35: 0x4000, 36: 0, 37: 0x7F00, 38: 0, 39: 0x7F00,  # delay, a short time
            41: 0, 42: 0x6000, 43: 0x4000, 44: 0x4000, 45: 0, 46: 0x7F00, 47: 0x7F00}         # reverb
@@ -4113,7 +4115,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         bootstream.write_span(plain, dsp.sw_to_load(site), stock_j)
     plain_img = Image(dk, bytes(plain))
 
-    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None):
+    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None):
         """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next"""
         rows, i7 = [], m2.word_reg(state, "I7")
         for b in range(n):
@@ -4133,6 +4135,11 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
                         m2.poke(r.state, FX.rec(k) + 4 * FX.R_NEED, FAR)
                     if b == rest_at:
                         m2.poke(r.state, FX.rec(k) + 4 * FX.R_AGE, FAR - less)
+                if b == HIT and keep is not None:          # (the delay's words, its lines left out)
+                    keep.update({a_: m2.word(r.state, a_) or 0 for a_ in range(DELAY_WORDS[0], DELAY_WORDS[1], 4)})
+                if b == HIT and graft:
+                    for a_, v_ in graft.items():
+                        m2.poke(r.state, a_, v_)
                 if echo is not None and b == HIT:
                     # (round where it reads once TIME is put back: its write place, READ_AT + DIST, less twice the time; scripts/fx_delay.py
                     # shows it. READ_AT alone is off by what the time had moved since, so the two runs' bursts were not at one distance)
@@ -4169,8 +4176,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     cold, _ = play(init, n=HIT + 24)
     _, settled = play(init, n=SETTLE, hit=())
     echo = m2.word(settled.state, TIME) or 0
-    n_, _ = play(settled, echo=echo)
-    r_, _ = play(settled, rest_at=1, echo=echo)
+    delay_words = {}
+    n_, _ = play(settled, echo=echo, keep=delay_words)
+    r_, _ = play(settled, rest_at=1, echo=echo, graft=delay_words)
     one = {k: play(settled, n=HIT + 2, hit=(k,), rest_at=1)[0] for k in range(3)}
     mv, _ = play(settled, n=9, rest_at=1, move=(5, 34, 0x5000), hit=())
     ag, _ = play(settled, n=8, rest_at=1, less=3, hit=())
