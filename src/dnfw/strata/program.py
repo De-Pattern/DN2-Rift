@@ -155,6 +155,7 @@ BY_PARTIAL = True
 # costs up to 45,983, over the reserve past HARD (P / 16, 41,667): ticks_coupled reads the clock every DL_EVERY samples, and past HARD the rest of
 # the block fades out. Without them the dearest block is 26,514, inside the reserve: no check. Emit only: the model's clock never moves
 OUT_REGS = True                    # 2026-12-23 (the owner's two-day order): the output stage in registers, bit for bit (False: level_out a sample at a time)
+CUT_RAMP = True                          # 2026-12-23 (F124): a cut block of the FREE panel is a line to 0, not the partials that were in time
 DEADLINE = True
 DL_EVERY = 4
 TREC = 6                               # a partial's words in the scratch: inc, ph, da, amp, rel, the partner's offset
@@ -1139,7 +1140,23 @@ class TG(OP.OG):
             self.recs(partial)
         p.ld(12, C["vba"])                           # I2 back on the voice
         p.seti(2, 12)
-        self.rt("st_fin", self.finish)
+        self.finish_or_ramp(True)
+
+    def finish_or_ramp(self, whole: bool) -> None:
+        """finish(); where the deadline cut the block (2026-12-23, the auditor's F124: a click into it and out of it), a line from the voice's last
+        sample to 0 in its place. WHOLE: the block is made partial by partial, so a cut before finish has no good samples; not WHOLE (a sample at
+        a time, faded where it was cut): only where finish itself was cut short, before BLUR"""
+        fin = lambda: self.rt("st_fin", self.finish)                         # noqa: E731
+        if not (self.all_timed() and CUT_RAMP):
+            fin()
+            return
+        from ..perc import guard as G
+        ramp = lambda: self.rt("st_ramp", lambda: G.cut_ramp(self.p, self.L.t_word))     # noqa: E731
+
+        def then():
+            fin()
+            self.icmp(self.ci("dead"), "NE", 0, ramp)
+        self.icmp(self.ci("dead"), "EQ", 0, then, ramp if whole else fin)
 
     def all_timed(self) -> bool:
         from ..perc import guard as G
@@ -1423,7 +1440,7 @@ class TG(OP.OG):
             p.sti(PR["sp"], 3, 0)
             p.sti(PR["spn"], 3, 0)
         self.recs(back)
-        self.rt("st_fin", self.finish)
+        self.finish_or_ramp(False)
 
     def deadline(self) -> None:
         """every DL_EVERY samples but the first, the clock against max(HARD, LIMIT); past it dead = 1. Emit only. Clobbers R0, R1, R8..R12"""

@@ -9713,6 +9713,35 @@ def step_gcut(init, sound, machines) -> dict:
     checks["F120 control: with its old cost it is cut again and again"] = okc and rosec >= 6
     out["F120"] = (rose, rosec)
 
+    # F122 (reports 65, 66): heavy for blocks 12..14 only, the slot reached 30,000 before HARD (SPALL 17,000): cut, then heard again within 64 blocks. With
+    # the panel left heavy: after the first cut nothing at all, no piece of the note on a try the deadline cuts. The control: WHOLE never falls
+    from dnfw.spall import bench as SPB             # noqa: PLC0415
+    fr = {"STRATA": (lambda b, h: st_frame(sound, machines, {0: (_str_heavy() if h else light, 48.0)}, trig=(0,) if b == 2 else ()), 30_000),
+          "SPALL": (lambda b, h: sp_frame(sound, machines, {0: (_spl_heavy() if h else SPB.panel_knobs(), 48.0)}, trig=(0,) if b == 2 else ()), 17_000)}
+
+    def held(state, b, mem={}):                     # noqa: B006  (the control: the largest WHOLE it has had, put back each block)
+        w = m2.word(state, FSC_L.whole) or 0
+        if b == 13:
+            mem["w"] = w
+        if b > 13:
+            m2.poke(state, FSC_L.whole, mem["w"])
+    for nm, (fr_, room) in fr.items():
+        for g, hold in ((0, None), (2, None), (0, held)):
+            ok, kills, pk = run(lambda b, fr_=fr_: fr_(b, 12 <= b < 15), 86, lambda b, room=room: HARD_ - room if b >= 12 else None, gmode=g, hold=hold)
+            back = next((b for b in range(15, 86) if pk[b] > 1e-3), None)
+            rose = kills[85] - kills[12] if ok else -1
+            tag = f"F122 {nm} {('SAFE', '', 'OFF')[g]}" + (" control: a cost that never falls" if hold else "")
+            print(f"    gcut {tag}: KILLS +{rose}, silent from the cut, heard again at block {back}", flush=True)
+            if hold:
+                checks[f"{tag}: not heard again"] = ok and rose >= 1 and back is None
+            else:
+                checks[f"{tag}: cut, then heard again within 64 blocks and to the end"] = ok and rose >= 1 and back is not None and back <= 15 + 64 and min(pk[back + 1:86]) > 1e-4
+            out[tag] = (rose, back)
+    ok, kills, pk = run(lambda b: fr["STRATA"][0](b, b >= 12), 160, lambda b: HARD_ - 19_500 if b >= 12 else None)
+    rose, most = kills[159] - kills[12] if ok else -1, max(pk[14:])
+    print(f"    gcut F122 STRATA, its panel left heavy: KILLS +{rose} in 148 blocks, the loudest block after the first cut {most:.2e}", flush=True)
+    checks["F122: with the load left on, it is tried again and each try is silent"] = ok and rose >= 2 and most < 1e-5
+
     def cy(b):
         return dd_frame(sound, machines, {0: (DB.panel_knobs("CYMBAL"), 55.0)}, trig=(0,) if b == 2 else ())
     for at in (258_775, 275_800):
@@ -9837,6 +9866,8 @@ def step_dlall(init, sound, machines) -> dict:
                         f0 = [v for b_ in w0[at - 4:at + 4] for v in b_]
                         own_step = max(abs(y - x) for x, y in zip(f0, f0[1:]))
                         back = next((b for b in range(at + 1, again) if pk[b] > 1e-5), None)
+                        # (F124: and into the cut block)
+                        checks[f"{tag}: no step past twice its own into the cut block"] = abs(w[at][0] - w[at - 1][-1]) <= 2 * own_step
                         checks[f"{tag}: no step past twice its own where it comes back"] = back is not None and abs(w[back][0] - w[back - 1][-1]) <= 2 * own_step
                     checks[f"{tag}: the next note heard"] = max(pk[again:]) > 0.25 * max(pk0[again:]) > 0
                     checks[f"{tag}: quiet or ringing on after it, never back from silence"] = not any(

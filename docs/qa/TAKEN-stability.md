@@ -543,3 +543,11 @@ its table (KICK 23,500, SNARE 38,000, HAT 35,000, CLAP 45,500, CYMBAL 9,500); th
 - A strike's time to its first check: FASCIA 2's dearest is COUPLED with every colour, 33,955, asked at 37,500 against HARD (`slot.strike_floor`; not halved when kept).
 - `park.asm` had never acted on a unit: its bounds were the runner's page (0x2c0478), stock's are 0x2c29d0 and 0x2c39d0. Fixed in 924c5306; `step_park` now runs stock's own
   handler on both pages. PARK acts on hardware for the first time in t14 (FM TONE alone, switch PARK VOICES).
+
+| Item | Decision (2026-12-23, 23:10, into 0.62-t14) | Why |
+|---|---|---|
+| F122 (a voice cut once stays silent though it fits again) | **taken**: BD2, `guard.WHOLE_FALLS_ALL` and `PROBE_SILENT_ALL` | it was new on t14's tree. BD2's silent try is the FASCIA leaf's own `probe`, opened to every stamp but SILT's and JUNCTION's. `gcut` holds it: STRATA and SPALL, SAFE and OFF, back within 64 blocks; the panel left heavy: nothing heard after the first cut; control: a WHOLE that never falls, never heard again |
+| F124 (a click into and out of STRATA FREE's cut block) | **taken**: `strata.program.CUT_RAMP`, `guard.cut_ramp` | a cut block made partial by partial has no good samples: it is a line from the voice's last sample to 0. Also where finish is cut before BLUR. `dlall` now checks the step into the cut block too |
+| BE (no quarter for a machine with its own deadline), Q1 | **deferred to t15**: a trial on the two patterns first | it may win a note or two, and may cut more |
+| F123 (every second track silent after stock's chain in the runner) | **taken for t15's runner**, with mk2's G14 and `chain_init_repair` | a test gap, not a fault of the build; the walk's own output is what the guard's scenes read |
+| `grest` never rests now | **deferred to t15**: `gcut`'s F122 row reaches the rest rule meanwhile | |
