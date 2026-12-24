@@ -1,0 +1,210 @@
+# Release review: v0.62-t15 (`rc/v0.62-t15`, `a9eb5720`)
+
+Reviewer's pass of 2026-12-24, before the gate. Advisory: the build session decides every item.
+
+**How it was done: by reading only.** No message named the version, so the newest `rc/*` without a review was taken.
+This session has neither the stock firmware, the emulators, selas nor the bench, and the bench repository was not
+given to this run (the users' reports were read from QA's assessment of 2026-12-24, referred to by id). No test and
+no scene was run. **Every number below is quoted from the tree or from the auditor's report 70, with its place; none
+is this review's measurement.** Read: the 33 commits since `rc/v0.62-t14` (`1695ee95`; t14's own diff was reviewed on
+`qa/v0.62-t14`); whole: `scripts/gen_fxrest_asm.py`, `dnfw/waverider/fxrest.py`, `docs/fx-rest.md`, `guard.py`'s diff
+(`fx_spent`, `fx_expect`, `tail_limit`, `if_crowded`), `fmt.c`'s `ctrl_all_other`, `emu_mirror.py`'s `ctrlall`,
+`ship_gate.py`'s and `gate_hwrules.py`'s diff, the runner's `step_fxrest`, SILT's and FASCIA 2's LIGHT, the WATR
+change. Skimmed only: JUNCTION's two savings (stated bit for bit), `emacfix`, the G14 fixup, `stockval`.
+
+## Headline
+
+**Nothing read could damage a unit or lose saved data.** The diff touches no bootstrap, updater or flash path; the one
+ColdFire change keeps a write back, it adds none.
+
+**Three things a player would hear, the first in t14 as well:**
+
+1. **Every FASCIA 2 note and every SILT note is struck LIGHT, however empty the frame (B1).** The auditor measured it
+   (F130, report 70, on `31775e6c`); it is still in this rc, and it is not in `TAKEN-stability.md`. **By the same code
+   FASCIA 2 is always LIGHT in `rc/v0.62-t14` too, which is in its full gate now** (the auditor wrote that t14 has no
+   LIGHT: true of SILT, not of FASCIA 2).
+2. **The send effects' rest (fxrest) is the release's new risk.** It is argued well and its scene is thorough on what
+   it pokes, but no effect in it ever rests on its own from real sends, and two cases that could bring back old sound
+   or cut a tail are not answered in the tree (B2). Its cost record can be held too high for ever while the effect
+   rests (B3).
+3. **While [TRK] is held, every write through stock's setter to another machine's track is dropped, not only
+   CONTROL ALL's (B4).** Read, not run: who else calls that setter decides whether a player meets it.
+
+## Findings
+
+### B1. LIGHT is latched on every SILT and FASCIA 2 note (the auditor's F130), in this rc and, for FASCIA 2, in t14
+
+`guard.py:1875` `if_crowded`, `fascia2/slot.py:295` `crowded`, `sampler/program.py:3670`, `fascia/program.py:6124`.
+Both tests take `OURS_END - MARK0 + PERIOD` as "our end, cycles into the frame before". `end_mark` writes `OURS_END`
+twice a frame: at the sampler's tail and at the walk's end. A strike in the walk comes between the two, so it reads
+this frame's sampler end; the figure is a frame too large and the room is always far under 0. Confirmed here by
+reading the order; the auditor's rows (report 70, section 1): SILT's default SOLO note 19,571 a block as struck,
+24,972 in full; SILT MASS 31,539 against 41,774; FASCIA 2's `light` word 1 with 181,118 cycles left.
+
+What the player gets on t15 as it stands: SILT SOLO never has its second string, QUAL above ECO is never heard in the
+ensemble modes, FASCIA 2 always plays fewer modes and never its second string in COUPLED
+(`fascia2/program.py:520,663`).
+
+- **t14.** `git grep` on `rc/v0.62-t14`: `fascia2/slot.py:82` sets `light = "guard"`, line 448 calls `crowded()`,
+  and `G.end_mark` stands at `sampler/program.py:3670`. `3953e18a` (2026-12-21) is an ancestor of the rc. So the
+  build in the gate now has FASCIA 2 always LIGHT. v0.62-t13 has no such test (no `"guard"` in its `fascia2`).
+  This matters for the testers' reports: three testers compared FASCIA 2 with the first engine on t13 (Q-R-43). t14 would hand them a thinner FASCIA 2 with no note saying so. **Asked of the build session:
+  decide before t14 is published whether it goes out so, and say it in the post if it does.**
+- **The gate did not see it and still cannot.** As the auditor wrote: step `f2`'s LIGHT cases set `OURS_END`
+  themselves, every other case takes the DSP's own `light` word as its reference, and SILT's LIGHT has no walk scene.
+  A scene is owed whichever fix is taken: a note struck in the walk with nothing poked but the clock, once with room
+  (full) and once without (LIGHT), for both engines.
+- **The figures made with it.** The scoreboard's t15 row ("first tests": 3 of 48 and 9 of 72 notes lost,
+  `docs/stability/SCOREBOARD.md:23`) and the merge's "25,200 -> 19,900 cycles" were made on trees where every SILT
+  and FASCIA 2 note may have been LIGHT, depending on where each scene sets its clock. Until B1 is settled they
+  cannot be told apart from fxrest's own gain. They should be measured again after it.
+- **What I would do.** The auditor's fix A (take `end_mark` out of the sampler's tail) makes the test right, and then
+  F131 appears at once: a line on one track alternates full and LIGHT notes, which is Q-R-43 (b)'s complaint (one patch
+  differing between hits) made by us. So A alone trades one audible fault for another. For t15: **LIGHT
+  off in both engines** (`silt.program.LIGHT`, `fascia2.slot.LIGHT`: the auditor's C), which is what t13 plays, and A
+  with F131's rule and the scene in a later build, with renders for the owner. LIGHT changes the sound of a note by
+  the load at its strike; that is the owner's ear to judge, and no render of it is in the tree.
+
+### B2. fxrest: what "silent" is judged on, and two cases with no answer in the tree
+
+`gen_fxrest_asm.py`, `fxrest.py`. An effect rests when its input buffer and its `heard` buffer have been under 2^-25
+for NEED blocks. For the reverb `heard` is the plate's own output before the mix; for the chorus and the delay it is
+`out`, the buffer the engine mixes. The lines themselves are never cleared and never looked at. So the rule is safe
+only if `out` under the floor for longer than the longest line means the line is empty. Two cases where it need not:
+
+- **Is the chorus's or the delay's `out` before or after that effect's own volume?** If after: a delay with VOL at 0
+  and its send to the reverb up (a common patch: echoes heard only through the reverb) has `out` silent while its
+  line is full. Eleven seconds after the last input it rests with echoes still in the line (feedback high), the
+  reverb loses them, and the next send wakes it with the old echoes still standing where they were. The same for a
+  chorus at VOL 0 feeding the delay. If `out` is before the volume, this cannot happen. The tree does not say which;
+  `step_fxrest` has every volume up (`SET`: 0x7F00). **Asked: one line in `docs/fx-rest.md` saying where `out` is
+  taken, and if it is after the volume, `heard` moved before it as the reverb's is.**
+- **Feedback at or over unity.** Residue under the floor is left in the line at rest. Stock, with the feedback then
+  turned past 100 %, grows it back into sound; ours runs three quarters of NEED more (8 s for the delay) and rests
+  again if it has not passed 2^-25 by then. A difference from stock nobody will hear often; it wants a sentence in
+  "What differs from stock".
+
+**What the scene does not do.** Inputs are poked into the three buffers, NEED is poked to 100,000 and AGE poked to
+reach it; the guard's part pokes the send words. Nothing plays a track with a send through stock's own mix
+(sw 0x1c1738) into an effect that then rests and wakes. So two claims rest on reading alone: that the 16 + 6 + 3 send
+words `fx_expect` reads are **all** the ways sound reaches the three inputs, and that stock has written them before
+our voices run in the same block. If either is wrong, an effect wakes in a block that holds no time for it. Asked: a
+runner case on `cfframe`'s footing (the firmware's own frames): a track with a reverb send struck after the reverb
+has rested, the wake block's TAILX holding the reverb's cost; and the same with the send coming from a p-lock on
+that very step.
+
+### B3. An effect's cost record never falls while it rests, and nothing bounds it
+
+`gen_fxrest_asm.py:92-101`, `guard.py:625`. `R_COST` is the highest EMUCLK stretch from an effect's call to the next
+effect's call, eased by 1/4096 **only on a block the effect runs**. `fx_expect` adds it whole to the tail for every
+effect that runs or that any non-zero send could wake. Two consequences:
+
+- **One long reading is held for as long as the effect rests.** Anything that lands inside the stretch on a unit (an
+  interrupt, a slow DDR page) raises the record; if the effect then rests while some track's send to it is not 0, the
+  guard holds that figure back on every frame until the effect has run again for seconds. There is no ceiling: TAIL
+  has `max(P - TAIL - P/8, P/4)` behind it, the record has nothing. The runner has no interrupts, so no scene can
+  show a high reading. Asked: a ceiling (the docs' own figure x 1.5, say 120,000 for the reverb), or easing on every
+  frame the record is counted, and the three records on the FUNC line beside TAIL so a unit can show them.
+- **The reverb's record ends at the plate's end** (`wr_fxrest`), not at the end of stock's function. What 0xb836bc
+  does after `RESUME_SW` is in TAIL while the reverb runs, and TAIL eases it away in about 3 s of rest. On the wake
+  block that part has no time held. It is probably small against P/8; the tree has no figure for it. Asked: the
+  figure, from `scripts/fx_cost.py`.
+
+**A protection that holds needlessly, by design but worth a number:** an effect's whole cost is held back on every
+frame while **any** of the sixteen tracks has a send to it that is not 0, sounding or not. One silent track left with
+a reverb send from an old preset costs every RIFT voice the reverb's 78,800 cycles of budget, though the reverb is
+at rest and the time is free. The player cannot see which effect is being counted. Asked: how many of the testers'
+kits have all three sends at 0 on all sixteen tracks; if few, the rest gives back time the guard never spends.
+
+### B4. `ctrl_all_other` asks whether [TRK] is held, not whether CONTROL ALL is writing
+
+`csrc/sampler/fmt.c:347-359, 369-372`. The hook sits in stock's setter (0x40037b74). It keeps back a write when the
+sound is one of the kit's sixteen, is not the active track, its machine differs from the active one's with either
+one ours, and the [TRK] key is down. Nothing ties the write to the knob. [TRK] is held all the time in play (track
+select, mutes). If the setter is also how an incoming MIDI CC or NRPN, a sound loaded to another track, or a kit
+reload reaches slots 25..65, those are silently dropped for the moment the key is down, with `ca_kept` counting and
+nothing on the screen. Read only: I cannot list the setter's callers here (`dnfw fn callers 0x40037b74` on the
+laptop settles it in a minute). If any caller besides the encoder path writes another track, test the caller or the
+write's `id`, not the key alone.
+
+Also on this change:
+
+- **`ctrlall` has no negative control in the gate** (charter, Part 1 item 3). `ship_gate.py` runs one command and
+  takes rc 0. The scenario has a `--stock` form and the commit says the fault was reproduced 15 of 15, but neither
+  is run by the step. A build with `CTRL_ALL_KEEP 0`, or the `reached` list forced non-empty, has to fail it.
+- **It covers one direction of one machine**: SMEAR's first page active, FM TONE behind. Not run: FM TONE active
+  with RIFT tracks behind (the same hook, the other branch of `a > 4 || b > 4`), two different RIFT machines, a
+  page other than the first, and `follows` needs only 5 of 8 knobs.
+- **The values already moved stay moved.** Projects saved on 0.62-t4 to t14 after a [TRK] turn carry FM TONE tracks
+  with slots 25, 28, 43 changed (ERR on RATIO B). The fix stops new damage and repairs nothing. The post should say
+  how a player puts such a track right (reload the sound).
+
+### B5. PARK's rotated sum still misses nine pairs (the auditor's F132)
+
+`gen_park_asm.py`. Report 70: slots 25/57, 26/59, 27/58, 28/61, 29/60, 30/63, 31/62, 32/65, 33/64 exchanged on one
+block leave the sum standing; two of three tried on the DSP stayed parked. Small, and the auditor would not hold t15
+for it; its fix is three instructions. Not in the rc and not yet in TAKEN. Listed so it is decided, not lost.
+
+### C1. WATR: seven times the wander at 127, and it is random from hit to hit
+
+`fascia2/model.py` `WATR_LO, WATR_HI`. Right to bring it back (Q-R-43 c). Two things for the post and the owner's
+ear: a t13 project with WATR turned up to hear anything now wanders about 70 cents one sigma at 127; and the wander
+is a free-running walk, so with WATR up the pitch of the same patch differs from hit to hit by design, which is the
+second half of Q-R-43 (b). No render of the new range is in the tree. The commit
+states "no DSP time"; `program.py` adds a multiply and an add a block.
+
+### C2. `cfframe` leaves the gate without a word if its script is missing
+
+`ship_gate.py`: `if (ROOT / "scripts/emu_cf_frame.py").exists():`. An unchecked gate is a failed gate: a missing
+file should fail the step, not remove it.
+
+### C3. The gate's reuse change: read, nothing loosened
+
+`fe5002b5`. Files a command names are hashed after the step as well as before; a file changed under a step that is
+not its `--out` keeps no record; the `--out` record is stored as written. No input is hashed less than before, and
+`gate_cache.lookup` still holds every recorded input. `test_gate_out_reuse.py` is in the unit list. `gate_hwrules`
+now covers mverb, page_slip, park, metro and fxrest and their sites: a widening of what is checked.
+
+### C4. fxrest's rest path, read for registers and state: nothing found
+
+Entered as the effects are (R4, R8, R12 saved and put back; I0 saved and put back on all three exits); the rest
+path returns as a C function does; a NaN counts as loud; AGE only grows on a block the effect ran silent, an input
+at the floor clears it; settings and tempo are compared on quiet blocks only (a move during sound shows as a move
+on the first quiet block: harmless). State loads as zeros with the records' constants (`test_waverider_dsp`).
+
+## Time and memory
+
+Not measured here. From the tree: `docs/fx-rest.md` gives the three effects about 170,000 of 666,667 cycles a frame
+on the runner's clock, given back when nothing is sent to them; SILT's longest stretch without a deadline check
+14,044 -> 9,048 (`TAKEN-stability.md`, F126); JUNCTION KICK's strike 17,977 -> 10,955 instructions with the last
+hit's knobs (`67123c18`); PARK's sum 60 instructions a watched voice a block (was 20). The image's bytes to spare
+are not stated in the diff: preflight prints them. See B1 on why this build's SILT and FASCIA 2 figures need
+measuring again.
+
+## What nobody asked
+
+**Subsystem taken: FASCIA 2, from the player's seat**, out of turn (t14 named the sampler's pages next), because it
+is where the testers' reports are this week (Q-R-43, three testers). **This part is still to come: it follows as a
+second commit on this branch.** Next after it: the sampler's pages, lists and naming.
+
+## Optimizations
+
+None done (no bench). Proposed: none beyond B3's question whether the guard can stop holding a resting effect's cost
+for a track that is not sounding.
+
+## For the build session
+
+1. B1: LIGHT off in SILT and FASCIA 2 for t15, or fix A with F131's rule and a walk scene; t14's post.
+2. B2: where `out` is taken for the chorus and the delay; a rest and wake from real sends.
+3. B3: a ceiling on `R_COST`; the reverb's time after `RESUME_SW`.
+4. B4: the setter's callers; `ctrlall`'s control and its other direction.
+5. B5 / F132: decide.
+6. C2: `cfframe` fails when its script is missing.
+7. TAKEN-stability: F130, F131, F132 have no row yet.
+
+## Not checked
+
+Everything that needs a run: every gate step, every scene, the screens (no picture seen), the image's size, old
+projects loading, the patcher. JUNCTION's `j_renote` cache after a machine change away and back (the auditor did not
+read it through either). `stockval`'s scenario beyond its gate lines. The G14 runner repair's effect on older
+scenes' verdicts. The bench's own feedback folder (not given to this run).

@@ -110,3 +110,7 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+**v0.62-t14 (review of 2026-12-24, `4fbd504d`): not measured by the review** (no runner in its session). The build session's own figures are in `docs/stability/SCOREBOARD.md` and the commits named in `REVIEW-v0.62-t14.md`, "Time and memory"; 64-bit copies are off in this build.
+
+**v0.62-t15 (review of 2026-12-24, `a9eb5720`): not measured by the review** (no runner in its session). Its SILT and FASCIA 2 figures in the tree were made with LIGHT latched on every note (REVIEW-v0.62-t15 B1, the auditor's F130) and want measuring again once that is settled.
