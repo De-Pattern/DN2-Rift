@@ -293,6 +293,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("link16", "sample link (ColdFire)"),
        ("pools", "per-project pools (ColdFire)"),
        ("erase", "ERASE MOD DATA (ColdFire)"),
+       ("exsoak", "the export link's task (ColdFire)"),
        ("settings", "RIFT SETTINGS: the GUARD (ColdFire)"),
        ("engine", "engine + LOAD/SAVE"),
        ("boot", "boot from reset"),
@@ -1075,6 +1076,37 @@ def main() -> int:
                     return good, why
                 later("erase", "ERASE MOD DATA (ColdFire)", "ERASE MOD DATA (ColdFire)",
                       [er_cmd, sorted(EMU_ENV.items())], er_body)
+
+            # 6e1. 0.62-t14 (REVIEW-v0.62-t14 B4): the link's own task (link.c SMP_EX_TASK): made at the first request by stock's own TASK_CREATE, its
+            # queue, semaphore and send through stock's whole USB path (scripts/emu_export_soak.py): a plain run, late and cut replies, another SysEx in
+            # the middle, the cable out and in, and the sender's lock held 3 s: requests still taken. The control: the link as it was (SMP_EX_TASK 0,
+            # built from the same tree), which takes none while the lock is held
+            if "smp_ex_up" in lay:
+                xs = work / "exsoak"
+                xs.mkdir(parents=True, exist_ok=True)
+                (xs / "gated.json").write_text(json.dumps(lay))
+                xs_mk = [sys.executable, "scripts/build_export_soak.py", a.stock, xs]
+                xs_run = lambda b, s, runs, js: [a.venv, "-u", "scripts/emu_export_soak.py", "--build", b, "--syms", s, "--runs", runs,   # noqa: E731
+                                                 "--asks", "300", "--json", js]
+                xs_new = xs_run(bdir, xs / "gated.json", "plain,late,cut,midsysex,replug,lock", xs / "new_res.json")
+                xs_old = xs_run(xs / "old", xs / "old.json", "lock", xs / "old_res.json")
+
+                def xs_body(tdir):
+                    good, why = False, ""
+                    for nm, cmd in (("exsoak build", xs_mk), ("exsoak", xs_new), ("exsoak control", xs_old)):
+                        rc, out = run(nm, cmd, logs, env=EMU_ENV, trace=tdir)
+                        if rc != 0:
+                            return False, f"{nm}: " + out[-800:]
+                    new = {r["name"]: r for r in json.loads((xs / "new_res.json").read_text())}
+                    old = json.loads((xs / "old_res.json").read_text())[0]
+                    dead = [k for k, r in new.items() if not (r["alive"] and r["hello_after"])]
+                    took, was = new["lock"]["received_while_stopped"], old["received_while_stopped"]
+                    good = len(new) == 6 and not dead and new["plain"]["status"]["refused"] == 0 and took >= 30 and was <= 5
+                    why = (f"the link's task through stock's USB path: {len(new)} runs alive ({', '.join(new)}); with the sender's lock held it took {took} "
+                           f"requests, the link as it was (control) {was}") if good else f"dead {dead}, took {took}, control {was}: {json.dumps(new)[:600]}"
+                    return good, why
+                later("exsoak", "the export link's task (ColdFire)", "the export link's task (ColdFire)",
+                      [xs_mk, xs_new, xs_old, sorted(EMU_ENV.items())], xs_body)
 
             # 6e2. RIFT v0.31: RIFT SETTINGS (+DRIVE, RIGHT, DOWN, YES; scripts/emu_settings.py): the GUARD's
             # keys, each change written to the settings sector (DIRECT JUMP kept) and the DSP's words asked

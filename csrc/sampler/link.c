@@ -1178,7 +1178,7 @@ static int next_range(void)
         put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
         extern u8 ms_movd;                      /* RIFT v0.53: LONGHAND: 1 | the master overdrive knob << 8 (rectrig.c) */
         put_le32((u8 *)&sets_words[2], jmp_clip ? 2u | (u32)ms_movd << 8 : 0u);   /* RIFT v0.56: 2 TAPE (1 was LONGHAND) */
-        put_le32((u8 *)&sets_words[3], jmp_park ? 0u : 1u);     /* 2026-12-23: 1: park.asm rests no voice */
+        put_le32((u8 *)&sets_words[3], jmp_park ? 1u : 0u);     /* 1: park.asm may rest voices; 0, or no SETS yet: none (REVIEW-v0.62-t14 B1) */
         l_kind = K_SETS;
         l_off = SETS_AREA;
         l_end = SETS_AREA + 16u;
@@ -3819,6 +3819,8 @@ static u32 frame_reply(const u8 *rp, u32 r)
 }
 
 #define EX_WAIT_MS 250u
+#define EX_WAIT_WRITE_MS 2900u                  /* a writing request's: it has been carried out, and the import page asks again (so it is done twice)
+                                                 * after 3 s without an answer (REVIEW-v0.62-t14 B3) */
 #define EX_SYX_MS 150u                          /* a SysEx begun and never ended (its sender dropped it) holds us no longer */
 #define EX_ROOM 2048u                           /* the ring is 4,096 bytes; stock's loops wait past 3,968 */
 #define TASK_CREATE ((void (*)(void *, void (*)(void), u32, void *, u32))0x400012C8u)
@@ -3833,6 +3835,8 @@ static u32 frame_reply(const u8 *rp, u32 r)
 #define USB_WRITE ((void (*)(u32, const u8 *))0x40004734u)
 
 #if SMP_EX_TASK
+static u32 ex_wait __attribute__((section(".data"))) = EX_WAIT_MS;     /* this reply's (smp_ex_run) */
+
 /* 0 sent; 1 the host is not taking packets; 2 the sender is busy */
 static int ex_try(const u8 *buf, u32 len, int late)
 {
@@ -3866,7 +3870,7 @@ int __attribute__((noinline)) smp_ex_send(const u8 *buf, u32 len, void *abort, u
     u32 ms = 0;
     for (; USB_MIDI_ON && USB_EPCR1; ms++) {    /* (no host at all: dropped at once) */
         e = ex_try(buf, len, ms >= EX_SYX_MS);
-        if (!e || ms >= EX_WAIT_MS)
+        if (!e || ms >= ex_wait)
             break;
         SLEEP_US(1000u);
     }
@@ -3929,6 +3933,7 @@ void smp_ex_run(void)
             b = ex_rp;
         }
         u32 m = frame_reply(b, r);              /* (tx is this task's alone) */
+        ex_wait = t->reply ? EX_WAIT_WRITE_MS : EX_WAIT_MS;
         ex_done++;
         smp_ex_send(tx, m, 0, PORT_USB);
     }

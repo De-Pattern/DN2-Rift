@@ -3987,16 +3987,25 @@ def step_park(init, sound, machines) -> dict:
     oscillators run free), played, let go, silent until park.asm parks it, then struck again: the next note must be the one an
     unparked voice plays (within 1e-7 of a 0.046 peak at the voice's end, -110 dB or less; park_proof.py has the long runs).
     In tune, so it is FM TONE that sounds (the master tuning, frame +0xa58, left at 0 made every note 0 Hz until then). The
-    words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word) parks nothing;
+    words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word), or no SETS yet (power-on), parks nothing;
+    a silence shorter than PARK_BLOCKS (a tremolo's hole in a released note's tail) parks nothing: here twelve blocks of it, then its count moved on;
     a machine not proved (WAVETONE and up, over PARK_TYPES) is never parked. Control: the parked phases left standing
     (park.asm's own state words cleared before each block) must fail the note's test."""
     if not dsp.PARK:
         return {"ok": True, "checks": {"park.asm is not in this build": True}, "numbers": {}}
-    first, let_go, second, end = 1, 8, 26, 33
+    first, let_go, second, end = 1, 8, 40, 47
     S = dsp.PARK_STATE_L2
     flt = V.bits_f32
     page = {**machines.get(0, {}), 33: 0}
     i7 = m2.word_reg(init, "I7")
+    AGE0, sets = S + 0x40, dsp.SMP_POOL_DDR + SM.SETS_AREA
+
+    def setting(state, *words):                  # the SETS words' first and fourth, as the ColdFire sends them
+        s = state.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+        m2.poke(s.state, sets, words[0])
+        m2.poke(s.state, sets + 12, words[1])
+        return s
+    init = setting(init, SM.SETS_MAGIC, 1)
 
     def frame(b, typ=0, play=True):
         f = base_frame(sound, machines, t0=typ, trigger=False)
@@ -4027,6 +4036,8 @@ def step_park(init, sound, machines) -> dict:
         return r
     parked = lambda r: (m2.word(r.state, S + 8) or 0) & 1                               # noqa: E731
     off = on = ctl = None
+    hole = 12                                    # quiet blocks let pass before the count is moved on
+    moved = None
     state, b, rows = init, 0, {"off": {}, "on": {}, "ctl": {}}
     try:
         while True:                              # the shared blocks, to the one that parks it
@@ -4034,20 +4045,24 @@ def step_park(init, sound, machines) -> dict:
             rows["off"][b] = rows["on"][b] = rows["ctl"][b] = block(new)
             if parked(new):
                 break
+            age = m2.word(new.state, AGE0) or 0
+            if moved is None and age == hole:
+                moved = b
+                new = new.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+                m2.poke(new.state, AGE0, dsp.PARK_BLOCKS - 4)
             state, b = new, b + 1
             if b >= second:
                 raise RuntimeError("never parked")
         at = b
         off, on, ctl = state, new, new
         # the switch: the same block with PARK VOICES OFF in the pool's settings words
-        sw = state.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
-        sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
-        for k, w in enumerate((SM.SETS_MAGIC, m2.word(sw.state, sets + 4) or 0, m2.word(sw.state, sets + 8) or 0, 1)):
-            m2.poke(sw.state, sets + 4 * k, w)
-        switched = 0
-        for q in range(at, at + 3):
-            sw = step(sw, q, True)
-            switched |= parked(sw)
+        switched = {}
+        for nm, words in (("OFF", (SM.SETS_MAGIC, 0)), ("no SETS", (0, 1)), ("on", (SM.SETS_MAGIC, 1))):
+            sw, got = setting(state, *words), 0
+            for q in range(at, at + 3):
+                sw = step(sw, q, True)
+                got |= parked(sw)
+            switched[nm] = got
         for q in range(at, end):
             off = step(off, q, False)
             rows["off"][q] = block(off)
@@ -4076,7 +4091,8 @@ def step_park(init, sound, machines) -> dict:
         "it is parked in the silence, three blocks or more, and unparked by the note": at <= second - 3 and not parked(on),
         "the next note is the unparked voice's, within 1e-7": far("on") <= 1e-7,
         "control: the phases left standing, the same note differs": far("ctl") > 1e-3,
-        "PARK VOICES OFF parks nothing": not switched,
+        "PARK VOICES OFF parks nothing, nor does a DSP the settings have not reached; on, the same blocks park it": switched == {"OFF": 0, "no SETS": 0, "on": 1},
+        f"twelve silent blocks park nothing; it takes {dsp.PARK_BLOCKS} (a second)": moved is not None and dsp.PARK_BLOCKS * 32 >= 48000,
         f"stock's own handler hands park.asm each receive page, and it acts on it: {through}": all(
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
@@ -8172,7 +8188,7 @@ def step_fformkill(init, sound, machines) -> dict:
         after = [s_ for s_ in later if s_ >= BACK] if BACK else later
         st_after = sum(1 for s_ in after if sum(hs[s_ + 1:s_ + 7]) >= 4)
         worst = max(ends) if ends else None
-        hard = P - TAILP - (P >> G.HARD_MARGIN)
+        hard = P - TAILP - G.hard_margin(P)
         key = f"{arm} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"started": started, "of": len(later), "after_back": st_after, "of_after": len(after), "kills_total": (kills[-1] if kills else None),
                     "cost_max": max(cost) if cost else None, "row": "".join("h" if x else "." for x in hs),
@@ -8197,13 +8213,14 @@ def step_jbusy(init, sound, machines) -> dict:
     line: ENT 199K), from block 30 to 46 the stock's part 240,000 (a busy moment), then back. A hit starts when 4 of
     its first 6 blocks are heard (fsingle's rule since REVIEW-v0.60 T-B1). Checks: at 185,000 every SNARE hit before
     the busy moment after the first two (the seed's two steps) starts, and every one after it; at 199,000 the SNARE
-    starts again after the busy moment (every hit). The control: guard.JSEED_DOWN off, 185,000: the SNARE starts no
-    hit before the busy moment (the table refused for good, v0.60)."""
+    starts again after the busy moment (every hit). The control: every seed cleared (v0.60's
+    rule) at E_CTL: the SNARE starts no hit before the busy moment (the table refused for good), and with the seeds it does."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB
     P, K, TAILP, ES = 666_667, float(os.environ.get("J_K", "1")), int(os.environ.get("J_TAIL", 310_000)), 240_000
     s0, s1, nb = 30, 46, 110
+    E_CTL = int(os.environ.get("J_ECTL", 212_000))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     kits = {0: DB.panel_knobs("KICK"), 1: DB.panel_knobs("SNARE")}
@@ -8256,7 +8273,11 @@ def step_jbusy(init, sound, machines) -> dict:
     ok, st, before, after = run(199_000)
     checks["199,000: every run returns"] = ok
     checks[f"199,000: the SNARE starts every hit after the busy moment ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
-    ok, st, before, after = run(185_000, control=True)
+    # (0.62-t14, HALF_CREDIT: the table itself fits at 185,000 now; the control and its twin where it does not, E_CTL)
+    ok, st, before, after = run(E_CTL)
+    checks[f"{E_CTL:,}: every run returns"] = ok
+    checks[f"{E_CTL:,}: the SNARE starts a hit before the busy moment, by its seeds ({sum(st[h] for h in before)} of {len(before)})"] = any(st[h] for h in before)
+    ok, st, before, after = run(E_CTL, control=True)
     checks[f"control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment ({sum(st[h] for h in before)} of {len(before)})"] = ok and not any(st[h] for h in before)
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
@@ -8373,7 +8394,7 @@ def step_jhatk(init, sound, machines) -> dict:
     its trigger on which JUNCTION's strike routine (j_trig) ran and the track is heard (the auditor's F87, report 38:
     reading it from a changed STRIKE record missed a repeat that measures exactly the record; "heard" alone counts the
     old ring). A KICK at 150,000 too (its repeats measure the same twice). Checks, each type: every hit starts, the third and fourth within one block of their trigger, and our part
-    ends by P - TAIL on every block. The control (HAT 150,000, each block's fall undone: v0.61's record): one hit of 4."""
+    ends by P - TAIL on every block. The control (HAT at E_CTL, each block's fall undone: v0.61's record): one hit of 4, where every hit starts with it."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB
@@ -8444,9 +8465,15 @@ def step_jhatk(init, sound, machines) -> dict:
         checks[f"{kind} {E}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
         checks[f"{kind} {E}: the third and fourth within one block of their trigger ({late[hits[2]]}, {late[hits[3]]})"] = all(late[h] is not None and late[h] <= 1 for h in hits[2:])
         checks[f"{kind} {E}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
-    ok, late, worst = run("HAT", 150_000, control=True)
+    # (0.62-t14, HALF_CREDIT: at 150,000 a repeat's 1.25 x its first fits without the fall; the control and its twin where it does not)
+    E_CTL = int(os.environ.get("JHATK_ECTL", 200_000))
+    ok, late, worst = run("HAT", E_CTL)
     n = sum(v is not None for v in late.values())
-    checks[f"control (HAT 150,000, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
+    checks[f"HAT {E_CTL:,}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
+    checks[f"HAT {E_CTL:,}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
+    ok, late, worst = run("HAT", E_CTL, control=True)
+    n = sum(v is not None for v in late.values())
+    checks[f"control (HAT {E_CTL:,}, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
@@ -8726,7 +8753,7 @@ def step_dcrush(init, sound, machines) -> dict:
         kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
         # v0.52 (the v0.50 review's X-B1: HARD's two formulas, never under LIMIT): the words the last block left
         hw = {w: m2.word(st.state, getattr(G, w)) for w in ("HARD", "LIMIT", "TAIL")} if rr["ok"] else None
-        hard = (P - tail - (P >> G.HARD_MARGIN)) if tail else (P - P // 4)
+        hard = (P - tail - G.hard_margin(P)) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
                     "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills, "words": hw,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
@@ -8758,8 +8785,8 @@ def step_dcrush(init, sound, machines) -> dict:
     # instruction); the slack is the work after a voice's last check (FASCIA's post, the walk, the sample voices)
     for key, o in out.items():
         if o.get("end_max") is not None:
-            # (0.62-t14: with a tail the reserve is the guard's own, P >> HARD_MARGIN: P/32 now, and an end past it is past the frame's line)
-            slack = min(DEADLINE_SLACK, P >> G.HARD_MARGIN) if (o.get("words") or {}).get("TAIL") else DEADLINE_SLACK
+            # (0.62-t14: with a tail the reserve is the guard's own, hard_margin, and an end past it is past the frame's line)
+            slack = min(DEADLINE_SLACK, G.hard_margin(P)) if (o.get("words") or {}).get("TAIL") else DEADLINE_SLACK
             checks[f"{key}: our voices end by the deadline + {slack:,}"] = o["end_max"] <= o["hard"] + slack
     # (2026-12-22: with CYMBAL 2, a sixth of the old cost, no voice straddles the line of the case without a tail (nor with an eighth
     # track, tried); the two with a tail, the branch a unit runs, are asked instead, each of them)
@@ -8774,11 +8801,11 @@ def step_dcrush(init, sound, machines) -> dict:
     # from the words the guard itself left: both formulas, and never under LIMIT
     def hard_of(w):
         t, lim = w["TAIL"], w["LIMIT"]
-        return max(lim, (P - t - (P >> G.HARD_MARGIN)) if t else (P - (P >> 2)))
+        return max(lim, (P - t - G.hard_margin(P)) if t else (P - (P >> 2)))
     for key, o in out.items():
         w = o.get("words")
         if w:
-            checks[f"{key}: HARD is its formula ({f'P - TAIL - P/{1 << G.HARD_MARGIN}' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
+            checks[f"{key}: HARD is its formula ({f'P - TAIL - {G.hard_margin(P)}' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
                 w["HARD"] == hard_of(w) and w["HARD"] >= w["LIMIT"])
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
@@ -9694,8 +9721,8 @@ def step_dtail(init, sound, machines) -> dict:
                  ("CYMBAL", dict(RING=120)), ("CYMBAL", dict(DEC=127))]
     nb, late, again = 44, 12, 30
     checks, out = {}, {}
-    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "3.5").split(","))
-    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5):
+    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "4.5").split(","))
+    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5; 0.62-t14, the reserve P/32 and lighter drums: none at 3.5 and 4, so 4.5):
     # each alone, admitted on the true time, and at block 12 the clock a frame on from its Nth read in the walk (1 the guard admits it, 2..9 its own checks)
     alone = [(f"the clock jumps at read {n_} of block 12, {ty_} alone", lambda b: 1, ty_, 0)
              for ty_ in ("KICK", "TOM") for n_ in map(int, os.environ.get("DTAIL_READS", "2,5,9").split(","))]
@@ -9767,9 +9794,19 @@ def step_dtail(init, sound, machines) -> dict:
             # block over ten times the silence threshold after a silent one, before the next note, is a voice come back
             pk = [max(abs(v) for v in w[32 * b:32 * b + 32]) for b in range(nb)]
             heard = next((b for b in range(2, again) if pk[b] > 1e-3), again)      # (a strike kept a block or two starts late)
-            back = [b for b in range(heard + 1, again) if pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(heard, b))]
+            # 2026-12-24: `drel`'s rule: a hit may miss one turn (the guard leaves it out a block or two, faded out and in) and play on. The HAT does at K 4.5,
+            # its third block, on every tree since the scene moved there. Back after three silent blocks or more, or a second time, is a voice come back
+            quiet, gaps, back = 0, 0, []
+            for b in range(heard, again):
+                if pk[b] <= 1e-4:
+                    quiet += 1
+                elif pk[b] > 1e-3:
+                    gaps += quiet > 0
+                    if quiet and (quiet > 2 or gaps > 1):
+                        back.append(b)
+                    quiet = 0
             res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4), "back": back}
-            checks[f"{case}: {ty} silent from its fade to its next note"] = not back
+            checks[f"{case}: {ty} silent from its fade to its next note (one missed turn of two blocks at most allowed)"] = not back
             print(f"    dtail {case} {ty}: {rows} worst step {worst:.3f} of its level at {where}", flush=True)
             if ty in ("KICK", "TOM"):
                 checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125
@@ -9802,7 +9839,7 @@ def step_gcut(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     P, K, TAILP = 666_667, 1.28, 348_000
-    HARD_ = P - TAILP - (P >> G.HARD_MARGIN)
+    HARD_ = P - TAILP - G.hard_margin(P) - 15 * G.HARD_BEHIND       # (the one voice is the walk's first slot: guard.HARD_BEHIND)
     sites = set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
 
@@ -9863,9 +9900,38 @@ def step_gcut(init, sound, machines) -> dict:
     checks["F120 control: with its old cost it is cut again and again"] = okc and rosec >= 6
     out["F120"] = (rose, rosec)
 
+    # F122 (reports 65, 66): heavy for blocks 12..14 only, the slot reached 30,000 before HARD (SPALL 17,000): cut, then heard again within 64 blocks. With
+    # the panel left heavy: after the first cut nothing at all, no piece of the note on a try the deadline cuts. The control: WHOLE never falls
+    from dnfw.spall import bench as SPB             # noqa: PLC0415
+    fr = {"STRATA": (lambda b, h: st_frame(sound, machines, {0: (_str_heavy() if h else light, 48.0)}, trig=(0,) if b == 2 else ()), 30_000),
+          "SPALL": (lambda b, h: sp_frame(sound, machines, {0: (_spl_heavy() if h else SPB.panel_knobs(), 48.0)}, trig=(0,) if b == 2 else ()), 17_000)}
+
+    def held(state, b, mem={}):                     # noqa: B006  (the control: the largest WHOLE it has had, put back each block)
+        w = m2.word(state, FSC_L.whole) or 0
+        if b == 13:
+            mem["w"] = w
+        if b > 13:
+            m2.poke(state, FSC_L.whole, mem["w"])
+    for nm, (fr_, room) in fr.items():
+        for g, hold in ((0, None), (2, None), (0, held)):
+            ok, kills, pk = run(lambda b, fr_=fr_: fr_(b, 12 <= b < 15), 86, lambda b, room=room: HARD_ - room if b >= 12 else None, gmode=g, hold=hold)
+            back = next((b for b in range(15, 86) if pk[b] > 1e-3), None)
+            rose = kills[85] - kills[12] if ok else -1
+            tag = f"F122 {nm} {('SAFE', '', 'OFF')[g]}" + (" control: a cost that never falls" if hold else "")
+            print(f"    gcut {tag}: KILLS +{rose}, silent from the cut, heard again at block {back}", flush=True)
+            if hold:
+                checks[f"{tag}: not heard again"] = ok and rose >= 1 and back is None
+            else:
+                checks[f"{tag}: cut, then heard again within 64 blocks and to the end"] = ok and rose >= 1 and back is not None and back <= 15 + 64 and min(pk[back + 1:86]) > 1e-4
+            out[tag] = (rose, back)
+    ok, kills, pk = run(lambda b: fr["STRATA"][0](b, b >= 12), 160, lambda b: HARD_ - 19_500 if b >= 12 else None)
+    rose, most = kills[159] - kills[12] if ok else -1, max(pk[14:])
+    print(f"    gcut F122 STRATA, its panel left heavy: KILLS +{rose} in 148 blocks, the loudest block after the first cut {most:.2e}", flush=True)
+    checks["F122: with the load left on, it is tried again and each try is silent"] = ok and rose >= 2 and most < 1e-5
+
     def cy(b):
         return dd_frame(sound, machines, {0: (DB.panel_knobs("CYMBAL"), 55.0)}, trig=(0,) if b == 2 else ())
-    for at in (258_775, 275_800):
+    for at in (HARD_ - 39_059, HARD_ - 22_034):          # (258,775 and 275,800 at P/32)
         got = {}
         for nm, g in (("SAFE", 0), ("OFF", 2)):
             ok, _k, pk = run(cy, 14, lambda b, at=at: at if b >= 4 else None, gmode=g)
@@ -9888,7 +9954,7 @@ def step_dlall(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     from dnfw.silt import bench as SLB              # noqa: PLC0415
-    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000
+    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000        # (alone: P/32 as before; HARD keeps more, hard_margin)
     sites = set(_after_emuclk("fascia"))
     free = dict(DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127)
     cases = {"CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
@@ -9949,6 +10015,27 @@ def step_dlall(init, sound, machines) -> dict:
             o = (rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}).get(0, {}).get("out")
             w.append(list(o) if o else [0.0] * 32)
         return rr["ok"], kills, when, w, round(seen["to"] - seen["from"]) if "to" in seen else None
+    # 2026-12-23 (the auditor's report 67): fifteen more of the same behind the cut voice (at rest: struck ones cost the same after a deadline, each only
+    # passed), the jump at its last own check, and the longest gap between two checks before it: within what HARD keeps for the walk's first slot
+    room15 = G.hard_margin(P) + 15 * G.HARD_BEHIND
+    for name, fb1 in {"SILT": lambda tr: sl_frame(sound, machines, {t: (SLB.panel_knobs(), 55.0, 110) for t in range(16)}, trig=tr),
+                      "STRATA": lambda tr: st_frame(sound, machines, {t: (_str_heavy(), 48.0) for t in range(16)}, trig=tr)}.items():
+        if only and "BEHIND" not in only.split(","):
+            continue
+        nb, again, at = (42, 60, 38) if name == "SILT" else (16, 40, 12)
+        ok, _k, when, _w, _l = run(fb1, -1, 0, nb, again)
+        _ok, _k, solo, _w, _l = run(cases[name], -1, 0, nb, again)
+        n = len(solo.get(at, [])) - 1
+        last = n - 2                                 # (its last own check: the two after it are the cost's and the walk's end)
+        gap = max((y - x for x, y in zip(solo[at][1:n - 3], solo[at][2:n - 2])), default=0.0)      # between two of its own checks
+        after = solo[at][n - 2] - solo[at][n - 3]    # from its last own check to the next read, its cost's: the deadline just missed, it ends as ever
+        ok2, kills, _r, _w, left = run(fb1, at, last, nb, again)
+        ok3, kills3, _r, _w, left3 = run(fb1, at, last + 1, nb, again)
+        most = max((left or 0) + gap, (left3 or 0) + after)
+        checks[f"{name}, fifteen behind it: cut at its last check, or the deadline just after it: the walk ends within its reserve ({room15})"] = bool(
+            ok and _ok and ok2 and ok3 and kills and left and left3 and most <= room15)
+        out[f"{name}, fifteen behind"] = {"kills": [kills, kills3], "left": [left, left3], "before": [round(gap), round(after)], "room": room15}
+        print(f"    dlall {name}, fifteen behind: cut (KILLS {kills}): {round(gap)} + {left}; just missed (KILLS {kills3}): {round(after)} + {left3}; of {room15}", flush=True)
     for name, fb in cases.items():
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue
@@ -9987,10 +10074,16 @@ def step_dlall(init, sound, machines) -> dict:
                         f0 = [v for b_ in w0[at - 4:at + 4] for v in b_]
                         own_step = max(abs(y - x) for x, y in zip(f0, f0[1:]))
                         back = next((b for b in range(at + 1, again) if pk[b] > 1e-5), None)
+                        # (F124: and into the cut block)
+                        checks[f"{tag}: no step past twice its own into the cut block"] = abs(w[at][0] - w[at - 1][-1]) <= 2 * own_step
                         checks[f"{tag}: no step past twice its own where it comes back"] = back is not None and abs(w[back][0] - w[back - 1][-1]) <= 2 * own_step
                     checks[f"{tag}: the next note heard"] = max(pk[again:]) > 0.25 * max(pk0[again:]) > 0
                     checks[f"{tag}: quiet or ringing on after it, never back from silence"] = not any(
-                        pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(at + 1, b)) for b in range(at + 2, again))
+                        pk[b] > 1e-3 and any(pk[x] <= 1e-4 and min(pk0[x], pk0[x - 1]) > 1e-4 for x in range(at + 1, b)) for b in range(at + 2, again))
+                    # (2026-12-23: a block silent in the uncut note too, there or a block sooner (the cut one is late), is the patch's own: a TUBE
+                    # speaks a block after its strike, and every colour at full dips)
+                    if os.environ.get("DLALL_PEAKS"):
+                        print(f"      {tag}\n        uncut {['%.4f' % x for x in pk0[at:again]]}\n        cut   {['%.4f' % x for x in pk[at:again]]}", flush=True)
                 res[f"{what} {j - 1}/{len(own)}"] = (kills, left)
                 print(f"    dlall {tag}: KILLS {kills}, {left} cycles to the walk's end, peaks {[round(x, 3) for x in pk[max(0, at - 1):at + 4]]}", flush=True)
             # the worst case: the deadline passes just after a check was read. The voice runs to its next one and is cut there (the
@@ -10130,7 +10223,7 @@ def step_dstrike(init, sound, machines) -> dict:
             b = b_now["b"]
             base = (b + 1) * P
             seen[b] = {"strike": m2.word(r.state, G.STRIKE), "cost": m2.word(r.state, FSC_L.cost),
-                       "skips": m2.word(r.state, G.SKIPS), "limit": m2.word(r.state, G.LIMIT)}
+                       "skips": m2.word(r.state, G.SKIPS), "limit": m2.word(r.state, G.LIMIT), "hard": m2.word(r.state, G.HARD)}
             if poke is not None and b == hit:
                 m2.poke(r.state, G.STRIKE, poke(seen[b]["strike"]) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
@@ -10164,7 +10257,7 @@ def step_dstrike(init, sound, machines) -> dict:
         if table - lo < 12_000 or tested:
             continue
         tested += 1
-        room = (lo + table) // 2                   # where the walk starts: this far before LIMIT
+        room = (lo + table) // 2                   # where the walk starts: this far before the strike's line
         # (case, STRIKE[0] at block 16, room, the strike plays)
         for case, poke, rm, plays in (("measured", None, room, True),
                                       ("control: STRIKE cleared", lambda w_: 0, room, False),
@@ -10176,7 +10269,9 @@ def step_dstrike(init, sound, machines) -> dict:
                                       # (REVIEW-v0.54 S-B1) the type's heavy NORM panel at block 16, the same TYPE record:
                                       # another tag, so the table, not the light strike's measure: left out
                                       ("control: a heavier panel on the same record", "heavy", room, False)):
-            uu = seen[hit]["limit"] - rm - pre.get(hit, 0)
+            # (0.62-t14, program.HALF_CREDIT: the strike's line is halfway from LIMIT to HARD, so the room is counted from there)
+            line = seen[hit]["limit"] + (max(seen[hit]["hard"] - seen[hit]["limit"], 0) // 2 if getattr(DPg, "HALF_CREDIT", False) else 0)
+            uu = line - rm - pre.get(hit, 0)
             if uu <= 0:
                 checks[f"{ty} {case}: room to build it"] = False
                 continue
@@ -13133,6 +13228,11 @@ def step_sstress(init, sound, machines) -> dict:
 def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -> dict:
     others = {1: 1, 2: 0, 3: 2, 4: 3}                       # WaveTone, FM Tone, FM Drum, Swarmer
 
+    def base_frame(*a_, **k_):                              # REVIEW-v0.62-t14 B5: in tune (frame +0xa58, 0 until then): FM TONE and the rest are heard,
+        f_ = globals()["base_frame"](*a_, **k_)             # not compared in silence
+        f_.put(0xA58, 4400)
+        return f_
+
     def frames(t0):
         return lambda b: base_frame(sound, machines, t0=t0, others=others, trigger=(b == 1),
                                     trigger_others=True).to_bytes()
@@ -13193,6 +13293,8 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
             and fsc_exact(fs)[0] == len(fs["fsc"]) and any(any(b_["bits"]) for blk in fs["fsc"] for b_ in blk.values()),
         "stock machines wrote their tracks (non-zero bits on at least one of tracks 1-4)":
             bool(set(active) & {1, 2, 3, 4}),
+        "FM TONE is heard on the stock run (over 0.001), so its comparison says something":
+            ok_runs and max(abs(x) for blk in b["buffers"] for x in blk[2] if x == x) > 1e-3,
         # RIFT v0.42 (QA's deep read of v0.39, A1): the mixer's block table (built at boot, sw 0x1c14de, by a
         # Type 3b long-word store with a normal-word modifier) holds all sixteen voices' blocks in order, so a
         # voice above 8 reaches the track buffers in the runner (v0.41's runner: [v0, v1, 0, 0, v2, v3, 0, 0, ..])

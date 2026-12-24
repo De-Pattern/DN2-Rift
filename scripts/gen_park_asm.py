@@ -1,7 +1,7 @@
 """Fresh Eyes 2 (2026-12-23), from DN2 mk2 (its stability audit's F48, trial AB; shipped there since v1.12 PARK, unchanged
 through v1.16): write csrc/waverider/sharc/park.asm, which parks a silent stock voice. The generator is mk2's, with RIFT's
-placement (dsp.PARK_L2_LOAD) and one addition behind dsp.PARK_SWITCH: a run-time off word (state + 0x14; nonzero = nothing
-is parked, the gates still followed, every count cleared), so a setting or a test can turn it off without another build.
+placement (dsp.PARK_L2_LOAD) and one addition behind dsp.PARK_SWITCH: the setting, and a run-time off word (state + 0x14; nonzero
+= nothing is parked, the gates still followed, every count cleared), so a test can turn it off without another build.
 
     python scripts/gen_park_asm.py            # writes park.asm, then resolves its jump targets with selas
 
@@ -19,8 +19,10 @@ A voice is parked when, all of these at once:
   36 alone releases the amp, 40 alone does not); a frame with both leaves it on;
 - the block the chain left in its track buffer (the 32 floats after its amp, read before this block's unpack) has been
   under 2^-16 (-96 dB, the Monomachine's rest level) for PARK_BLOCKS blocks in a row, with the gate off throughout
-  (8 blocks, 5.3 ms: a sub-bass tail dips under 2^-16 for a block near a zero crossing; for 8 blocks only an 8 Hz tail
-  under -78 dB, or a 20 Hz one under -87 dB, does).
+  (1,500 blocks, 1 s: a released note's tail may pass through silence, a tremolo's hole or a filter shut and opened, and is
+  not over; it was 8 blocks until REVIEW-v0.62-t14 B2). A tail silent for longer than that and swelling again is still lost.
+And only where RIFT SETTINGS' words have come from the ColdFire (SETS_MAGIC) and say PARK VOICES is on: at power-on, or with
+the link dead, nothing is parked (REVIEW-v0.62-t14 B1).
 A voice's buffer is read only while it may be parked (a stock engine last block, gate off, not parked), and only up to
 its first sample at 2^-16 or over. A parked voice stays parked, its machine word rewritten every block, until a trigger bit for it, or a frame machine that
 is not a stock engine. The unpark leaves the frame alone: that block's unpack sees the voice's own machine.
@@ -134,19 +136,21 @@ def emit() -> str:
     a(f"      DM({GATE:#x}) = R14;")
     a(f"      R13 = DM({MASK:#x});")
     a("      R11 = 0x0;")
-    if dsp.PARK_SWITCH:                                   # RIFT: the off word. Off: no voice parked, every count cleared
+    if dsp.PARK_SWITCH:                                   # RIFT: the off word, and the setting: only where it has come and says on. Else no voice parked, every count cleared
         a(f"      R0 = DM({OFF:#x});")
         a(f"      R5 = {dsp.SMP_POOL_DDR + SM.SETS_AREA:#x};                 // RIFT SETTINGS' words from the ColdFire (link.c K_SETS)")
         a("      I0 = R5;")
         a("      R2 = DM(0, I0);")
-        a("      R5 = DM(3, I0);                  // PARK VOICES: 1 off")
+        a("      R5 = DM(3, I0);                  // PARK VOICES: 1 on")
         a(f"      R3 = {SM.SETS_MAGIC:#x};")
-        a("      COMP(R2, R3);")
+        a("      COMP(R2, R3);                    // not there yet (power-on, a dead link): park nothing")
         jmp("IF NE", "wr_pa_nosets")
-        a("      R0 = R0 OR R5;")
-        lab("wr_pa_nosets")
+        a("      R3 = 0x1;")
+        a("      COMP(R5, R3);")
+        jmp("IF NE", "wr_pa_nosets")
         a("      R0 = PASS R0;")
         jmp("IF EQ", "wr_pa_on")
+        lab("wr_pa_nosets")
         a("      R13 = 0x0;")
         for t in range(16):
             a(f"      DM({AGE + 4 * t:#x}) = R13;")
@@ -207,7 +211,7 @@ def emit() -> str:
     a("      I4 = R8;")
     a("      R2 = DM(0, I4);")
     a("      R2 = R2 + 1;")
-    a("      R5 = 0xff;")
+    a("      R5 = 0xffff;")
     a("      R2 = MIN(R2, R5);")
     a("      DM(0, I4) = R2;")
     a(f"      R5 = {dsp.PARK_BLOCKS:#x};")

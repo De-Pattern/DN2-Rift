@@ -262,7 +262,8 @@ PARK_L2_LOAD = SMP_L2_LOAD - PARK_ROOM - 0x400           # 0x200e1c00
 assert PARK_L2_LOAD % CODE_SPAN == 0
 PARK_SW = 0xB80000 + (PARK_L2_LOAD - 0x20000000) // 2      # 0xbf0e00
 PARK_STATE_L2 = PARK_L2_LOAD + PARK_ROOM                 # 0x200e2c00: 0x100 bytes, zeros
-PARK_BLOCKS = 8                                          # quiet blocks before a voice is parked (5.3 ms; gen_park_asm)
+PARK_BLOCKS = 1500                                       # quiet blocks before a voice is parked (1 s; gen_park_asm). 8 (5.3 ms) until REVIEW-v0.62-t14
+#                                                          B2: a released note whose tail passes through silence (a tremolo, a filter shut) was parked in the hole
 PARK_TYPES = 0                                           # frame machines 0..PARK_TYPES are parked: FM TONE alone (2026-12-23: the only one
 #                                                          proved on real notes, park_proof.py; it was 2, WAVETONE and FM DRUM too). Before:
 #                                                          frame machines 0..PARK_TYPES are parked: FM TONE, WAVETONE, FM DRUM. Not SWARMER (3):

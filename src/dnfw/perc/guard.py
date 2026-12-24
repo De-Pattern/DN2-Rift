@@ -218,6 +218,12 @@ FSTRIKE_EASE = True
 FASCIA_WHOLE = True
 WHOLE_FALLS = True
 WHOLE_BUMP = True
+# 2026-12-23 (the auditor's F122, reports 65 and 66, trial BD2): DEAD_RAN_EVERY keeps what a cut voice ran as its WHOLE, and for every machine but
+# FASCIA that word never fell: cut once, a held note stayed silent for as long as the frame stayed as full, though it fitted again (GUARD OFF too).
+# WHOLE_FALLS_ALL: every machine with a deadline of its own falls as FASCIA's does (LIGATURE, stamp 4, has none: not). PROBE_SILENT_ALL: a try the
+# deadline cuts is silent for them too, not a piece of the note (SILT and JUNCTION, SHORT_STAMPS, keep theirs: a kept strike is "left out before" too)
+WHOLE_FALLS_ALL = True
+PROBE_SILENT_ALL = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
@@ -258,6 +264,19 @@ STEAL_AT = 1 << 30
 SHORT_STAMPS = (3, 5)
 # TRIAL 2026-12-23: HARD's margin before the line, P >> this (4: P/16, 41,667 cycles; 5: P/32, 20,833)
 HARD_MARGIN = 5
+# 2026-12-23 (the auditor's report 67: a voice cut with fifteen RIFT tracks behind it: the walk ended 24,682 to 32,795 cycles after the jump, the reserve
+# was 20,833 whatever stood behind). What the walk still does after a deadline is known: about 900 cycles (993 at most) for each slot not yet passed, and
+# about 385 a RIFT slot after the last. HARD_BEHIND: HARD stands that many cycles earlier for each slot still to pass (the walk moves it, slot by slot, and
+# leaves it as tail_limit set it); HARD_MARGIN2: P >> 7 (5,208) more for the rest. 0 and 0: P/32 alone, as 0.62-t14's first tree
+HARD_BEHIND = 1000
+HARD_MARGIN2 = 7
+
+
+def hard_margin(P: int) -> int:
+    """HARD's distance before P - TAIL for the walk's last slot (tail_limit); a slot with n behind it: n x HARD_BEHIND more"""
+    return (P >> HARD_MARGIN) + ((P >> HARD_MARGIN2) if HARD_MARGIN2 else 0)
+
+
 DEAD_RAN_EVERY = True              # 2026-12-23 (the auditor's F120, report 64's trial BC): a voice its deadline cut keeps what it ran as its cost,
 #                                    every machine's but JUNCTION's (its kept cost stays: dkept); False: FASCIA's and SILT's alone, and a voice whose
 #                                    cost rose in a held note was let in and cut on every block, a buzz
@@ -692,6 +711,9 @@ def tail_limit(p) -> None:
     p.e("R11 = R13 - R10;", "P - TAIL")
     p.lsh(12, 13, -HARD_MARGIN)
     p.e("R11 = R11 - R12;", "less the margin")
+    if HARD_MARGIN2:
+        p.lsh(12, 13, -HARD_MARGIN2)
+        p.e("R11 = R11 - R12;")
     p.iop(8, 8, "MAX", 11)
     p.jump("", hk)
     p.place(hn)
@@ -1152,7 +1174,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                                         p.seti(4, 11)
                                         p.ldi(11, 0, 4, "its strikes: left out last block")
                                         (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
-                                p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
+                                def others():      # (F122: R12 the word, R11 its stamp; the quarter is asked as before)
+                                    if WHOLE_FALLS_ALL:
+                                        def fall():
+                                            p.lsh(13, 12, -WHOLE_FALL_SHIFT)
+                                            p.iop(13, 12, "-", 13)
+                                            p.lsh(11, 11, STAMP_SHIFT)
+                                            p.iop(13, 13, "OR", 11)
+                                            p.sti(0, 4, 13)
+                                        p.iconst(13, 4)
+                                        p.if_(11, "NE", 13, fall, kind="i")
+                                    _budget_quarter(p)
+                                p.if_(11, "NE", 13, others, falls, kind="i")
                             else:
                                 p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
                         else:
@@ -1526,8 +1559,17 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             p.loop(COUNT, 16, lambda: [p.stpost(4, 10) for _ in range(2)], one=13)
                         p.ifz(10, "NE", zero_buf)
                     p.ld(10, GSTAMP)
-                    p.iconst(13, FSTAMP)
-                    p.if_(10, "EQ", 13, probe, kind="i")
+                    if PROBE_SILENT_ALL:
+                        assert SHORT_STAMPS == (3, 5) and not STRIKE_SILENT
+
+                        def not_silt():
+                            p.iconst(13, SHORT_STAMPS[1])
+                            p.if_(10, "NE", 13, probe, kind="i")
+                        p.iconst(13, SHORT_STAMPS[0])
+                        p.if_(10, "NE", 13, not_silt, kind="i")
+                    else:
+                        p.iconst(13, FSTAMP)
+                        p.if_(10, "EQ", 13, probe, kind="i")
                 if FSTRIKE_SAME and FSTRIKE_OWN:
                     def cut_on():              # v0.60: the patch this FASCIA voice was struck with, cut (CUTFP[t] = SFP[t])
                         p.ld(9, t_word)
@@ -1735,6 +1777,36 @@ def count_kill(p) -> None:
 # machines do, so none of them can run past HARD by more than a few samples whatever its cost was expected to be. Emit
 # only (the model's clock never moves). False: they are held only by the walk's expectation, as before
 DL_ALL = True
+
+
+def cut_ramp(p, t_word: int, n: int = 32) -> None:
+    """2026-12-23 (F124): the slot's whole block as a straight line from its last sample (LASTS, kept each block it runs) to 0; from 0 if it did not
+    run the block before (AT). For a voice whose block is made in one piece, so a cut one has no good samples of its own. Emit only.
+    Clobbers R0..R3, R10..R13, I1, I12"""
+    from . import program as PPc
+    p.ld(3, t_word)
+    p.lsh(3, 3, 2)
+
+    def word(base, r):
+        p.iconst(12, base)
+        p.iop(12, 12, "+", 3)
+        p.seti(1, 12)
+        p.ldi(r, 0, 1)
+    word(LASTS, 0)
+    word(AT, 1)
+    p.ld(2, BLOCKS)
+    p.iconst(13, 1)
+    p.iop(2, 2, "-", 13)
+    p.if_(1, "NE", 2, lambda: p.fconst(0, 0.0), kind="i")
+    word(PPc.BUFFERS, 12)
+    p.seti(1, 12)
+    p.fconst(1, 1.0 / n)
+    p.fop(1, 0, "*", 1)
+
+    def one():
+        p.fop(0, 0, "-", 1)
+        p.stpost(1, 0)
+    p.loop_par(10, n, one, one=11)
 
 
 def deadline_word(p, dead: int) -> None:

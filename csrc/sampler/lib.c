@@ -914,8 +914,12 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
         }
         u32 sec = lget(E(k)) + at / 512u, off = at % 512u;
         if (sec != rd_sec) {
-            rd_sec = sec;                       /* (v0.62: named before the read: a write to the library meanwhile, */
-            if (lib_rd(sec, 512u, rd_buf) != 0 || rd_sec != sec) {     /* in the UI task, forgets it: asked again) */
+            int e, again = 4;                   /* (v0.62: named before the read: a write to the library meanwhile, in the UI */
+            do {                                /* task, forgets it: read again here, REVIEW-v0.62-t14 C6; 3 is the card's own) */
+                rd_sec = sec;
+                e = lib_rd(sec, 512u, rd_buf);
+            } while (!e && *(volatile u32 *)&rd_sec != sec && --again);
+            if (e || rd_sec != sec) {
                 rd_sec = 0xFFFFFFFFu;
                 *st = 3;
                 return r;
