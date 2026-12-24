@@ -167,7 +167,7 @@ MNM_EXC_TREES = {"src/dnfw/mnm": "c27c4179af8142a94794fcafac097b5b99edd267",
 # module); its 366 golden cases are not collected at all (measured on v0.39's tree, 2026-11-05)
 MNM_EXC_REST = 8
 # 2026-12-21: files the unit step had never named (five of their tests had gone stale unseen); test_ungated.py keeps the list whole
-TESTS = ["test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
+TESTS = ["test/test_usbmulti.py", "test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
          "test/test_fascia2_machines.py", "test/test_fascia2_program.py", "test/test_fascia2_slot.py",
          "test/test_ungated.py", "test/test_guard_asserts.py", "test/test_guard_jseed.py", "test/test_guard_words.py",
          "test/test_shared_records.py", "test/test_silt_program.py", "test/test_silt2_model.py", "test/test_silt2_kernels.py", "test/test_silt2_translate.py", "test/test_silt2_slot.py", "test/test_silt_machines.py",
@@ -4457,11 +4457,18 @@ def main() -> int:
                   "--one-synth", ",".join(str(t) for t in range(32) if _pgm._one_synth_mask() >> t & 1),
                   "--png-dir", work / "machines", "--json", ms_js]
         MB_ENV = {**EMU_ENV, "DT2_SYX": str(pathlib.Path(a.stock).resolve())}
+        # 2026-12-24 (DN2 mk2's): with USB MULTI/MIDI in the build, a second power-on with it saved as the choice (USB CONFIG 3)
+        mb3_cmd = ([*mb_cmd[:-4], "--out", work / "machines-boot-usb3.snap", "--json", work / "machines-boot-usb3.json", "--usbcfg", "3"]
+                   if _cfm.USB_MULTI else None)
 
         def mb_body(tdir):
             rc, out = run("machines: power-on", mb_cmd, logs, env=MB_ENV, trace=tdir)
             if rc != 0 or "machine boot: PASS" not in out:
                 return False, out[-800:]
+            if mb3_cmd is not None:
+                rc, out = run("machines: power-on, USB CONFIG 3", mb3_cmd, logs, env=MB_ENV, trace=tdir)
+                if rc != 0 or "machine boot: PASS" not in out:
+                    return False, "USB CONFIG 3: " + out[-800:]
             rc, out = run("machines: MACHINE SEL", ms_cmd, logs, env=MB_ENV, trace=tdir)
             good = rc == 0 and "machine sweep: PASS" in out
             if not good:
@@ -4478,7 +4485,7 @@ def main() -> int:
         rt_cmd = [a.venv, "-u", "scripts/emu_route_screen.py", "--snapshot", mb_snap, "--stock", stock_sec,
                   "--png-dir", work / "route", "--json", work / "route.json"]
         later("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdFire)",
-              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, ms_cmd, rt_cmd, sorted(MB_ENV.items())], mb_body)
+              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, mb3_cmd, ms_cmd, rt_cmd, sorted(MB_ENV.items())], mb_body)
 
         # 6q. v0.33: the sample pages driven at random (scripts/emu_fuzz_ui.py: SAMP turns,
         # the list, the browser and its menu, page and [TRIG] keys, MACHINE SEL, the machine
