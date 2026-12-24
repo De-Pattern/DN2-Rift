@@ -43,6 +43,7 @@ def step(init, sound, machines):
     s = s.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
     for t in range(16):
         m2.poke(s.state, S + 0x40 + 4 * t, dsp.PARK_BLOCKS - 2)
+        m2.poke(s.state, dsp.PARK_STILL_L2 + 4 * t, 0)            # and its page still for long enough (F70)
     for b in range(4, 10):
         s, parts, n = block(s)
         print(f"  block {b}: parked {n}; before PERC {parts[0]}, ours {parts[1]}, after {parts[2]}", flush=True)

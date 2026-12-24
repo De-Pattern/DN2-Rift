@@ -3984,7 +3984,10 @@ def step_park(init, sound, machines) -> dict:
     words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word), or no SETS yet (power-on), parks nothing;
     a silence shorter than PARK_BLOCKS (a tremolo's hole in a released note's tail) parks nothing: here twelve blocks of it, then its count moved on;
     a machine not proved (WAVETONE and up, over PARK_TYPES) is never parked. Control: the parked phases left standing
-    (park.asm's own state words cleared before each block) must fail the note's test."""
+    (park.asm's own state words cleared before each block) must fail the note's test.
+    2026-12-24 (DN2 mk2's audit F70): a setting (slot 26, Syn Ratio C) moved and kept while the voice is parked wakes it on that very
+    block; moved in the quiet blocks before, it keeps it from parking; either way the next note is the unparked voice's. Until then
+    the parked voice never saw the move, and its next note glided from the old value."""
     if not dsp.PARK:
         return {"ok": True, "checks": {"park.asm is not in this build": True}, "numbers": {}}
     first, let_go, second, end = 1, 8, 40, 47
@@ -4001,10 +4004,14 @@ def step_park(init, sound, machines) -> dict:
         return s
     init = setting(init, SM.SETS_MAGIC, 1)
 
-    def frame(b, typ=0, play=True):
+    STILL0 = getattr(dsp, "PARK_STILL_L2", None)
+
+    def frame(b, typ=0, play=True, turn=None):   # TURN: from this block on slot 26 stands elsewhere
         f = base_frame(sound, machines, t0=typ, trigger=False)
         f.sound(0, page if typ == 0 else machines.get(typ, {}))
         f.param(0, 85, 2 << 8)
+        if turn is not None and b >= turn:
+            f.param(0, 26, 0x6000)
         f.put(0xA58, 4400)
         f.header(FR.NOTE, 0, (91 if b >= second else 84) << 8)
         if play and b in (first, second):
@@ -4017,11 +4024,11 @@ def step_park(init, sound, machines) -> dict:
         buf = m2.word(r.state, V.TRACK_BUFFERS) or 0
         return [flt(m2.word(r.state, buf + 4 * k) or 0) for k in range(32)]
 
-    def step(state, b, park, typ=0, play=True, hooks=None):
+    def step(state, b, park, typ=0, play=True, hooks=None, turn=None):
         was = m4.PARK
         m4.PARK = park
         try:
-            r = m4.unpack_call(state, frame(b, typ, play), i7=i7)
+            r = m4.unpack_call(state, frame(b, typ, play, turn), i7=i7)
         finally:
             m4.PARK = was
         res = fx.run(r, 8_000_000, m4.fixups(hooks or {}))
@@ -4039,6 +4046,9 @@ def step_park(init, sound, machines) -> dict:
             rows["off"][b] = rows["on"][b] = rows["ctl"][b] = block(new)
             if parked(new):
                 break
+            if b == 2 and STILL0:                # its page has stood still since block 0: the 192 blocks it must are not played
+                new = new.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+                m2.poke(new.state, STILL0, 0)
             age = m2.word(new.state, AGE0) or 0
             if moved is None and age == hole:
                 moved = b
@@ -4067,6 +4077,18 @@ def step_park(init, sound, machines) -> dict:
                 m2.poke(ctl.state, S + 0x100, 0)
                 ctl = step(ctl, q, True)
                 rows["ctl"][q] = block(ctl)
+        turned = {}
+        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at)):
+            u, w, seen, d, d0 = state, start, [], 0.0, 0.0
+            if first_b > at:
+                u = step(u, at, False)
+            for q in range(first_b, end):
+                u, w = step(u, q, False, turn=turn), step(w, q, True, turn=turn)
+                seen.append((q, parked(w)))
+                if q >= second:
+                    d = max(d, max(abs(x - y) for x, y in zip(block(u), block(w))))
+                    d0 = max(d0, max(abs(x - y) for x, y in zip(block(u), rows["off"][q])))
+            turned[nm] = {"parked": [q for q, k in seen if k], "far": d, "the move itself": d0}
         wt, other = init, 0
         for q in range(12):
             wt = step(wt, q, True, typ=1, play=False)
@@ -4090,9 +4112,13 @@ def step_park(init, sound, machines) -> dict:
         f"stock's own handler hands park.asm each receive page, and it acts on it: {through}": all(
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
+        "a setting moved while it is parked wakes it on that block; one moved just before keeps it from parking (F70)":
+            turned["while parked"]["parked"] == [at + 1] and turned["just before"]["parked"] == [],
+        "and the next note is the unparked voice's, within 1e-7 (the move itself is heard: over 1e-3)": all(
+            v["far"] <= 1e-7 and v["the move itself"] > 1e-3 for v in turned.values()),
     }
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"parked_at": at, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
+            "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
 
 
 def step_metro(init, sound, machines) -> dict:

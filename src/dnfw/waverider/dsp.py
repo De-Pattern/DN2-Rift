@@ -264,6 +264,10 @@ PARK_SW = 0xB80000 + (PARK_L2_LOAD - 0x20000000) // 2      # 0xbf0e00
 PARK_STATE_L2 = PARK_L2_LOAD + PARK_ROOM                 # 0x200e2c00: 0x100 bytes, zeros
 PARK_BLOCKS = 1500                                       # quiet blocks before a voice is parked (1 s; gen_park_asm). 8 (5.3 ms) until REVIEW-v0.62-t14
 #                                                          B2: a released note whose tail passes through silence (a tremolo, a filter shut) was parked in the hole
+PARK_STILL = 192                                         # DN2 mk2's audit F70 (2026-12-24): blocks a voice's page (frame slots 25..65)
+#                                                          must have stood still before it is parked (128 ms, stock's smoothing); a parked
+#                                                          one is woken on the block its page moves. Its words lie in two gaps of the state:
+PARK_STILL_L2, PARK_PSUM_L2 = PARK_STATE_L2 + 0xC0, PARK_STATE_L2 + 0x2C0      # blocks yet to be still; the page's sum (16 words each)
 PARK_TYPES = 0                                           # frame machines 0..PARK_TYPES are parked: FM TONE alone (2026-12-23: the only one
 #                                                          proved on real notes, park_proof.py; it was 2, WAVETONE and FM DRUM too). Before:
 #                                                          frame machines 0..PARK_TYPES are parked: FM TONE, WAVETONE, FM DRUM. Not SWARMER (3):

@@ -22,6 +22,11 @@
 //   under 2^-16 (-96 dB, the Monomachine's rest level) for PARK_BLOCKS blocks in a row, with the gate off throughout
 //   (1,500 blocks, 1 s: a released note's tail may pass through silence, a tremolo's hole or a filter shut and opened, and is
 //   not over; it was 8 blocks until REVIEW-v0.62-t14 B2). A tail silent for longer than that and swelling again is still lost.
+// Its page must stand still (DN2 mk2's audit F70, 2026-12-24). Stock takes a silent voice's settings on every block and smooths
+// them; a parked voice's unpack sees MIDI, so a knob, an LFO or a new kit's value reached the next note as a glide from the old
+// one. So the sum of the voice's page (frame slots 25..65, 41 half words) is taken every block: when it differs from the last
+// block's, the voice must be still for dsp.PARK_STILL blocks before it may be parked, and a parked one is woken on that very
+// block, as a trigger wakes it. A voice whose page always moves (an LFO on it) is never parked: it costs what it does on stock.
 // And only where RIFT SETTINGS' words have come from the ColdFire (SETS_MAGIC) and say PARK VOICES is on: at power-on, or with
 // the link dead, nothing is parked (REVIEW-v0.62-t14 B1).
 // A voice's buffer is read only while it may be parked (a stock engine last block, gate off, not parked), and only up to
@@ -71,7 +76,7 @@ wr_park.:
       R0 = DM(0x200e2c00);
       R1 = 0x5041524b;
       COMP(R0, R1);
-      IF EQ JUMP 0xbf0eb2;                 // -> wr_pa_ready.
+      IF EQ JUMP 0xbf0ee2;                 // -> wr_pa_ready.
       R0 = 0x0;
       DM(0x200e2c04) = R0;
       DM(0x200e2c08) = R0;
@@ -94,6 +99,22 @@ wr_park.:
       DM(0x200e2c74) = R0;
       DM(0x200e2c78) = R0;
       DM(0x200e2c7c) = R0;
+      DM(0x200e2cc0) = R0;
+      DM(0x200e2cc4) = R0;
+      DM(0x200e2cc8) = R0;
+      DM(0x200e2ccc) = R0;
+      DM(0x200e2cd0) = R0;
+      DM(0x200e2cd4) = R0;
+      DM(0x200e2cd8) = R0;
+      DM(0x200e2cdc) = R0;
+      DM(0x200e2ce0) = R0;
+      DM(0x200e2ce4) = R0;
+      DM(0x200e2ce8) = R0;
+      DM(0x200e2cec) = R0;
+      DM(0x200e2cf0) = R0;
+      DM(0x200e2cf4) = R0;
+      DM(0x200e2cf8) = R0;
+      DM(0x200e2cfc) = R0;
       DM(0x200e2d00) = R0;
       DM(0x200e2d04) = R0;
       DM(0x200e2d08) = R0;
@@ -118,10 +139,10 @@ wr_pa_ready.:
       DM(0x200e2c10) = R0;
       R0 = 0x2c29d0;                   // R12 must be one of stock's two receive pages, or nothing is done
       COMP(R12, R0);
-      IF LT JUMP 0xbf10f4;                 // -> wr_pa_out.
+      IF LT JUMP 0xbf1186;                 // -> wr_pa_out.
       R0 = 0x2c49d0;
       COMP(R12, R0);
-      IF GE JUMP 0xbf10f4;                 // -> wr_pa_out.
+      IF GE JUMP 0xbf1186;                 // -> wr_pa_out.
       I0 = R12;
       R1 = DM(8, I0);                  // frame bytes 32..35: mask 34 in the high half
       R1 = LSHIFT R1 BY -16;           // note bits
@@ -148,12 +169,12 @@ wr_pa_ready.:
       R5 = DM(3, I0);                  // PARK VOICES: 1 on
       R3 = 0x53544652;
       COMP(R2, R3);                    // not there yet (power-on, a dead link): park nothing
-      IF NE JUMP 0xbf0f0b;                 // -> wr_pa_nosets.
+      IF NE JUMP 0xbf0f3b;                 // -> wr_pa_nosets.
       R3 = 0x1;
       COMP(R5, R3);
-      IF NE JUMP 0xbf0f0b;                 // -> wr_pa_nosets.
+      IF NE JUMP 0xbf0f3b;                 // -> wr_pa_nosets.
       R0 = PASS R0;
-      IF EQ JUMP 0xbf0f40;                 // -> wr_pa_on.
+      IF EQ JUMP 0xbf0f70;                 // -> wr_pa_on.
 .GLOBAL wr_pa_nosets.;
 wr_pa_nosets.:
       R13 = 0x0;
@@ -173,7 +194,7 @@ wr_pa_nosets.:
       DM(0x200e2c74) = R13;
       DM(0x200e2c78) = R13;
       DM(0x200e2c7c) = R13;
-      JUMP 0xbf1033;                 // -> wr_pa_store.
+      JUMP 0xbf10c5;                 // -> wr_pa_store.
 .GLOBAL wr_pa_on.;
 wr_pa_on.:
       R0 = 0x1;                        // bit t
@@ -192,9 +213,9 @@ wr_pa_voice.:
       R2 = DM(0, I0);
       R5 = 0x4;
       R7 = R7 AND R5;                  // t odd: the high half
-      IF EQ JUMP 0xbf0f67;                 // -> wr_pa_even.
+      IF EQ JUMP 0xbf0f97;                 // -> wr_pa_even.
       R2 = LSHIFT R2 BY -16;
-      JUMP 0xbf0f6b;                 // -> wr_pa_type.
+      JUMP 0xbf0f9b;                 // -> wr_pa_type.
 .GLOBAL wr_pa_even.;
 wr_pa_even.:
       R3 = 0xffff;
@@ -202,18 +223,83 @@ wr_pa_even.:
 .GLOBAL wr_pa_type.;
 wr_pa_type.:
       R1 = R15 AND R0;
-      IF NE JUMP 0xbf0fec;                 // -> wr_pa_clear.
+      IF NE JUMP 0xbf107e;                 // -> wr_pa_clear.
       R3 = 0x0;                        // the last machine that is parked
       COMP(R2, R3);
-      IF GT JUMP 0xbf0fec;                 // -> wr_pa_clear.
+      IF GT JUMP 0xbf107e;                 // -> wr_pa_clear.
+      R5 = 0x200e2c40;
+      R5 = R8 - R5;                    // 4t
+      R6 = LSHIFT R5 BY 5;
+      R10 = LSHIFT R5 BY 2;
+      R6 = R6 + R10;
+      R10 = LSHIFT R5 BY -1;
+      R6 = R6 + R10;                   // 146t
+      R6 = R6 + R12;
+      R7 = PASS R7;
+      IF EQ JUMP 0xbf0fc5;                 // -> wr_ps_even.
+      R5 = 0xda;
+      R6 = R6 + R5;
+      I4 = R6;
+      R5 = 0x0;
+      JUMP 0xbf0fce;                 // -> wr_ps_words.
+.GLOBAL wr_ps_even.;
+wr_ps_even.:
+      R5 = 0xd8;
+      R6 = R6 + R5;
+      I4 = R6;
+      R5 = DM(I4, M6);
+      R5 = LSHIFT R5 BY -16;
+.GLOBAL wr_ps_words.;
+wr_ps_words.:
+      R10 = 0x14;
+.GLOBAL wr_ps_word.;
+wr_ps_word.:
+      R6 = DM(I4, M6);
+      R5 = R5 + R6;
+      R10 = R10 - 1;
+      IF NE JUMP 0xbf0fd0;                 // -> wr_ps_word.
+      R7 = PASS R7;
+      IF EQ JUMP 0xbf0fe0;                 // -> wr_ps_summed.
+      R6 = DM(0, I4);
+      R6 = LSHIFT R6 BY 16;
+      R5 = R5 + R6;
+.GLOBAL wr_ps_summed.;
+wr_ps_summed.:
+      R6 = 0x280;
+      R6 = R6 + R8;
+      I4 = R6;
+      R10 = DM(0, I4);
+      DM(0, I4) = R5;
+      R6 = 0x80;
+      R6 = R6 + R8;
+      I4 = R6;
+      R6 = DM(0, I4);                  // STILL
+      COMP(R5, R10);
+      IF EQ JUMP 0xbf0ff6;                 // -> wr_ps_same.
+      R6 = 0xc1;                     // it moved: still for so many blocks from here
+.GLOBAL wr_ps_same.;
+wr_ps_same.:
+      R6 = PASS R6;
+      IF EQ JUMP 0xbf0ffd;                 // -> wr_ps_kept.
+      R6 = R6 - 1;
+      DM(0, I4) = R6;
+.GLOBAL wr_ps_kept.;
+wr_ps_kept.:
       R1 = R13 AND R0;
-      IF NE JUMP 0xbf0fcf;                 // -> wr_pa_write.
+      IF EQ JUMP 0xbf1009;                 // -> wr_pa_awake.
+      R6 = PASS R6;
+      IF NE JUMP 0xbf107e;                 // -> wr_pa_clear.
+      JUMP 0xbf1061;                 // -> wr_pa_write.
+.GLOBAL wr_pa_awake.;
+wr_pa_awake.:
+      R6 = PASS R6;
+      IF NE JUMP 0xbf10af;                 // -> wr_pa_zero.
       R1 = R14 AND R0;
-      IF NE JUMP 0xbf101d;                 // -> wr_pa_zero.
+      IF NE JUMP 0xbf10af;                 // -> wr_pa_zero.
       I4 = R9;
       R2 = DM(0, I4);                  // what rendered last block
       COMP(R2, R3);
-      IF GT JUMP 0xbf101d;                 // -> wr_pa_zero.
+      IF GT JUMP 0xbf10af;                 // -> wr_pa_zero.
       R5 = 0xe0171e20;
       R5 = R5 + R8;
       I4 = R5;
@@ -228,9 +314,9 @@ wr_pa_peak.:
       F3 = F5 - F6;
       F6 = MAX(F6, F3);                // |x|
       COMP(F6, F2);
-      IF GE JUMP 0xbf101d;                 // -> wr_pa_zero.
+      IF GE JUMP 0xbf10af;                 // -> wr_pa_zero.
       R10 = R10 - 1;
-      IF NE JUMP 0xbf0f99;                 // -> wr_pa_peak.
+      IF NE JUMP 0xbf102b;                 // -> wr_pa_peak.
       I4 = R8;
       R2 = DM(0, I4);
       R2 = R2 + 1;
@@ -239,12 +325,12 @@ wr_pa_peak.:
       DM(0, I4) = R2;
       R5 = 0x5dc;
       COMP(R2, R5);
-      IF LT JUMP 0xbf1023;                 // -> wr_pa_next.
+      IF LT JUMP 0xbf10b5;                 // -> wr_pa_next.
       R13 = R13 OR R0;                 // parked from this block
       R2 = DM(0, I0);                  // its machine, kept: the frame word's half
       R5 = 0x0;
       COMP(R7, R5);
-      IF EQ JUMP 0xbf0fc4;                 // -> wr_pa_keven.
+      IF EQ JUMP 0xbf1056;                 // -> wr_pa_keven.
       R2 = LSHIFT R2 BY -16;
 .GLOBAL wr_pa_keven.;
 wr_pa_keven.:
@@ -259,11 +345,11 @@ wr_pa_write.:
       R11 = R11 + 1;
       R2 = DM(0, I0);
       R7 = PASS R7;
-      IF EQ JUMP 0xbf0fe0;                 // -> wr_pa_wreven.
+      IF EQ JUMP 0xbf1072;                 // -> wr_pa_wreven.
       R5 = 0xffff;
       R2 = R2 AND R5;
       R5 = 0x40000;
-      JUMP 0xbf0fe6;                 // -> wr_pa_wr.
+      JUMP 0xbf1078;                 // -> wr_pa_wr.
 .GLOBAL wr_pa_wreven.;
 wr_pa_wreven.:
       R5 = 0xffff0000;
@@ -273,18 +359,18 @@ wr_pa_wreven.:
 wr_pa_wr.:
       R2 = R2 OR R5;
       DM(0, I0) = R2;                  // MIDI for the unpack
-      JUMP 0xbf1023;                 // -> wr_pa_next.
+      JUMP 0xbf10b5;                 // -> wr_pa_next.
 .GLOBAL wr_pa_clear.;
 wr_pa_clear.:
       R5 = R13 AND R0;
-      IF EQ JUMP 0xbf101d;                 // -> wr_pa_zero.
+      IF EQ JUMP 0xbf10af;                 // -> wr_pa_zero.
       R13 = R13 XOR R5;
       R5 = 0x200;
       R5 = R5 + R8;
       I4 = R5;
       R5 = DM(0, I4);                  // the machine it was parked on
       COMP(R2, R5);
-      IF NE JUMP 0xbf101d;                 // -> wr_pa_zero.
+      IF NE JUMP 0xbf10af;                 // -> wr_pa_zero.
       R5 = I0;
       R5 = R5 - R12;
       R3 = 0x25c48c;
@@ -292,11 +378,11 @@ wr_pa_clear.:
       I4 = R5;                         // the same word in stock's copy of the last frame
       R3 = DM(0, I4);
       R7 = PASS R7;
-      IF EQ JUMP 0xbf1016;                 // -> wr_pa_ceven.
+      IF EQ JUMP 0xbf10a8;                 // -> wr_pa_ceven.
       R5 = 0xffff;
       R3 = R3 AND R5;
       R2 = LSHIFT R2 BY 16;
-      JUMP 0xbf101a;                 // -> wr_pa_cwr.
+      JUMP 0xbf10ac;                 // -> wr_pa_cwr.
 .GLOBAL wr_pa_ceven.;
 wr_pa_ceven.:
       R5 = 0xffff0000;
@@ -319,7 +405,7 @@ wr_pa_next.:
       R0 = LSHIFT R0 BY 1;
       R5 = 0x10000;
       COMP(R0, R5);
-      IF NE JUMP 0xbf0f48;                 // -> wr_pa_voice.
+      IF NE JUMP 0xbf0f78;                 // -> wr_pa_voice.
 .GLOBAL wr_pa_store.;
 wr_pa_store.:
       DM(0x200e2c08) = R13;
@@ -339,7 +425,7 @@ wr_pp_voice.:
       R13 = LSHIFT R13 BY -1;
       R1 = 0x1;
       R1 = R2 AND R1;
-      IF NE JUMP 0xbf108c;                 // -> wr_pp_parked.
+      IF NE JUMP 0xbf111e;                 // -> wr_pp_parked.
       R0 = 0x0;
       DM(0, I4) = R0;
       R5 = 0x200e2c40;
@@ -348,11 +434,11 @@ wr_pp_voice.:
       R2 = DM(0, I0);
       R5 = 0x5db;                        // the block before it may park
       COMP(R2, R5);
-      IF NE JUMP 0xbf10e4;                 // -> wr_pp_next.
+      IF NE JUMP 0xbf1176;                 // -> wr_pp_next.
       I0 = R7;
       R2 = DM(0, I0);                  // what rendered last block: FM TONE is 0
       R2 = PASS R2;
-      IF NE JUMP 0xbf10e4;                 // -> wr_pp_next.
+      IF NE JUMP 0xbf1176;                 // -> wr_pp_next.
       R0 = 0x1;
       DM(0, I4) = R0;
       I0 = R14;
@@ -365,19 +451,19 @@ wr_pp_voice.:
       DM(2, I4) = R2;
       R2 = DM(49, I0);
       DM(3, I4) = R2;
-      JUMP 0xbf10e4;                 // -> wr_pp_next.
+      JUMP 0xbf1176;                 // -> wr_pp_next.
 .GLOBAL wr_pp_parked.;
 wr_pp_parked.:
       R2 = DM(0, I4);
       R2 = PASS R2;
-      IF EQ JUMP 0xbf10e4;                 // -> wr_pp_next.
+      IF EQ JUMP 0xbf1176;                 // -> wr_pp_next.
       R0 = 0x2;
       DM(0, I4) = R0;
       I0 = R14;
       I4 = R15;
       R5 = 0xffffff;
       COMP(R2, R0);
-      IF EQ JUMP 0xbf10c4;                 // -> wr_pp_add.
+      IF EQ JUMP 0xbf1156;                 // -> wr_pp_add.
       R2 = DM(-50, I0);
       R3 = DM(0, I4);
       R2 = R2 - R3;
@@ -398,7 +484,7 @@ wr_pp_parked.:
       R2 = R2 - R3;
       R2 = R2 AND R5;
       DM(3, I4) = R2;                // its step over one block
-      JUMP 0xbf10e4;                 // -> wr_pp_next.
+      JUMP 0xbf1176;                 // -> wr_pp_next.
 .GLOBAL wr_pp_add.;
 wr_pp_add.:
       R2 = DM(-50, I0);
@@ -432,7 +518,7 @@ wr_pp_next.:
       R0 = 0x234;
       R7 = R7 + R0;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf1046;                 // -> wr_pp_voice.
+      IF NE JUMP 0xbf10d8;                 // -> wr_pp_voice.
 .GLOBAL wr_pa_out.;
 wr_pa_out.:
       R0 = DM(0x200e2cb8);
