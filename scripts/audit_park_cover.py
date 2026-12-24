@@ -58,13 +58,20 @@ def put(f):
         at = FRM.header_offset(k, 0)
         was = f.get(at)
         f.put(at, was + 0x2000 if was < 0x5000 else was - 0x2000)
-    else:                                        # ("swap", a, b): the two slots' values changed over (a kit with two settings exchanged)
+    elif kind == "swap":                         # ("swap", a, b): the two slots' values changed over (a kit with two settings exchanged)
         _, a, b = CUR["what"]
         oa, ob = FRM.slot_offset(0, a), FRM.slot_offset(0, b)
         va, vb = f.get(oa), f.get(ob)
         f.put(oa, vb)
         f.put(ob, va)
         CUR["vals"] = (va, vb)
+    if kind == "delta":                           # ("delta", a, da, b, db): slot a moved by da and slot b by db on one block (report 70: the rotated sum's weights)
+        _, a, da, b, db = CUR["what"]
+        oa, ob = FRM.slot_offset(0, a), FRM.slot_offset(0, b)
+        va, vb = f.get(oa), f.get(ob)
+        f.put(oa, (va + da) & 0xFFFF)
+        f.put(ob, (vb + db) & 0xFFFF)
+        CUR["vals"] = (va, vb, (va + da) & 0xFFFF, (vb + db) & 0xFFFF)
 
 
 def cases(new, state, at):
@@ -78,10 +85,15 @@ def cases(new, state, at):
         for a, b in ((26, 28), (26, 30), (27, 29), (25, 31), (26, 27)):
             CUR["what"] = ("swap", a, b)
             yield f"swap {a} {b}", new, at + 1, at + 2
+    for part in filter(None, os.environ.get("AUD_DELTAS", "").split(",")):      # "27:256/58:-256"
+        (a, da), (b, db) = [tuple(int(x) for x in h.split(":")) for h in part.split("/")]
+        CUR["what"] = ("delta", a, da, b, db)
+        yield f"delta {a}{da:+d} {b}{db:+d}", new, at + 1, at + 2
 
 
-rep("            f.param(0, 26, 0x6000)\n", "            AUDPUT(f)\n")
-rep('for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at)):', "for nm, start, first_b, turn in AUDCASES(new, state, at):")
+rep("            if swap:\n                f.param(0, 26, page[28])\n                f.param(0, 28, page[26])\n            else:\n                f.param(0, 26, 0x6000)\n", "            AUDPUT(f)\n")
+rep('for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2)):', "for nm, start, first_b, turn in AUDCASES(new, state, at):")
+rep('turned["exchanged"]["parked"] == [at + 1] and turned["exchanged"]["far"] <= 1e-7 and turned["exchanged"]["the move itself"] > 1e-3', 'True')
 rep('turned[nm] = {"parked": [q for q, k in seen if k], "far": d, "the move itself": d0}',
     'turned[nm] = {"parked": [q for q, k in seen if k], "far": d, "the move itself": d0}\n            print("AUD", nm, json.dumps(turned[nm]), AUDCUR.get("vals"), flush=True)')
 rep("            v[\"far\"] <= 1e-7 and v[\"the move itself\"] > 1e-3 for v in turned.values()),",
