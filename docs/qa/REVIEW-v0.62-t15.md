@@ -184,8 +184,87 @@ measuring again.
 ## What nobody asked
 
 **Subsystem taken: FASCIA 2, from the player's seat**, out of turn (t14 named the sampler's pages next), because it
-is where the testers' reports are this week (Q-R-43, three testers). **This part is still to come: it follows as a
-second commit on this branch.** Next after it: the sampler's pages, lists and naming.
+is where the testers' reports are this week (Q-R-43, three testers). Read whole: `fascia2/model.py` (the voice, its
+exciters, feedback, ceiling, release, the FASCIA 1 conversion), `machines.py` (pages, defaults, the "--" tables),
+`slot.py`'s strike and LIGHT; `program.py` only where it clears state at a strike. Not played: no emulator here.
+**Next: the sampler's pages, lists and naming.**
+
+### B6. FDBK is a level-holder that is not tied to the note: the cause of Q-R-43 (a)
+
+`model.py:396-398, 439`. The feedback's push is `tanh(fbh (1 + 30 F)) x fb_g x F x max(0, 1 - level / FB_TOP)`. It
+runs whether the note is held or released and whatever the exciter. Its small-signal gain rises as F (1 + 30 F): at
+knob 14 (F 0.11) it is 0.47 against 31 at 127, and that is where the tester found the edge: nine tenths of the
+knob's travel lie past it. Past the edge the loop holds the body at about
+`FB_TOP` (0.8) for as long as the gate is open, and the tree's own comment says so: "comes up in some 20 ms and
+stays there". Under the edge it is regeneration: the body's decay is DEC / (1 - loop gain), so any FDBK lengthens
+the decay, most just under the edge. Both halves of (a) are the design, not a stray gain.
+
+- **The edge is not a fixed knob value.** `fb_g` is a constant over the exciter's gain (`FB_MODES` 0.005, `FB_LINE`
+  0.05), not over the body's own peak gain. COUPLED's exchange is divided by the body's summed peak gain so its loop
+  stays under 1 "whatever its phase" (`model.py:300-301`); FDBK is not. So the knob value where sustain starts moves
+  with DEC, MATL, GEOM, the note and VARY (the auditor's F129). A player cannot learn where it is.
+- **It does end**: after note-off the output is faded by REL (at most 4 s, `model.py:242`), so a released note
+  always frees its slot. With a held key or a trig of length INF it never does, and the budget counts it for ever.
+- **Old projects.** `from_fascia1` copies FASCIA 1's FDBK value across unchanged (`SAME`, `model.py:523`) and sets
+  it to at least 70 for a TZFM patch (`:544`). On FASCIA 1's scale those were colours; on this one anything over
+  about 14 is a held level. A FASCIA 1 project's tracks with FDBK up become sustained notes on load. If this
+  conversion is what a unit runs for an old project (DESIGN.md section 7), it wants its own row in the post, or the
+  value scaled on the way over.
+- **Suggested** (the rework already waits for the owner's ears; these are its inputs): `fb_g` over the body's peak
+  gain as COUP's is, so the knob's edge stands still; the push scaled by the note's own envelope after note-off, or
+  by a decay of its own for struck exciters, so a struck note always dies; the first eighth of the knob given to the
+  range under the edge.
+
+### B7. Q-R-43 (b), one patch differing between hits: two causes named, one part unexplained
+
+- With FDBK up: the edge above moves with VARY's per-note scatter (F129), so one hit is under it (a short hit) and
+  the next over it (a held level). That is the "short hit, then a sustained note" the report describes, if FDBK was
+  not 0 in that patch.
+- From t14 on: LIGHT (B1, and F131 once B1 is fixed).
+- With WATR up: the pitch, by design (C1).
+- **Unexplained: the same report on t13 with FDBK, VARY and WATR at 0**, if that is what the tester had; the
+  assessment does not say. Read for carried state: the strike clears the modes' `Y1`, `Y2` and `fb`, `fb2`, `fbh`
+  (`program.py:385, 516-517`), and `_fb_gain` clears the levels. I found no state that a strike leaves standing,
+  but I did not read the guide's (STRING, TUBE) lines at a strike, nor `og`/`lvh`'s start on the DSP. **Asked: the
+  runner scene QA proposed (one patch struck 16 times, VARY 0, the renders compared), for one modal body and one
+  line body.** It settles this in one run and holds F131 later.
+
+### The questions
+
+- **Does stock have this, and is ours weaker?** Stock's machines read their controls while the note sounds; FASCIA 2
+  reads them at the strike (Q-R-43 i, and the cause of j: a parameter slide between trigs moves values a sounding
+  FASCIA 2 note never reads, so slide trigs do nothing a player can hear inside a note). This is the limit testers
+  name most, across JUNCTION, SILT and FASCIA 2. Weaker than stock, by design, and nothing on the page says so.
+- **Limits measured or assumed.** `LIGHT_SPARE` 60,000 is derived (a heaviest strike's floor and a quarter more) and
+  its test was wrong by a frame (B1): a protection that triggered on every note. `FB_TOP`, `CEIL`, `CEIL_SNAP` are
+  measured against named faults (their comments carry the cases). BLOW is silent under PRES about 66 and BOW under
+  about 20 (Q-R-43 e): half of BLOW's PRES knob does nothing; the "--" tables are measured per exciter and body, but
+  a dead half of a live knob is not shown.
+- **What can never be seen.** A note struck LIGHT (no sign anywhere; the FUNC line could carry a count); the ceiling
+  folding a note; a voice ended by the walk's sanitizer past 64; `ca_kept` (B4).
+- **The first five minutes.** The init patch has FDBK, COUP, WATR at 0: safe. DEC (page 2) is the body's ring and
+  REL (page 4) fades everything after note-off, so with the default trig length a long DEC is cut by a short REL
+  (Q-R-43 h): the manual should say which one a player turns for a longer struck note. VEL only sets how much
+  velocity hardens a mallet, so "--" for PLUCK is right (d) and the name misleads. TREM is BAR's alone (g).
+- **Never tested because its builder wrote the test.** LIGHT in the walk (B1); the same patch struck repeatedly
+  (B7); a FASCIA 1 project converted with FDBK up (B6).
+- **A simpler way.** LIGHT decided per track at pattern load, or by the kit's count of sounding RIFT tracks, not per
+  note from the last frame's clock: no alternation (F131), no per-note difference, nothing to latch.
+
+### The users' reports and their causes
+
+| report | cause |
+|---|---|
+| Q-R-43 a, FDBK sustains from about 14 | B6: the loop holds a level and is not tied to the note; its edge is not normalized |
+| Q-R-43 b, one patch differs between hits | B7: FDBK's edge with VARY (F129); LIGHT from t14; **partly unexplained** |
+| Q-R-43 c, WATR does nothing | fixed in this rc (`dadf3165`); C1 |
+| Q-R-43 d, PLUCK's VEL reads "--" | by design: VEL is the mallet's velocity-to-hardness share; the name |
+| Q-R-43 e, DUST clicks, BLOW and BOW silent low | thresholds of the driven exciters; DUST's clicks not read |
+| Q-R-43 f, LPG does less | not read |
+| Q-R-43 g, TREM only on BAR | by design (`model.py`, the vibraphone's motor) |
+| Q-R-43 i, j, nothing moves after the strike; slides | controls are read at the strike |
+| FM TONE's ERR on untouched tracks | fixed for new turns (`287482dc`); B4 for what the fix also keeps back |
+| Q-R-13 fades, the v0.48 machine-switch video, the sample after CLEAR, Q-R-10, Q-R-14 | not re-examined in this pass; as the last reviews left them |
 
 ## Optimizations
 
@@ -195,6 +274,7 @@ for a track that is not sounding.
 ## For the build session
 
 1. B1: LIGHT off in SILT and FASCIA 2 for t15, or fix A with F131's rule and a walk scene; t14's post.
+   B6, B7: the 16-strike scene; FDBK carried over from FASCIA 1.
 2. B2: where `out` is taken for the chorus and the delay; a rest and wake from real sends.
 3. B3: a ceiling on `R_COST`; the reverb's time after `RESUME_SW`.
 4. B4: the setter's callers; `ctrlall`'s control and its other direction.
