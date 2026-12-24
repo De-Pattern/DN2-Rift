@@ -2,6 +2,43 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-24 afternoon (the scheduled 13:47 ET firing): the seventieth report: F130 (LIGHT is latched on every SILT and FASCIA 2 note in the walk), F131, F132; the strike record after a cheap hit holds
+
+`STABILITY-AUDIT.md`, "seventieth report". Tree `wip/t15` `31775e6c`; DSP rows, K 1.28, TAIL 348,000, GUARD SAFE (the strike rows OFF too).
+No unit risk. `rc/v0.62-t14` is not touched by any of it. Data `docs/audit/data/r70_*`; tools `scripts/audit_silt_light.py`,
+`audit_f2_light.py`, `audit_jrenote.py`, `audit_park_sum.py`, `audit_dlall_full.py`.
+
+- **F130 (sound), before t15's gate: `guard.if_crowded` and `fascia2.slot.crowded` are true on every block.** `end_mark` runs at the sampler's
+  tail and again at the walk's end; a strike in the walk reads the first, this frame's, and adds `PERIOD`: the room comes out at about
+  -480,000. SILT MASS/DEEP struck with 180,704 left: 31,539 a block (LIGHT); with the word set the gate's way to "300,000 left": 41,774
+  (full). SILT SOLO: 19,571 against 24,972. FASCIA 2 COUPLED with 181,118 left: `light` 1.
+- **Why no scene saw it:** `f2`'s two LIGHT cases set `OURS_END` themselves at SMEAR's entry; the other `f2` cases take the DSP's `light` as
+  the reference's; SILT's LIGHT has no walk scene; `dlall` sets the clock at the walk's sites only, where the sampler's mark reads the
+  emulator's own clock and the test says "room" (so `dlall`'s SILT is the full voice: the same five figures with the word set to room).
+- **Fix A, assembled and run in a second scratch tree: `G.end_mark(p)` out of `sampler/program.py`'s tail** (`r70_fixA.diff`). smp.asm 9
+  instructions and 42 bytes smaller, nothing else changes. With it the DSP's figure equals what the frame before left (180,715), SILT is
+  full with room (41,774), FASCIA 2's `light` is 0 with room. To check before taking it: `smp`, `gtail`, the memmap footprint of smp.asm, a
+  frame with sample voices and no RIFT machine. B (a word made at `entry()`) and C (LIGHT off for t15) are in the report.
+- **F131 (sound), once F130 is fixed: a line on one track alternates full and LIGHT** (the last frame holds the slot's own note). On fix A
+  assembled, SILT MASS, ENTRY 105,000, six notes: 41,774, 31,916, 42,170, 31,943, 42,163, 31,987. With the slot's own last cost taken out
+  and a full note's put in before the test (hook trial A2): LIGHT from the second note on, every hit. About four instructions a call site.
+- **Q1: is LIGHT meant to be decided per note?** If yes, A2's rule; if a patch should sound one way for a whole pattern, the test belongs
+  somewhere slower than the strike.
+- **The scene for both:** one SILT and one FASCIA 2 track struck in the walk at an ENTRY that leaves room and at one that does not, with
+  nothing set but the clock (at the sampler's sites too) and the entry: full, then LIGHT; and six notes of a line at an ENTRY between the
+  two edges: all the same after the first.
+- **JUNCTION, your first attack point: holds.** A hit with a knob outside the tag moved is asked the cheap record's price (KICK 23,681
+  for a hit that costs 31,661; TOM 26,000 for 34,684) and is let in to the same ENTRY as the cheap one, SAFE and OFF; it ends 19,600
+  before HARD at the tightest row (the half credit covers the 8,000 to 8,700). No kill. The other way round costs a late hit: after a
+  dear hit the next cheap one is asked 39,576 for 18,945 once.
+- **F132 (sound, small): `31775e6c`'s rotated sum stands for nine pairs of 820** (25/57, 26/59, 27/58, 28/61, 29/60, 30/63, 31/62, 32/65,
+  33/64); 29/60 and 25/57 stay parked on the DSP. `rotated + (plain << 8)` leaves none (three instructions more). `park` passes here.
+- **`dlall` SILT on the tip passes here** (four checks; 18,683 after a check just passed, against 20,833).
+- **The crossing ledger:** mk2's "two faults in what you took" (12-24 02:06) has no decision I can find; the outside builder's ports (12-19)
+  and the L2 tables note (12-05) are still marked open there.
+- **Owed by me:** `fxrest` run; `dlall`'s other rows on the tip (STRATA FREE, the JUNCTION strikes, LASTOF16); the cache's key after a
+  machine change away and back; FASCIA 2's line.
+
 ## 2026-12-23 night (a firing at 22:56 ET, `4fbd504d` on `rc/v0.62-t14`): the sixty-seventh report: F125 (the reserve P/32 does not cover the slots behind a cut voice); your four attack points; the four commits read
 
 `STABILITY-AUDIT.md`, "sixty-seventh report". Tree `rc/v0.62-t14` `4fbd504d`. GUARD SAFE on every row, K 1.28.
