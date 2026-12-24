@@ -642,7 +642,7 @@ def main() -> int:
                            ROOT / "src/dnfw/waverider/sharc_code.json", ROOT / "src/dnfw/fascia/tables.json"])
             before = {f: hashlib.sha256(f.read_bytes()).hexdigest() for f in objs if f.is_file()}
             # (the v0.52 review's G-C1: every gen_*_asm.py but the retired machines', not a list by hand: ping was missing)
-            order = ("fascia", "smear", "mverb", "smp", "perc", "ping", "park")      # (the laptop workflow's order, ping after)
+            order = ("fascia", "smear", "mverb", "smp", "perc", "ping", "park", "fxrest")      # (the laptop workflow's order, ping after)
             found = {f.stem[4:-4] for f in (ROOT / "scripts").glob("gen_*_asm.py")} - {"cz", "gran", "rings"}
             assert found == set(order), f"a generator not in code-fresh's order: {sorted(found ^ set(order))}"
             gens = [[sys.executable, f"scripts/gen_{g}_asm.py"] for g in order]
