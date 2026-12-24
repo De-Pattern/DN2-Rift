@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T17:23:13+00:00",
+ "updated": "2026-12-24T17:25:23+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 53,
    "total": 75,
    "frac": 0.707,
-   "status": "running: slides",
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
     "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 35/35 c",
@@ -15,7 +15,7 @@
     "RECORDER text inside its places, every state and R.LEN value (ColdFire): 8/8 checks: every centre-box m",
     "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE"
    ],
-   "log_written": "12:22"
+   "log_written": "12:23"
   }
  ]
 }
