@@ -9840,7 +9840,11 @@ def step_dlall(init, sound, machines) -> dict:
                         checks[f"{tag}: no step past twice its own where it comes back"] = back is not None and abs(w[back][0] - w[back - 1][-1]) <= 2 * own_step
                     checks[f"{tag}: the next note heard"] = max(pk[again:]) > 0.25 * max(pk0[again:]) > 0
                     checks[f"{tag}: quiet or ringing on after it, never back from silence"] = not any(
-                        pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(at + 1, b)) for b in range(at + 2, again))
+                        pk[b] > 1e-3 and any(pk[x] <= 1e-4 and min(pk0[x], pk0[x - 1]) > 1e-4 for x in range(at + 1, b)) for b in range(at + 2, again))
+                    # (2026-12-23: a block silent in the uncut note too, there or a block sooner (the cut one is late), is the patch's own: a TUBE
+                    # speaks a block after its strike, and every colour at full dips)
+                    if os.environ.get("DLALL_PEAKS"):
+                        print(f"      {tag}\n        uncut {['%.4f' % x for x in pk0[at:again]]}\n        cut   {['%.4f' % x for x in pk[at:again]]}", flush=True)
                 res[f"{what} {j - 1}/{len(own)}"] = (kills, left)
                 print(f"    dlall {tag}: KILLS {kills}, {left} cycles to the walk's end, peaks {[round(x, 3) for x in pk[max(0, at - 1):at + 4]]}", flush=True)
             # the worst case: the deadline passes just after a check was read. The voice runs to its next one and is cut there (the
