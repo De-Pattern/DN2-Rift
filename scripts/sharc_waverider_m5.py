@@ -8312,7 +8312,7 @@ def step_jhatk(init, sound, machines) -> dict:
         checks[f"{kind} {E}: the third and fourth within one block of their trigger ({late[hits[2]]}, {late[hits[3]]})"] = all(late[h] is not None and late[h] <= 1 for h in hits[2:])
         checks[f"{kind} {E}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
     # (0.62-t14, HALF_CREDIT: at 150,000 a repeat's 1.25 x its first fits without the fall; the control and its twin where it does not)
-    E_CTL = int(os.environ.get("JHATK_ECTL", 200_000))
+    E_CTL = int(os.environ.get("JHATK_ECTL", 197_000))
     ok, late, worst = run("HAT", E_CTL)
     n = sum(v is not None for v in late.values())
     checks[f"HAT {E_CTL:,}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
@@ -9678,7 +9678,7 @@ def step_gcut(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     P, K, TAILP = 666_667, 1.28, 348_000
-    HARD_ = P - TAILP - G.hard_margin(P) - 15 * G.HARD_BEHIND       # (the one voice is the walk's first slot: guard.HARD_BEHIND)
+    HARD_ = P - TAILP - G.hard_margin(P)      # (one RIFT slot: none behind it)
     sites = set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
 

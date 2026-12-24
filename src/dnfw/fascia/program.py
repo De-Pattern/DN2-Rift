@@ -5810,15 +5810,26 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     from ..perc import guard as _Gb
     if _Gb.HARD_BEHIND:                        # the deadline, earlier by what the slots behind still take (guard.HARD_BEHIND)
         # (0 until a frame has been timed, and in the runner's scenes without a clock: left at 0, where a voice of no cost passes)
+        # RIFT's slots alone are counted (a stock machine's or a MIDI track's is passed in a few instructions), before the walk
+        p.iconst(9, 0)
+        p.iconst(8, 0)
+        cnt_top = p.label("hbcount")
+        p.place(cnt_top)
+        PP.raw_type(p, 2)                      # (the type of slot R9)
+        p.iconst(12, 18)
+        p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, lambda: p.inc(8), kind="i")), kind="i")
+        p.inc(9)
+        p.iconst(12, 16)
+        p.e("COMP(R9, R12);")
+        p.jump("LT", cnt_top)
+        p.iconst(12, _Gb.HARD_BEHIND)
+        p.e("R12 = R8 * R12 (SSI);")
         p.ld(8, _Gb.HARD)
-        p.ifz(8, "GT", lambda: (p.iconst(12, 16 * _Gb.HARD_BEHIND), p.iop(8, 8, "-", 12), p.st(_Gb.HARD, 8)))
+        p.ifz(8, "GT", lambda: (p.iop(8, 8, "-", 12), p.st(_Gb.HARD, 8)))
     top = p.label("slot")
     nxt = p.label("next")
     other = p.label("other")
     p.place(top)
-    if _Gb.HARD_BEHIND:
-        p.ld(8, _Gb.HARD)
-        p.ifz(8, "GT", lambda: (p.iconst(12, _Gb.HARD_BEHIND), p.iop(8, 8, "+", 12), p.st(_Gb.HARD, 8)))
     p.ld(0, L.order_i)
     p.lsh(12, 0, 2)
     p.iconst(9, L.order)
@@ -5829,6 +5840,12 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.iop(9, 9, "AND", 12)
     p.st(L.C["t"], 9)
     PP.raw_type(p, 2)
+    if _Gb.HARD_BEHIND:                        # a RIFT slot reached: one fewer behind
+        def one_fewer():
+            p.ld(8, _Gb.HARD)
+            p.ifz(8, "GT", lambda: (p.iconst(12, _Gb.HARD_BEHIND), p.iop(8, 8, "+", 12), p.st(_Gb.HARD, 8)))
+        p.iconst(12, 18)
+        p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, one_fewer, kind="i")), kind="i")
     # RIFT: a slot whose machine changed (FASCIA <-> ORGAN, or to another and back) starts off:
     # the two share the slot's state, so the life words are cleared and ORGAN's magic with them
     p.ld(9, L.C["t"])
