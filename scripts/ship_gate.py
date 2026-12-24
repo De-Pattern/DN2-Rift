@@ -285,6 +285,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("tempoyes", "TEMPO + YES on a slice track is stock's (ColdFire)"),
        ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
+       ("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
        ("fineswap", "STRT/LEN/LOOP fine records swapped in and out (ColdFire)"),
@@ -5249,6 +5250,38 @@ def main() -> int:
             later("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   [mu_cmd, sorted(EMU_ENV.items())], mu_body)
+
+        # 0.62-t15 (DN2 mk2's cfframe): the frames the ColdFire itself builds, given to the DSP. Every other SHARC step makes its frames from
+        # dnfw.waverider.frame, so a difference between that model and the firmware passed them all, and the runner's own step `frame` never ran.
+        # Track 1 is set to each of RIFT's machines, struck and held (scripts/emu_cf_frame.py); the frame's machine and panel words must be the
+        # kit's; then the runner plays the sequence: each machine heard, each voice its model's word for word. First the emulator's fractional
+        # products against the manual (emulib/emacfix.py)
+        if (ROOT / "scripts/emu_cf_frame.py").exists():
+            import emu_cf_frame as CF                    # noqa: PLC0415
+            cf_dir = work / "cfframe"
+            em_cmd = [a.venv, "scripts/emulib/emacfix.py"]
+            cf_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
+                      "--steps", ",".join(CF.steps()), "--png-dir", cf_dir, "--json", work / "cfframe.json"]
+            cf_seq = CF.sequence()
+            cs_cmd = [a.sharc_py, "scripts/sharc_waverider_m5.py", "--image", a.stock, "--digikit", a.digikit_sharc, "--steps", "frame",
+                      "--frames-be", ",".join(str(cf_dir / f"{n}.frame_be.bin") for n in cf_seq), "--blocks", str(len(cf_seq)), "--tag", "cfframe"]
+
+            def cf_body(tdir):
+                rc, out = run("emac", em_cmd, logs, trace=tdir)
+                if rc != 0:
+                    return False, "the emulator's fractional products: " + out[-600:]
+                rc, out = run("cfframe", cf_cmd, logs, env=EMU_ENV, trace=tdir)
+                if rc != 0:
+                    return False, out[-800:]
+                bad = CF.wrong(cf_dir)
+                if bad:
+                    return False, "; ".join(bad)[:800]
+                rc, out = run("cfframe dsp", cs_cmd, logs, env={"PYTHONPATH": "src"}, trace=tdir)
+                return rc == 0, (f"{len(CF.MACHINES)} machines set, struck and held in the kit: the ColdFire's own frames name each and carry its "
+                                 "words; on the DSP each is heard and is its model's word for word" if rc == 0 else out[-800:])
+            later("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)",
+                  "the firmware's own frames, played on the DSP (ColdFire + SHARC)",
+                  [em_cmd, cf_cmd, cs_cmd, sorted(EMU_ENV.items())], cf_body)
 
         # RIFT v0.54 (DN2 mk2's dc01bed): HEAPTRAP's negative control: a bad free on the build must fail its process
         hp_cmd = [a.venv, "-u", "scripts/emu_heaptrap_control.py", "--build", bdir, "--snapshot", snap]

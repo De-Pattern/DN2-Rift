@@ -140,3 +140,7 @@ The two remaining risks are the same ones every official update carries
 (power loss while flash is being written, and flash wear or failure), plus
 the downgrade case above. Everything else this project can do wrong is
 recoverable over DIN MIDI, and is caught in the emulator before it gets there.
+
+**The firmware's own frames (step `cfframe`, 0.62-t15; from DN2 mk2).** Every other DSP step makes its frames in Python. This one has the emulated ColdFire build them, for each of RIFT's seven machines struck and
+held, checks the machine and panel words against the kit, and plays them on the DSP: each machine is heard and is its model's word for word. It also checks the ColdFire emulator's fractional products
+(`scripts/emulib/emacfix.py`); before that correction every panel word an emulated ColdFire sent was halved.

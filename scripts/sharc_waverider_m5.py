@@ -274,6 +274,8 @@ def load_frames(a) -> list[bytes] | None:
         return [pathlib.Path(a.frame).read_bytes()]
     if a.frame_be:
         return [swap16(pathlib.Path(a.frame_be).read_bytes())]
+    if a.frames_be:
+        return [swap16(pathlib.Path(p).read_bytes()) for p in a.frames_be.split(",")]
     if a.frames:
         return [pathlib.Path(p).read_bytes() for p in sorted(glob.glob(a.frames))]
     return None
@@ -813,6 +815,7 @@ def main(argv=None):
     p.add_argument("--blocks", type=int, default=8)
     p.add_argument("--seconds", type=float, default=2.5)
     p.add_argument("--frame", help="a 2,688-byte frame in DSP memory order (dnfw.waverider.frame)")
+    p.add_argument("--frames-be", default="", help="frames as the ColdFire holds them, comma-separated, a block each, the last held")
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
@@ -827,7 +830,7 @@ def main(argv=None):
     # from the image) do not run; their load and garbage coverage is rstress's and fgarbage's,
     # the sample machines' chords chords', FASCIA's chords fchords'. Named on the command line,
     # they are refused, not skipped silently.
-    RIFT_GONE = {"voice", "guard", "wipe", "mnm", "garbage", "frame", "cost"}
+    RIFT_GONE = {"voice", "guard", "wipe", "mnm", "garbage", "cost"}
     from dnfw.ligature import machines as _LGM   # 2026-12-20: LIGATURE's own parts while it is out of the build; ligoff while in
     RIFT_GONE |= {"ligoff"} if _LGM.ON_DSP else {"ligature", "lstress"}
     from dnfw.contact import machines as _CNTM   # 2026-12-22: CONTACT's own part while it is out of the build; cntoff while in
@@ -1286,7 +1289,7 @@ def main(argv=None):
             results["5_frame"] = {k: v for k, v in s5.items() if k != "run"}
             show(s5)
             run = s5["run"]
-            if run["ok"] and s5["numbers"]["type5_tracks"]:
+            if run["ok"] and s5["numbers"].get("type5_tracks"):
                 t = s5["numbers"]["type5_tracks"][0]
                 wav(f"m5_frame{sep}perc.wav", perc_series(run, t), a.seconds, wavs,
                     f"the caller's frame: track {t}'s buffer as PERC left it")
@@ -13784,6 +13787,21 @@ def step_frame(init, frames, blocks) -> dict:
         if len(fr) != FR.FRAME_BYTES:
             raise SystemExit(f"a frame is {len(fr)} bytes, not {FR.FRAME_BYTES}")
     run = run_blocks(init, lambda b: frames[min(b, len(frames) - 1)], blocks)
+    kinds = [struct.unpack_from("<H", fr, FR.MACHINE)[0] for fr in frames]
+    if any(k >= FSM.TYPE for k in kinds):        # 0.62-t15 (mk2's cfframe): RIFT's machines, from the firmware's own frames (scripts/emu_cf_frame.py)
+        n, om, sm = fsc_exact(run) if run["ok"] else (0, -1, -1)
+        loud = {}
+        for b, blk in enumerate(run.get("fsc", [])):
+            k = kinds[min(b, len(kinds) - 1)]
+            loud[k] = max([loud.get(k, 0.0)] + [V.peak(v["out"]) for v in blk.values()])
+        if os.environ.get("FRAME_SEE"):
+            for b, blk in enumerate(run.get("fsc", [])):
+                print("     ", b, kinds[min(b, len(kinds) - 1)], {t: round(V.peak(v["out"]), 6) for t, v in blk.items() if V.peak(v["out"]) > 0}, flush=True)
+        print(f"    frame: {n} voices' blocks compared; each type's peak {loud}", flush=True)
+        checks = {"the run returns every block": run["ok"],
+                  "every voice is its model's, word for word": n > 0 and (om, sm) == (0, 0),
+                  "every machine in the frames is heard (peak > 0.001)": bool(loud) and set(loud) == set(kinds) and min(loud.values()) > 1e-3}
+        return {"ok": all(checks.values()), "checks": checks, "run": run, "numbers": {"exact": [n, om, sm], "peaks": loud}}
     types = sorted({t for i in run["t5_inputs"] for t in i}) if run["ok"] else []
     exact = perc_exact(run) if run["ok"] else (0, -1, -1)
     checks = {"the run returns every block": run["ok"],
