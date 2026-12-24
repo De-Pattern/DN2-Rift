@@ -13948,3 +13948,260 @@ move). It is worked out at the strike from words the strike already has; a block
   run. The DSP was not run for any of section 3 or 4.
 - No helper agents. No message to the owner: no unit risk, and the one decision (the taper changes saved patches) is already on
   the build session's list for him.
+
+## 2026-12-24 afternoon (the scheduled 13:47 ET firing; no message): the seventieth report: LIGHT is latched on every SILT and FASCIA 2 note the walk strikes, whatever room the frame has (F130: the crowded test reads this frame's sampler end, not the last frame's end); what a line does once that is put right (F131); JUNCTION's strike record after a cheap hit then a dear one (holds, 20,000 before HARD); the port of F128 run, and nine pairs the rotated sum still misses (F132)
+
+Tree: `wip/t15` at `31775e6c` (the newest working branch). Every row ran on the DSP in the runner, K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 292,710
+with one RIFT track), GUARD SAFE unless a row says OFF. `rc/v0.62-t14` (in its full gate as I write) has no LIGHT and no RENOTE: nothing here touches
+it. Nothing here is a unit risk.
+
+**Corrections to my own earlier reports.**
+
+- Report 69, F128's fix: I wrote that a rotate in the loop closes it. It closes the pairs I named and leaves nine others (section 4, F132). My
+  fix was one I had not counted through.
+- Report 69's LOG rows call that pass "the scheduled 13:47 firing". It ran 11:35 to 12:45 ET on a build-session firing; this pass is the 13:47 one.
+
+### In short
+
+- **F130 (sound; `31775e6c`; SAFE and OFF alike, the guard plays no part): every SILT note and every FASCIA 2 note struck in the walk is LIGHT.**
+  `guard.if_crowded` and `fascia2.slot.crowded` take `OURS_END - MARK0 + PERIOD` for "our end, cycles into the frame before". But `end_mark` is
+  written twice a frame: at the sampler's tail (`sampler/program.py`, before SMEAR and the walk) and at the walk's end. At a strike in the walk
+  `OURS_END` is THIS frame's sampler end, so the figure is a whole frame too large, the room comes out at about -480,000 to -600,000, and the test
+  is true on every block. Measured: SILT MASS/DEEP/VOICES 127 struck with 180,704 cycles left costs 31,539 a block; the same note with the word
+  set the gate's way to "300,000 left" costs 41,774; set to "20,000 left", 31,539. SILT's default panel (SOLO): 19,571 as struck, 24,972 in
+  full. FASCIA 2 COUPLED struck with 181,118 left: its `light` word is 1. So on t15 a SILT SOLO note never has its second string, QUAL above ECO
+  is never heard in the ensemble modes, and FASCIA 2 always plays its LIGHT version. By the code's order this is the unit's too, not the
+  runner's: the sampler's tail runs before the walk on every frame.
+- **Why the gate did not see it (a test gap in the same finding).** Step `f2`'s two LIGHT cases set `OURS_END` themselves at SMEAR's entry, after
+  the sampler wrote it; every other `f2` case takes the DSP's `light` word as its reference's (so always-LIGHT is "bit for bit"); SILT's LIGHT has
+  no walk scene at all (`silt.bench` sets `LIMIT`).
+- **Fix A, assembled in a scratch tree and run: take `G.end_mark(p)` out of the sampler's tail.** The walk's end marks again on every frame, and
+  nothing reads `OURS_END` between the two (its readers: `tail_limit` at the next entry, `end_mark`'s own `WORST`, which is a least, and the two
+  crowded tests). smp.asm 9 instructions and **42 bytes smaller** (24,962 to 24,920), no new word, no other object changes. With it the DSP's
+  figure before the walk is what the frame before left, to the cycle (180,715 and 180,715), SILT MASS struck with room costs 41,774 (full), and
+  FASCIA 2's `light` is 0 with 181,130 left.
+- **F131 (sound; appears the moment F130 is fixed): a line on one track alternates full and LIGHT notes.** The last frame holds this slot's own
+  note. A full note crowds it, the next is LIGHT, the LIGHT note leaves room, the next is full. With the walk shown the last frame's true end
+  (by a hook on the tip, and again on fix A assembled): SILT MASS, ENTRY 105,000, six held notes 12 blocks apart: 41,774, 31,916, 42,169, 31,943,
+  42,163, 31,987 a block: full, LIGHT, full, LIGHT, full, LIGHT. With the slot's own last cost taken out and a full note's put in before the test (trial A2): LIGHT from
+  the second note on, the same every hit. This is Q-R-43 (b)'s complaint ("the same patch differs from hit to hit") made by the guard.
+- **JUNCTION's strike record after a cheap hit, then a dear one: it holds.** The dear hit (a knob outside the record's tag moved) IS asked at
+  the cheap hit's record, not its own price: KICK is let in at every ENTRY the cheap hit is (to 208,000; both refused from 212,000), SAFE and OFF
+  alike. It runs 8,000 to 8,700 over what it was asked and ends 19,600 before HARD at the tightest row I ran; the half credit (28,646) is what
+  covers it. All six types' three ways measured (section 3).
+- **(a) `31775e6c` (F128): right for the case it names, `park` passes here (244 s).** **F132 (sound, small): the rotated sum still stands for
+  nine pairs of slots** (25/57, 26/59, 27/58, 28/61, 29/60, 30/63, 31/62, 32/65, 33/64: the rotation brings the two halves to the same bit).
+  Two of three I ran on the DSP stay parked. The rotated sum plus the plain one shifted up 8 leaves none of the 820 pairs (arithmetic only).
+- **Read, nothing found:** `LAZY_DRAW` (the draw left out where it was never used; one case differs from before, with TRANS, section 5);
+  `fxrest`'s moved setting (mk2's trial AL as ported).
+- **`dlall` SILT on the tip (F126's port): passes here, every check (390 s).** Four checks; a check passed just before the deadline ends the walk
+  18,683 later against 20,833 (between two checks 5,016, from the last to the end 14,593); the strike block 15,060. That voice is a FULL one in
+  `dlall`: the step sets the clock at the walk's sites only, so the sampler's end mark reads the emulator's own clock and the test comes out
+  "room" (the same step with the word set to "300,000 left" gives the same five figures to the cycle). So `dlall` is right for the wrong
+  reason, and which scenes see LIGHT depends on where each sets its clock: those that set it at the sampler's sites too (`jhatk`'s family,
+  my tools) see every note LIGHT.
+
+### 1. F130: LIGHT is always on (sound; `31775e6c`)
+
+- **What.** `if_crowded` (guard.py) and `crowded` (fascia2/slot.py) compute `LIMIT - (OURS_END - MARK0 + PERIOD)` and call the frame crowded under
+  `LIGHT_SPARE` (60,000). The comment says `OURS_END` is written as our voices finish. It is written by `end_mark`, which is called at the end of
+  the sampler's loop (`sampler/program.py`, the line before the jump on to smear.asm and fascia.asm) and again at the walk's end
+  (`fascia/program.py`, before GLASS). A SILT or FASCIA 2 strike happens between the two, so it reads the first: this frame's time at the
+  sampler's tail. Minus this frame's `MARK0` that is small and positive; plus `PERIOD` it is over a frame; `LIMIT` less that is always far below 0.
+- **Smallest reproduction.** `scripts/audit_silt_light.py` (one SILT track, held notes 12 blocks apart; nothing set but the clock, `MARK0`, `TAIL`
+  and the GUARD setting, as `jhatk` sets them) and `scripts/audit_f2_light.py` (one FASCIA 2 track, COUPLED, SPRD 90: the gate's LIGHT panel).
+  Both print what the frame before really left (our end read at PERC's next entry) and what the DSP holds just before the walk.
+
+| `31775e6c`, GUARD SAFE, K 1.28 | what the frame before left before LIMIT | the DSP's figure before the walk | the note's cost a block | |
+|---|---|---|---|---|
+| SILT MASS, DEEP, VOICES 127; ENTRY 20,000; as struck | 180,704 | -481,386 | 31,539 | LIGHT |
+| the same, second note | 150,160 | -481,389 | 31,905 | LIGHT |
+| the same, ENTRY 140,000, three notes | 60,704; 30,160; 29,694 | -601,386 to -601,389 | 31,539; 31,905; 31,981 | LIGHT |
+| control: `OURS_END` set before the walk to "300,000 left" (the gate's way) | (180,704) | 300,000 | **41,774**; 42,107 | full |
+| control: set to "20,000 left" | (180,704) | 20,000 | 31,539; 31,905 | LIGHT |
+| SILT default panel (SOLO); ENTRY 20,000; as struck | 180,704; 162,081 | -481,386 | 19,571; 19,994 | LIGHT |
+| control: set to "300,000 left" | | 300,000 | **24,972**; 25,367 | full |
+| FASCIA 2 COUPLED SPRD 90; ENTRY 20,000; struck at block 2 | 181,118 | -481,384 | (`light` word 1 from block 2 on) | LIGHT |
+| the same, ENTRY 140,000 | 61,118 | -601,384 | (`light` 1) | LIGHT |
+
+  The cost is the slot's cost word (the same as our end's move). Rows: `docs/audit/data/r70_slight_*`, `r70_f2light_*`.
+- **Is it the runner?** For the scenes whose clock covers the sampler's sites, no, and I do not think it is for a unit. The runner runs the firmware's own dispatch; the order sampler, SMEAR, walk is the code's
+  (`sampler/program.py`'s last line jumps there). On a unit `MARK0` is the clock at the handler's call and the sampler's end is later in the same
+  frame, so the figure is at least `PERIOD` there as well. What the runner cannot say is how it sounds. A check on a unit needs no tool: SILT, MAT
+  FIBER, MODE SOLO, VOICES up: on t14 the second string is there, on t15 (as it stands) it is not, on an empty project. That is on the owner's
+  list as a line, for when a t15 build exists; it is cheaper to fix first.
+- **Severity: sound.** No time is lost and nothing can overrun: LIGHT is the cheaper voice. But the two engines play their reduced version
+  always, and a SILT or FASCIA 2 cost measured on t15 is the LIGHT one in every scene that sets the clock at the sampler's sites, and the full
+  one in a scene that does not (`dlall`: section 5). A full SILT note costs 5,400 (SOLO default) to 10,200 (MASS DEEP) more a block at K 1.28;
+  FASCIA 2 COUPLED about 3,700 more a block (the frame before left 171,458 with the LIGHT voice sounding, 167,742 with the full one; one panel). The scoreboard's t15 rows for the two engines
+  want a word on which they are.
+- **Fix, three ways.**
+  - **A (assembled and run in a second scratch tree, `31775e6c` plus the one line): `end_mark` out of the sampler's tail.** One line of Python
+    (`G.end_mark(p)` in `sampler/program.py`); `gen_smp_asm.py` and `gen_waverider_sharc.py --assemble`: smp.asm 5,753 to 5,744 instructions,
+    24,962 to 24,920 bytes (42 smaller); smp.json and sharc_code.json change, nothing else; about 12 cycles a frame less. `OURS_END` then holds
+    the last frame's walk end until this frame's walk ends, which is what both tests assume. Measured with it (no hook, `r70_fixA_*`): the DSP's
+    figure before the walk 180,715 where the frame before left 180,715; SILT MASS/DEEP 41,774 and 42,108 a block (full); FASCIA 2 struck with
+    181,130 left: `light` 0, and with 61,130 left: 0 (the line is 60,000); the start-up snapshot is the same one. Its other readers: `tail_limit` (at the next
+    entry: wants the last write, has it either way); `WORST` (a least over the frame: the walk's later write is never the larger headroom).
+    To check before taking it: that fascia.asm's walk end is reached on every frame the sampler's is (a frame with no RIFT machine at all), and
+    `gtail`/the FUNC line's WORST on a frame with sample voices only.
+  - **B: a word for it.** At `entry()`, where `PERIOD` is made: `OURS_END - PREV` (the last frame's end, cycles into it) stored in a new guard
+    word; the two tests read `LIMIT - that word`. Three instructions added once, four taken out of each test (two call sites): smaller too, but
+    it needs a reviewed word (none named here: I did not look for a free one).
+  - **C: nothing in the DSP, LIGHT off** (`silt.program.LIGHT`, `fascia2.slot.LIGHT` False) until A or B and F131's answer are in: t15 then
+    plays what t14 does. The cost figures go back up with it.
+- **The scene that holds it.** One SILT track and one FASCIA 2 track, a note struck in the walk at ENTRY 20,000 and again at an ENTRY that
+  leaves under 60,000, with nothing set but the clock and the entry (no `OURS_END` poke): the first is full (its `light`/`L4[7]` word, or its
+  cost against the control's), the second LIGHT. `audit_silt_light.py` and `audit_f2_light.py` are that, without verdicts.
+- **Not checked for A:** the runner's `smp` step (the sampler against its model: the model is the same program, so it should follow), `gtail`,
+  the memmap's footprint for smp.asm (it loses a writer of `OURS_END` and `WORST`), a frame with sample voices and no RIFT machine at all.
+  Nothing of A is on `audit/stability`: the line is yours to change.
+
+### 2. F131: with the test put right, a line alternates full and LIGHT (sound; the trial on `31775e6c`)
+
+- **What.** "What the last frame left" includes the note this slot was sounding. For a line on one track (each note replaces the last) the test
+  therefore asks whether the OLD note left room, and a full note and a LIGHT one answer differently.
+- **Smallest reproduction.** `AUD_E=105000 AUD_N=6 AUD_FIX=A scripts/audit_silt_light.py` (SILT MASS, DEEP, VOICES 127; held notes at blocks 30,
+  42, .. 90; the hook gives the walk the last frame's true end). ENTRY 105,000 is between the two edges: a full note leaves 54,900, a LIGHT one
+  64,700.
+
+| trial (hooks only), SAFE, K 1.28, ENTRY 105,000 | note 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A: the last frame's end as it was: left before LIMIT | 95,704 | 54,973 | 64,694 | 54,422 | 64,702 | 54,429 |
+| A: the note's cost a block | 41,774 full | 31,916 LIGHT | 42,169 full | 31,943 LIGHT | 42,163 full | 31,987 LIGHT |
+| A2: this slot's last cost out, a full note's (41,800) in: cost a block | 41,774 full | 31,916 LIGHT | 31,981 LIGHT | 31,949 LIGHT | 31,940 LIGHT | 31,992 LIGHT |
+
+  **The same line on fix A assembled, no hook** (`r70_fixA_slight_line.txt`): 41,774, 31,916, 42,170, 31,943, 42,163, 31,987 a block, what the
+  frame before left 95,715, 54,984, 64,706, 54,434, 64,714, 54,440: full, LIGHT, full, LIGHT, full, LIGHT on the DSP's own word.
+  The band where it alternates is as wide as full less LIGHT: 10,200 cycles of ENTRY for this panel, 5,400 for the default one, on every track
+  that plays a line. Two tracks trading notes do the same between them.
+- **A2's first note** is full because my hook only swaps the cost of a slot that was sounding; the rule itself ("would a full note fit: the last
+  frame's end, less this slot's last cost, plus a full note's, against LIMIT") gives LIGHT there too (95,704 less 41,800 is under 60,000). That
+  is the rule I would build: the answer no longer depends on what the slot was playing.
+- **Severity: sound.** The same patch at the same load differs on alternate hits (a MASS section of four players, then two; SOLO with and without
+  its second string).
+- **Fix and its DSP cost.** In the test: subtract the slot's cost word (masked, and only when its stamp is this machine's) and compare against
+  `LIGHT_SPARE` plus the machine's full-note figure (a constant: SILT's and FASCIA 2's floors are already in the tree). About four instructions a
+  call site, about 24 bytes each, by count; not assembled. Or a wider answer for the owner's ears: LIGHT decided once per pattern load rather
+  than per note. The first is the smaller change.
+- **The scene that holds it.** The line above with verdicts: six notes at an ENTRY between the two edges, every note after the first the same
+  kind.
+
+### 3. JUNCTION: the strike record after a cheap hit, then a dear one (your first attack point): holds
+
+`scripts/audit_jrenote.py`: one JUNCTION track on the type's default panel; strikes at blocks 2 (cold), 10 and 18 (the last hit's knobs, another
+note: `j_renote`), then at block 26 in four ways from the same state: another note again; the same note (the cache); DEC moved by 9 (not in the
+record's tag: the whole way, `j_hit`, `j_rows`, `j_page4`); O2 moved (another tag: the table). STRIKE's cost after each, `31775e6c`, SAFE, K 1.28,
+ENTRY 100,000:
+
+| type | the whole way (cold; DEC moved) | another note | the same note | the ask after a cheap hit (1.25 x the record, at least half the table) | the dear hit over its ask |
+|---|---|---|---|---|---|
+| KICK | 31,019; 31,661 | 18,945 | 18,487 | 23,681 | 7,980 |
+| TOM | 34,043; 34,684 | 20,787 | 20,232 | 26,000 | 8,684 |
+| SNARE | 44,332; 44,913 | 30,551 | 29,985 | 38,188 | 6,725 |
+| HAT | 43,829; 43,771 | 30,298 | 29,695 | 37,872 | 5,899 |
+| CLAP | 47,182; 47,725 (O2 moved: 53,400, `j_hands`) | 34,208 | 33,619 | 45,500 | 2,225 |
+| CYMBAL (CYMBAL 2, `j_cym`) | 11,013; 11,090 | 11,085 | 11,080 | 13,856 | none: one way |
+
+(In instructions, cost / 1.28: KICK's other-note hit 14,800, TOM's 16,240, SNARE's 23,870, HAT's 23,670, CLAP's 26,730.)
+
+The edge, KICK, ENTRY swept at the hit's block alone (`AUD_E=196000,216000,4000`; `r70_jrenote_kick_edge_*.txt`):
+
+| ENTRY at the hit | another note (cheap) | DEC moved (dear), SAFE | DEC moved, OFF |
+|---|---|---|---|
+| 196,000 to 208,000 | let in; ends 248,407 to 260,407 | let in; ends 261,127 to **273,127** | the same (261,128 to 273,128) |
+| 212,000, 216,000 | left out a block, starts the next; the record falls an eighth (16,577) | the same | the same |
+
+- **The answer to your question:** the dear hit is asked at the record's price. Both are let in to exactly the same ENTRY.
+- **Where it ends:** the ask is made against the halfway line (LIMIT + 28,646 = 264,064). A dear KICK let in at the last ENTRY ends at most
+  264,064 - 23,681 + 31,661 = 272,044 on the walk's own clock (273,127 measured at 208,000, with the walk's rest after it): 19,600 before HARD.
+  For TOM, the worst: 8,684 over, 19,960 before HARD. The margin is the half credit less the overshoot, so it holds while
+  (HARD - LIMIT) / 2 stays over about 8,700 x K / 1.28: at K 2 the overshoot is 13,600 and the credit, a share of P, does not shrink.
+  Sixteen such hits on one block do not add up: each is tested on the clock as it stands.
+- **KILLS 0** on every row; no hit was cut; the record after the dear hit is the dear price (31,661), so the hit after it is asked 1.25 x that.
+- **One thing it costs (no finding):** after a dear hit the next cheap one is asked 39,576 (KICK: 1.25 x 31,661, under the cap) for a hit that
+  costs 18,945: over-asked by 20,600 once. On SAFE at a tight ENTRY that is one hit a block late after every knob move or lock, where t14
+  asked 1.25 x its own. `JFALL` brings it down an eighth a refused block. If the tester's "glitch" reports on hats come back on t15, this is
+  the first place I would look: a per-way record (two words a slot) would price each way at its own.
+- **Not run:** two JUNCTION tracks with a held voice behind; K 2; the cache's key after a machine change away and back (the kept rates and
+  injection live in the slot's L2 home with the key: whether another machine's state can overwrite the first and leave the key I did not read
+  through). `jhatk`, `jbusy`, `dstrike` themselves not run by me on this tip.
+
+### 4. (a) `31775e6c` (F128's port) and F132: nine pairs the rotated sum misses (sound, small; PARK VOICES on)
+
+- **The port, read and run.** The rotate is a shift, an add and an add (three instructions a word, 60 a watched voice a block, as TAKEN says);
+  `R3` is loaded again after the loop. `park` passes on my bench on `31775e6c` (every check, 244 s). My tool's cases on the tip: slot 26 up
+  256 with slot 28 down 256, and with 28 down 512: both wake it on the block (far 2.6e-29).
+- **F132: what.** After twenty rotations, a slot in the high half of word j and a slot in the low half of a word sixteen further on (or back)
+  sit on the same bit of the sum; slot 25, summed first, meets slot 57. One up by what the other is down (an exchange is that) leaves the sum
+  standing, unless a carry differs. `scripts/audit_park_sum.py` (arithmetic only: park.asm's sum for an even track over random pages, every
+  pair of the 41 slots, +d and -d):
+
+| the sum | pairs of 820 that can stand |
+|---|---|
+| plain (before `31775e6c`) | 400 |
+| rotated (`31775e6c`) | 9: 25/57, 26/59, 27/58, 28/61, 29/60, 30/63, 31/62, 32/65, 33/64 |
+| rotated + (plain shifted up 8) | 0 |
+
+- **On the DSP** (`AUD_DELTAS=... scripts/audit_park_cover.py`, `r70_park_weighted_moves.txt`; the step's own parked voice, the two slots moved
+  two blocks after the park):
+
+| moved on one block | still parked after | parked against unparked, both moved |
+|---|---|---|
+| 29 up 256, 60 down 256 (their values change places: 0x3F00, 0x4000) | **yes, to the note** | 3.7e-9: this note does not hear either slot |
+| 25 up 256, 57 down 256 | **yes, to the note** | 3.7e-9: the same |
+| 27 up 256, 58 down 256 | no: woken (a carry differed) | 2.6e-29 |
+| 27 up 256, 59 down 256 (not one of the nine: control) | no: woken | 2.6e-29 |
+
+  So the sum stands on the DSP for two of the three pairs tried. I have no row where the wrong note is heard: FM TONE's note in this step does
+  not use slots 57 to 65 audibly at these values. It is F128's fault for nine pairs of 820, each needing equal and opposite moves on one block.
+- **Severity:** sound, and smaller than F128 was. I would not hold t15 for it.
+- **Fix.** Keep the plain sum beside the rotated one and store `rotated + (plain << 8)`: one more add in the loop (a second register), a shift
+  and an add after it: three instructions, about 18 bytes by count, 20 more cycles a watched voice; no second word. In `audit_park_sum.py` no
+  pair of the 820 stands for it. Not assembled; a free register in that loop is yours to pick (R1 and R2 look free there by the listing, I did
+  not trace them to the routine's end). The same for mk2 if it took the rotate.
+- **The scene.** `step_park`'s exchanged case once more on slots 29 and 60.
+
+### 5. Read, nothing found
+
+- **`live.LAZY_DRAW` (your third point).** Left out: the draw for a junction that conducts (the draw was only used to open one), and the whole
+  body for one that is shut with the voltage at or under its lower threshold. The second differs from before in one case: the old code could
+  latch such a junction open when its jittered upper threshold was under the lower one (only with TRANS, which divides the upper threshold by up
+  to 5 as node 0 swings); it passed nothing that sample either way, and the next sample over the lower threshold it conducted at once, where
+  the new one must also pass the (lowered) upper threshold: nearly always true in the same state. And every later draw comes from an earlier
+  place in the sequence, so the jitter is other noise of the same kind. Both are the model's, which the DSP equals by your tests; I ran no
+  render. "A junction that opens on the block the draw was skipped": it cannot be skipped where it could open (`ad > tl` draws).
+- **`fxrest`, a setting moved while an effect rests (your fifth; mk2's F68).** As ported: the move sets the age to a quarter of the wait at
+  most and the effect rests that block too; the guard's `fx_expect`, which counts an effect by its age, holds its cost from the next block. A
+  move on consecutive blocks runs from the second. A send that wakes one is counted on its own block (the sends are read before our voices).
+  Read only: the step was queued behind `dlall` and not reached.
+- **`dlall` SILT on `31775e6c` (F126's `LAST_CHECK`, owed since report 68): PASS, every check, 390 s on my bench.** Ringing, cut at check 1, 3
+  and 4 of 4: 10,354, 13,667 and 7,332 cycles to the walk's end; a check passed just before the deadline: 18,683 (between two checks 5,016,
+  from the last to the end 14,593) against 20,833; from admission to the first check 11,312; the strike block 15,060 with no check. The same
+  step with `OURS_END` set before the walk to "300,000 left" (`scripts/audit_dlall_full.py`): the same figures to the cycle, so `dlall`'s SILT
+  voice is the full one (F130's note on clocks). Check 2 of 4 printed no row in either run (I did not look why).
+- **SILT's LIGHT latch itself (`L4[7]` 3):** MASS writes it back to 0 (ECO's count) on the first block; SOLO leaves 3 and skips the second
+  string; nothing else indexes by it (`QN_SOLO[3]` is never read: the test before it). Right as read. Its guard price: the slot's cost word
+  follows the LIGHT voice within a block (31,5xx above), and a strike is asked SILT's floor either way.
+
+### 6. Standing asks
+
+1. Fixes to carry to DN2 mk2: F132's second sum, if mk2 took F128's rotate. F130 does not apply (mk2 has no LIGHT). A line here, no draft.
+2. The crossing ledger (updated 12-24 09:18): of the five mk2 handoffs of 12-23/24 it marks "no answer found", four have a trace in the tree or
+   the bench (the runner's four voices: F123 with G14 in t15's runner; the ColdFire emulator's halved parameters: `emacfix`, RESUME; loop counts:
+   answered in the bench; the gate's double runs: `68411a22` taken, TAKEN-stability). **"Two faults in what you took" (12-24 02:06): I find no
+   decision.** Also still open by the ledger: the outside builder's ports (12-19) and the L2 tables note (12-05). In TO-BUILD.
+3. S1, S2: nothing new landed.
+
+### 7. Limits, slips, not done
+
+- The bench was rebuilt (setup, then 18 minutes for the start-up snapshot `a15dc9989350`, which `31775e6c` still uses).
+- My slips: the first SILT runs struck at block 2, before SILT's tables are whole in the runner (silent to block 26): thrown away, the tool now
+  waits 28 blocks. I first read "the note costs the same crowded or not" as "LIGHT saves nothing" and only then set the word the gate's way; the
+  controls in section 1 are that step. Two queued jobs died with my shell's time limit and were started again. My guess at which pairs the
+  rotated sum misses was wrong for 27/58 on the DSP (a carry) and missed four pairs; the arithmetic tool replaced it.
+- **Not run:** `fxrest`; `dlall` beyond SILT (F124's STRATA FREE row, the JUNCTION strikes after RENOTE, LASTOF16); the gate's steps on fix A;
+  STRATA (its LIGHT is off); any ColdFire step.
+- F130's rows are one panel each for SILT MASS, SILT SOLO and FASCIA 2 COUPLED. The mechanism does not depend on the panel.
+- No helper agents. One heavy job at a time. No message to the owner: no unit risk; whether LIGHT should exist per note at all (F131) is a
+  sound decision the build session already holds under his two-day order.

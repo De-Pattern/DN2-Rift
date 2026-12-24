@@ -1,0 +1,7 @@
+    the line (ENTRY 105000) note 1 at block 30: the frame before left 95715 before LIMIT 235418 (room); its blocks: cost word mean 41774 max 41846, our end mean 180543; strike block's end 181898
+    the line (ENTRY 105000) note 2 at block 42: the frame before left 54984 before LIMIT 235418 (crowded); its blocks: cost word mean 31916 max 31982, our end mean 170672; strike block's end 171553
+    the line (ENTRY 105000) note 3 at block 54: the frame before left 64706 before LIMIT 235418 (room); its blocks: cost word mean 42170 max 42224, our end mean 180928; strike block's end 182209
+    the line (ENTRY 105000) note 4 at block 66: the frame before left 54434 before LIMIT 235418 (crowded); its blocks: cost word mean 31943 max 31949, our end mean 170708; strike block's end 172107
+    the line (ENTRY 105000) note 5 at block 78: the frame before left 64714 before LIMIT 235418 (room); its blocks: cost word mean 42163 max 42213, our end mean 180928; strike block's end 182210
+    the line (ENTRY 105000) note 6 at block 90: the frame before left 54440 before LIMIT 235418 (crowded); its blocks: cost word mean 31987 max 32037, our end mean 170752; strike block's end 172018
+  the line: returns True; skips 0, kills 0

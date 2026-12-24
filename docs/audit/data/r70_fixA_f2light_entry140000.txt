@@ -1,0 +1,8 @@
+    block 0: the frame before left 400000 before LIMIT 400000; the DSP holds -4294040629 before the walk; light 0
+    block 1: the frame before left 225803 before LIMIT 400000; the DSP holds 61221 before the walk; light 0
+    block 2: the frame before left 61130 before LIMIT 235418; the DSP holds 61130 before the walk; light 0
+    block 3: the frame before left 35038 before LIMIT 235418; the DSP holds 35038 before the walk; light 0
+    block 4: the frame before left 46962 before LIMIT 235418; the DSP holds 46962 before the walk; light 0
+    block 5: the frame before left 47742 before LIMIT 235418; the DSP holds 47742 before the walk; light 0
+    block 6: the frame before left 47735 before LIMIT 235418; the DSP holds 47735 before the walk; light 0
+    block 7: the frame before left 47809 before LIMIT 235418; the DSP holds 47809 before the walk; light 0

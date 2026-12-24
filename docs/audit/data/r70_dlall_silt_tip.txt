@@ -1,0 +1,27 @@
+    dlall SILT ringing, check 1 of 4: KILLS 3, 10354 cycles to the walk's end, peaks [0.03, 0.031, 0.036, 0.041, 0.046]
+    dlall SILT ringing, check 3 of 4: KILLS 1, 13667 cycles to the walk's end, peaks [0.03, 0.033, 0.038, 0.043, 0.048]
+    dlall SILT ringing, check 4 of 4: KILLS 1, 7332 cycles to the walk's end, peaks [0.03, 0.029, 0.038, 0.045, 0.049]
+    dlall SILT ringing: 18683 cycles after a check just passed (between two checks 5016, from the last to the end 14593); from its admission to its first check 11312
+    dlall SILT strike: no check; 15060 cycles from its admission to the walk's end
+  PASS  SILT: control: no jump, no kill
+  PASS  SILT ringing, check 1 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 1 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 1 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 1 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 1 of 4: the next note heard
+  PASS  SILT ringing, check 1 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing, check 3 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 3 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 3 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 3 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 3 of 4: the next note heard
+  PASS  SILT ringing, check 3 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing, check 4 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 4 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 4 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 4 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 4 of 4: the next note heard
+  PASS  SILT ringing, check 4 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SILT strike: no check of its own, and the whole block within P/32
+  PASS  (390 s; report: out/waverider/m5_report.json)
