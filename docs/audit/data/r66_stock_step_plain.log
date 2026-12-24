@@ -1,0 +1,19 @@
+
+step 4: types 0-4 unchanged
+  PASS  the five runs return every block
+  PASS  no type-5 track: all 16 track buffers bit-identical, M5 image vs stock
+  PASS  track 0 type 5: tracks 1-15 bit-identical to the stock run
+  PASS  v0.13: track 0 ONESHOT (8), then WERP (9): tracks 1-15 bit-identical to the stock run
+  PASS  v0.33: a Monomachine machine on track 0 (each of them), v0.45 FASCIA: tracks 1-15 bit-identical to the stock run
+  PASS  v0.45: FASCIA on track 0 sounds, bit-exact to its model
+  PASS  stock machines wrote their tracks (non-zero bits on at least one of tracks 1-4)
+  PASS  v0.42: the mixer's block table holds the sixteen voices' blocks, in order
+
+step 4b: stock filter types 0-5 unchanged
+  PASS  the two runs return every block
+  PASS  stock filter types 0-5 (tracks 1-6): every track buffer bit-identical, modified image vs stock
+  PASS  the amp stage's input and output on track 0 bit-identical
+
+WAVs:
+
+  PASS  (100 s; report: out/waverider/m5_report.json)
