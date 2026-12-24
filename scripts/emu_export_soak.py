@@ -740,6 +740,7 @@ def main():
     for name in o.runs.split(","):
         t = time.time()
         r = run(name, o.build, syms, o.asks)
+        r["name"] = name
         r["host_seconds"] = round(time.time() - t)
         rows.append(r)
         print(f"{name}: {'ALIVE' if r['alive'] and r['hello_after'] else 'DEAD'} {json.dumps(r)}", flush=True)
