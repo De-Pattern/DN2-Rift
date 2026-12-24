@@ -266,7 +266,7 @@ SHORT_STAMPS = (3, 5)
 HARD_MARGIN = 5
 # 2026-12-23 (the auditor's report 67: a voice cut with fifteen RIFT tracks behind it: the walk ended 24,682 to 32,795 cycles after the jump, the reserve
 # was 20,833 whatever stood behind). What the walk still does after a deadline is known: about 900 cycles (993 at most) for each slot not yet passed, and
-# about 385 a RIFT slot after the last. HARD_BEHIND: HARD stands that many cycles earlier for each slot still to pass (the walk moves it, slot by slot, and
+# about 385 a RIFT slot after the last. HARD_BEHIND: HARD stands that many cycles earlier for each RIFT slot still to pass (a stock machine's costs a few instructions; the walk moves it, slot by slot, and
 # leaves it as tail_limit set it); HARD_MARGIN2: P >> 7 (5,208) more for the rest. 0 and 0: P/32 alone, as 0.62-t14's first tree
 HARD_BEHIND = 1000
 HARD_MARGIN2 = 7

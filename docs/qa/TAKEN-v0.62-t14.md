@@ -27,3 +27,7 @@ instead of at rest it is the same (CONTOUR 25,004, ORGAN 25,272, STRATA 29,352, 
 under 1,000 cycles a slot still to pass, about 385 a RIFT slot after the last. `guard.HARD_BEHIND`: the deadline stands 1,000 cycles earlier for each slot still behind;
 `HARD_MARGIN2`: P/128 more. The first slot keeps 41,041 (0.62-t13's flat reserve: 41,667; the worst measured, with the gap before the check: 37,146), the last 26,041.
 `dlall` has rows with fifteen behind.
+
+Its price: 8 of 48 and 21 of 72 notes lost, 6 and 17 before it (0.62-t13: 12 and 28). For t15: it counts all sixteen slots; only RIFT's cost that much, so counting those alone gives some back.
+
+`dtail`'s HAT misses its third block at K 4.5 and plays on, on every tree since the scene moved to that load, before F122 too: `drel`'s rule (one missed turn a hit, two blocks at most) is its rule now.
