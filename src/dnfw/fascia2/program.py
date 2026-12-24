@@ -846,7 +846,7 @@ class V2(FP_.Gen):
         self.set(c("tt"), fi(self.i("t")) * k(1.0 / M.RATE))
         self.set(c("x"), (q("BEND") * k(0.06)) * exp2(c("tt") * k(-LV.LOG2E / 0.04)))
         self.draw("nz")
-        self.set(c("wander"), (c("wander") + (c("nz") * k(0.0006 * 3.0 ** 0.5)) * q("WATR")) * k(0.995))
+        self.set(c("wander"), (c("wander") + (c("nz") * (k(M.WATR_LO * 3.0 ** 0.5) + k(M.WATR_HI * 3.0 ** 0.5) * q("WATR"))) * q("WATR")) * k(0.995))
         self.set(c("mul"), (k(1.0) + c("x")) + c("wander"))
 
         def one():

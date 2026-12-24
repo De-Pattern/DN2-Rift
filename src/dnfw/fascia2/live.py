@@ -369,7 +369,7 @@ class Voice:
             return
         t = F(self.t) * F(1.0 / RATE)
         bend = k["BEND"] * F(0.06) * exp2(t * F(-LOG2E / 0.04))
-        self.wander = (self.wander + self.rng.bi() * F(0.0006 * math.sqrt(3.0)) * k["WATR"]) * F(0.995)
+        self.wander = (self.wander + (self.rng.bi() * (F(M.WATR_LO * math.sqrt(3.0)) + F(M.WATR_HI * math.sqrt(3.0)) * k["WATR"])) * k["WATR"]) * F(0.995)
         mul = F(1.0) + bend + self.wander
         for m in (self.modes, self.modes2):
             if m is not None:

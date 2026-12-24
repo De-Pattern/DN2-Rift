@@ -74,6 +74,10 @@ LINE_CONTACT = 28
 DRIVEN_OUT = {"BAR": 3.4, "TINE": 3.4, "STRING": 1.8, "TUBE": 2.0, "MODAL": 3.6, "COUPLED": 3.6}
 DRIVEN_OUT_BLOW = {"BAR": 0.7, "TINE": 1.0, "STRING": 0.55, "TUBE": 1.1, "MODAL": 0.75, "COUPLED": 0.75}
 
+# WATR's step a block (2026-12-24, a tester on 0.62-t13: "not even a subtle effect"): 0.0006 at 127 until then, a wander of about 10 cents (one
+# sigma, 0.6 %). Now LO + HI x WATR: 0.004 at 127, about 70 cents (4 %), and 20 cents at 64
+WATR_LO, WATR_HI = 0.0004, 0.0036
+
 PAGES = {
     "SYN1 EXCITE": ("EXCT", "HARD", "VEL", "PRES", "SPED", "AIR", "DUST", "CLIK"),
     "SYN2 BODY": ("BODY", "TUNE", "GEOM", "MATL", "MORPH", "POS", "DAMP", "DEC"),
@@ -323,7 +327,7 @@ class Voice:
             return
         t = self.t / RATE
         bend = k["BEND"] * 0.06 * math.exp(-t / 0.04)
-        self.wander += self.rng.normal() * 0.0006 * k["WATR"]
+        self.wander += self.rng.normal() * (WATR_LO + WATR_HI * k["WATR"]) * k["WATR"]
         self.wander *= 0.995
         for m in (self.modes, self.modes2):          # the frequencies move; the levels and decays stay as at note-on
             if m is not None:
