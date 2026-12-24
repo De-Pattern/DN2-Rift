@@ -4042,12 +4042,16 @@ def step_park(init, sound, machines) -> dict:
 
     STILL0 = getattr(dsp, "PARK_STILL_L2", None)
 
-    def frame(b, typ=0, play=True, turn=None):   # TURN: from this block on slot 26 stands elsewhere
+    def frame(b, typ=0, play=True, turn=None, swap=False):   # TURN: from this block on slot 26 stands elsewhere (SWAP: slots 26 and 28 exchanged)
         f = base_frame(sound, machines, t0=typ, trigger=False)
         f.sound(0, page if typ == 0 else machines.get(typ, {}))
         f.param(0, 85, 2 << 8)
         if turn is not None and b >= turn:
-            f.param(0, 26, 0x6000)
+            if swap:
+                f.param(0, 26, page[28])
+                f.param(0, 28, page[26])
+            else:
+                f.param(0, 26, 0x6000)
         f.put(0xA58, 4400)
         f.header(FR.NOTE, 0, (91 if b >= second else 84) << 8)
         if play and b in (first, second):
@@ -4060,11 +4064,11 @@ def step_park(init, sound, machines) -> dict:
         buf = m2.word(r.state, V.TRACK_BUFFERS) or 0
         return [flt(m2.word(r.state, buf + 4 * k) or 0) for k in range(32)]
 
-    def step(state, b, park, typ=0, play=True, hooks=None, turn=None):
+    def step(state, b, park, typ=0, play=True, hooks=None, turn=None, swap=False):
         was = m4.PARK
         m4.PARK = park
         try:
-            r = m4.unpack_call(state, frame(b, typ, play, turn), i7=i7)
+            r = m4.unpack_call(state, frame(b, typ, play, turn, swap), i7=i7)
         finally:
             m4.PARK = was
         res = fx.run(r, 8_000_000, m4.fixups(hooks or {}))
@@ -4114,12 +4118,13 @@ def step_park(init, sound, machines) -> dict:
                 ctl = step(ctl, q, True)
                 rows["ctl"][q] = block(ctl)
         turned = {}
-        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at)):
+        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2)):
+            xch = nm == "exchanged"              # (the auditor's F128: a plain sum stands when two settings change places)
             u, w, seen, d, d0 = state, start, [], 0.0, 0.0
             if first_b > at:
                 u = step(u, at, False)
             for q in range(first_b, end):
-                u, w = step(u, q, False, turn=turn), step(w, q, True, turn=turn)
+                u, w = step(u, q, False, turn=turn, swap=xch), step(w, q, True, turn=turn, swap=xch)
                 seen.append((q, parked(w)))
                 if q >= second:
                     d = max(d, max(abs(x - y) for x, y in zip(block(u), block(w))))
@@ -4147,6 +4152,8 @@ def step_park(init, sound, machines) -> dict:
         f"twelve silent blocks park nothing; it takes {dsp.PARK_BLOCKS} (a second)": moved is not None and dsp.PARK_BLOCKS * 32 >= 48000,
         f"stock's own handler hands park.asm each receive page, and it acts on it: {through}": all(
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
+        "two settings exchanged on one block wake it too, and the next note is the unparked voice's (F128)":
+            turned["exchanged"]["parked"] == [at + 1] and turned["exchanged"]["far"] <= 1e-7 and turned["exchanged"]["the move itself"] > 1e-3,
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
         "a setting moved while it is parked wakes it on that block; one moved just before keeps it from parking (F70)":
             turned["while parked"]["parked"] == [at + 1] and turned["just before"]["parked"] == [],

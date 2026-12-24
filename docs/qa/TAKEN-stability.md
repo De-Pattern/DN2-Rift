@@ -566,3 +566,6 @@ and no block passes the line. On a unit block 0 is the first frame after power-o
 **The auditor's fix (C), a left-out slot's output check skipped: deferred (2026-12-24).** It gives back about 400 cycles a silent RIFT slot and none where notes are lost (every track sounding), and it narrows `sanitize`, which keeps a
 runaway out of the filters, the sends and the master. **DN2 mk2's gate reuse (68411a22): taken**, with its test: no input is hashed less, and a file changed under a step now keeps no pass.
 
+**The auditor's report 69 (2026-12-24).** F127's port holds over the rest of the frame. **F128 taken into 0.62-t15**: PARK's page sum is rotated one bit before each word, so two settings exchanged on one block wake a parked voice; `step_park` has the case. The rotation is made
+from a shift and two adds (the emulator does not run ROT by register, and selas does not take the immediate form), so it is three instructions a word, 60 a watched voice a block, not the auditor's 20. **F129** (VARY moves feedback's edge from hit to hit) and **trial BF**: deferred to FASCIA 2's
+feedback rework, which waits for the owner's ears. **Q1**: undecided until then. **Q2**: taken, as above. `dlall`'s rows for `67123c18` are awaited from the build session's own DSP parts and the auditor's next pass.
