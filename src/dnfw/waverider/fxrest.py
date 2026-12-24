@@ -35,7 +35,7 @@ QUIET_BITS = struct.unpack("<I", struct.pack("<f", 2.0 ** QUIET_EXP))[0]
 
 ROOM = 0x400                               # the code, then the state (zeros but for the records' constants)
 STATE_BYTES = 0x100
-LOAD = 0x200E2300                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)
+LOAD = 0x200E2400                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)
 STATE = LOAD + ROOM
 SAVE_R4, SAVE_R8, SAVE_R12, SAVE_I0 = (STATE + 4 * k for k in range(4))
 THIS, RAN, T0, SPENT = (STATE + 0x10 + 4 * k for k in range(4))

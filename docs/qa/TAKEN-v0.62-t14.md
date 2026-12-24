@@ -28,6 +28,8 @@ under 1,000 cycles a slot still to pass, about 385 a RIFT slot after the last. `
 `HARD_MARGIN2`: P/128 more. The first slot keeps 41,041 (0.62-t13's flat reserve: 41,667; the worst measured, with the gap before the check: 37,146), the last 26,041.
 `dlall` has rows with fifteen behind.
 
-Its price: 8 of 48 and 21 of 72 notes lost, 6 and 17 before it (0.62-t13: 12 and 28). For t15: it counts all sixteen slots; only RIFT's cost that much, so counting those alone gives some back.
+Its price: 8 of 48 and 21 of 72 notes lost, 6 and 17 before it (0.62-t13: 12 and 28). Those figures counted all sixteen slots; the gated source counts RIFT's alone (2648d473; `jhatk`'s HAT beside stock tracks at entry 200,000 never started otherwise), measured again before the post.
 
 `dtail`'s HAT misses its third block at K 4.5 and plays on, on every tree since the scene moved to that load, before F122 too: `drel`'s rule (one missed turn a hit, two blocks at most) is its rule now.
+
+| DN2 mk2's audit F70 (2026-12-24): a parked voice does not see its settings | **taken; the first gate run of t14 (2648d473) is given up for it** | confirmed here first: `park` with slot 26 moved while parked, and just before, failed on 2648d473 (the next note glides from the old value). Now a voice parks only when its page (slots 25..65) has stood still for 192 blocks, and a parked one is woken on the block its page moves (`dsp.PARK_STILL`, `gen_park_asm.py`): the next note is the unparked one's within 1e-7. A track whose page always moves (an LFO on it) is not parked. It broke the owner's first condition for parking, so t14 does not ship without it |

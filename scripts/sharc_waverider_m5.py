@@ -146,12 +146,38 @@ def snapshot_path(dk, stock: bytes, work: pathlib.Path) -> pathlib.Path:
     return snap, m2mach
 
 
+# the voice chain's stages 1..3 (the DC blockers): voice 0's state, the stride (DN2 mk2, dnfw.sampler.stereo.STAGES)
+CHAIN_BLOCKERS = ((1, 0x24FA20, 0x60), (2, 0x24F320, 0x70), (3, 0x250160, 0x14))
+
+
+def chain_init_repair(state) -> dict:
+    """DN2 mk2, 2026-12-23 (RIFT 0.62-t15; our auditor's F123): the snapshot's engine init left three of the voice chain's
+    per-voice states whole for voice 1 only (stock's loops over the sixteen voices step their pointers with instructions the
+    runner stepped four times too far), so past sw 0x1c94fd every voice but 1, 5, 9 and 13 was silent in every run, and a
+    check on such a voice compared silence. An init of sixteen equal voices leaves them equal: made so. DNFW_CHAIN_INIT=0: as
+    before. -> {stage: voices changed}"""
+    out = {}
+    if os.environ.get("DNFW_CHAIN_INIT") == "0":
+        return out
+    for k, base, stride in CHAIN_BLOCKERS:
+        first = [m2.word(state, base + 4 * i) or 0 for i in range(stride // 4)]
+        n = 0
+        for v in range(1, 16):
+            if [m2.word(state, base + v * stride + 4 * i) or 0 for i in range(stride // 4)] != first:
+                n += 1
+                for i, w in enumerate(first):
+                    m2.poke(state, base + v * stride + 4 * i, w)
+        out[k] = n
+    return out
+
+
 def init_on(snap, m2mach, image: Image, warm: bool = False):
     """The Milestone 2 post-init snapshot, re-pointed at IMAGE (engine init never
     touches the spans we add or the two words we patch; step 2 checks the spans)."""
     runner = fx.sr.load_snapshot(str(snap), m2mach.memory)
     runner.data = image.memory
     runner.state = dataclasses.replace(runner.state, concrete=image.memory)
+    chain_init_repair(runner.state)
     # v0.17: the build ships an empty pool; the test sounds go in as the ColdFire's loader
     # would put samples there
     # (v0.19: BEAT with sixteen slices of its own, for SLICE)
@@ -3990,7 +4016,10 @@ def step_park(init, sound, machines) -> dict:
     words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word), or no SETS yet (power-on), parks nothing;
     a silence shorter than PARK_BLOCKS (a tremolo's hole in a released note's tail) parks nothing: here twelve blocks of it, then its count moved on;
     a machine not proved (WAVETONE and up, over PARK_TYPES) is never parked. Control: the parked phases left standing
-    (park.asm's own state words cleared before each block) must fail the note's test."""
+    (park.asm's own state words cleared before each block) must fail the note's test.
+    2026-12-24 (DN2 mk2's audit F70): a setting (slot 26, Syn Ratio C) moved and kept while the voice is parked wakes it on that very
+    block; moved in the quiet blocks before, it keeps it from parking; either way the next note is the unparked voice's. Until then
+    the parked voice never saw the move, and its next note glided from the old value."""
     if not dsp.PARK:
         return {"ok": True, "checks": {"park.asm is not in this build": True}, "numbers": {}}
     first, let_go, second, end = 1, 8, 40, 47
@@ -4007,10 +4036,14 @@ def step_park(init, sound, machines) -> dict:
         return s
     init = setting(init, SM.SETS_MAGIC, 1)
 
-    def frame(b, typ=0, play=True):
+    STILL0 = getattr(dsp, "PARK_STILL_L2", None)
+
+    def frame(b, typ=0, play=True, turn=None):   # TURN: from this block on slot 26 stands elsewhere
         f = base_frame(sound, machines, t0=typ, trigger=False)
         f.sound(0, page if typ == 0 else machines.get(typ, {}))
         f.param(0, 85, 2 << 8)
+        if turn is not None and b >= turn:
+            f.param(0, 26, 0x6000)
         f.put(0xA58, 4400)
         f.header(FR.NOTE, 0, (91 if b >= second else 84) << 8)
         if play and b in (first, second):
@@ -4023,11 +4056,11 @@ def step_park(init, sound, machines) -> dict:
         buf = m2.word(r.state, V.TRACK_BUFFERS) or 0
         return [flt(m2.word(r.state, buf + 4 * k) or 0) for k in range(32)]
 
-    def step(state, b, park, typ=0, play=True, hooks=None):
+    def step(state, b, park, typ=0, play=True, hooks=None, turn=None):
         was = m4.PARK
         m4.PARK = park
         try:
-            r = m4.unpack_call(state, frame(b, typ, play), i7=i7)
+            r = m4.unpack_call(state, frame(b, typ, play, turn), i7=i7)
         finally:
             m4.PARK = was
         res = fx.run(r, 8_000_000, m4.fixups(hooks or {}))
@@ -4045,6 +4078,9 @@ def step_park(init, sound, machines) -> dict:
             rows["off"][b] = rows["on"][b] = rows["ctl"][b] = block(new)
             if parked(new):
                 break
+            if b == 2 and STILL0:                # its page has stood still since block 0: the 192 blocks it must are not played
+                new = new.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+                m2.poke(new.state, STILL0, 0)
             age = m2.word(new.state, AGE0) or 0
             if moved is None and age == hole:
                 moved = b
@@ -4073,6 +4109,18 @@ def step_park(init, sound, machines) -> dict:
                 m2.poke(ctl.state, S + 0x100, 0)
                 ctl = step(ctl, q, True)
                 rows["ctl"][q] = block(ctl)
+        turned = {}
+        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at)):
+            u, w, seen, d, d0 = state, start, [], 0.0, 0.0
+            if first_b > at:
+                u = step(u, at, False)
+            for q in range(first_b, end):
+                u, w = step(u, q, False, turn=turn), step(w, q, True, turn=turn)
+                seen.append((q, parked(w)))
+                if q >= second:
+                    d = max(d, max(abs(x - y) for x, y in zip(block(u), block(w))))
+                    d0 = max(d0, max(abs(x - y) for x, y in zip(block(u), rows["off"][q])))
+            turned[nm] = {"parked": [q for q, k in seen if k], "far": d, "the move itself": d0}
         wt, other = init, 0
         for q in range(12):
             wt = step(wt, q, True, typ=1, play=False)
@@ -4096,9 +4144,13 @@ def step_park(init, sound, machines) -> dict:
         f"stock's own handler hands park.asm each receive page, and it acts on it: {through}": all(
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
+        "a setting moved while it is parked wakes it on that block; one moved just before keeps it from parking (F70)":
+            turned["while parked"]["parked"] == [at + 1] and turned["just before"]["parked"] == [],
+        "and the next note is the unparked voice's, within 1e-7 (the move itself is heard: over 1e-3)": all(
+            v["far"] <= 1e-7 and v["the move itself"] > 1e-3 for v in turned.values()),
     }
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"parked_at": at, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
+            "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
 
 
 def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
@@ -4228,6 +4280,24 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
             "the chain's sends alone": ((FX.CHORUS_TO_DELAY, FX.CHORUS_TO_REVERB, FX.DELAY_TO_REVERB), 0),
             "an external input's send": ((FX.INPUT_SENDS[0] + 20,), c + d + r3)}
     held_got = {k: held(set(v[0])) for k, v in want.items()}
+
+    def moved_held():
+        """audit F68 (pass 28): the move scene, no sends, on the guard's moving clock: per block, what ran and what was held"""
+        def at_block(hooks, b, row):
+            def at_perc(r):
+                m2.poke(r.state, G.MARK0, (b + 1) * P_)
+                for k in range(3):
+                    m2.poke(r.state, FX.rec(k) + 4 * FX.R_COST, cost[k])
+                for addr in [e.sends + 4 * t for e in E3 for t in range(16)] + [FX.INPUT_SENDS[0] + 4 * j for j in range(6)] \
+                        + [FX.CHORUS_TO_DELAY, FX.CHORUS_TO_REVERB, FX.DELAY_TO_REVERB]:
+                    m2.poke(r.state, addr, 0)
+
+            def after(r):
+                row["held"] = (m2.word(r.state, FX.TAILX) or 0) - (m2.word(r.state, G.TAIL) or 0)
+            hooks[dsp.PERC_SW], hooks[dsp.PING_SW] = at_perc, after
+        rows, _ = play(settled, n=10, rest_at=1, move=(5, 34, 0x5000), hit=(), at_block=at_block)
+        return rows
+    mvh = moved_held()
     checks = {
         "control: every effect sounds after the burst": all(v[0] > 1e-5 for v in level.values()),
         "never at rest: the three outputs are stock's calls' bit for bit, every block, the settings moving":
@@ -4240,13 +4310,17 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         "after the rest the chorus and the delay play what they would have, within 1e-6":
             apart["chorus"] < 1e-6 and apart["delay"] < 1e-6,
         "and the reverb the same level within 1 dB": 0.89 < level["reverb"][1] / max(level["reverb"][0], 1e-12) < 1.12,
-        "a setting that moves makes the resting effect run, the others rest": all(x["ran"] == {1} for x in mv[6:])
-            and not mv[4]["ran"] and not mv[5]["ran"],              # (stock reads a frame's settings a block later)
+        "a setting that moves makes the resting effect run, the others rest": all(x["ran"] == {1} for x in mv[7:])
+            and not mv[4]["ran"] and not mv[5]["ran"] and not mv[6]["ran"],   # (stock reads a frame's settings a block later;
+                                                                              # audit trial AL: it rests one block more)
         "silent blocks are counted: three short of its rest, three blocks more":
             [len(x["ran"]) for x in ag] == [3] * 4 + [0] * 4,
         "the guard holds back what may run, no more": all(held_got[k] == v[1] for k, v in want.items()),
+        "and a setting that moves: the guard holds the effect's time in every block it runs (audit F68)":
+            any(1 in x["ran"] for x in mvh) and all(x.get("held", 0) >= d for x in mvh if 1 in x["ran"]),
     }
-    return {"ok": all(checks.values()), "checks": checks, "levels (never at rest, rested)": level, "apart": apart, "held": held_got}
+    return {"ok": all(checks.values()), "checks": checks, "levels (never at rest, rested)": level, "apart": apart, "held": held_got,
+            "moved (audit F68)": [{"b": b, "ran": sorted(x["ran"]), "held": x.get("held")} for b, x in enumerate(mvh)]}
 
 
 def step_metro(init, sound, machines) -> dict:
