@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T13:52:53+00:00",
+ "updated": "2026-12-24T13:54:59+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 33,
    "total": 75,
    "frac": 0.44,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire): SILT, GEST BOW, MODE SOLO: ag",
@@ -15,7 +15,7 @@
     "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC",
     "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records"
    ],
-   "log_written": "08:50"
+   "log_written": "08:53"
   }
  ]
 }
