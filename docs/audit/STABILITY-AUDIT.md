@@ -13356,3 +13356,231 @@ is 0.0436. Block 12 is the cut block.
   `fsingle`, `lsoak`; the chain's cost with the amps open; report 64's open rows (SILT 1 and JUNCTION's strike
   past HARD); PARK and the metronome attacked; directions 3 and 4.
 - Findings F1 to F124. Undecided: F122, F123, F124.
+
+## 2026-12-23 night (a firing at 22:56 ET, a minute after `4fbd504d` landed on `rc/v0.62-t14`; no message text): the sixty-seventh report: your four attack points; F125 (the reserve P/32 does not cover the slots behind a cut voice: with fifteen RIFT tracks behind it the walk ends 24,700 to 32,800 after the deadline, against 20,833); where a slot left out spends its time; the four new commits read
+
+Tree: `rc/v0.62-t14` `4fbd504d` (the DSP objects regenerate as committed; against `578baca5` only `park.asm` differs).
+GUARD **SAFE** on every row (the runner's default; OFF not run this pass, said where it matters). K 1.28 (the
+runner's unit clock: 1.28 x (instructions + 0.95 x (4 x L2 + 10 x DDR))), TAIL as `dlall` sets it (none: HARD
+625,000). No unit risk in anything here. Data `docs/audit/data/r67_*`; the tool `scripts/audit_dlall_behind.py`.
+
+Corrections to my own reports first:
+
+- **Report 64 said the halved reserve holds "about 19,600 of the 20,833 with sixteen RIFT tracks (arithmetic)",
+  and report 66 "about 21,900".** Both used 550 cycles for a slot behind the cut voice, a figure from
+  `f2b22833` that I never measured after a deadline. Measured tonight it is 1,278 to 1,374. The row I listed as
+  "to run" twice is run below, and it does not hold. F125 is that row.
+- Nothing else withdrawn. F122, F123 and F124 stand undecided; F124 was not re-run (the engines' objects are the
+  ones it was measured on).
+
+### In short
+
+- **F125 (sound; GUARD SAFE measured, OFF not run; `4fbd504d`, in since `HARD_MARGIN` 5).** The
+  gate's `dlall` cuts a voice that is alone in the walk. A unit's walk still has up to fifteen slots to pass after
+  the cut, and each RIFT slot behind, at rest or sounding, costs about 1,280 cycles after the deadline (STRATA
+  1,374). With fifteen behind, every machine I ran ends the walk past the reserve: SILT 32,795 (with the gap
+  before its check 37,146), STRATA 28,896 (32,997), CONTOUR 25,081, SPALL 25,204, ORGAN 25,349, JUNCTION KICK
+  28,225, against 20,833. With **no cut at all** (the deadline passing just after SILT's last check) 24,682.
+  The old reserve, P/16 (41,667), holds every one of these rows.
+- **Where the 1,280 goes** (the cut block's instruction and memory histogram, fifteen behind less solo): 366
+  instructions and 65 DDR accesses a slot inside the walk; the DDR accesses are 790 of the 1,280. They are two
+  loops: the fade written for a slot left out (32 samples, also when the slot's last sample is 0), and the
+  sanitizer's scan of the 32 samples just written.
+- **Fixes, none built**: (A) `HARD_MARGIN` 4 again, 0 bytes; (B) a line that moves with the slots still to come,
+  about 6 instructions; (C) the two loops skipped for a slot that has nothing to fade, which also takes about
+  800 cycles off every idle RIFT slot on every block. Section 2.
+- **Your other three points**: HALF_CREDIT's moved controls read and right; FASCIA 2's first check and JUNCTION's
+  strike rows with tracks behind are in section 3 as far as they ran; PARK read (section 4), with one sentence
+  for the owner's list.
+- **DN2 mk2's handoff on the ColdFire emulator** (every parameter of an emulated frame halved): which of my RIFT
+  findings rest on such frames is section 5. Short answer: the coupled alternate-pick scenes of 12-12 and 12-13
+  (direction 4), nothing since.
+
+### 1. (a) The new commits
+
+| commit | what | checked how | verdict |
+|---|---|---|---|
+| `924c5306` | PARK's bounds are stock's two receive pages (0x2c29d0, 0x2c39d0); the runner puts the frame there; `step_park` runs stock's handler on each page | read; `park.asm` regenerates as committed | right as read: R12 is accepted from 0x2c29d0 up to, not including, 0x2c49d0, which is both pages and nothing the old bounds took. Not run by me |
+| `88530d01` | `dtail` at K 4.5 | read | answers my report 65 note (KILLS 0 at K 3.5 on `9191d438`): the scene needs a K that brings a deadline, and with the lighter drums and P/32 that is 4.5. Not run by me |
+| `bb4a086a` | `dstrike`, `jbusy`, `jhatk`: the controls moved to where a strike is refused under HALF_CREDIT, each with a twin that plays | read | right as read: each control keeps its old claim at a new entry and gains the opposite claim beside it, so a control that stops refusing fails. The room in `jhatk` is counted from the strike's own line, as the DSP does |
+| `5393821e` | `dlall`: a block silent in the uncut note too is the patch's own | read | right as read, and it is not F124's check: F124 fails "no step past twice its own where it comes back", which this commit leaves as it was. If your laptop passes `dlall` on this tip for STRATA FREE, say so in TAKEN and I will find why my bench differs |
+| `4fbd504d` | TAKEN: what to attack | read | sections 2 to 4 |
+
+None of the five ports a finding of mine.
+
+### 2. F125 (sound; `rc/v0.62-t14` `4fbd504d`; GUARD SAFE measured): the reserve after HARD does not cover the slots behind the voice that met the deadline
+
+**The smallest reproduction.** `dlall`'s own case, clock and jump (the code copied from `step_dlall` on this
+tip), with the same machine on the fifteen tracks behind track 1, never struck:
+
+    cd $DN2/rift      # a scratch tree at 4fbd504d
+    AUD_BEHIND=15 AUD_SOUND=0 DLALL_ONLY=SILT DT2_SECTIONS=../sec111 PYTHONPATH=src ../pypy-venv/bin/python -u \
+        scripts/audit_dlall_behind.py --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu     # 9 min
+
+**Measured** (`4fbd504d`, GUARD SAFE, K 1.28; the ringing block; unit cycles from the jump to the walk's end;
+the reserve is 20,833):
+
+| machine (dlall's panel) | jump at | solo (the gate's row) | fifteen RIFT tracks behind, at rest | a slot behind | with the gap before the check |
+|---|---|---|---|---|---|
+| SILT | its check 1 of 3 | 10,288 | **29,482** | 1,280 | 33,833 |
+| SILT | its check 2 of 3 | 11,944 | **31,138** | 1,280 | 35,489 |
+| SILT | its check 3 of 3 | 13,601 | **32,795** | 1,280 | **37,146** |
+| SILT | after its last check (nothing cut, KILLS 0) | 5,488 | **24,682** | 1,280 | |
+| STRATA (heavy) | its last check | 8,290 | **28,896** | 1,374 | 32,997 |
+| STRATA FREE | its last check | 8,288 | **28,914** | 1,375 | 30,097 |
+| JUNCTION KICK | its last check | 8,502 | **28,225** | 1,315 | 30,094 |
+| ORGAN | its last check | 6,347 | **25,349** | 1,267 | 28,691 |
+| SPALL | its last check | 5,971 | **25,204** | 1,282 | 27,717 |
+| CONTOUR | its last check | 5,906 | **25,081** | 1,278 | 27,128 |
+| CONTOUR, the fifteen behind **sounding** (struck with it; 16 of 16 heard) | its last check | 5,906 | **24,985** | 1,272 | 27,032 |
+
+- Every run returns; KILLS is the solo row's in each (the slots behind are left out by the guard, not cut).
+- A slot behind costs the same at rest and sounding: once the clock is past max(HARD, LIMIT) both take
+  `LATE_FAST`'s path and both get the fade.
+- "With the gap": `dlall`'s own worst case, the deadline passing just after a check was read (its largest gap
+  between two checks, then the cut).
+- Each read after the jump to the next (CONTOUR): 378, 334, then fourteen of 891 to 895, 768, and **11,099**
+  from the last slot's read to the walk's end (solo about 5,200): about 890 in the slot's turn and about 390
+  more in the pass at the walk's end.
+
+**How many RIFT slots behind each machine's worst row can carry at P/32** (20,833 less the solo worst, by 1,280;
+the solo worst is the gap plus the cut on my runs; yours for SILT is 19,532):
+
+| machine | solo worst | slots behind that still fit |
+|---|---|---|
+| SILT | 17,952 (yours 19,532) | 2 (1) |
+| STRATA | 12,391 | 6 |
+| JUNCTION KICK | 10,371 | 8 |
+| ORGAN | 9,689 | 8 |
+| STRATA FREE | 9,471 | 8 |
+| SPALL | 8,484 | 9 |
+| CONTOUR | 7,953 | 10 |
+
+At P/16 (41,667) the worst row of the table above (37,146) fits with 4,500 left. So the fault is the halved
+reserve, not the checks.
+
+**Before and after.** Before `HARD_MARGIN` 5 (P/16): every row within. After: with more RIFT slots behind than
+the second table allows, the walk ends up to 16,300 cycles (2.4 % of a period) past P - TAIL at K 1.28.
+
+**What a player would have.** A project with most tracks on RIFT machines, full enough that the deadline acts on
+one of the first tracks (a few heavy voices in the low tracks; the tracks behind may be silent). On such a block
+RIFT's part ends past the line the reserve was sized to protect, by 1 to 2.4 % of a period. What that costs on a
+unit depends on how exact TAIL is at that moment, which the runner does not model (its TAIL is a number I set):
+**a harness limit, and the reason this is "sound" and not more.** `OPTIONS-2026-12-23.md` already says "idle
+slots after it come on top" of the 5,500; this is the size of "on top".
+
+**Where the time goes** (`AUD_HIST=1`, CONTOUR, the cut block, fifteen behind less solo; `r67_hist_contour_rest.txt`):
+
+| where | instructions a slot | L2 | DDR | what |
+|---|---|---|---|---|
+| `wr_fsc.` (the walk) | 317 | 2 | 65 | 32 DDR writes at 0xbe0b12/0xbe0b14 (`wr_fs_loop_457`: the fade of a slot left out, `guard.py` 1849 on, sixteen passes of two samples); 32 DDR reads at 0xbe0c3b to 0xbe0c47 (`wr_fs_loop_479`: the sanitizer's peak over the slot's 32 samples, at the walk's end); one more at 0xbdfbdb |
+| `gbefore2` | 49 | 2 | 0 | `LATE_FAST`'s short path |
+| not `fascia.asm` (0xbdb763 to 0xbdb7f1, `perc.asm`) | 155 | 5 | 31 | the head's meter of the slot: outside the walk's clock rows above, in every block |
+
+Inside the walk: 366 instructions and 65 DDR accesses a slot = 1.28 x (366 + 0.95 x (8 + 650)) = 1,269, the
+measured 1,278. **The 65 DDR accesses are 790 of it.** The fade loop runs when the slot did not run the block
+before (R8 forced to 0: it writes 32 zeros), and the sanitizer then reads those 32 samples back.
+
+**Fixes** (none built; bytes are my count of instructions at 4 to 6 bytes each, to be taken as an estimate):
+
+- **A. `HARD_MARGIN = 4`.** 0 bytes. Holds every row here. It gives back what `wip/gap32` gained (the
+  SCOREBOARD's 8 of 48 and 23 of 72).
+- **B. The line moves with the slots still to come.** At HARD's computation take off P/32 and sixteen slots'
+  late cost (16 x 2,048 = P/20; 2,048 leaves K 1.6 over 1,280), and where the walk steps to the next slot
+  (`wr_fs_next_9`) add 2,048 back to HARD. The first slot then has P/32 + 30,720 behind it, the last P/32. About
+  6 instructions (two at the computation, four in the step: load, constant, add, store), about 30 bytes. Counting
+  RIFT slots only would be tighter and costs a type test more. It costs the early slots room and gives none
+  away late; the SCOREBOARD will say how much of gap32's gain it keeps.
+- **C. Make a slot left out cheap.** (1) the sanitizer's scan skipped for a slot the walk left out on this block:
+  its samples are the guard's own fade from a value already tested finite and under 2. (2) the fade loop skipped
+  when its start is 0 and the slot's buffer already holds zeros (it wrote them the block before). Together about
+  64 of the 65 DDR accesses, about 780 of the 1,280; a slot behind would cost about 500 and fifteen about 7,500.
+  That is not enough alone for SILT (17,952 + 7,500) or STRATA with more than eleven behind, so C goes with a
+  smaller B, not in its place. C also takes the same 64 accesses off **every idle RIFT slot on every block**
+  (your OPTIONS table: 400 zeroed, 430 checked, of about 1,900). I did not check that the slot's buffer is the
+  same memory on the next block (the pointer comes from the table at 0x254a60): **a question for you before (2)**;
+  (1) does not depend on it.
+
+**The scene that would hold it**: `dlall`'s "the walk ends within P/32" and "a check passed just before the
+deadline" asked again with the case's machine on the fifteen tracks behind, at rest
+(`audit_dlall_behind.py` is that, without verdicts; about 2 minutes a machine with `AUD_JS=last`).
+
+### 3. (b) HALF_CREDIT, a strike's first check, FASCIA 2 COUPLED
+
+The strike block with fifteen RIFT tracks behind, at rest (`4fbd504d`, GUARD SAFE, K 1.28; `r67_behind_strike_rest15.json`):
+
+| machine | jump at | solo | fifteen behind | with the gap |
+|---|---|---|---|---|
+| STRATA (heavy), strike | its last check (8 of 8) | 8,292 | **29,298** | 33,399 |
+| JUNCTION HAT, strike | its last check (8 of 8) | 8,525 | **28,648** | 33,672 |
+| JUNCTION CYMBAL, strike | its admission (it has no check of its own; refused there, KILLS 0) | 6,385 | **26,584** | |
+
+- CYMBAL's strike block with no jump: 19,225 solo from its admission to the walk's end (your figure), **42,589**
+  with the fifteen behind at rest (about 1,560 a slot: before the deadline a resting slot takes the guard's full
+  path). `dlall`'s check for a machine with no check of its own is "the whole block within P/32"; with tracks
+  behind the whole block is twice the reserve. A CYMBAL let in at its line has that behind it.
+
+
+- HALF_CREDIT as built (`junction/program.py` 2517 on): the ask is lowered by half of HARD - LIMIT, with HARD
+  under LIMIT giving none; by its comment the same credit `budget_strike` gives every other machine, which the
+  MAX after it had been losing. Read, not traced on the DSP. KEPT_HALF is off, so no second credit from there.
+- With F125 the arithmetic in your TAKEN note changes by one term. A strike let in at the halfway line and cut
+  at its first check has the rest of the walk behind it: the note's "passes P - TAIL only if it costs over its
+  ask by more than the reserve" becomes "by more than the reserve less 1,280 for each RIFT slot behind".
+  CYMBAL's 9,725 over its ask then passes with nine behind (9,725 + 9 x 1,280 = 21,245) by that arithmetic
+  alone, and with fewer once the walk's own 5,500 to 6,400 after the last voice is counted.
+- FASCIA 2 COUPLED, 33,955 to its first check against an ask of 37,500 at HARD: the ask covers the cost by
+  3,545 at K 1.28, so the strike's first check comes before HARD wherever it was let in. Past that check the
+  walk's rest is F125's. Not run with tracks behind this pass.
+
+### 4. PARK, now that it acts on a unit for the first time
+
+- Read: the bounds (section 1). The scene's new check proves the hand-over on both pages with a frame whose only
+  content is a note on voice 1.
+- What follows from "never acted on a unit": every unit observation of PARK VOICES before 0.62-t14, ON or OFF,
+  was of a build that parked nothing. The owner's item 33 (a square LFO on a stock FM track's volume, the tail
+  cut at the first silent gap) is therefore untested on any unit, and it is the first thing I would listen for
+  on t14. Said in his list.
+- Not done: PARK attacked in the runner (`step_park` with the LFO case, the 0 Hz FM TONE case from this
+  morning's handoffs, a parked voice struck on the block it is parked).
+
+### 5. DN2 mk2's handoff of this evening: the ColdFire emulator halves every parameter in a frame
+
+Which of my RIFT findings rest on parameter values read from a frame the emulated ColdFire built:
+
+- **The coupled alternate-pick scenes** (`audit_reselect.py --dsp` on v0.56, 12-12; `audit_reselect_slots.py` on
+  v0.48, 12-13: "FASCIA's voice started after every FASCIA pick", "each machine picked leaves its last note
+  ringing"): the DSP there played frames the emulated ColdFire built. The 12-13 run had `--smoother-model`
+  (stock's smoother at 0x400db12a replaced by a model of it), which may be the same products mk2 names; the
+  12-12 runs had not. If a TYPE word was halved, the machine the DSP ran may not have been the one picked.
+  **Both deserve a second run under mk2's correction (`emacfix.py`) before direction 4 builds on them.** Not
+  done this pass.
+- Everything else of mine (F45 to F125) used frames the runner builds (`base_frame` and the `*_frame`
+  builders), which the handler never touches. Not affected.
+- For you: RIFT's ColdFire gate steps share digikit. A step that reads masks or screens is untouched; a step
+  that reads a frame's parameter words after the audio handler ran is not. I did not list RIFT's steps by that
+  line.
+
+### 6. Standing asks
+
+1. For DN2 mk2: F125 is worth a line once you decide it, if mk2's reserve is sized the same way (not checked on
+   mk2's tree). Not drafted.
+2. The ledger: not re-read this pass (the time went to F125). The two RIFT rows of report 66 stand as they were.
+3. Nothing new on S1 or S2.
+
+### 7. Limits, slips, not done
+
+- The container's clock ran slow this pass (it showed about forty minutes across what the runs' own timers add
+  up to well over an hour), so the LOG's times are estimates.
+- GUARD OFF was not run. `LATE_FAST` compares the clock with max(HARD, LIMIT), and I did not read what OFF
+  does to those two words, so I make no claim for OFF: the row to run next.
+- The jump is `dlall`'s (190,000 at one read on a frame made busy before the walk). A unit reaches the deadline
+  by voices in the slots before, not by a jump; the rows give the cost after it, which does not depend on how
+  the clock got there.
+- Sounding tracks behind: CONTOUR and SPALL (25,108, in the data; the same as at rest).
+- My slip: reports 64 and 66 carried 550 a slot without a run behind it. The correction is at the top.
+- My slip: the first histogram was empty (the runner reads its PC histogram once a block; I had switched it on
+  at the jump). Two short re-runs.
+- Not done: F124 re-run; F122 on CONTOUR and ORGAN; BD2 through the gate's scenes; `dtail`, `park`, `jbusy`,
+  `jhatk`, `dstrike` run on this tip; the alternate-pick scenes under `emacfix`; directions 3 and 4.
+- Findings F1 to F125. Undecided: F122, F123, F124, F125.

@@ -73,8 +73,6 @@ def step(init, sound, machines):
             when.setdefault(b, []).append(unit(r))
             eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
             if b == at and jump and reads[b] >= jump:
-                if "from" not in seen and HIST:
-                    fx.PCHIST, counts["mhist"] = {}, {}
                 seen.setdefault("from", unit(r))
                 eff += JUMP + 70_000 * (at == 2)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
@@ -100,6 +98,8 @@ def step(init, sound, machines):
 
         def frame(b):
             now["b"] = b
+            if HIST and jump and b == at:        # (fx.run reads PCHIST once a block: the whole cut block; the slots behind all come after the jump)
+                fx.PCHIST, counts["mhist"] = {}, {}
             return fb((0,) if b in (2, again) else (), n)
         hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk, dsp.PING_SW: at_end, **{a_: clock for a_ in sites}}
         rr = M.run_blocks(init, frame, nb, extra_hooks=hooks)
@@ -159,10 +159,14 @@ def step(init, sound, machines):
                       f"tracks heard on the cut block {heard}, the next {heard1}", flush=True)
                 if HIST and len(HISTS) >= 2:
                     (hs, ms), (hb, mb) = HISTS[-2], HISTS[-1]
-                    M._print_hist({k: hb.get(k, 0) - hs.get(k, 0) for k in set(hb) | set(hs)}, f"{name}: from the jump to the walk's end, {NB} behind less solo (instructions)")
+                    M._print_hist({k: hb.get(k, 0) - hs.get(k, 0) for k in set(hb) | set(hs)}, f"{name}: the cut block, {NB} behind less solo (instructions)")
                     for g_ in ("L2", "DDR"):
                         M._print_hist({k[0]: mb.get(k, 0) - ms.get(k, 0) for k in set(mb) | set(ms) if k[1] == g_},
                                       f"{name}: the same, {g_} accesses")
+                    d_ = {k: mb.get(k, 0) - ms.get(k, 0) for k in set(mb) | set(ms)}
+                    top = [(hex(k[0]), k[1], v) for k, v in sorted(d_.items(), key=lambda kv: -abs(kv[1]))[:40] if v]
+                    print(f"      top PCs (pc, region, accesses, {NB} behind less solo): {top}", flush=True)
+                    row[f"{what} jump {j}/{n0}: memory by PC, behind less solo"] = top
                 tb = wb.get(at, []) if okb else []
                 steps_ = [round(y - x) for x, y in zip(tb[j - 1:], tb[j:])]      # from the jumped read on: each read to the next, the last to the walk's end
                 print(f"      the reads after the jump, each to the next (the last: to the walk's end): {steps_}", flush=True)

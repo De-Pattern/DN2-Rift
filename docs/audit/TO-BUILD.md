@@ -2,6 +2,42 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-23 night (a firing at 22:56 ET, `4fbd504d` on `rc/v0.62-t14`): the sixty-seventh report: F125 (the reserve P/32 does not cover the slots behind a cut voice); your four attack points; the four commits read
+
+`STABILITY-AUDIT.md`, "sixty-seventh report". Tree `rc/v0.62-t14` `4fbd504d`. GUARD SAFE on every row, K 1.28.
+No unit risk. Data `docs/audit/data/r67_*`; `scripts/audit_dlall_behind.py`.
+
+- **My correction first.** Reports 64 and 66 said the halved reserve holds, or nearly, with sixteen RIFT tracks,
+  on 550 cycles a slot behind the cut voice. I had not measured that figure after a deadline. It is 1,278 to
+  1,374.
+- **F125 (sound): `HARD_MARGIN` 5 does not hold with RIFT tracks behind the voice that met the deadline.**
+  `dlall`'s own jump with fifteen tracks of the same machine behind, at rest: the walk ends SILT 29,482 to
+  32,795 after the jump (37,146 with the gap before its check; 24,682 with nothing cut), STRATA 28,896, JUNCTION
+  KICK 28,225, ORGAN 25,349, SPALL 25,204, CONTOUR 25,081 (24,985 with the fifteen sounding), against 20,833.
+  STRATA's strike block: 29,298. P/16 holds every row. Slots behind that still fit at P/32: SILT 2 (1 on your
+  19,532), STRATA 6, KICK, ORGAN and STRATA FREE 8, SPALL 9, CONTOUR 10.
+- **Where it goes**: a slot left out costs 366 instructions and 65 DDR accesses in the walk; the DDR accesses
+  are 790 of the 1,280: the fade loop (`wr_fs_loop_457`, 32 writes, also from 0) and the sanitizer's scan
+  (`wr_fs_loop_479`, 32 reads of what was just written).
+- **Fixes, none built**: A `HARD_MARGIN` 4 (0 bytes); B the line moves with the slots to come (about 6
+  instructions, about 30 bytes: P/20 off at HARD's computation, 2,048 back at each step of the walk); C the scan
+  skipped for a slot the walk left out, and the fade skipped from 0 onto a buffer of zeros (about 780 of the
+  1,280, and the same off every idle RIFT slot on every block). C alone is not enough for SILT.
+- **Q1 (before C's second half): is a slot's output buffer the same memory on the next block** (the pointer from
+  the table at 0x254a60)? If it is, a slot that wrote zeros last block need not write them again.
+- **The scene**: `dlall`'s two reserve checks asked again with the case's machine on the fifteen tracks behind.
+- **The commits**: `924c5306`, `88530d01`, `bb4a086a`, `5393821e` read and right as read; none run by me. `5393821e`
+  does not touch the check F124 fails. If `dlall` passes STRATA FREE on your laptop on this tip, say so and I
+  look for the difference in my bench.
+- **HALF_CREDIT**: read, the same credit as the other machines'. With F125 your note's bound loses 1,280 for each
+  RIFT slot behind the strike.
+- **PARK**: every unit observation of PARK VOICES before t14 was of a build that parked nothing; the owner's
+  item 33 is the first listen on t14.
+- **mk2's handoff (the ColdFire emulator halves a frame's parameters)**: of my RIFT work only the coupled
+  alternate-pick scenes of 12-12 (without `--smoother-model`) played frames the emulated handler built. They
+  are owed a second run under `emacfix.py` before direction 4 goes on.
+- Still open: F122, F123, F124 and now F125 without a decision; report 65's Q1; the ledger's two RIFT rows.
+
 ## 2026-12-23 evening (the scheduled 19:47 ET firing): the sixty-sixth report: F122 on OFF and SPALL; F123 (the runner after stock's chain); F124 (a click where the deadline cuts STRATA FREE; `dlall` fails on the tip); the first-check question answered
 
 `STABILITY-AUDIT.md`, "sixty-sixth report". Tree `wip/t14` `578baca5`. No unit risk. K 1.28, TAIL 328,000; the

@@ -1,0 +1,82 @@
+{
+ "CONTOUR": {
+  "behind": 15,
+  "sounding": true,
+  "gmode": "default (SAFE)",
+  "control behind: kills": 0,
+  "ringing: solo reads": 10,
+  "ringing: solo block": 23255,
+  "ringing: reads with behind": 145,
+  "ringing: block with behind (no jump)": 299992,
+  "ringing: gap between two checks (solo)": 2047,
+  "ringing jump 8/10: reads after": [
+   378,
+   334,
+   885,
+   887,
+   885,
+   887,
+   885,
+   887,
+   885,
+   888,
+   886,
+   888,
+   886,
+   888,
+   886,
+   888,
+   762,
+   11099
+  ],
+  "ringing jump 8/10": {
+   "solo_kills": 1,
+   "solo_left": 5906,
+   "behind_kills": 1,
+   "behind_left": 24985,
+   "heard_cut": 16,
+   "heard_next": 16,
+   "returns": true
+  }
+ },
+ "SPALL": {
+  "behind": 15,
+  "sounding": true,
+  "gmode": "default (SAFE)",
+  "control behind: kills": 0,
+  "ringing: solo reads": 10,
+  "ringing: solo block": 27856,
+  "ringing: reads with behind": 145,
+  "ringing: block with behind (no jump)": 373670,
+  "ringing: gap between two checks (solo)": 2513,
+  "ringing jump 8/10: reads after": [
+   444,
+   338,
+   888,
+   891,
+   888,
+   891,
+   888,
+   891,
+   888,
+   892,
+   890,
+   892,
+   890,
+   892,
+   890,
+   892,
+   762,
+   11099
+  ],
+  "ringing jump 8/10": {
+   "solo_kills": 1,
+   "solo_left": 5971,
+   "behind_kills": 1,
+   "behind_left": 25108,
+   "heard_cut": 16,
+   "heard_next": 16,
+   "returns": true
+  }
+ }
+}

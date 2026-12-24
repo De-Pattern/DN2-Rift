@@ -21,3 +21,19 @@
     JUNCTION KICK ringing: solo reads 11 (own checks 8), the solo block 27716 from its admission to the walk's end; with 15 behind (at rest) reads 41, the block 51003; heard at block 12: solo {0: 0.1489}, behind 1 of 16
     JUNCTION KICK ringing, jump at read 9 of 11 (own check 8 of 8): solo KILLS 1, 8502 to the walk's end; with 15 behind KILLS 1, 28225 to the walk's end (PAST P/32 = 20833); with the gap 1869 before it: 30094; tracks heard on the cut block 1, the next 1
       the reads after the jump, each to the next (the last: to the walk's end): [2965, 378, 927, 931, 927, 931, 927, 931, 927, 932, 928, 932, 928, 932, 928, 932, 772, 11099]
+    CONTOUR ringing: solo reads 10 (own checks 7), the solo block 23255 from its admission to the walk's end; with 15 behind (sounding) reads 145, the block 299992; heard at block 12: solo {0: 0.6157}, behind 16 of 16
+    CONTOUR ringing, jump at read 8 of 10 (own check 7 of 7): solo KILLS 1, 5906 to the walk's end; with 15 behind KILLS 1, 24985 to the walk's end (PAST P/32 = 20833); with the gap 2047 before it: 27032; tracks heard on the cut block 16, the next 16
+      the reads after the jump, each to the next (the last: to the walk's end): [378, 334, 885, 887, 885, 887, 885, 887, 885, 888, 886, 888, 886, 888, 886, 888, 762, 11099]
+    SPALL ringing: solo reads 10 (own checks 7), the solo block 27856 from its admission to the walk's end; with 15 behind (sounding) reads 145, the block 373670; heard at block 12: solo {0: 0.8601}, behind 16 of 16
+    SPALL ringing, jump at read 8 of 10 (own check 7 of 7): solo KILLS 1, 5971 to the walk's end; with 15 behind KILLS 1, 25108 to the walk's end (PAST P/32 = 20833); with the gap 2513 before it: 27621; tracks heard on the cut block 16, the next 16
+      the reads after the jump, each to the next (the last: to the walk's end): [444, 338, 888, 891, 888, 891, 888, 891, 888, 892, 890, 892, 890, 892, 890, 892, 762, 11099]
+    STRATA strike: solo reads 11 (own checks 8), the solo block 56743 from its admission to the walk's end; with 15 behind (at rest) reads 41, the block 81456; heard at block 2: solo {0: 0.0}, behind 0 of 16
+    STRATA strike, jump at read 9 of 11 (own check 8 of 8): solo KILLS 1, 8292 to the walk's end; with 15 behind KILLS 1, 29298 to the walk's end (PAST P/32 = 20833); with the gap 4101 before it: 33399; tracks heard on the cut block 0, the next 1
+      the reads after the jump, each to the next (the last: to the walk's end): [2762, 433, 1012, 1016, 1012, 1016, 1012, 1016, 1012, 1017, 1014, 1017, 1014, 1017, 1014, 1017, 795, 11099]
+    JUNCTION HAT strike: solo reads 11 (own checks 8), the solo block 73755 from its admission to the walk's end; with 15 behind (at rest) reads 41, the block 97042; heard at block 2: solo {0: 0.9}, behind 1 of 16
+    JUNCTION HAT strike, jump at read 9 of 11 (own check 8 of 8): solo KILLS 1, 8525 to the walk's end; with 15 behind KILLS 1, 28648 to the walk's end (PAST P/32 = 20833); with the gap 5024 before it: 33672; tracks heard on the cut block 1, the next 1
+      the reads after the jump, each to the next (the last: to the walk's end): [2974, 392, 953, 957, 953, 957, 953, 957, 953, 959, 955, 959, 955, 959, 955, 959, 799, 11099]
+    JUNCTION CYMBAL strike: solo reads 3 (own checks 0), the solo block 19225 from its admission to the walk's end; with 15 behind (at rest) reads 33, the block 42589; heard at block 2: solo {0: 0.4279}, behind 1 of 16
+    JUNCTION CYMBAL strike: no check of its own
+    JUNCTION CYMBAL strike, jump at read 1 of 3 (own check 0 of 0): solo KILLS 0, 6385 to the walk's end; with 15 behind KILLS 0, 26584 to the walk's end (PAST P/32 = 20833); with the gap 0 before it: 26584; tracks heard on the cut block 0, the next 1
+      the reads after the jump, each to the next (the last: to the walk's end): [1230, 959, 962, 959, 962, 959, 962, 959, 964, 960, 964, 960, 964, 960, 964, 799, 11099]
