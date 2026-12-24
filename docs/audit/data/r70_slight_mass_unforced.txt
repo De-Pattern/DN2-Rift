@@ -1,0 +1,11 @@
+    phase 1 (ENTRY 20,000) note 1 at block 30: the frame before left 180704 before LIMIT 235418 (room); its blocks: cost word mean 31539 max 31576, our end mean 85320; strike block's end 86645
+    phase 1 (ENTRY 20,000) note 2 at block 42: the frame before left 150160 before LIMIT 235418 (room); its blocks: cost word mean 31905 max 31972, our end mean 85672; strike block's end 86554
+    phase 1 (ENTRY 140098: the full note leaves 30,000) note 1 at block 30: the frame before left 60606 before LIMIT 235418 (room); its blocks: cost word mean 31539 max 31576, our end mean 205418; strike block's end 206743
+    phase 1 (ENTRY 140098: the full note leaves 30,000) note 2 at block 42: the frame before left 30062 before LIMIT 235418 (crowded); its blocks: cost word mean 31905 max 31972, our end mean 205770; strike block's end 206652
+  our end less ENTRY: a full note 65320, a LIGHT note 65672 (K 1.28); LIMIT 235418; LIGHT_SPARE 60000
+    the line (ENTRY 109922) note 1 at block 30: the frame before left 90782 before LIMIT 235418 (room); its blocks: cost word mean 31539 max 31576, our end mean 175242; strike block's end 176567
+    the line (ENTRY 109922) note 2 at block 42: the frame before left 60238 before LIMIT 235418 (room); its blocks: cost word mean 31905 max 31972, our end mean 175594; strike block's end 176476
+    the line (ENTRY 109922) note 3 at block 54: the frame before left 59772 before LIMIT 235418 (crowded); its blocks: cost word mean 31981 max 32033, our end mean 175673; strike block's end 176962
+    the line (ENTRY 109922) note 4 at block 66: the frame before left 59688 before LIMIT 235418 (crowded); its blocks: cost word mean 31948 max 31954, our end mean 175646; strike block's end 177040
+    the line (ENTRY 109922) note 5 at block 78: the frame before left 59776 before LIMIT 235418 (crowded); its blocks: cost word mean 31939 max 31945, our end mean 175637; strike block's end 176950
+    the line (ENTRY 109922) note 6 at block 90: the frame before left 59783 before LIMIT 235418 (crowded); its blocks: cost word mean 31992 max 32039, our end mean 175690; strike block's end 176962

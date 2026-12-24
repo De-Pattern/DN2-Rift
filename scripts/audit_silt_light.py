@@ -30,6 +30,9 @@ EARG = os.environ.get("AUD_E", "auto")
 PANEL = os.environ.get("AUD_PANEL", "mass")
 OWN = os.environ.get("AUD_OWN") == "1"
 WARM = int(os.environ.get("AUD_WARM", 28))        # SILT sounds only once its tables are whole (about 25 blocks from the runner's start)
+FORCE = int(os.environ["AUD_FORCE"]) if "AUD_FORCE" in os.environ else None
+SEE = True
+FIX = os.environ.get("AUD_FIX", "")
 RES = {}
 
 
@@ -69,6 +72,29 @@ def step(init, sound, machines):
             m2.poke(r.state, sets + 4, GMODE)
         hooks = {dsp.PERC_SW: at_perc}
         hooks.update({s_: clock for s_ in sites})
+        if FORCE is not None:                     # the gate's own way (step f2's "LIGHT when the frame before left little"): OURS_END set before the walk
+
+            def force(r):
+                lim, per, m0 = (m2.word(r.state, a) or 0 for a in (G.LIMIT, G.PERIOD, G.MARK0))
+                rows[b_now["b"]]["seen_at_walk"] = (lim, per, (m0 - (m2.word(r.state, G.OURS_END) or 0)) & 0xFFFFFFFF)
+                m2.poke(r.state, G.OURS_END, (m0 - per + lim - FORCE) & 0xFFFFFFFF)
+            hooks[dsp.SMEAR_SW] = force
+        elif FIX:                                   # trial (hooks only, 0 DSP bytes written): the walk sees the LAST frame's end, as if_crowded means to
+            def fix(r):                               # A: as it was; A2: this slot's own last cost taken out and a full note's (AUD_FULL) put in
+                b = b_now["b"]
+                lim, per, m0 = (m2.word(r.state, a) or 0 for a in (G.LIMIT, G.PERIOD, G.MARK0))
+                end = rows[b]["end_prev"]
+                if FIX == "A2" and rows[b]["cost_prev"] > 8000:
+                    end = end - rows[b]["cost_prev"] + int(os.environ.get("AUD_FULL", 41_800))
+                rows[b]["spare_at_walk"], rows[b]["period"] = lim - end, per
+                m2.poke(r.state, G.OURS_END, (m0 - per + end) & 0xFFFFFFFF)
+            hooks[dsp.SMEAR_SW] = fix
+        elif SEE:
+            def see(r):
+                lim, per, m0, oe = (m2.word(r.state, a) or 0 for a in (G.LIMIT, G.PERIOD, G.MARK0, G.OURS_END))
+                rows[b_now["b"]]["spare_at_walk"] = lim - ((oe - m0 + per) & 0xFFFFFFFF)
+                rows[b_now["b"]]["period"] = per
+            hooks[dsp.SMEAR_SW] = see
 
         def fb(b):
             b_now["b"] = b
@@ -85,7 +111,9 @@ def step(init, sound, machines):
             ends = [rows[b + 1]["end_prev"] for b in range(h + 3, last) if b + 1 in rows]
             costs = [rows[b + 1]["cost_prev"] for b in range(h + 3, last) if b + 1 in rows]
             spare = rows[h]["limit"] - rows[h]["end_prev"]
-            row = dict(hit=h, spare_before=spare, limit=rows[h]["limit"], end_mean=round(sum(ends) / max(len(ends), 1)), cost_mean=round(sum(costs) / max(len(costs), 1)),
+            if "spare_at_walk" in rows[h]:
+                print(f"      (as the DSP holds it before the walk on block {h}: LIMIT - (OURS_END - MARK0 + PERIOD) = {rows[h]['spare_at_walk']}, PERIOD {rows[h]['period']})", flush=True)
+            row = dict(hit=h, spare_before=spare, spare_at_walk=rows[h].get("spare_at_walk"), limit=rows[h]["limit"], end_mean=round(sum(ends) / max(len(ends), 1)), cost_mean=round(sum(costs) / max(len(costs), 1)),
                        cost_max=max(costs, default=0), strike_end=rows[h + 1]["end_prev"] if h + 1 in rows else None)
             out.append(row)
             print(f"    {tag} note {i + 1} at block {h}: the frame before left {spare} before LIMIT {row['limit']} ({'crowded' if spare < G.LIGHT_SPARE else 'room'}); "

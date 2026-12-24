@@ -1,0 +1,3 @@
+    the line (ENTRY 20000) note 1 at block 30: the frame before left 180704 before LIMIT 235418 (room); its blocks: cost word mean 31539 max 31576, our end mean 85320; strike block's end 86645
+    the line (ENTRY 20000) note 2 at block 42: the frame before left 150160 before LIMIT 235418 (room); its blocks: cost word mean 31905 max 31972, our end mean 85672; strike block's end 86554
+  the line: returns True; skips 0, kills 0

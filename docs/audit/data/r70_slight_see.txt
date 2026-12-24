@@ -1,0 +1,7 @@
+      (as the DSP holds it before the walk on block 30: LIMIT - (OURS_END - MARK0 + PERIOD) = -601386, PERIOD 666667)
+    the line (ENTRY 140000) note 1 at block 30: the frame before left 60704 before LIMIT 235418 (room); its blocks: cost word mean 31539 max 31576, our end mean 205320; strike block's end 206645
+      (as the DSP holds it before the walk on block 42: LIMIT - (OURS_END - MARK0 + PERIOD) = -601389, PERIOD 666667)
+    the line (ENTRY 140000) note 2 at block 42: the frame before left 30160 before LIMIT 235418 (crowded); its blocks: cost word mean 31905 max 31972, our end mean 205672; strike block's end 206554
+      (as the DSP holds it before the walk on block 54: LIMIT - (OURS_END - MARK0 + PERIOD) = -601389, PERIOD 666667)
+    the line (ENTRY 140000) note 3 at block 54: the frame before left 29694 before LIMIT 235418 (crowded); its blocks: cost word mean 31981 max 32033, our end mean 205751; strike block's end 207040
+  the line: returns True; skips 0, kills 0
