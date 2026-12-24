@@ -137,6 +137,8 @@ def main() -> int:
         uc.hook_add(UC_HOOK_CODE, reporter, begin=REPORTER, end=REPORTER)
         uc.hook_add(UC_HOOK_CODE, redraw, begin=REDRAW, end=REDRAW)
         uc.hook_add(UC_HOOK_CODE, frame, begin=profile.panel_diff, end=profile.panel_diff)
+        from emulib.emacfix import install as emac_install   # DN2 mk2, 2026-12-23: fractional products (emulib/emacfix.py)
+        emac_install()
         print(f"install: {len(runs)} run(s), {len(copies)} run-time copies; types {types}", flush=True)
         # guirun's terminal-loop detector is Digitakt II's address (0x4012d2fa), ordinary code on
         # DN2 1.11, where it ends a healthy boot at ~63M (docs/emulator.md, "Port 3"): registered
