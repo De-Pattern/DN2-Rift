@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T12:56:01+00:00",
+ "updated": "2026-12-24T12:58:08+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 24,
    "total": 75,
    "frac": 0.32,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
@@ -15,7 +15,7 @@
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "07:52"
+   "log_written": "07:57"
   }
  ]
 }
