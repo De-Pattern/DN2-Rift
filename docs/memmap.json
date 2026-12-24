@@ -973,6 +973,88 @@
     "park"
    ],
    "why": "every walk reads its slots' machines here; park.asm writes a voice's own machine word back on the block its next note starts"
+  },
+  {
+   "lo": "0x25b068",
+   "hi": "0x25b168",
+   "name": "the delay's output",
+   "owners": [
+    "stock",
+    "fxrest"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: a resting effect's output is written as zeros in the effect's place, in its own call; stock mixes it after"
+  },
+  {
+   "lo": "0x25b368",
+   "hi": "0x25b468",
+   "name": "the reverb's output",
+   "owners": [
+    "stock",
+    "fxrest"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: as the delay's: zeros while it rests"
+  },
+  {
+   "lo": "0x25b668",
+   "hi": "0x25b768",
+   "name": "the chorus's output",
+   "owners": [
+    "stock",
+    "fxrest"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: as the delay's: zeros while it rests; read as it ends, to see whether it is silent"
+  },
+  {
+   "lo": "0x800587f8",
+   "hi": "0x800588f8",
+   "name": "the plate's output before the mix",
+   "owners": [
+    "stock",
+    "mverb",
+    "fxrest"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: fxrest only reads it, after the plate has written it, to see whether the reverb is silent (the reverb's HEARD)"
+  },
+  {
+   "lo": "0x200e281c",
+   "hi": "0x200e2828",
+   "name": "fxrest's SPENT, TAILX and SPENT_LAST",
+   "owners": [
+    "fxrest",
+    "perc",
+    "smp"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: what the effects cost this frame and the time to hold for them: fxrest adds to SPENT, the guard (guard.fx_expect, at the frame's first machine) reads and clears it and writes the other two; the sample link sends TAILX to the ColdFire for the FUNC line (sampler.program, word 41)"
+  },
+  {
+   "lo": "0x200e2840",
+   "hi": "0x200e284c",
+   "name": "fxrest's record of the chorus: its age, cost and need",
+   "owners": [
+    "fxrest",
+    "perc"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: fxrest writes the age and the cost at the effect's call; the guard reads them at the frame's start to hold that time (guard.fx_expect)"
+  },
+  {
+   "lo": "0x200e2880",
+   "hi": "0x200e288c",
+   "name": "fxrest's record of the delay: its age, cost and need",
+   "owners": [
+    "fxrest",
+    "perc"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: fxrest writes the age and the cost at the effect's call; the guard reads them at the frame's start to hold that time (guard.fx_expect)"
+  },
+  {
+   "lo": "0x200e28c0",
+   "hi": "0x200e28cc",
+   "name": "fxrest's record of the reverb: its age, cost and need",
+   "owners": [
+    "fxrest",
+    "perc"
+   ],
+   "why": "0.62-t15, dnfw.waverider.fxrest: fxrest writes the age and the cost at the effect's call; the guard reads them at the frame's start to hold that time (guard.fx_expect)"
   }
  ]
 }
