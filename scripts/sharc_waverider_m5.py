@@ -3981,16 +3981,25 @@ def step_park(init, sound, machines) -> dict:
     oscillators run free), played, let go, silent until park.asm parks it, then struck again: the next note must be the one an
     unparked voice plays (within 1e-7 of a 0.046 peak at the voice's end, -110 dB or less; park_proof.py has the long runs).
     In tune, so it is FM TONE that sounds (the master tuning, frame +0xa58, left at 0 made every note 0 Hz until then). The
-    words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word) parks nothing;
+    words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word), or no SETS yet (power-on), parks nothing;
+    a silence shorter than PARK_BLOCKS (a tremolo's hole in a released note's tail) parks nothing: here twelve blocks of it, then its count moved on;
     a machine not proved (WAVETONE and up, over PARK_TYPES) is never parked. Control: the parked phases left standing
     (park.asm's own state words cleared before each block) must fail the note's test."""
     if not dsp.PARK:
         return {"ok": True, "checks": {"park.asm is not in this build": True}, "numbers": {}}
-    first, let_go, second, end = 1, 8, 26, 33
+    first, let_go, second, end = 1, 8, 40, 47
     S = dsp.PARK_STATE_L2
     flt = V.bits_f32
     page = {**machines.get(0, {}), 33: 0}
     i7 = m2.word_reg(init, "I7")
+    AGE0, sets = S + 0x40, dsp.SMP_POOL_DDR + SM.SETS_AREA
+
+    def setting(state, *words):                  # the SETS words' first and fourth, as the ColdFire sends them
+        s = state.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+        m2.poke(s.state, sets, words[0])
+        m2.poke(s.state, sets + 12, words[1])
+        return s
+    init = setting(init, SM.SETS_MAGIC, 1)
 
     def frame(b, typ=0, play=True):
         f = base_frame(sound, machines, t0=typ, trigger=False)
@@ -4021,6 +4030,8 @@ def step_park(init, sound, machines) -> dict:
         return r
     parked = lambda r: (m2.word(r.state, S + 8) or 0) & 1                               # noqa: E731
     off = on = ctl = None
+    hole = 12                                    # quiet blocks let pass before the count is moved on
+    moved = None
     state, b, rows = init, 0, {"off": {}, "on": {}, "ctl": {}}
     try:
         while True:                              # the shared blocks, to the one that parks it
@@ -4028,20 +4039,24 @@ def step_park(init, sound, machines) -> dict:
             rows["off"][b] = rows["on"][b] = rows["ctl"][b] = block(new)
             if parked(new):
                 break
+            age = m2.word(new.state, AGE0) or 0
+            if moved is None and age == hole:
+                moved = b
+                new = new.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+                m2.poke(new.state, AGE0, dsp.PARK_BLOCKS - 4)
             state, b = new, b + 1
             if b >= second:
                 raise RuntimeError("never parked")
         at = b
         off, on, ctl = state, new, new
         # the switch: the same block with PARK VOICES OFF in the pool's settings words
-        sw = state.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
-        sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
-        for k, w in enumerate((SM.SETS_MAGIC, m2.word(sw.state, sets + 4) or 0, m2.word(sw.state, sets + 8) or 0, 1)):
-            m2.poke(sw.state, sets + 4 * k, w)
-        switched = 0
-        for q in range(at, at + 3):
-            sw = step(sw, q, True)
-            switched |= parked(sw)
+        switched = {}
+        for nm, words in (("OFF", (SM.SETS_MAGIC, 0)), ("no SETS", (0, 1)), ("on", (SM.SETS_MAGIC, 1))):
+            sw, got = setting(state, *words), 0
+            for q in range(at, at + 3):
+                sw = step(sw, q, True)
+                got |= parked(sw)
+            switched[nm] = got
         for q in range(at, end):
             off = step(off, q, False)
             rows["off"][q] = block(off)
@@ -4070,7 +4085,8 @@ def step_park(init, sound, machines) -> dict:
         "it is parked in the silence, three blocks or more, and unparked by the note": at <= second - 3 and not parked(on),
         "the next note is the unparked voice's, within 1e-7": far("on") <= 1e-7,
         "control: the phases left standing, the same note differs": far("ctl") > 1e-3,
-        "PARK VOICES OFF parks nothing": not switched,
+        "PARK VOICES OFF parks nothing, nor does a DSP the settings have not reached; on, the same blocks park it": switched == {"OFF": 0, "no SETS": 0, "on": 1},
+        f"twelve silent blocks park nothing; it takes {dsp.PARK_BLOCKS} (a second)": moved is not None and dsp.PARK_BLOCKS * 32 >= 48000,
         f"stock's own handler hands park.asm each receive page, and it acts on it: {through}": all(
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,

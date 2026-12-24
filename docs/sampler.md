@@ -793,13 +793,16 @@ sender waits without a limit for its lock, for room in its ring and for a transf
 handlers only copy a message there. Now `smp_rx` copies the request and `ex_task` (priority 3, 16 KB of stack
 in the mirror's free part) answers the requests that only read, the +Drive's read and the sending included. The
 requests that write still act in the MIDI input task, in the order they came; their finished replies are
-sent by `ex_task` too. Its send never waits more than 250 ms: past that the reply is dropped and counted.
-`smp_ex_watch`, once a UI pass, counts what stock's USB MIDI does and mends three states stock leaves
-only when the cable is pulled (each must last half a second first). `SMP_EX_TASK 0` compiles the link as
+sent by `ex_task` too. Its send never waits more than 250 ms for a reading request's reply, or 2.9 s for a writing one's (the write is done;
+the import page would ask again after 3 s, and it would be done twice): past that the reply is dropped and counted.
+`smp_ex_watch`, once a UI pass, counts what stock's USB MIDI does. With `SMP_EX_REPAIR 1` it also mends three states stock leaves
+only when the cable is pulled (each must last half a second first); **the build has it at 0: it only counts**, no unit having shown them. `SMP_EX_TASK 0` compiles the link as
 it was. The proof and what it cannot show: `scripts/emu_export_soak.py` (with `scripts/build_export_soak.py`).
 
 **What stops the link, in the emulator** (the old link beside the new; the cable out and in is stock's own
 USB set-up):
+
+(The "mended" rows are with `SMP_EX_REPAIR 1`; as built they stop the new link as they stopped the old one, and the cable out and in brings both back.)
 
 | put in | old link | the cable out and in | v0.62 | what STATUS then says |
 |---|---|---|---|---|
@@ -858,7 +861,7 @@ the length that came):
 | 72 | stock's `0x4058e234`: receive transfers armed (2) |
 | 76, 80 | the most seen of `0x4058e224`; the most buffers seen in use |
 | 84 | times `0x4058e220` was seen to fall |
-| 88, 92, 96 | mended: no receive buffer left; a receive transfer never started; bytes counted with none queued |
+| 88, 92, 96 | mended (0 as built, `SMP_EX_REPAIR 0`): no receive buffer left; a receive transfer never started; bytes counted with none queued |
 
 **ENTRY (39)**, the entry's number (2 bytes, low first) -> its 64 bytes: first sector 4, frames 4, rate 4 (a float:
 1.0 is 48 kHz), format 1 (0: 32-bit words, else 16-bit), folder 1, flags 2, the adler-32 of its frames 4, sectors 4,
