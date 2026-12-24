@@ -2413,6 +2413,7 @@ static int set_draw(void *c)
 #else
     LABEL(c, 64, 57, "%s", "RIFT SETTINGS");
 #endif
+    LABEL(c, 121, 57, "%d/3", row + 1);         /* REVIEW-v0.62-t14 C5: two rows in view, there is a third */
     hline(c, 0, 127, 55, 0);
     /* RIFT v0.51: two rows, the GUARD and MASTER CLIP; the selected one's value boxed, its arrows shown */
     /* 2026-12-23: three rows, two in view (PARK VOICES, the third, scrolls the GUARD off) */

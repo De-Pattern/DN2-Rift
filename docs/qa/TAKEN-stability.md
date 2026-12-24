@@ -551,3 +551,6 @@ its table (KICK 23,500, SNARE 38,000, HAT 35,000, CLAP 45,500, CYMBAL 9,500); th
 | BE (no quarter for a machine with its own deadline), Q1 | **deferred to t15**: a trial on the two patterns first | it may win a note or two, and may cut more |
 | F123 (every second track silent after stock's chain in the runner) | **taken for t15's runner**, with mk2's G14 and `chain_init_repair` | a test gap, not a fault of the build; the walk's own output is what the guard's scenes read |
 | `grest` never rests now | **deferred to t15**: `gcut`'s F122 row reaches the rest rule meanwhile | |
+
+**Report 67's data (a cut with fifteen RIFT tracks behind it), 2026-12-23: taken into 0.62-t14** (`guard.HARD_BEHIND`, `HARD_MARGIN2`; docs/qa/TAKEN-v0.62-t14.md has the figures). Sounding tracks behind cost what
+resting ones do. To attack: the 1,000 a slot (the most measured is 992, STRATA's own tail in it) and the 385 a RIFT slot after the walk.

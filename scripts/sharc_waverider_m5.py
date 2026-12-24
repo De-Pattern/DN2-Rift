@@ -8034,7 +8034,7 @@ def step_fformkill(init, sound, machines) -> dict:
         after = [s_ for s_ in later if s_ >= BACK] if BACK else later
         st_after = sum(1 for s_ in after if sum(hs[s_ + 1:s_ + 7]) >= 4)
         worst = max(ends) if ends else None
-        hard = P - TAILP - (P >> G.HARD_MARGIN)
+        hard = P - TAILP - G.hard_margin(P)
         key = f"{arm} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"started": started, "of": len(later), "after_back": st_after, "of_after": len(after), "kills_total": (kills[-1] if kills else None),
                     "cost_max": max(cost) if cost else None, "row": "".join("h" if x else "." for x in hs),
@@ -8599,7 +8599,7 @@ def step_dcrush(init, sound, machines) -> dict:
         kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
         # v0.52 (the v0.50 review's X-B1: HARD's two formulas, never under LIMIT): the words the last block left
         hw = {w: m2.word(st.state, getattr(G, w)) for w in ("HARD", "LIMIT", "TAIL")} if rr["ok"] else None
-        hard = (P - tail - (P >> G.HARD_MARGIN)) if tail else (P - P // 4)
+        hard = (P - tail - G.hard_margin(P)) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
                     "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills, "words": hw,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
@@ -8631,8 +8631,8 @@ def step_dcrush(init, sound, machines) -> dict:
     # instruction); the slack is the work after a voice's last check (FASCIA's post, the walk, the sample voices)
     for key, o in out.items():
         if o.get("end_max") is not None:
-            # (0.62-t14: with a tail the reserve is the guard's own, P >> HARD_MARGIN: P/32 now, and an end past it is past the frame's line)
-            slack = min(DEADLINE_SLACK, P >> G.HARD_MARGIN) if (o.get("words") or {}).get("TAIL") else DEADLINE_SLACK
+            # (0.62-t14: with a tail the reserve is the guard's own, hard_margin, and an end past it is past the frame's line)
+            slack = min(DEADLINE_SLACK, G.hard_margin(P)) if (o.get("words") or {}).get("TAIL") else DEADLINE_SLACK
             checks[f"{key}: our voices end by the deadline + {slack:,}"] = o["end_max"] <= o["hard"] + slack
     # (2026-12-22: with CYMBAL 2, a sixth of the old cost, no voice straddles the line of the case without a tail (nor with an eighth
     # track, tried); the two with a tail, the branch a unit runs, are asked instead, each of them)
@@ -8647,11 +8647,11 @@ def step_dcrush(init, sound, machines) -> dict:
     # from the words the guard itself left: both formulas, and never under LIMIT
     def hard_of(w):
         t, lim = w["TAIL"], w["LIMIT"]
-        return max(lim, (P - t - (P >> G.HARD_MARGIN)) if t else (P - (P >> 2)))
+        return max(lim, (P - t - G.hard_margin(P)) if t else (P - (P >> 2)))
     for key, o in out.items():
         w = o.get("words")
         if w:
-            checks[f"{key}: HARD is its formula ({f'P - TAIL - P/{1 << G.HARD_MARGIN}' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
+            checks[f"{key}: HARD is its formula ({f'P - TAIL - {G.hard_margin(P)}' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
                 w["HARD"] == hard_of(w) and w["HARD"] >= w["LIMIT"])
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
@@ -9668,7 +9668,7 @@ def step_gcut(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     P, K, TAILP = 666_667, 1.28, 348_000
-    HARD_ = P - TAILP - (P >> G.HARD_MARGIN)
+    HARD_ = P - TAILP - G.hard_margin(P)
     sites = set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
 
@@ -9783,7 +9783,7 @@ def step_dlall(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     from dnfw.silt import bench as SLB              # noqa: PLC0415
-    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000
+    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000        # (alone: P/32 as before; HARD keeps more, hard_margin)
     sites = set(_after_emuclk("fascia"))
     free = dict(DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127)
     cases = {"CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
@@ -9844,6 +9844,24 @@ def step_dlall(init, sound, machines) -> dict:
             o = (rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}).get(0, {}).get("out")
             w.append(list(o) if o else [0.0] * 32)
         return rr["ok"], kills, when, w, round(seen["to"] - seen["from"]) if "to" in seen else None
+    # 2026-12-23 (the auditor's report 67): fifteen more of the same behind the cut voice (at rest: struck ones cost the same after a deadline, each only
+    # passed), the jump at its last own check, and the longest gap between two checks before it: within what HARD keeps for the walk's first slot
+    room15 = G.hard_margin(P) + 15 * G.HARD_BEHIND
+    for name, fb1 in {"SILT": lambda tr: sl_frame(sound, machines, {t: (SLB.panel_knobs(), 55.0, 110) for t in range(16)}, trig=tr),
+                      "STRATA": lambda tr: st_frame(sound, machines, {t: (_str_heavy(), 48.0) for t in range(16)}, trig=tr)}.items():
+        if only and "BEHIND" not in only.split(","):
+            continue
+        nb, again, at = (42, 60, 38) if name == "SILT" else (16, 40, 12)
+        ok, _k, when, _w, _l = run(fb1, -1, 0, nb, again)
+        _ok, _k, solo, _w, _l = run(cases[name], -1, 0, nb, again)
+        n = len(solo.get(at, [])) - 1
+        last = n - 2                                 # (its last own check: the two after it are the cost's and the walk's end)
+        gap = max((y - x for x, y in zip(solo[at][1:n - 2], solo[at][2:n - 1])), default=0.0)
+        ok2, kills, _r, _w, left = run(fb1, at, last, nb, again)
+        checks[f"{name}, fifteen behind it: cut at its last check, the walk ends within its reserve ({room15}), the gap before the check with it"] = bool(
+            ok and _ok and ok2 and kills and left and left + gap <= room15)
+        out[f"{name}, fifteen behind"] = {"kills": kills, "left": left, "gap": round(gap), "room": room15}
+        print(f"    dlall {name}, fifteen behind: KILLS {kills}, {left} to the walk's end, {round(gap)} before the check, of {room15}", flush=True)
     for name, fb in cases.items():
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue
@@ -13036,6 +13054,11 @@ def step_sstress(init, sound, machines) -> dict:
 def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -> dict:
     others = {1: 1, 2: 0, 3: 2, 4: 3}                       # WaveTone, FM Tone, FM Drum, Swarmer
 
+    def base_frame(*a_, **k_):                              # REVIEW-v0.62-t14 B5: in tune (frame +0xa58, 0 until then): FM TONE and the rest are heard,
+        f_ = globals()["base_frame"](*a_, **k_)             # not compared in silence
+        f_.put(0xA58, 4400)
+        return f_
+
     def frames(t0):
         return lambda b: base_frame(sound, machines, t0=t0, others=others, trigger=(b == 1),
                                     trigger_others=True).to_bytes()
@@ -13096,6 +13119,8 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
             and fsc_exact(fs)[0] == len(fs["fsc"]) and any(any(b_["bits"]) for blk in fs["fsc"] for b_ in blk.values()),
         "stock machines wrote their tracks (non-zero bits on at least one of tracks 1-4)":
             bool(set(active) & {1, 2, 3, 4}),
+        "FM TONE is heard on the stock run (over 0.001), so its comparison says something":
+            ok_runs and max(abs(x) for blk in b["buffers"] for x in blk[2] if x == x) > 1e-3,
         # RIFT v0.42 (QA's deep read of v0.39, A1): the mixer's block table (built at boot, sw 0x1c14de, by a
         # Type 3b long-word store with a normal-word modifier) holds all sixteen voices' blocks in order, so a
         # voice above 8 reaches the track buffers in the runner (v0.41's runner: [v0, v1, 0, 0, v2, v3, 0, 0, ..])

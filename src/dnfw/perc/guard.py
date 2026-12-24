@@ -264,6 +264,19 @@ STEAL_AT = 1 << 30
 SHORT_STAMPS = (3, 5)
 # TRIAL 2026-12-23: HARD's margin before the line, P >> this (4: P/16, 41,667 cycles; 5: P/32, 20,833)
 HARD_MARGIN = 5
+# 2026-12-23 (the auditor's report 67: a voice cut with fifteen RIFT tracks behind it: the walk ended 24,682 to 32,795 cycles after the jump, the reserve
+# was 20,833 whatever stood behind). What the walk still does after a deadline is known: about 900 cycles (993 at most) for each slot not yet passed, and
+# about 385 a RIFT slot after the last. HARD_BEHIND: HARD stands that many cycles earlier for each slot still to pass (the walk moves it, slot by slot, and
+# leaves it as tail_limit set it); HARD_MARGIN2: P >> 7 (5,208) more for the rest. 0 and 0: P/32 alone, as 0.62-t14's first tree
+HARD_BEHIND = 1000
+HARD_MARGIN2 = 7
+
+
+def hard_margin(P: int) -> int:
+    """HARD's distance before P - TAIL for the walk's last slot (tail_limit); a slot with n behind it: n x HARD_BEHIND more"""
+    return (P >> HARD_MARGIN) + ((P >> HARD_MARGIN2) if HARD_MARGIN2 else 0)
+
+
 DEAD_RAN_EVERY = True              # 2026-12-23 (the auditor's F120, report 64's trial BC): a voice its deadline cut keeps what it ran as its cost,
 #                                    every machine's but JUNCTION's (its kept cost stays: dkept); False: FASCIA's and SILT's alone, and a voice whose
 #                                    cost rose in a held note was let in and cut on every block, a buzz
@@ -627,6 +640,9 @@ def tail_limit(p) -> None:
     p.e("R11 = R13 - R10;", "P - TAIL")
     p.lsh(12, 13, -HARD_MARGIN)
     p.e("R11 = R11 - R12;", "less the margin")
+    if HARD_MARGIN2:
+        p.lsh(12, 13, -HARD_MARGIN2)
+        p.e("R11 = R11 - R12;")
     p.iop(8, 8, "MAX", 11)
     p.jump("", hk)
     p.place(hn)
