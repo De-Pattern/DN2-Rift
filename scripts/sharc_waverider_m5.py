@@ -10047,7 +10047,7 @@ def step_dlall(init, sound, machines) -> dict:
     def unit(r):
         return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
 
-    def run(fb, at, jump, nb, again, every=False, busy=BUSY, far=JUMP):
+    def run(fb, at, jump, nb, again, struck=1, busy=BUSY, far=JUMP):
         now, reads, seen = {"b": 0}, {}, {}
         when = {}                                    # block: the unit time at each read, and at the walk's end
 
@@ -10079,7 +10079,7 @@ def step_dlall(init, sound, machines) -> dict:
 
         def frame(b):
             now["b"] = b
-            return fb((tuple(range(16)) if every else (0,)) if b in (2, again) else ())
+            return fb(tuple(range(struck)) if b in (2, again) else ())
         hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk, dsp.PING_SW: at_end, **{a_: clock for a_ in sites}}
         rr = run_blocks(init, frame, nb, extra_hooks=hooks)
         st = rr.pop("state", None)
@@ -10110,23 +10110,25 @@ def step_dlall(init, sound, machines) -> dict:
             ok and _ok and ok2 and ok3 and kills and left and left3 and most <= room15)
         out[f"{name}, fifteen behind"] = {"kills": [kills, kills3], "left": [left, left3], "before": [round(gap), round(after)], "room": room15}
         print(f"    dlall {name}, fifteen behind: cut (KILLS {kills}): {round(gap)} + {left}; just missed (KILLS {kills3}): {round(after)} + {left3}; of {room15}", flush=True)
-        # 0.62-t15 (the auditor's F126): sixteen sounding, the deadline met by the last of them: none behind it, so only hard_margin(P) is kept, and
+        # 0.62-t15 (the auditor's F126): the deadline met by the last sounding voice: only hard_margin(P) is kept, and 1,000 for each RIFT slot at rest after it, and
         # from it come its longest stretch without a check and the walk's end for sixteen slots. (The frame hardly busy before the walk, so all sixteen run)
         if only and "BEHIND" not in only.split(",") and "LASTOF16" not in only.split(","):
             continue
-        room0 = G.hard_margin(P)
-        ok, _k, whole, w16, _l = run(fb1, -1, 0, nb, again, every=True, busy=30_000)
+        many = 16 if name == "SILT" else 8           # (sixteen of STRATA's dearest do not fit a frame: eight sound, eight rest after them)
+        room0 = G.hard_margin(P) + (16 - many) * G.HARD_BEHIND
+        rest = (len(when.get(at, [])) - len(solo.get(at, []))) // 15       # the clock's reads a resting slot
+        ok, _k, whole, w16, _l = run(fb1, -1, 0, nb, again, struck=many, busy=30_000)
         tm = whole.get(at, [])
-        n = len(tm) - 1
+        n = len(tm) - 1 - rest * (16 - many)       # the last sounding voice's end
         heard = sum(max(abs(v) for v in b_) > 1e-4 for b_ in w16[at:at + 1])
         gap, after = tm[n - 3] - tm[n - 4], tm[n - 2] - tm[n - 3]         # the last voice's: between its last two checks; after the last
-        okc, killc, _r, _w, leftc = run(fb1, at, n - 2, nb, again, every=True, busy=30_000, far=600_000)
-        okm, killm, _r, _w, leftm = run(fb1, at, n - 1, nb, again, every=True, busy=30_000, far=600_000)
+        okc, killc, _r, _w, leftc = run(fb1, at, n - 2, nb, again, struck=many, busy=30_000, far=600_000)
+        okm, killm, _r, _w, leftm = run(fb1, at, n - 1, nb, again, struck=many, busy=30_000, far=600_000)
         most = max((leftc or 0) + gap, (leftm or 0) + after)
-        checks[f"{name}, the last of sixteen sounding: cut at its last check, or the deadline just after it: the walk ends within {room0} (F126)"] = bool(
+        checks[f"{name}, the last one sounding on sixteen tracks: cut at its last check, or the deadline just after it: the walk ends within {room0} (F126)"] = bool(
             ok and okc and okm and heard and killc and leftc and leftm and most <= room0)
         out[f"{name}, the last of sixteen"] = {"reads": n, "kills": [killc, killm], "left": [leftc, leftm], "before": [round(gap), round(after)], "room": room0}
-        print(f"    dlall {name}, the last of sixteen ({n} reads): cut (KILLS {killc}): {round(gap)} + {leftc}; just missed (KILLS {killm}): "
+        print(f"    dlall {name}, the last of {many} sounding ({n} of {len(tm) - 1} reads): cut (KILLS {killc}): {round(gap)} + {leftc}; just missed (KILLS {killm}): "
               f"{round(after)} + {leftm}; of {room0}", flush=True)
     for name, fb in cases.items():
         if only and not any(name.startswith(x) for x in only.split(",")):
