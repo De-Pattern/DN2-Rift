@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T23:28:58+00:00",
+ "updated": "2026-12-24T23:30:56+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t14, source 1695ee9).",
  "gates": [
   {
@@ -7,15 +7,15 @@
    "done": 81,
    "total": 75,
    "frac": 1.0,
-   "status": "running: waverider_menu",
-   "state": "run",
+   "status": "FAILED: SHARC runner: dlall: e, check 1 of 1: the next note heard",
+   "state": "bad",
    "last": [
     "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
     "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA",
     "boot from reset: booted and drew its UI, no fault",
     "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0"
    ],
-   "log_written": "18:28"
+   "log_written": "18:30"
   }
  ]
 }
