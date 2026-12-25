@@ -297,7 +297,7 @@ scenes' verdicts. The bench's own feedback folder (not given to this run).
 
 # Third part (2026-12-25): the five commits after the first two parts, `a9eb5720..516e4d52`
 
-**Why a third part.** This task fired again with no message naming a version. Every `rc/*` has a report, so by the
+**Why a third part.** This task fired again; its message (it reached the session after the pass: "second look", `rc/v0.62-t15` at `516e4d52`, these changes only) asked for exactly this. At the start no message was to hand. Every `rc/*` has a report, so by the
 letter there was nothing to review. But `rc/v0.62-t15` moved on five commits after the report above (`8e91bc22`,
 `6d674025`, `7f8c9192`, `d3096da2`, `516e4d52`: the answers to that report and to t14's failed gate), and nobody
 outside the build session has read them. They are read here. `gate-status` still shows t14's failed run, so this
