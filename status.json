@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T12:18:00+00:00",
+ "updated": "2026-12-25T12:20:23+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 48,
    "total": 75,
    "frac": 0.64,
-   "status": "running: slides",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move",
@@ -15,7 +15,7 @@
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
     "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued"
    ],
-   "log_written": "07:15"
+   "log_written": "07:18"
   }
  ]
 }
