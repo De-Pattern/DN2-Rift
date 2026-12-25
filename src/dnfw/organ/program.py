@@ -132,11 +132,8 @@ class Layout:
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
         self.quiet = fascia.quiet                # RIFT v0.41: the slots' quiet counters (FP_.Layout)
         self.tables = tables
-        at = fascia.arrays                     # FASCIA's transient arrays (its pool sits before them)
-        self.C = {}
-        for name in WORDS:
-            self.C[name] = at
-            at += 4
+        from ..perc import hot as _H
+        self.C, at = _H.place("organ", fascia, WORDS, fascia.arrays)
         self.A = {"yb": at}
         at += 4 * BLOCK
         self.A["mir"] = at                     # v0.40: the voice's copy in L1 while it renders (render)

@@ -178,11 +178,8 @@ class Layout:
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
         self.quiet = fascia.quiet                # the slots' quiet counters (FP_.Layout)
         self.tables = tables
-        at = fascia.arrays
-        self.C = {}
-        for name in WORDS:
-            self.C[name] = at
-            at += 4
+        from ..perc import hot as _H
+        self.C, at = _H.place("strata", fascia, WORDS, fascia.arrays)
         self.A = {}
         for name, n in ARRAYS.items():
             self.A[name] = at

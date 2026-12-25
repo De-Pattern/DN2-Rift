@@ -167,11 +167,8 @@ class Layout:
         self.cost = fascia.cost
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
         self.tables, self.lines = tables, lines
-        at = fascia.arrays
-        self.C = {}
-        for name in WORDS:
-            self.C[name] = at
-            at += 4
+        from ..perc import hot as _H
+        self.C, at = _H.place("silt", fascia, WORDS, fascia.arrays)
         for name in ("tanh_x", "tanh_n"):      # FASCIA's leaves' own words (the leaves are FASCIA's code)
             self.C[name] = fascia.C[name]
         self.A = {}

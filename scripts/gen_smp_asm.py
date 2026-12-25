@@ -36,6 +36,12 @@ def main(argv=None) -> int:
     ap.add_argument("--no-resolve", action="store_true")
     a = ap.parse_args(argv)
     text = build()
+    from dnfw.perc import asmopt     # noqa: PLC0415
+    if asmopt.ON and asmopt.SMP:     # Fresh Eyes 3: as gen_fascia_asm.py
+        (ROOT / "out").mkdir(exist_ok=True)
+        mark = asmopt.stamp(text)
+        text = asmopt.optimize(text, log=print, cache_file=ROOT / "out" / "asmopt_cache_smp.json", pairs_file=ROOT / "out" / "asmopt_pairs_smp.json")
+        text = mark + "\n" + text
     if not a.no_resolve:
         import sharc_resolve_jumps as R  # noqa: PLC0415  (selas)
         with tempfile.TemporaryDirectory() as tmp:
