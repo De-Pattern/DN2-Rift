@@ -2,8 +2,10 @@
 
 Reviewer's pass of 2026-12-25, before the gate. Advisory: the build session decides every item.
 
-**How it was done: by reading, with two small runs.** No message named the version, so the newest `rc/*` without a
-review was taken. The last released tag `v0.62-t15` is a release commit on `main`, so the diff read is
+**How it was done: by reading, with two small runs.** The build session's message (version, branch, commit, released
+source `1f3bfcb4`) reached this run after the report was pushed; it names the same rc. The base read was two commits
+earlier than the released source (`bb227c05`; the two between, a `flexplay` check and a memmap listing, are in the
+rc as picks and were in the diff read), so nothing of the release is outside what was reviewed. The last released tag `v0.62-t15` is a release commit on `main`, so the diff read is
 `rc/v0.62-t15` (`bb227c05`) `..` `rc/v0.62-t16` (`8faca300`): 47 commits. This session has no stock firmware, no
 emulator, no selas, and the bench repository was not given to this run (the users' reports were read from QA's
 assessments of 2026-12-24 and 2026-12-25, by id). **No gate step and no runner scene was run. Every figure below is
