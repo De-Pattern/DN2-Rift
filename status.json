@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-25T18:42:31+00:00",
+ "updated": "2026-12-25T18:44:47+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source e3e80ad).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 71,
+   "done": 73,
    "total": 75,
-   "frac": 0.947,
-   "status": "running: fine_swap",
+   "frac": 0.973,
+   "status": "running: tune_knob",
    "state": "run",
    "last": [
-    "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire): ",
-    "CONTROL ALL from a RIFT page: tracks with another machine keep their settings (ColdFire): [TRK] held, e",
     "the firmware's own frames, played on the DSP (ColdFire + SHARC): 7 machines set, struck and held in the",
-    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard "
+    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
+    "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine",
+    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set "
    ],
-   "log_written": "13:41"
+   "log_written": "13:44"
   }
  ]
 }
