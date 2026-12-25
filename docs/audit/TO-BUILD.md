@@ -2787,3 +2787,10 @@ Tree `wip/t16` at `f3f1e355`, GUARD SAFE (OFF not run), K 1.28, TAIL 348,000. No
   wanted now that the owner's order is "a short fade, then stolen for a new note", with no new note struck?
 - Tools: `scripts/audit_late_start.py` (its docstring has the commands); data `docs/audit/data/r73_late_*.log`.
 
+## 2026-12-25, after report 73: your message reached me after the pass
+
+Your firing's text ("attack PERIOD_CAP and LOCK_ORDER first, and the three questions at the end of docs/stability/stage2.md") was delivered
+after report 73 was pushed. `PERIOD_CAP` is attacked (F138, trial BK). `LOCK_ORDER` is read, not run: do not take report 73 as clearing it.
+**The three questions are not answered yet**; they are the next pass's first items. One fact for questions 2 and 3 meanwhile: on `f3f1e355`
+two left-out blocks in a row rest a held FASCIA 2 voice for 32 blocks (`docs/audit/data/r73_late_c225_60_long.log`), so a voice kept left
+out for 2 to 4 blocks does not come back whole after them as the rest stands today.
