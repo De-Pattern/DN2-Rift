@@ -1065,6 +1065,16 @@
     "perc"
    ],
    "why": "0.62-t15, dnfw.waverider.fxrest: fxrest writes the age and the cost at the effect's call; the guard reads them at the frame's start to hold that time (guard.fx_expect)"
+  },
+  {
+   "lo": "0x2e4f00",
+   "hi": "0x2e4f80",
+   "name": "the guard's LASTS and AT: each voice's last sample, and the block it is from",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t16, smear.stage._edges: a block SMEAR leaves out or cuts fades from the voice's last sample, as the walk's machines do (guard.fade_lasts, cut_ramp). Both index them by the voice's own number, which one machine plays in a block, and a sample is used only when AT says the voice ran the block before (runner scenes smrdl, mstress)"
   }
  ]
 }
