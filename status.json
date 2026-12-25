@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-25T20:40:42+00:00",
+ "updated": "2026-12-25T20:42:57+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source 1f3bfcb).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 62,
+   "done": 72,
    "total": 75,
-   "frac": 0.827,
-   "status": "running: coupled_flex",
+   "frac": 0.96,
+   "status": "running: fine_knob",
    "state": "run",
    "last": [
-    "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
-    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
-    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
+    "the firmware's own frames, played on the DSP (ColdFire + SHARC): 7 machines set, struck and held in the",
+    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
+    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
+    "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine"
    ],
-   "log_written": "15:40"
+   "log_written": "15:41"
   }
  ]
 }
