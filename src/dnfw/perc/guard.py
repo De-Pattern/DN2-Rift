@@ -386,7 +386,11 @@ PERIOD_MIN, PERIOD_MAX = (600_000, 733_000) if PERIOD_BAND else (300_000, 3_000_
 # 2026-12-25: a block that started up to a tenth of a frame late still passed that band, and its length raised LIMIT and HARD by up to 58,000 cycles
 # in the very block with the least room (the soak's 12-track pattern, block 624: 332,625 where the line is 318,667). The frame's length is the sample
 # clock's: 666,667 at 1 GHz, always. A reading counts as this at most (1% over, for the handler's own jitter); a short one stays: it only lowers them
-PERIOD_CAP = 673_000                       # None: as before
+PERIOD_CAP = 673_000                       # None: as before (TICK_LEFT takes its place)
+# 2026-12-25, the Stability Auditor's F138, its trial BK (report 73): every limit is counted from this block's own start, so a block that started X late
+# was still given a whole frame, and the next one, on time, read a short frame and had its limits lowered: one block 60,000 late silenced a held note for
+# 32 blocks. The frame ticks are fixed, so the reading P + X says what is left: P - X; and the reading P - X after it means all of P is there
+TICK_LEFT, P_NOM, TICK_SLACK = True, 666_667, 2_000        # (the slack: the handler's own jitter, and the crystals')
 
 
 def keep_triggers(p, trig_word: int) -> None:
@@ -448,7 +452,12 @@ def entry(p) -> None:
     p.iconst(10, PERIOD_MAX)
     p.e("COMP(R9, R10);")
     p.jump("GT", keep)
-    if PERIOD_CAP:
+    if TICK_LEFT:
+        p.iconst(10, 2 * P_NOM + TICK_SLACK)
+        p.iop(10, 10, "-", 9)                  # what is left to the next tick (+ the slack)
+        p.iconst(9, P_NOM)
+        p.iop(9, 9, "MIN", 10)
+    elif PERIOD_CAP:
         p.iconst(10, PERIOD_CAP)
         p.iop(9, 9, "MIN", 10)
     p.st(PERIOD, 9)

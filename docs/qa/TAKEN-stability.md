@@ -625,3 +625,14 @@ with it). In every release so far; it needs a late block first, so it lengthened
 
 The locks end to end (`emu_coupled_vtrack.py`, both processors, t16's build): tracks 1 and 3 with 2 and 3 voices: the mask the DSP holds is 0x1f, the allocator's own;
 438 blocks, 23 voice tables, none wrong. Gate step `voicelock` runs its locked half. The soak's 12-track pattern with PERIOD_CAP: block 624 ends at 288,918.
+
+### Report 73 (12-25 midday)
+
+| item | verdict | why |
+|---|---|---|
+| F138, trial BK: a block that starts late is given a whole frame, and the one after it pays | **taken**, `guard.TICK_LEFT` (in PERIOD_CAP's place) | the frame's length is now the time left to the next tick. Same figures here: 60,000 late ends 160 past its line (18,859 before), no silent block (32 before); 20,000 late loses nothing. 1 GHz is the init program's own clock (docs/sharc-load.md), so P holds within the slack. New gate part `latevoice` with a control; `lateguard`'s near case asks it too. A likely part of Q-R-13's fades: to be asked of the testers, not claimed |
+| the lock word read from the staged table, a moment before the allocator's | **known, kept** | differs only between a VOICES change and the next note |
+| the rest after two left-out blocks (32 blocks) | **next** | with a late start mended it is the next hole a player hears |
+| stage2.md's three questions | open | the auditor's next pass |
+
+The soak moved the frame's start by ENTRY and kept our entry regular; on a unit it is the other way round. Turned (0.62-t16): its older counts of lost notes are a little high.

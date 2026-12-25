@@ -843,7 +843,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1290,6 +1290,12 @@ def main(argv=None):
             results["4q_lateguard"] = step_lateguard(dk, snap, m2mach, stock, sound, machines)
             print(json.dumps(results["4q_lateguard"]["numbers"]))
             show(results["4q_lateguard"])
+            gc.collect()
+
+        if "latevoice" in steps:
+            print("\nstep 4r: a block that starts late gives way itself, not the notes after it (the auditor's F138)")
+            results["4r_latevoice"] = step_latevoice(dk, snap, m2mach, stock, sound, machines)
+            show(results["4r_latevoice"])
             gc.collect()
 
         if "pageslip" in steps:
@@ -8690,8 +8696,9 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
     one as before it (a reading outside PERIOD_MIN..PERIOD_MAX is kept out). The control: the same build with the band
     as it was (300,000..3,000,000, patched into the PERC object) moves LIMIT after the long block, as mk2's audit
     measured. (The runner has no DMA: frames lost are F28's, step pageslip; this is the guard's reading alone.)
-    2026-12-25: and one block of 1.08 frames, whose late start passes the band: LIMIT never rises past PERIOD_CAP's share;
-    its control, the cap at the band's end, raises it by a tenth of a frame's."""
+    2026-12-25: and one block of 1.08 frames, whose late start passes the band (guard.TICK_LEFT, the auditor's F138): the block
+    that starts late has its LIMIT lowered by about its lateness, the one after it is given what every block is. Its control,
+    the time left taken as endless, gives the late block a whole frame."""
     import tempfile as _tf                           # noqa: PLC0415
     from dnfw.image import sharc_object              # noqa: PLC0415
     from dnfw.perc import guard as G                 # noqa: PLC0415
@@ -8702,7 +8709,7 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
         return sharc_object.load_bytes(m3._selas_line(f"R10 = {v:#x};", work)[0])
     real = dsp.objects
     swap = {enc(G.PERIOD_MIN): enc(300_000), enc(G.PERIOD_MAX): enc(3_000_000)}
-    caps = {enc(G.PERIOD_CAP): enc(G.PERIOD_MAX - 1)}
+    caps = {enc(2 * G.P_NOM + G.TICK_SLACK): enc(0x7FFFFFFF)}
 
     def starts(hit):
         out, t = [], float(P)
@@ -8747,17 +8754,98 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
         gc.collect()
     b_, c_ = got["build"]["limit"], got["control"]["limit"]
     before = b_[hit_at]
-    room = before + G.PERIOD_CAP - P                 # (LIMIT is a part of the length: it rises by less than the length does)
+    n_, nc = got["near"]["limit"], got["near control"]["limit"]
+    late_ = min(range(hit_at, blocks), key=lambda b: n_[b])      # the block that started late (its LIMIT read as the next begins)
     checks = {f"runs return": all(v["ok"] for v in got.values()),
-              f"a block of 1.08 frames: LIMIT on every later block at most {room} (the highest {max(got['near']['limit'][hit_at:])})":
-                  max(got["near"]["limit"][hit_at:]) <= room,
-              f"its control (no cap) goes past it ({max(got['near control']['limit'][hit_at:])})": max(got["near control"]["limit"][hit_at:]) > room,
+              f"a block of 1.08 frames: the late one's LIMIT is lowered ({before} -> {n_[late_]}), every other block's as before":
+                  before - 40_000 < n_[late_] < before - 20_000 and all(x == before for b, x in enumerate(n_) if b >= hit_at and b != late_),
+              f"its control gives the late one a whole frame ({min(nc[hit_at:])})": min(nc[hit_at:]) == before,
               f"one block of {hit} frames: LIMIT on every later block as before it ({before})":
                   all(x == before for x in b_[hit_at:]),
               "the control (the band before 0.62-t3) moves LIMIT after the long block":
                   any(x != c_[hit_at] for x in c_[hit_at + 1:])}
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"start_frames": [round(x / P, 3) for x in starts(hit)], **{k: v["limit"] for k, v in got.items()}}}
+
+
+def step_latevoice(dk, snap, m2mach, stock, sound, machines) -> dict:
+    """0.62-t16 (the Stability Auditor's F138, report 73, its scripts/audit_late_start.py): one held FASCIA 2 note (COUPLED, every
+    colour) near the ENTRY where it no longer fits, and one block that starts late; a later block starts late too by as much as the
+    one before it, with stock's tail, ran past its tick. 60,000 late: the late block gives the voice up and ends by its own tick's
+    line, the next brings it back (before: 18,859 past the line, then 32 silent blocks). 20,000 late: it fits, nothing is left out.
+    The control, the time left taken as endless: the late block ends past its line."""
+    import tempfile as _tf                           # noqa: PLC0415
+    from dnfw.image import sharc_object              # noqa: PLC0415
+    from dnfw.perc import guard as G                 # noqa: PLC0415
+    from dnfw.fascia2 import bench as B2, machines as F2M   # noqa: PLC0415
+    from dnfw.fascia import bench as FB              # noqa: PLC0415
+    P, K, TAILP, LATE, nb = 666_667, 1.28, 348_000, 40, 60
+    line, work = P - TAILP, pathlib.Path(_tf.mkdtemp(dir=OUT))
+
+    def enc(v):
+        return sharc_object.load_bytes(m3._selas_line(f"R10 = {v:#x};", work)[0])
+    real, a_, b_ = dsp.objects, enc(2 * G.P_NOM + G.TICK_SLACK), enc(0x7FFFFFFF)
+
+    def patched():
+        o = dict(real())
+        assert o["perc"].count(a_) == 1, "the tick's constant is not in the PERC object once"
+        o["perc"] = o["perc"].replace(a_, b_)
+        return o
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    entry = lambda b: min(225_000, 100_000 + 5_000 * max(0, b - 6))      # noqa: E731  (struck with room, then the frame fills)
+
+    def frame(trig):
+        f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+        f.header(FR.MACHINE, 0, FSM.TYPE)
+        for c, w in B2.words(B2.panel(BODY="COUPLED", EXCT="HAMMER", **F2_COLOURS)).items():
+            f.param(0, F2M.SLOTS[c][1], w)
+        f.header(FR.NOTE, 0, FB.note_word(60))
+        f.header(FSP.VEL_OFFSET, 0, 100 << 8)
+        if trig:
+            f.trigger(0)
+        return f.to_bytes()
+    checks, nums = {}, {}
+    for label, X, ctl in (("60,000 late", 60_000, False), ("20,000 late", 20_000, False), ("the control, 60,000 late", 60_000, True)):
+        dsp.objects = patched if ctl else real
+        try:
+            img = Image(dk, dsp.section7(stock))
+        finally:
+            dsp.objects = real
+        init = init_on(snap, m2mach, img, warm=True)
+        init._cache = {}
+        now, seen, late = {"b": 0}, {}, {LATE: X}
+        base = lambda b: (b + 1) * P + entry(b) + late.get(b, 0)         # noqa: E731,B023  (our entry's time; the tick at (b + 1) P)
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base(now["b"]) + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)   # noqa: B023
+
+        def at_perc(r):
+            b = now["b"]                             # noqa: B023
+            if b:
+                end = ((m2.word(r.state, G.OURS_END) or 0) - b * P) & 0xFFFFFFFF       # (block b - 1's, from its own tick)
+                seen[b - 1] = end                    # noqa: B023
+                if b > LATE:
+                    late[b] = max(0, end + TAILP - P)    # noqa: B023
+            m0 = ((b + 1) * P + late.get(b, 0)) & 0xFFFFFFFF    # noqa: B023
+            m2.poke(r.state, G.TAIL, TAILP)
+            if b == 0:
+                m2.poke(r.state, G.PREV, (m0 - P) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, m0)
+            m2.poke(r.state, G.MARK, int(base(b) + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)    # noqa: B023
+        rr = run_blocks(init, lambda b: (now.__setitem__("b", b), frame(b == 2))[1], nb, extra_hooks={dsp.PERC_SW: at_perc, **{x: clock for x in sites}})   # noqa: B023
+        pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and "out" in rr["fsc"][b].get(0, {}) else 0.0 for b in range(nb)]
+        silent = [b for b in range(4, nb) if pk[b] < 1e-3]
+        past = max(seen[b] - line for b in range(3, nb - 1) if b in seen)
+        nums[label] = {"silent": silent, "past": past, "late": {b: v for b, v in late.items() if v}}
+        print(f"    latevoice {label}: silent blocks {silent}, the worst end {past:+} from its tick's line, late {nums[label]['late']}", flush=True)
+        if ctl:
+            checks[f"{label}: the late block ends past its line ({past:+})"] = past > 10_000
+        else:
+            checks[f"{label}: runs return, at most one block silent ({len(silent)}), and no block ends 2,000 past its line ({past:+})"] = (
+                rr["ok"] and len(silent) <= (1 if X > 40_000 else 0) and past < 2_000)
+        del init, img, rr
+        gc.collect()
+    return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
 
 
 def step_pageslip(snap, m2mach, m5, stock_img) -> dict:
@@ -9749,7 +9837,7 @@ def step_lsoak(init, sound, machines) -> dict:
     seen_cost = {}
 
     def clock(r):
-        base = (cur["b"] + 1) * P
+        base = (cur["b"] + 1) * P + (entry_of.get(cur["b"], cur["E"]) if unit else 0)       # (our entry: the tick is regular)
         now = int(base + cur["K"] * getattr(r, "steps_n", 0))
         if ck and ck[0] <= cur["b"] <= ck[1]:
             cw = [(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) & 0xFFFFF for t_ in range(16)]
@@ -9759,7 +9847,7 @@ def step_lsoak(init, sound, machines) -> dict:
         r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(now & 0xFFFFFFFF)
 
     def at_perc(r):
-        base = (cur["b"] + 1) * P
+        base = (cur["b"] + 1) * P + (entry_of.get(cur["b"], cur["E"]) if unit else 0)       # (our entry: the tick is regular)
         e_ = entry_of.get(cur["b"], cur["E"]) if unit else 0
         m2.poke(r.state, G.MARK0, (base - e_) & 0xFFFFFFFF)
         m2.poke(r.state, G.MARK, int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
