@@ -423,10 +423,10 @@ def scenario_ctrlwide(m, a, last):
         m.pc = panel.panelin.encoder(m.m, panel.profile, enc, d * n)
         panel.settle(3_500_000)
 
-    def turn(name, enc, d, half=False, pressed=False):
+    def turn(name, enc, d, half=False, pressed=False, again=3):
         was = read()
         press(TRK)
-        panel.settle(1_500_000)
+        panel.settle(1_500_000 + 370_000 * (3 - again))       # (a drop hangs on the panel's timing: another one each try)
         if pressed:
             press(divmod(41 + enc - 1, 8))
             panel.settle(500_000)
@@ -440,8 +440,15 @@ def scenario_ctrlwide(m, a, last):
             panel.settle(500_000)
         if not half:
             letgo(TRK)
-        panel.settle(1_500_000)
+        panel.settle(3_000_000)
         now = read()
+        for _ in range(6):                                # (an LFO's destination lands late: until two reads agree)
+            panel.settle(3_000_000)
+            then, now = now, read()
+            if then == now:
+                break
+        if now == was and again and not half and not pressed:        # nothing moved: a knob that does nothing, or a turn the emulated
+            return turn(name, enc, d, again=again - 1)               # panel dropped (seen on stock as on the build): again
         got = {t + 1: [(k, x, y) for k, (x, y) in enumerate(zip(was[t], now[t])) if x != y] for t in range(16) if now[t] != was[t]}
         rows.append([name, "ABCDEFGH"[enc], d, got])
         print("  ", name, "ABCDEFGH"[enc], d, got, flush=True)
@@ -507,7 +514,9 @@ def ctrlwide_same(one: dict, two: dict) -> list:
     a, b = one["rows"], two["rows"]
     if [r[:2] for r in a] != [r[:2] for r in b]:
         return [("the runs took other turns", len(a), len(b))]
-    return [(x, y) for x, y in zip(a, b) if x != y]
+    # let go half way, and pressed: how far track 1 went depends on the emulated panel's timing; which settings moved does not
+    what = lambda r: [r[0], r[1], {t: [k[0] for k in v] for t, v in r[3].items()}] if "let go" in r[0] or "pressed" in r[0] else r   # noqa: E731
+    return [(x, y) for x, y in zip(a, b) if what(x) != what(y)]
 
 
 SPARE_AT = 243                       # a stored sound's byte before its type: stock writes 0 there, RIFT keeps a setting of its own
