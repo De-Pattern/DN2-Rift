@@ -296,6 +296,220 @@ def scenario_ctrlall(m, a, last):
     return {"types": types, "wrong": wrong, "knobs FM TONE followed": moved, "knobs ours followed": ours, "control": ctl[:4], "ok": ok}
 
 
+PAGE_KEYS = {"SYN": 2, "FLTR": 3, "AMP": 4, "FX": 5, "MOD": 6}
+
+
+def scenario_heal(m, a, last):
+    """2026-12-25 (owner, 2026-12-23: a project saved with FM TONE's RATIO B past its range, "existing projects must recover"): csrc/sampler/
+    heal.c. In the live project, kits 0, 1, 70 and 127 get FM TONE's ALGO and RATIOs past their lists, one or more a track; every other setting of
+    every stock machine is any value at all, past its range too (stock's factory sounds have such: they must stay); one track a kit is RIFT's.
+    After the UI loop has run: every spoiled value is its record's default, nothing else in the 128 kits has changed; then again after a
+    project load is noted. --move: the control, heal_on 0: the spoiled values stay."""
+    from emulib.panel import Panel          # noqa: PLC0415
+    import random                           # noqa: PLC0415
+    syms = json.loads(pathlib.Path(a.layout or "src/dnfw/mods/waverider_code.json").read_text())["layout"]
+    panel = Panel(m, png_dir=a.png_dir or "out/heal-screens")
+    panel.settle(10_000_000)
+    rng, rec = random.Random(5), lambda i: struct.unpack(">5i", m.read(0x401F7F94 + 60 * i, 20))
+    u32 = lambda at, n=1: struct.unpack(f">{n}I", m.read(at, 4 * n))                      # noqa: E731
+    slots = {}
+    for ty in range(4):
+        n, at = u32(0x42432AD4 + 16 * ty, 2)
+        ids = [i for k in range(n) for i in u32(at + 44 * k + 8, 8) if i]
+        slots[ty] = {rec(i)[1]: rec(i)[2:] for i in ids}
+    kit0 = PROJECT + 0xEF371C
+    m.write(syms["heal_on"], struct.pack(">I", 0))
+    m.write(syms["smp_booted"], struct.pack(">I", 2))     # (no DSP here to answer the link)
+
+    def spoil():
+        bad = 0
+        for k in (0, 1, 70, 127):
+            for t in range(16):
+                at = kit0 + 23921 * k + 52 + 1163 * t
+                if t == 15:                               # one of ours: any words at all
+                    m.write(at + 0xDE, bytes([18]))
+                    m.write(at + 20 + 50, bytes(rng.randrange(256) for _ in range(82)))
+                    continue
+                ty = t % 4
+                m.write(at + 0xDE, bytes([ty]))
+                for i, (s, (lo, hi, dflt)) in enumerate(sorted(slots[ty].items())):
+                    v = rng.randint(lo, hi)
+                    if (ty or not 25 <= s <= 28) and rng.random() < .3:
+                        v = rng.randrange(65536)          # stock's to keep
+                    elif ty == 0 and 25 <= s <= 28 and (i % 4 == t // 4 or (k == 0 and s == 28)):
+                        over = hi + 1 if hi & 0xFF else (hi | 0xFF) + 1
+                        v = rng.randint(over, 0xFFFF) if not lo or rng.random() < .5 else rng.randint(0, lo - 1)
+                        bad += 1
+                        want[(k, t, s)] = dflt
+                    elif not hi & 0xFF and rng.random() < .1:
+                        v = hi | rng.randrange(256)       # the last whole step and a fraction: stock keeps those
+                    m.write(at + 20 + 2 * s, struct.pack(">H", v))
+        m.flush()
+        return bad
+    checks, res = {}, {}
+    for tag in ("power-on", "a load"):
+        want = {}
+        bad = spoil()
+        before = bytearray(m.read(kit0, 23921 * 128))
+        n0 = u32(syms["heal_fixed"])[0]
+        if tag == "power-on":
+            m.write(syms["heal_next"], bytes(4))
+            m.write(syms["heal_on"], struct.pack(">I", 0 if a.move else 1))
+        else:
+            m.write(syms["smp_pj_loads"], struct.pack(">I", u32(syms["smp_pj_loads"])[0] + 1))
+        for _ in range(30):
+            panel.settle(5_000_000)
+            if u32(syms["heal_next"])[0] >= 128:
+                break
+        after = m.read(kit0, 23921 * 128)
+        for (k, t, s), d in want.items():
+            struct.pack_into(">H", before, 23921 * k + 52 + 1163 * t + 20 + 2 * s, d)
+        diff = [i for i in range(len(after)) if before[i] != after[i]]
+        checks[f"{tag}: {bad} values past their range are at their default, all else in the 128 kits as it was"] = not diff
+        checks[f"{tag}: counted"] = u32(syms["heal_fixed"])[0] - n0 == bad
+        res[tag] = [bad, len(diff), u32(syms["heal_fixed"])[0] - n0, u32(syms["heal_next"])[0],
+                    [(i // 23921, (i % 23921 - 52) // 1163, (i % 23921 - 52) % 1163) for i in diff[:6]]]
+    return {"checks": checks, "numbers": res, "ok": all(checks.values())}
+
+
+def scenario_ctrlwide(m, a, last):
+    """2026-12-25 (owner: CONTROL ALL must be 100 % as stock's). Every page, one knob after another, [TRK] held, on a kit of mixed machines:
+    --active names the machines the active track 1 takes in turn, --kit the other fifteen tracks'. For each, every page its [SYN] key
+    reaches, and with --common the FLTR, AMP, FX and MOD pages too. What moved on each track is written to --json (the values before and
+    after), so a stock-only kit's run on untouched stock and on the build can be compared (ctrlwide_same). Checked here for any kit:
+    a track moves only the setting its own machine has under that knob, the way the knob went, and every stock machine's track that has one,
+    with room, follows, also when track 1 stands at its end. --letgo: [TRK] let go half way: the other tracks stop there and track 1 goes on; and the knob
+    pressed while it is turned."""
+    from emulib.panel import Panel          # noqa: PLC0415
+    from dnfw.waverider import pages        # noqa: PLC0415
+    panel = Panel(m, png_dir=a.png_dir or "out/ctrlwide-screens")
+    panel.settle(20_000_000)
+    app = guest(m, APP)
+    ints = lambda x: [int(v) for v in x.split(",")]                                       # noqa: E731
+    kit_types, actives = ints(a.kit), ints(a.active)
+    u32 = lambda at, n=1: struct.unpack(f">{n}I", m.read(at, 4 * n))                     # noqa: E731
+    kit = u32(0x800052A0)[0]
+    allw = m.read(kit + 52, 16 * 1163)
+    words = lambda: [[struct.unpack_from(">H", allw, 1163 * t + 20 + 2 * k)[0] for k in range(101)] for t in range(16)]     # noqa: E731
+    rec = lambda i: struct.unpack(">5i", m.read(0x401F7F94 + 60 * i, 20))                 # noqa: E731  (page, slot, low, high, default)
+
+    def syn_pages(ty):
+        """the record ids of machine type TY's SYN pages: stock's own table, or ours"""
+        if ty <= 4:
+            n, at = u32(0x42432AD4 + 16 * ty, 2)
+            return [list(u32(at + 44 * k + 8, 8)) for k in range(n)]
+        if 0 <= ty - 8 < 6 or ty == 17:
+            return None                                   # (the sample machines': page 1 is ctrlall's; what moved is still checked)
+        M = next(x for x in (pages._fsc, pages._org, pages._slt, pages._dgd, pages._ctr, pages._spl, pages._chr, pages._str) if x.TYPE == ty)
+        return [([M.SLOTS[c][0] if c else 0 for c in pg] + [0] * 8)[:8] for pg in M.PAGES.values()]   # (a page may have fewer than eight)
+    TRK = divmod(16 - 1, 8)
+    press = lambda c: setattr(m, "pc", panel.panelin.press(m.m, panel.profile, *c))       # noqa: E731
+    letgo = lambda c: setattr(m, "pc", panel.panelin.release(m.m, panel.profile, *c))     # noqa: E731
+    rows, wrong, many, moved, silent = [], [], [], 0, 0
+
+    def read():
+        nonlocal allw
+        allw = m.read(kit + 52, 16 * 1163)
+        return words()
+
+    def step(u, address, size, user):                     # the knob step 0x4011336e(state, ...): stock's guard against a knob nudged
+        st = struct.unpack(">I", m.read(u.reg_read(_K.UC_M68K_REG_A7) + 4, 4))[0]     # after a rest (its counter, state + 16) emptied,
+        for k in range(8):                                # (state + 32 + 20 k is knob k's, + 16 its counter)
+            u.mem_write(st + 48 + 20 * k, bytes(4))       # so every record moves the value (emu_encoder_trace --rest 0)
+    from unicorn import UC_HOOK_CODE, m68k_const as _K     # noqa: PLC0415
+    m.uc.hook_add(UC_HOOK_CODE, step, begin=0x4011336E, end=0x4011336E)
+
+    def detents(enc, d, n):                               # one record of N: the panel task sends what it has summed, 15 times a second
+        m.pc = panel.panelin.encoder(m.m, panel.profile, enc, d * n)
+        panel.settle(3_500_000)
+
+    def turn(name, enc, d, half=False, pressed=False):
+        was = read()
+        press(TRK)
+        panel.settle(1_500_000)
+        if pressed:
+            press(divmod(41 + enc - 1, 8))
+            panel.settle(500_000)
+        detents(enc, d, a.detents)
+        if half:
+            letgo(TRK)
+            panel.settle(1_500_000)
+            detents(enc, d, a.detents)
+        if pressed:
+            letgo(divmod(41 + enc - 1, 8))
+            panel.settle(500_000)
+        if not half:
+            letgo(TRK)
+        panel.settle(1_500_000)
+        now = read()
+        got = {t + 1: [(k, x, y) for k, (x, y) in enumerate(zip(was[t], now[t])) if x != y] for t in range(16) if now[t] != was[t]}
+        rows.append([name, "ABCDEFGH"[enc], d, got])
+        print("  ", name, "ABCDEFGH"[enc], d, got, flush=True)
+        return was, now, got
+
+    for t, ty in enumerate(kit_types):
+        guest(m, COMMIT, app + 0xF4, t + 1, ty, 1, 1)
+        panel.settle(3_000_000)
+    for ty in actives:
+        guest(m, COMMIT, app + 0xF4, 0, ty, 1, 1)
+        panel.settle(6_000_000)
+        types = [m.read(kit + 52 + 1163 * t + 0xDE, 1)[0] for t in range(16)]
+        if types != [ty] + kit_types:
+            wrong.append(("the kit", types))
+        syn = {t: syn_pages(types[t]) for t in range(16)}
+        n_syn = u32(0x42432AD4 + 16 * ty)[0] if ty <= 4 else len(syn[0]) if syn[0] else 2
+        todo = [("SYN", k) for k in range(n_syn)] + ([(k, n) for k in ("FLTR", "AMP", "FX", "MOD") for n in range(3)] if a.common else [])
+        at = None
+        for key, n in todo:
+            if key != at:                                 # another key's page first, so this one opens at its page 1
+                panel.tap(divmod(PAGE_KEYS["AMP" if key != "AMP" else "FLTR"] - 1, 8), after=1_500_000)
+                at = key
+            panel.tap(divmod(PAGE_KEYS[key] - 1, 8), after=2_000_000)
+            for enc in range(8):
+                name = f"{ty} {key} {n + 1}"
+                any_ = {}
+                for d in ((1, -1) if (enc + n) & 1 else (-1, 1)):
+                    was, now, got = turn(name, enc, d)
+                    any_.update(got)
+                    for t in range(16):                   # (track 1 at its end that way: the others move all the same, as on stock)
+                        i = syn[t][n][enc] if key == "SYN" and syn[t] is not None and n < len(syn[t]) else 0
+                        slot, lo, hi = rec(i)[1:4] if i else (-1, 0, 0)
+                        for k, x, y in got.get(t + 1, []):
+                            if key == "SYN" and syn[t] is not None and (k != slot or (y - x) * d < 0) \
+                                    or k not in {c[0] for v in got.values() for c in v if key != "SYN"} | ({k} if key == "SYN" else set()):
+                                wrong.append((name, enc, d, t + 1, (k, x, y), "its knob is slot", slot))
+                        if key == "SYN" and slot >= 0 and types[t] <= 4 and got and now[t][slot] == was[t][slot] \
+                                and (was[t][slot] > lo if d < 0 else was[t][slot] < hi) and rec(syn[0][n][enc])[1] >= 0:
+                            wrong.append((name, enc, d, t + 1, slot, was[t][slot], "did not follow"))
+                        if key != "SYN" and got and len({c[0] for v in got.values() for c in v}) > 1:
+                            many.append((name, enc, d))
+                moved += bool(any_)
+                silent += not any_
+    if a.letgo:
+        for ty in actives:
+            guest(m, COMMIT, app + 0xF4, 0, ty, 1, 1)
+            panel.settle(6_000_000)
+            panel.tap(divmod(PAGE_KEYS["AMP"] - 1, 8), after=1_500_000)
+            panel.tap(divmod(PAGE_KEYS["SYN"] - 1, 8), after=2_000_000)
+            for enc in (0, 1, 4):
+                turn(f"{ty} let go", enc, -1, half=True)
+                turn(f"{ty} pressed", enc, 1, pressed=True)
+    try:
+        panel.screen("ctrlwide")
+    except Exception as e:                                # noqa: BLE001 (the picture is only for reading)
+        print("   no screen:", e)
+    return {"rows": rows, "wrong": wrong[:20], "wrongs": len(wrong), "common knobs with more than one slot": sorted(set(many))[:20], "knobs moved": moved, "knobs that do nothing": silent,
+            "ok": not wrong and moved >= 5 * len(actives)}
+
+
+def ctrlwide_same(one: dict, two: dict) -> list:
+    """two --json files of ctrlwide on the same stock-only kit: the turns that did not move the same settings to the same values"""
+    a, b = one["rows"], two["rows"]
+    if [r[:2] for r in a] != [r[:2] for r in b]:
+        return [("the runs took other turns", len(a), len(b))]
+    return [(x, y) for x, y in zip(a, b) if x != y]
+
+
 SPARE_AT = 243                       # a stored sound's byte before its type: stock writes 0 there, RIFT keeps a setting of its own
 
 
@@ -320,8 +534,13 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--build", required=True, help="a directory with the build's section_3_MAIN_OS.bin")
     p.add_argument("--snapshot", required=True)
-    p.add_argument("--scenario", default="roundtrip", choices=("roundtrip", "type", "values", "ctrlall"))
+    p.add_argument("--scenario", default="roundtrip", choices=("roundtrip", "type", "values", "ctrlall", "ctrlwide", "heal"))
     p.add_argument("--machine", type=int, default=9, help="ctrlall: the machine type on tracks 1 and 2")
+    p.add_argument("--active", default="0,1,2,3,4", help="ctrlwide: track 1's machines, one after another")
+    p.add_argument("--kit", default="0,1,2,3,4,0,1,2,3,4,0,1,2,3,4", help="ctrlwide: tracks 2 to 16")
+    p.add_argument("--common", action="store_true", help="ctrlwide: the FLTR, AMP, FX and MOD pages too")
+    p.add_argument("--letgo", action="store_true", help="ctrlwide: [TRK] let go half way, and the knob pressed as it turns")
+    p.add_argument("--detents", type=int, default=6)
     p.add_argument("--stock", action="store_true", help="install nothing: the control")
     p.add_argument("--types-last", type=int, default=None, help="the build's last type (default: dnfw's)")
     p.add_argument("--json", default=None)
@@ -329,6 +548,7 @@ def main() -> int:
     p.add_argument("--png-dir", default=None)
     p.add_argument("--dump", default=None, help="values: write the three images of the kits here")
     p.add_argument("--all-stock", action="store_true", help="values: no machine of ours")
+    p.add_argument("--layout", default=None, help="heal: the build's symbols (default: waverider_code.json)")
     p.add_argument("--move", action="store_true", help="values: one stock value moved after the load (negative)")
     a = p.parse_args()
 
@@ -375,9 +595,9 @@ def main() -> int:
         return m.read(IMAGE + off, n)
 
     res: dict = {"scenario": a.scenario, "stock": a.stock, "types_last": last}
-    if a.scenario in ("type", "values", "ctrlall"):
+    if a.scenario in ("type", "values", "ctrlall", "ctrlwide", "heal"):
         try:
-            res.update({"type": scenario_type, "values": scenario_values, "ctrlall": scenario_ctrlall}[a.scenario](m, a, last))
+            res.update({"type": scenario_type, "values": scenario_values, "ctrlall": scenario_ctrlall, "ctrlwide": scenario_ctrlwide, "heal": scenario_heal}[a.scenario](m, a, last))
         except UcError as exc:
             faults.append(f"UcError {exc}")
             res["ok"] = False

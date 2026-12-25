@@ -799,6 +799,8 @@ void rec_poll(void)
     }
     extern void tn_poll(void);                  /* v0.61: the project's tuning (tune.c) */
     tn_poll();
+    extern void heal_poll(void);
+    heal_poll();                                /* stock machines' values back in range after a load (heal.c) */
     /* v0.48: a turned control's value shows for a second (smp_page.c shows()); then its
      * label again, drawn once more when the second is up */
     static int val_shown __attribute__((section(".data"))) = 0;

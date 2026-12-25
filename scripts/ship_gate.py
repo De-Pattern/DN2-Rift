@@ -289,6 +289,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
        ("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)"),
        ("ctrlall", "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)"),
+       ("heal", "FM TONE values past their lists put back after a load, nothing else touched (ColdFire)"),
        ("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
@@ -5323,6 +5324,22 @@ def main() -> int:
         later("ctrlall", "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)",
               "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)",
               [*ca_cmds, sorted(EMU_ENV.items())], ca_body)
+
+        # 2026-12-25 (owner, 2026-12-23: "existing projects must recover"): FM TONE's ALGO and RATIOs saved past their lists by the old CONTROL ALL
+        # fault are put back after power-on and after each load (csrc/sampler/heal.c), and no other byte of the 128 kits moves, whatever it holds:
+        # stock's factory sounds have values past their range too. With heal_on 0 the spoiled values stay (the control)
+        hl_cmds = [[a.venv, "-u", "scripts/emu_mirror.py", "--build", bdir, "--snapshot", snap, "--scenario", "heal", *x] for x in ([], ["--move"])]
+
+        def hl_body(tdir):
+            for n, cmd in zip(("heal", "heal off"), hl_cmds):
+                rc, out = run(n, cmd, logs, env=EMU_ENV, trace=tdir)
+                if (rc != 0) != (n == "heal off") or '"numbers"' not in out:
+                    return False, f"{n}: rc {rc}: " + out[-900:]
+            return True, ("FM TONE's ALGO and RATIOs past their lists are at their defaults after power-on and after a load; every other byte of the 128 "
+                          "kits is as it was, values past their range too; switched off, the spoiled values stay")
+        later("heal", "FM TONE values past their lists put back after a load, nothing else touched (ColdFire)",
+              "FM TONE values past their lists put back after a load, nothing else touched (ColdFire)",
+              [*hl_cmds, sorted(EMU_ENV.items())], hl_body)
 
         # 0.62-t15 (DN2 mk2's cfframe): the frames the ColdFire itself builds, given to the DSP. Every other SHARC step makes its frames from
         # dnfw.waverider.frame, so a difference between that model and the firmware passed them all, and the runner's own step `frame` never ran.
