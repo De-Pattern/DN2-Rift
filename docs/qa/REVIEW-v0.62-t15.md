@@ -373,7 +373,7 @@ the frame.
 **Suggested, small:** (1) count the slot's cost only if its stamp is the machine's now and the slot ran last frame
 (the walk knows: its ON word before the strike), else 0; (2) one word cleared at the frame's entry, to which every
 note judged full adds its FULL_NOTE, and which `if_crowded` adds to the last frame's end: the third note of a chord
-then sees the first two; (3) FULL_NOTE by mode for SILT (a table of four) and FASCIA 2's measured, with the figure's
+then sees the first two; (3) FULL_NOTE by mode for SILT and FASCIA 2's measured, with the figure's
 source in the comment. And the scene's missing rows: six tracks struck on one block at the edge; a note after 20
 silent blocks; a track switched from STRATA.
 
@@ -484,8 +484,8 @@ image's bytes to spare: preflight's to print.
 
 ## What nobody asked, for these five commits
 
-(The subsystem pass for this release is the second part's, FASCIA 2. **Next is still the sampler's pages, lists and
-naming.**)
+(The subsystem pass for this release is the second part's, FASCIA 2. A first slice of the next one, the sampler's
+naming, is at the end of this part. **Next: the sampler's pages and lists.**)
 
 - **Measured or assumed?** `FULL_NOTE` 20,000 (FASCIA 2): assumed. `COST_MOST` 160,000: twice the runner's figure
   for the reverb; the unit's own has never been read (the first part asked for the records on the FUNC line).
@@ -498,6 +498,49 @@ naming.**)
   frame's end and the notes this frame brings), not per note per slot. One word, one test at the walk's entry, no
   per-slot arithmetic, and a chord is all one way by construction.
 
+## The sampler's naming, from the player's seat (a slice of the next subsystem)
+
+Taken because it has been "next" since t13 and was passed over twice. Read whole, on `516e4d52`: `rec.c:1385-1700`
+(the stock NAME screen's use, `name_start`, `rec_default_name`, `name_done`, `name_cancel`, `sn_poll`, CREATE
+FOLDER, RENAME), `link.c:2057-2125` and `3085-3125` (`smp_name_set`, `smp_rec_store_named`), `lib.c:588-700`
+(folder making, `link_rename`'s rule). Not read: the browser's lists, the pages, `stem7`, `smp_lib_put_begin`.
+Not played.
+
+**Does stock have this, and is ours weaker?** Answered in v0.54: stock's NAME screen is used, ours is the fallback
+when `sn_open` returns 0. Good. What is left of the question:
+
+- **C10. Nobody can say whether our own naming screen is ever shown any more.** `sn_opens` counts the times
+  stock's opened; nothing counts the times it did not (`rec.c:1446-1453`: another screen on top, no memory, a name
+  already open). If the count is always 0 on a unit, our screen (the letter stepper, its grid, its keys) is dead
+  code to retire: one mechanism instead of two. Asked: a counter beside `sn_opens`, read by the gate's naming step
+  and shown on the FUNC line once.
+- **B11. CREATE FOLDER says nothing when no folder is made.** `rec.c:1628-1633`: `smp_lib_folder_make_in`'s answer
+  is thrown away. It is -1 when the folder table is full, past the depth limit (the comment beside the call knows:
+  "none past the depth limit"), or when the +Drive refuses the write (`lib.c:604-621`). The player types a name,
+  presses YES, and is back in the browser with no folder and no word. By reading; I did not find a message
+  elsewhere, and did not read the browser's redraw. A failure with no sign on the screen.
+- **C11. A folder's name may carry a '/' that the rest of the firmware says it must not.** Our own character set
+  has none (`NM_SET`, `rec.c:135`); the stock screen's answer is taken as it comes, any character from space to
+  '~' (`sn_invoke`, `rec.c:1397-1411`). `link_rename` refuses a '/' in a folder's name "which a path could not
+  name" (`lib.c:672-690`), and link 17 reads '/' as a level (`folder_path`). `name_done` hands the name to
+  `smp_lib_folder_make_in` with no such test. **Asked: does stock's NAME screen offer '/'?** If it does, a folder
+  made on the unit as "A/B" is one the desktop transfer app (announced 2026-12-24) will take for B inside A. One
+  line in `sn_invoke` or `name_done` closes it either way. The same for a space first, which `link_rename` also
+  refuses and `name_done` does not trim.
+- **C12. The fix for "six files named REC005" holds only once the library is read.** `rec_default_name`
+  (`rec.c:1531-1562`) looks for the highest RECnnn in +DRIVE > RECORDED only when `smp_lib_state == 2`; before
+  that, or with the library unreadable (-1), it has this session's counter alone, which starts at 0 at power-on. A
+  take saved in that window gets the slot's number again. How long the window is on a unit with a full library is
+  not in the tree. Asked: the figure; and if it is more than a moment, the default name held back until the
+  library is in.
+- **Limits, measured or assumed.** `sn_poll` gives the stock screen 3,000 ticks to appear before it cancels the
+  naming (`rec.c:1693`); if the view is up but `sn_up` does not find it (it walks at most 32 of the screen's
+  nodes), the name the player then types is dropped at YES without a word (`:1681-1682`). No report of it; assumed
+  numbers both.
+- **The first five minutes.** Record, YES: the stock screen with REC + a number, upper case forced, 35 characters;
+  NO keeps the name and goes on to ASSIGN (Q-R-44: YES or NO both skip assigning, which the tester likes; it is
+  not written down anywhere in `docs/` that I found, as QA asked).
+
 ## For the build session
 
 1. B8: the slot's cost only when it ran, and a running word for the notes struck this frame; the scene's three rows.
@@ -507,6 +550,8 @@ naming.**)
 4. C6: `check_widths` compares types, fails on an object without boundaries, and has `8e91bc22`'s `park.json` as
    its control.
 5. C8, C9: a control inside `lights`; the scoreboard's row with the effects running, and the count of LIGHT notes.
+6. The naming slice: B11 (CREATE FOLDER's answer shown), C10 (a counter for our own screen), C11 ('/' and a first
+   space), C12 (the default name before the library is in).
 
 ## Not checked
 
