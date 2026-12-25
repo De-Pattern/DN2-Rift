@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T13:22:04+00:00",
+ "updated": "2026-12-25T13:24:19+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 59,
    "total": 75,
    "frac": 0.787,
-   "status": "running: coupled_rstrt",
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
     "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus",
@@ -15,7 +15,7 @@
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
     "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune"
    ],
-   "log_written": "08:18"
+   "log_written": "08:22"
   }
  ]
 }
