@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-25T10:00:24+00:00",
+ "updated": "2026-12-25T10:02:39+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 30,
+   "done": 31,
    "total": 75,
-   "frac": 0.4,
-   "status": "running: sharc_memmap",
+   "frac": 0.413,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE S",
     "CONTACT out of the build: a project's CONTACT track draws, pages and plays without a fault; MACHINE SEL",
     "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire",
-    "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire): SILT, GEST BOW, MODE SOLO: ag"
+    "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire): SILT, GEST BOW, MODE SOLO: ag",
+    "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):"
    ],
-   "log_written": "04:59"
+   "log_written": "05:00"
   }
  ]
 }
