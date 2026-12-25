@@ -32,6 +32,11 @@ run), memory clock K 1.0. No unit risk found. Tool: `scripts/audit_fxrest.py`; r
 - **docs/fx-rest.md:** the three at rest cost 3,055, not about a thousand; the reverb's call is 53,280 at the step's settings (the
   note says 78,800: which settings?).
 - For mk2: F133 and F134 are in the code as taken from v1.17, if its close and its tempo test are the same.
+- **F136, added after your message: `dlall` run whole on `a9eb5720` FAILS here, 16 of 724 checks** (6,291 s; `docs/audit/data/r71_dlall_tip_a9eb5720.log`).
+  JUNCTION CLAP struck with the deadline at its checks 1, 5, 8: KILLS 0, the note plays whole, no walk's end read at 5 and 8 (CLAP
+  ringing and the other four types pass). FASCIA 2 ringing, eleven rows (BAR, TINE, TUBE, MODAL, COUPLED, each plain and BOW, and TINE
+  BOW coming back): a step past twice its own into the cut block; cut and in time otherwise. Causes not found. Everything else passes,
+  STRATA FREE's cut block and SILT's LASTOF16 too. The full gate would stop at this step.
 
 ## 2026-12-24 afternoon (the scheduled 13:47 ET firing): the seventieth report: F130 (LIGHT is latched on every SILT and FASCIA 2 note in the walk), F131, F132; the strike record after a cheap hit holds
 

@@ -1,0 +1,1617 @@
+
+step 3dlall: every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)
+    dlall SILT, fifteen behind: cut (KILLS 1): 5016 + 26700; just missed (KILLS 0): 9048 + 24913; of 41041
+    dlall SILT, the last of 16 sounding (97 of 97 reads): cut (KILLS 1): 5016 + 13054; just missed (KILLS 0): 9048 + 11267; of 26041
+    dlall STRATA, fifteen behind: cut (KILLS 1): 4105 + 29740; just missed (KILLS 0): 5042 + 26326; of 41041
+    dlall STRATA, the last of 8 sounding (81 of 97 reads): cut (KILLS 1): 4105 + 22717; just missed (KILLS 0): 5042 + 19303; of 34041
+    dlall CONTOUR ringing, check 1 of 7: KILLS 1, 7149 cycles to the walk's end, peaks [0.604, 0.584, 0.55, 0.639, 0.604]
+    dlall CONTOUR ringing, check 4 of 7: KILLS 1, 6566 cycles to the walk's end, peaks [0.604, 0.588, 0.583, 0.648, 0.658]
+    dlall CONTOUR ringing, check 7 of 7: KILLS 1, 5982 cycles to the walk's end, peaks [0.604, 0.616, 0.592, 0.659, 0.596]
+    dlall CONTOUR ringing: 9196 cycles after a check just passed (between two checks 2047, from the last to the end 7744); from its admission to its first check 3303
+    dlall CONTOUR strike, check 1 of 7: KILLS 1, 7152 cycles to the walk's end, peaks [0.0, 0.617, 0.599, 0.597, 0.641]
+    dlall CONTOUR strike, check 4 of 7: KILLS 1, 6568 cycles to the walk's end, peaks [0.0, 0.617, 0.579, 0.644, 0.605]
+    dlall CONTOUR strike, check 7 of 7: KILLS 1, 5985 cycles to the walk's end, peaks [0.0, 0.617, 0.562, 0.614, 0.612]
+    dlall CONTOUR strike: 9199 cycles after a check just passed (between two checks 2047, from the last to the end 7746); from its admission to its first check 3315
+    dlall SPALL ringing, check 1 of 7: KILLS 1, 7215 cycles to the walk's end, peaks [0.816, 0.767, 0.509, 0.884, 0.897]
+    dlall SPALL ringing, check 4 of 7: KILLS 1, 6632 cycles to the walk's end, peaks [0.816, 0.86, 0.855, 0.884, 0.897]
+    dlall SPALL ringing, check 7 of 7: KILLS 1, 6048 cycles to the walk's end, peaks [0.816, 0.86, 0.876, 0.893, 0.897]
+    dlall SPALL ringing: 9728 cycles after a check just passed (between two checks 2513, from the last to the end 8265); from its admission to its first check 4623
+    dlall SPALL strike, check 1 of 7: KILLS 1, 7218 cycles to the walk's end, peaks [0.0, 0.038, 0.596, 0.615, 0.343]
+    dlall SPALL strike, check 4 of 7: KILLS 1, 6634 cycles to the walk's end, peaks [0.0, 0.323, 0.52, 0.5, 0.406]
+    dlall SPALL strike, check 7 of 7: KILLS 1, 6050 cycles to the walk's end, peaks [0.0, 0.533, 0.331, 0.343, 0.496]
+    dlall SPALL strike: 9741 cycles after a check just passed (between two checks 2523, from the last to the end 8286); from its admission to its first check 4660
+    dlall ORGAN ringing, check 1 of 14: KILLS 1, 8492 cycles to the walk's end, peaks [0.025, 0.004, 0.031, 0.087, 0.023]
+    dlall ORGAN ringing, check 8 of 14: KILLS 1, 7714 cycles to the walk's end, peaks [0.025, 0.024, 0.03, 0.027, 0.027]
+    dlall ORGAN ringing, check 14 of 14: KILLS 1, 6423 cycles to the walk's end, peaks [0.025, 0.054, 0.052, 0.028, 0.012]
+    dlall ORGAN ringing: 11834 cycles after a check just passed (between two checks 3342, from the last to the end 6879); from its admission to its first check 4632
+    dlall ORGAN strike, check 1 of 14: KILLS 1, 8495 cycles to the walk's end, peaks [0.0, 0.0, 0.006, 0.014, 0.021]
+    dlall ORGAN strike, check 8 of 14: KILLS 1, 7716 cycles to the walk's end, peaks [0.0, 0.004, 0.006, 0.023, 0.014]
+    dlall ORGAN strike, check 14 of 14: KILLS 1, 6426 cycles to the walk's end, peaks [0.0, 0.016, 0.011, 0.017, 0.011]
+    dlall ORGAN strike: 11770 cycles after a check just passed (between two checks 3275, from the last to the end 6882); from its admission to its first check 6151
+    dlall SILT ringing, check 1 of 4: KILLS 3, 10354 cycles to the walk's end, peaks [0.03, 0.031, 0.036, 0.041, 0.046]
+    dlall SILT ringing, check 3 of 4: KILLS 1, 13667 cycles to the walk's end, peaks [0.03, 0.033, 0.038, 0.043, 0.048]
+    dlall SILT ringing, check 4 of 4: KILLS 1, 7332 cycles to the walk's end, peaks [0.03, 0.029, 0.038, 0.045, 0.049]
+    dlall SILT ringing: 18683 cycles after a check just passed (between two checks 5016, from the last to the end 14593); from its admission to its first check 11312
+    dlall SILT strike: no check; 15060 cycles from its admission to the walk's end
+    dlall STRATA ringing, check 1 of 8: KILLS 1, 9593 cycles to the walk's end, peaks [0.654, 0.636, 0.352, 0.653, 0.654]
+    dlall STRATA ringing, check 5 of 8: KILLS 1, 9183 cycles to the walk's end, peaks [0.654, 0.636, 0.441, 0.653, 0.654]
+    dlall STRATA ringing, check 8 of 8: KILLS 1, 8961 cycles to the walk's end, peaks [0.654, 0.357, 0.624, 0.654, 0.654]
+    dlall STRATA ringing: 13698 cycles after a check just passed (between two checks 4105, from the last to the end 10589); from its admission to its first check 14487
+    dlall STRATA strike, check 1 of 8: KILLS 1, 9596 cycles to the walk's end, peaks [0.0, 0.0, 0.103, 0.406, 0.456]
+    dlall STRATA strike, check 5 of 8: KILLS 1, 9186 cycles to the walk's end, peaks [0.0, 0.0, 0.161, 0.327, 0.451]
+    dlall STRATA strike, check 8 of 8: KILLS 1, 8964 cycles to the walk's end, peaks [0.0, 0.0, 0.123, 0.219, 0.495]
+    dlall STRATA strike: 13701 cycles after a check just passed (between two checks 4105, from the last to the end 10591); from its admission to its first check 20538
+    dlall STRATA FREE ringing, check 1 of 13: KILLS 1, 6610 cycles to the walk's end, peaks [0.598, 0.569, 0.388, 0.511, 0.598]
+    dlall STRATA FREE ringing, check 7 of 13: KILLS 1, 6487 cycles to the walk's end, peaks [0.598, 0.569, 0.437, 0.594, 0.635]
+    dlall STRATA FREE ringing, check 13 of 13: KILLS 1, 8960 cycles to the walk's end, peaks [0.598, 0.569, 0.454, 0.585, 0.626]
+    dlall STRATA FREE ringing: 10587 cycles after a check just passed (between two checks 1183, from the last to the end 10587); from its admission to its first check 10399
+    dlall STRATA FREE strike, check 1 of 13: KILLS 1, 6613 cycles to the walk's end, peaks [0.0, 0.0, 0.044, 0.186, 0.325]
+    dlall STRATA FREE strike, check 7 of 13: KILLS 1, 6490 cycles to the walk's end, peaks [0.0, 0.0, 0.084, 0.22, 0.291]
+    dlall STRATA FREE strike, check 13 of 13: KILLS 1, 8963 cycles to the walk's end, peaks [0.0, 0.0, 0.084, 0.22, 0.291]
+    dlall STRATA FREE strike: 10590 cycles after a check just passed (between two checks 339, from the last to the end 10590); from its admission to its first check 16461
+    dlall JUNCTION KICK ringing, check 1 of 8: KILLS 1, 10114 cycles to the walk's end, peaks [0.234, 0.148, 0.056, 0.021, 0.008]
+    dlall JUNCTION KICK ringing, check 5 of 8: KILLS 1, 9228 cycles to the walk's end, peaks [0.234, 0.149, 0.053, 0.02, 0.008]
+    dlall JUNCTION KICK ringing, check 8 of 8: KILLS 1, 8564 cycles to the walk's end, peaks [0.234, 0.149, 0.028, 0.011, 0.004]
+    dlall JUNCTION KICK ringing: 11900 cycles after a check just passed (between two checks 1786, from the last to the end 9984); from its admission to its first check 4580
+    dlall JUNCTION KICK strike, check 1 of 8: KILLS 1, 10128 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION KICK strike, check 5 of 8: KILLS 1, 9242 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION KICK strike, check 8 of 8: KILLS 1, 8578 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION KICK strike: 11786 cycles after a check just passed (between two checks 1658, from the last to the end 9971); from its admission to its first check 24620
+    dlall JUNCTION SNARE ringing, check 1 of 8: KILLS 1, 10114 cycles to the walk's end, peaks [0.167, 0.161, 0.061, 0.023, 0.009]
+    dlall JUNCTION SNARE ringing, check 5 of 8: KILLS 1, 9228 cycles to the walk's end, peaks [0.167, 0.208, 0.124, 0.047, 0.018]
+    dlall JUNCTION SNARE ringing, check 8 of 8: KILLS 1, 8564 cycles to the walk's end, peaks [0.167, 0.21, 0.154, 0.058, 0.022]
+    dlall JUNCTION SNARE ringing: 13090 cycles after a check just passed (between two checks 2976, from the last to the end 11261); from its admission to its first check 5127
+    dlall JUNCTION SNARE strike, check 1 of 8: KILLS 1, 10128 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION SNARE strike, check 5 of 8: KILLS 1, 9242 cycles to the walk's end, peaks [0.0, 0.419, 0.25, 0.094, 0.036]
+    dlall JUNCTION SNARE strike, check 8 of 8: KILLS 1, 8578 cycles to the walk's end, peaks [0.0, 0.592, 0.492, 0.186, 0.07]
+    dlall JUNCTION SNARE strike: 14142 cycles after a check just passed (between two checks 4014, from the last to the end 12387); from its admission to its first check 27935
+    dlall JUNCTION HAT ringing, check 1 of 8: KILLS 1, 10123 cycles to the walk's end, peaks [0.9, 0.873, 0.329, 0.124, 0.047]
+    dlall JUNCTION HAT ringing, check 5 of 8: KILLS 1, 9237 cycles to the walk's end, peaks [0.9, 0.9, 0.536, 0.202, 0.076]
+    dlall JUNCTION HAT ringing, check 8 of 8: KILLS 1, 8573 cycles to the walk's end, peaks [0.9, 0.9, 0.773, 0.292, 0.11]
+    dlall JUNCTION HAT ringing: 13036 cycles after a check just passed (between two checks 2913, from the last to the end 11207); from its admission to its first check 3603
+    dlall JUNCTION HAT strike, check 1 of 8: KILLS 1, 10137 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION HAT strike, check 5 of 8: KILLS 1, 9251 cycles to the walk's end, peaks [0.0, 0.9, 0.536, 0.202, 0.076]
+    dlall JUNCTION HAT strike, check 8 of 8: KILLS 1, 8587 cycles to the walk's end, peaks [0.0, 0.9, 0.773, 0.292, 0.11]
+    dlall JUNCTION HAT strike: 14378 cycles after a check just passed (between two checks 4241, from the last to the end 11363); from its admission to its first check 28537
+    dlall JUNCTION CLAP ringing, check 1 of 8: KILLS 1, 10114 cycles to the walk's end, peaks [0.061, 0.05, 0.019, 0.007, 0.003]
+    dlall JUNCTION CLAP ringing, check 5 of 8: KILLS 1, 9228 cycles to the walk's end, peaks [0.061, 0.05, 0.021, 0.008, 0.003]
+    dlall JUNCTION CLAP ringing, check 8 of 8: KILLS 1, 8564 cycles to the walk's end, peaks [0.061, 0.05, 0.036, 0.014, 0.005]
+    dlall JUNCTION CLAP ringing: 13372 cycles after a check just passed (between two checks 3258, from the last to the end 11543); from its admission to its first check 3552
+    dlall JUNCTION CLAP strike, check 1 of 8: KILLS 0, 2693 cycles to the walk's end, peaks [0.0, 0.0, 0.016, 0.056, 0.111]
+    dlall JUNCTION CLAP strike, check 5 of 8: KILLS 0, None cycles to the walk's end, peaks [0.0, 0.0, 0.016, 0.056, 0.111]
+    dlall JUNCTION CLAP strike, check 8 of 8: KILLS 0, None cycles to the walk's end, peaks [0.0, 0.0, 0.016, 0.056, 0.111]
+    dlall JUNCTION CLAP strike: 12334 cycles after a check just passed (between two checks 4020, from the last to the end 12334); from its admission to its first check 27637
+    dlall JUNCTION CYMBAL ringing: no check; 14887 cycles from its admission to the walk's end
+    dlall JUNCTION CYMBAL strike: no check; 19282 cycles from its admission to the walk's end
+    dlall JUNCTION TOM ringing, check 1 of 8: KILLS 1, 10114 cycles to the walk's end, peaks [0.113, 0.096, 0.036, 0.014, 0.005]
+    dlall JUNCTION TOM ringing, check 5 of 8: KILLS 1, 9228 cycles to the walk's end, peaks [0.113, 0.098, 0.051, 0.019, 0.007]
+    dlall JUNCTION TOM ringing, check 8 of 8: KILLS 1, 8564 cycles to the walk's end, peaks [0.113, 0.098, 0.062, 0.024, 0.009]
+    dlall JUNCTION TOM ringing: 12048 cycles after a check just passed (between two checks 1934, from the last to the end 10219); from its admission to its first check 4974
+    dlall JUNCTION TOM strike, check 1 of 8: KILLS 1, 10128 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION TOM strike, check 5 of 8: KILLS 1, 9242 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION TOM strike, check 8 of 8: KILLS 1, 8578 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION TOM strike: 12062 cycles after a check just passed (between two checks 1934, from the last to the end 10247); from its admission to its first check 27001
+    dlall F2 BAR ringing, check 1 of 1: KILLS 1, 7925 cycles to the walk's end, peaks [0.467, 0.234, 0.282, 0.352, 0.517]
+    dlall F2 BAR ringing: 9722 cycles after a check just passed (between two checks 0, from the last to the end 9722); from its admission to its first check 4923
+    dlall F2 BAR strike, check 1 of 1: KILLS 1, 7930 cycles to the walk's end, peaks [0.0, 0.0, 0.479, 0.524, 0.315]
+    dlall F2 BAR strike: 9402 cycles after a check just passed (between two checks 0, from the last to the end 9402); from its admission to its first check 15940
+    dlall F2 BAR BOW ringing, check 1 of 1: KILLS 1, 7925 cycles to the walk's end, peaks [0.003, 0.001, 0.002, 0.002, 0.002]
+    dlall F2 BAR BOW ringing: 9568 cycles after a check just passed (between two checks 0, from the last to the end 9568); from its admission to its first check 14668
+    dlall F2 BAR BOW strike, check 1 of 1: KILLS 1, 7930 cycles to the walk's end, peaks [0.0, 0.0, 0.004, 0.004, 0.004]
+    dlall F2 BAR BOW strike: 9571 cycles after a check just passed (between two checks 0, from the last to the end 9571); from its admission to its first check 19618
+    dlall F2 BAR COLOURS ringing, check 1 of 1: KILLS 1, 7925 cycles to the walk's end, peaks [0.498, 0.238, 0.464, 0.496, 0.498]
+    dlall F2 BAR COLOURS ringing: 14855 cycles after a check just passed (between two checks 0, from the last to the end 14855); from its admission to its first check 14851
+    dlall F2 BAR COLOURS strike, check 1 of 1: KILLS 1, 7930 cycles to the walk's end, peaks [0.0, 0.0, 0.491, 0.498, 0.497]
+    dlall F2 BAR COLOURS strike: 16209 cycles after a check just passed (between two checks 0, from the last to the end 16209); from its admission to its first check 22675
+    dlall F2 TINE ringing, check 1 of 1: KILLS 1, 7685 cycles to the walk's end, peaks [0.254, 0.127, 0.176, 0.412, 0.497]
+    dlall F2 TINE ringing: 9783 cycles after a check just passed (between two checks 0, from the last to the end 9783); from its admission to its first check 3787
+    dlall F2 TINE strike, check 1 of 1: KILLS 1, 7690 cycles to the walk's end, peaks [0.0, 0.0, 0.495, 0.492, 0.241]
+    dlall F2 TINE strike: 9785 cycles after a check just passed (between two checks 0, from the last to the end 9785); from its admission to its first check 11045
+    dlall F2 TINE BOW ringing, check 1 of 1: KILLS 1, 7685 cycles to the walk's end, peaks [0.006, 0.003, 0.006, 0.006, 0.006]
+    dlall F2 TINE BOW ringing: 9329 cycles after a check just passed (between two checks 0, from the last to the end 9329); from its admission to its first check 13934
+    dlall F2 TINE BOW strike, check 1 of 1: KILLS 1, 7690 cycles to the walk's end, peaks [0.0, 0.0, 0.007, 0.009, 0.009]
+    dlall F2 TINE BOW strike: 9331 cycles after a check just passed (between two checks 0, from the last to the end 9331); from its admission to its first check 15222
+    dlall F2 TINE COLOURS ringing, check 1 of 1: KILLS 1, 7685 cycles to the walk's end, peaks [0.5, 0.098, 0.492, 0.5, 0.5]
+    dlall F2 TINE COLOURS ringing: 12623 cycles after a check just passed (between two checks 0, from the last to the end 12623); from its admission to its first check 14033
+    dlall F2 TINE COLOURS strike, check 1 of 1: KILLS 1, 7690 cycles to the walk's end, peaks [0.0, 0.0, 0.252, 0.499, 0.5]
+    dlall F2 TINE COLOURS strike: 14392 cycles after a check just passed (between two checks 0, from the last to the end 14392); from its admission to its first check 18517
+    dlall F2 STRING ringing, check 1 of 1: KILLS 1, 7288 cycles to the walk's end, peaks [0.0, 0.0, 0.482, 0.471, 0.258]
+    dlall F2 STRING ringing: 8763 cycles after a check just passed (between two checks 0, from the last to the end 8763); from its admission to its first check 3749
+    dlall F2 STRING strike, check 1 of 1: KILLS 1, 7291 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall F2 STRING strike: 8765 cycles after a check just passed (between two checks 0, from the last to the end 8765); from its admission to its first check 11659
+    dlall F2 STRING BOW ringing, check 1 of 1: KILLS 1, 7286 cycles to the walk's end, peaks [0.005, 0.002, 0.008, 0.009, 0.009]
+    dlall F2 STRING BOW ringing: 8929 cycles after a check just passed (between two checks 0, from the last to the end 8929); from its admission to its first check 13644
+    dlall F2 STRING BOW strike, check 1 of 1: KILLS 1, 7291 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall F2 STRING BOW strike: 8934 cycles after a check just passed (between two checks 0, from the last to the end 8934); from its admission to its first check 12369
+    dlall F2 STRING COLOURS ringing, check 1 of 1: KILLS 1, 7286 cycles to the walk's end, peaks [0.035, 0.007, 0.494, 0.498, 0.497]
+    dlall F2 STRING COLOURS ringing: 12092 cycles after a check just passed (between two checks 0, from the last to the end 12092); from its admission to its first check 16318
+    dlall F2 STRING COLOURS strike, check 1 of 1: KILLS 1, 7291 cycles to the walk's end, peaks [0.0, 0.0, 0.219, 0.222, 0.003]
+    dlall F2 STRING COLOURS strike: 13600 cycles after a check just passed (between two checks 0, from the last to the end 13600); from its admission to its first check 20479
+    dlall F2 TUBE ringing, check 1 of 1: KILLS 1, 7286 cycles to the walk's end, peaks [0.489, 0.207, 0.485, 0.481, 0.321]
+    dlall F2 TUBE ringing: 8760 cycles after a check just passed (between two checks 0, from the last to the end 8760); from its admission to its first check 3754
+    dlall F2 TUBE strike, check 1 of 1: KILLS 1, 7291 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.218, 0.497]
+    dlall F2 TUBE strike: 8765 cycles after a check just passed (between two checks 0, from the last to the end 8765); from its admission to its first check 11668
+    dlall F2 TUBE BOW ringing, check 1 of 1: KILLS 1, 7286 cycles to the walk's end, peaks [0.003, 0.002, 0.004, 0.003, 0.009]
+    dlall F2 TUBE BOW ringing: 8929 cycles after a check just passed (between two checks 0, from the last to the end 8929); from its admission to its first check 11289
+    dlall F2 TUBE BOW strike, check 1 of 1: KILLS 1, 7291 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.001]
+    dlall F2 TUBE BOW strike: 8934 cycles after a check just passed (between two checks 0, from the last to the end 8934); from its admission to its first check 11828
+    dlall F2 TUBE COLOURS ringing, check 1 of 1: KILLS 1, 7286 cycles to the walk's end, peaks [0.498, 0.013, 0.482, 0.496, 0.5]
+    dlall F2 TUBE COLOURS ringing: 12174 cycles after a check just passed (between two checks 0, from the last to the end 12174); from its admission to its first check 13053
+    dlall F2 TUBE COLOURS strike, check 1 of 1: KILLS 1, 7291 cycles to the walk's end, peaks [0.0, 0.0, 0.219, 0.493, 0.498]
+    dlall F2 TUBE COLOURS strike: 13600 cycles after a check just passed (between two checks 0, from the last to the end 13600); from its admission to its first check 17007
+    dlall F2 MODAL ringing, check 1 of 1: KILLS 1, 8244 cycles to the walk's end, peaks [0.336, 0.116, 0.293, 0.289, 0.166]
+    dlall F2 MODAL ringing: 9719 cycles after a check just passed (between two checks 0, from the last to the end 9719); from its admission to its first check 6451
+    dlall F2 MODAL strike, check 1 of 1: KILLS 1, 8249 cycles to the walk's end, peaks [0.0, 0.0, 0.119, 0.171, 0.166]
+    dlall F2 MODAL strike: 10046 cycles after a check just passed (between two checks 0, from the last to the end 10046); from its admission to its first check 19832
+    dlall F2 MODAL BOW ringing, check 1 of 1: KILLS 1, 8244 cycles to the walk's end, peaks [0.005, 0.002, 0.004, 0.004, 0.004]
+    dlall F2 MODAL BOW ringing: 9888 cycles after a check just passed (between two checks 0, from the last to the end 9888); from its admission to its first check 16903
+    dlall F2 MODAL BOW strike, check 1 of 1: KILLS 1, 8249 cycles to the walk's end, peaks [0.0, 0.0, 0.006, 0.006, 0.006]
+    dlall F2 MODAL BOW strike: 9890 cycles after a check just passed (between two checks 0, from the last to the end 9890); from its admission to its first check 24131
+    dlall F2 MODAL COLOURS ringing, check 1 of 1: KILLS 1, 8257 cycles to the walk's end, peaks [0.5, 0.25, 0.275, 0.497, 0.49]
+    dlall F2 MODAL COLOURS ringing: 13181 cycles after a check just passed (between two checks 0, from the last to the end 13181); from its admission to its first check 17198
+    dlall F2 MODAL COLOURS strike, check 1 of 1: KILLS 1, 8249 cycles to the walk's end, peaks [0.0, 0.0, 0.405, 0.494, 0.492]
+    dlall F2 MODAL COLOURS strike: 14832 cycles after a check just passed (between two checks 0, from the last to the end 14832); from its admission to its first check 26900
+    dlall F2 COUPLED ringing, check 1 of 1: KILLS 1, 8887 cycles to the walk's end, peaks [0.322, 0.129, 0.207, 0.216, 0.121]
+    dlall F2 COUPLED ringing: 10615 cycles after a check just passed (between two checks 0, from the last to the end 10615); from its admission to its first check 11585
+    dlall F2 COUPLED strike, check 1 of 1: KILLS 1, 8892 cycles to the walk's end, peaks [0.0, 0.0, 0.196, 0.071, 0.031]
+    dlall F2 COUPLED strike: 10364 cycles after a check just passed (between two checks 0, from the last to the end 10364); from its admission to its first check 25412
+    dlall F2 COUPLED BOW ringing, check 1 of 1: KILLS 1, 8900 cycles to the walk's end, peaks [0.005, 0.002, 0.003, 0.003, 0.003]
+    dlall F2 COUPLED BOW ringing: 10543 cycles after a check just passed (between two checks 0, from the last to the end 10543); from its admission to its first check 21644
+    dlall F2 COUPLED BOW strike, check 1 of 1: KILLS 1, 8892 cycles to the walk's end, peaks [0.0, 0.0, 0.005, 0.006, 0.006]
+    dlall F2 COUPLED BOW strike: 10533 cycles after a check just passed (between two checks 0, from the last to the end 10533); from its admission to its first check 30412
+    dlall F2 COUPLED COLOURS ringing, check 1 of 1: KILLS 1, 8900 cycles to the walk's end, peaks [0.498, 0.035, 0.486, 0.5, 0.5]
+    dlall F2 COUPLED COLOURS ringing: 13824 cycles after a check just passed (between two checks 0, from the last to the end 13824); from its admission to its first check 22340
+    dlall F2 COUPLED COLOURS strike, check 1 of 1: KILLS 1, 8892 cycles to the walk's end, peaks [0.0, 0.0, 0.449, 0.484, 0.469]
+    dlall F2 COUPLED COLOURS strike: 15480 cycles after a check just passed (between two checks 0, from the last to the end 15480); from its admission to its first check 33960
+  PASS  SILT, fifteen behind it: cut at its last check, or the deadline just after it: the walk ends within its reserve (41041)
+  PASS  SILT, the last one sounding on sixteen tracks: cut at its last check, or the deadline just after it: the walk ends within 26041 (F126)
+  PASS  STRATA, fifteen behind it: cut at its last check, or the deadline just after it: the walk ends within its reserve (41041)
+  PASS  STRATA, the last one sounding on sixteen tracks: cut at its last check, or the deadline just after it: the walk ends within 34041 (F126)
+  PASS  CONTOUR: control: no jump, no kill
+  PASS  CONTOUR ringing, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR ringing, check 1 of 7: the note goes on after one late block
+  PASS  CONTOUR ringing, check 1 of 7: the walk ends within P/32
+  PASS  CONTOUR ringing, check 1 of 7: the cut block no louder than the voice
+  PASS  CONTOUR ringing, check 1 of 7: no step past twice its own into the cut block
+  PASS  CONTOUR ringing, check 1 of 7: no step past twice its own where it comes back
+  PASS  CONTOUR ringing, check 1 of 7: the next note heard
+  PASS  CONTOUR ringing, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR ringing, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR ringing, check 4 of 7: the note goes on after one late block
+  PASS  CONTOUR ringing, check 4 of 7: the walk ends within P/32
+  PASS  CONTOUR ringing, check 4 of 7: the cut block no louder than the voice
+  PASS  CONTOUR ringing, check 4 of 7: no step past twice its own into the cut block
+  PASS  CONTOUR ringing, check 4 of 7: no step past twice its own where it comes back
+  PASS  CONTOUR ringing, check 4 of 7: the next note heard
+  PASS  CONTOUR ringing, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR ringing, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR ringing, check 7 of 7: the note goes on after one late block
+  PASS  CONTOUR ringing, check 7 of 7: the walk ends within P/32
+  PASS  CONTOUR ringing, check 7 of 7: the cut block no louder than the voice
+  PASS  CONTOUR ringing, check 7 of 7: no step past twice its own into the cut block
+  PASS  CONTOUR ringing, check 7 of 7: no step past twice its own where it comes back
+  PASS  CONTOUR ringing, check 7 of 7: the next note heard
+  PASS  CONTOUR ringing, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  CONTOUR strike, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR strike, check 1 of 7: the note goes on after one late block
+  PASS  CONTOUR strike, check 1 of 7: the walk ends within P/32
+  PASS  CONTOUR strike, check 1 of 7: the cut block no louder than the voice
+  PASS  CONTOUR strike, check 1 of 7: the next note heard
+  PASS  CONTOUR strike, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR strike, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR strike, check 4 of 7: the note goes on after one late block
+  PASS  CONTOUR strike, check 4 of 7: the walk ends within P/32
+  PASS  CONTOUR strike, check 4 of 7: the cut block no louder than the voice
+  PASS  CONTOUR strike, check 4 of 7: the next note heard
+  PASS  CONTOUR strike, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR strike, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR strike, check 7 of 7: the note goes on after one late block
+  PASS  CONTOUR strike, check 7 of 7: the walk ends within P/32
+  PASS  CONTOUR strike, check 7 of 7: the cut block no louder than the voice
+  PASS  CONTOUR strike, check 7 of 7: the next note heard
+  PASS  CONTOUR strike, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SPALL: control: no jump, no kill
+  PASS  SPALL ringing, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL ringing, check 1 of 7: the note goes on after one late block
+  PASS  SPALL ringing, check 1 of 7: the walk ends within P/32
+  PASS  SPALL ringing, check 1 of 7: the cut block no louder than the voice
+  PASS  SPALL ringing, check 1 of 7: no step past twice its own into the cut block
+  PASS  SPALL ringing, check 1 of 7: no step past twice its own where it comes back
+  PASS  SPALL ringing, check 1 of 7: the next note heard
+  PASS  SPALL ringing, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL ringing, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL ringing, check 4 of 7: the note goes on after one late block
+  PASS  SPALL ringing, check 4 of 7: the walk ends within P/32
+  PASS  SPALL ringing, check 4 of 7: the cut block no louder than the voice
+  PASS  SPALL ringing, check 4 of 7: no step past twice its own into the cut block
+  PASS  SPALL ringing, check 4 of 7: no step past twice its own where it comes back
+  PASS  SPALL ringing, check 4 of 7: the next note heard
+  PASS  SPALL ringing, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL ringing, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL ringing, check 7 of 7: the note goes on after one late block
+  PASS  SPALL ringing, check 7 of 7: the walk ends within P/32
+  PASS  SPALL ringing, check 7 of 7: the cut block no louder than the voice
+  PASS  SPALL ringing, check 7 of 7: no step past twice its own into the cut block
+  PASS  SPALL ringing, check 7 of 7: no step past twice its own where it comes back
+  PASS  SPALL ringing, check 7 of 7: the next note heard
+  PASS  SPALL ringing, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SPALL strike, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL strike, check 1 of 7: the note goes on after one late block
+  PASS  SPALL strike, check 1 of 7: the walk ends within P/32
+  PASS  SPALL strike, check 1 of 7: the cut block no louder than the voice
+  PASS  SPALL strike, check 1 of 7: the next note heard
+  PASS  SPALL strike, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL strike, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL strike, check 4 of 7: the note goes on after one late block
+  PASS  SPALL strike, check 4 of 7: the walk ends within P/32
+  PASS  SPALL strike, check 4 of 7: the cut block no louder than the voice
+  PASS  SPALL strike, check 4 of 7: the next note heard
+  PASS  SPALL strike, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL strike, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL strike, check 7 of 7: the note goes on after one late block
+  PASS  SPALL strike, check 7 of 7: the walk ends within P/32
+  PASS  SPALL strike, check 7 of 7: the cut block no louder than the voice
+  PASS  SPALL strike, check 7 of 7: the next note heard
+  PASS  SPALL strike, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  ORGAN: control: no jump, no kill
+  PASS  ORGAN ringing, check 1 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN ringing, check 1 of 14: the note goes on after one late block
+  PASS  ORGAN ringing, check 1 of 14: the walk ends within P/32
+  PASS  ORGAN ringing, check 1 of 14: the cut block no louder than the voice
+  PASS  ORGAN ringing, check 1 of 14: no step past twice its own into the cut block
+  PASS  ORGAN ringing, check 1 of 14: no step past twice its own where it comes back
+  PASS  ORGAN ringing, check 1 of 14: the next note heard
+  PASS  ORGAN ringing, check 1 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN ringing, check 8 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN ringing, check 8 of 14: the note goes on after one late block
+  PASS  ORGAN ringing, check 8 of 14: the walk ends within P/32
+  PASS  ORGAN ringing, check 8 of 14: the cut block no louder than the voice
+  PASS  ORGAN ringing, check 8 of 14: no step past twice its own into the cut block
+  PASS  ORGAN ringing, check 8 of 14: no step past twice its own where it comes back
+  PASS  ORGAN ringing, check 8 of 14: the next note heard
+  PASS  ORGAN ringing, check 8 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN ringing, check 14 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN ringing, check 14 of 14: the note goes on after one late block
+  PASS  ORGAN ringing, check 14 of 14: the walk ends within P/32
+  PASS  ORGAN ringing, check 14 of 14: the cut block no louder than the voice
+  PASS  ORGAN ringing, check 14 of 14: no step past twice its own into the cut block
+  PASS  ORGAN ringing, check 14 of 14: no step past twice its own where it comes back
+  PASS  ORGAN ringing, check 14 of 14: the next note heard
+  PASS  ORGAN ringing, check 14 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  ORGAN strike, check 1 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN strike, check 1 of 14: the note goes on after one late block
+  PASS  ORGAN strike, check 1 of 14: the walk ends within P/32
+  PASS  ORGAN strike, check 1 of 14: the cut block no louder than the voice
+  PASS  ORGAN strike, check 1 of 14: the next note heard
+  PASS  ORGAN strike, check 1 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN strike, check 8 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN strike, check 8 of 14: the note goes on after one late block
+  PASS  ORGAN strike, check 8 of 14: the walk ends within P/32
+  PASS  ORGAN strike, check 8 of 14: the cut block no louder than the voice
+  PASS  ORGAN strike, check 8 of 14: the next note heard
+  PASS  ORGAN strike, check 8 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN strike, check 14 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN strike, check 14 of 14: the note goes on after one late block
+  PASS  ORGAN strike, check 14 of 14: the walk ends within P/32
+  PASS  ORGAN strike, check 14 of 14: the cut block no louder than the voice
+  PASS  ORGAN strike, check 14 of 14: the next note heard
+  PASS  ORGAN strike, check 14 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SILT: control: no jump, no kill
+  PASS  SILT ringing, check 1 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 1 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 1 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 1 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 1 of 4: the next note heard
+  PASS  SILT ringing, check 1 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing, check 3 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 3 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 3 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 3 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 3 of 4: the next note heard
+  PASS  SILT ringing, check 3 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing, check 4 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 4 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 4 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 4 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 4 of 4: the next note heard
+  PASS  SILT ringing, check 4 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SILT strike: no check of its own, and the whole block within P/32
+  PASS  STRATA: control: no jump, no kill
+  PASS  STRATA ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 1 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 1 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 1 of 8: no step past twice its own into the cut block
+  PASS  STRATA ringing, check 1 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 1 of 8: the next note heard
+  PASS  STRATA ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 5 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 5 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 5 of 8: no step past twice its own into the cut block
+  PASS  STRATA ringing, check 5 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 5 of 8: the next note heard
+  PASS  STRATA ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 8 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 8 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 8 of 8: no step past twice its own into the cut block
+  PASS  STRATA ringing, check 8 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 8 of 8: the next note heard
+  PASS  STRATA ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 1 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 1 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 1 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 1 of 8: the next note heard
+  PASS  STRATA strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 5 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 5 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 5 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 5 of 8: the next note heard
+  PASS  STRATA strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 8 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 8 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 8 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 8 of 8: the next note heard
+  PASS  STRATA strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA FREE: control: no jump, no kill
+  PASS  STRATA FREE ringing, check 1 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 1 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 1 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 1 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 1 of 13: no step past twice its own into the cut block
+  PASS  STRATA FREE ringing, check 1 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 1 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 1 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing, check 7 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 7 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 7 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 7 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 7 of 13: no step past twice its own into the cut block
+  PASS  STRATA FREE ringing, check 7 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 7 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 7 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing, check 13 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 13 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 13 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 13 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 13 of 13: no step past twice its own into the cut block
+  PASS  STRATA FREE ringing, check 13 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 13 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 13 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA FREE strike, check 1 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 1 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 1 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 1 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 1 of 13: the next note heard
+  PASS  STRATA FREE strike, check 1 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike, check 7 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 7 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 7 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 7 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 7 of 13: the next note heard
+  PASS  STRATA FREE strike, check 7 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike, check 13 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 13 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 13 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 13 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 13 of 13: the next note heard
+  PASS  STRATA FREE strike, check 13 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION KICK: control: no jump, no kill
+  PASS  JUNCTION KICK ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION KICK ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION KICK ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION KICK ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION KICK strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK strike, check 1 of 8: the next note heard
+  PASS  JUNCTION KICK strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK strike, check 5 of 8: the next note heard
+  PASS  JUNCTION KICK strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK strike, check 8 of 8: the next note heard
+  PASS  JUNCTION KICK strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION SNARE: control: no jump, no kill
+  PASS  JUNCTION SNARE ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION SNARE ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION SNARE ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION SNARE ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION SNARE strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE strike, check 1 of 8: the next note heard
+  PASS  JUNCTION SNARE strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE strike, check 5 of 8: the next note heard
+  PASS  JUNCTION SNARE strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE strike, check 8 of 8: the next note heard
+  PASS  JUNCTION SNARE strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION HAT: control: no jump, no kill
+  PASS  JUNCTION HAT ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION HAT ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION HAT ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION HAT ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION HAT strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT strike, check 1 of 8: the next note heard
+  PASS  JUNCTION HAT strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT strike, check 5 of 8: the next note heard
+  PASS  JUNCTION HAT strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT strike, check 8 of 8: the next note heard
+  PASS  JUNCTION HAT strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION CLAP: control: no jump, no kill
+  PASS  JUNCTION CLAP ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing: a check passed just before the deadline: the walk still ends within P/32
+  FAIL  JUNCTION CLAP strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 1 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  FAIL  JUNCTION CLAP strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  FAIL  JUNCTION CLAP strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 5 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  FAIL  JUNCTION CLAP strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  FAIL  JUNCTION CLAP strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 8 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION CYMBAL: control: no jump, no kill
+  PASS  JUNCTION CYMBAL ringing: no check of its own, and the whole block within P/32
+  PASS  JUNCTION CYMBAL strike: no check of its own, and the whole block within P/32
+  PASS  JUNCTION TOM: control: no jump, no kill
+  PASS  JUNCTION TOM ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION TOM ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION TOM ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION TOM ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION TOM strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM strike, check 1 of 8: the next note heard
+  PASS  JUNCTION TOM strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM strike, check 5 of 8: the next note heard
+  PASS  JUNCTION TOM strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM strike, check 8 of 8: the next note heard
+  PASS  JUNCTION TOM strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR: control: no jump, no kill
+  PASS  F2 BAR ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 BAR ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 BAR ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR ringing, check 1 of 1: the next note heard
+  PASS  F2 BAR ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR strike, check 1 of 1: the next note heard
+  PASS  F2 BAR strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR BOW: control: no jump, no kill
+  PASS  F2 BAR BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 BAR BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 BAR BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 BAR BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR BOW strike, check 1 of 1: the next note heard
+  PASS  F2 BAR BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR COLOURS: control: no jump, no kill
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 BAR COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE: control: no jump, no kill
+  PASS  F2 TINE ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TINE ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TINE ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TINE ringing, check 1 of 1: the next note heard
+  PASS  F2 TINE ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE strike, check 1 of 1: the next note heard
+  PASS  F2 TINE strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE BOW: control: no jump, no kill
+  PASS  F2 TINE BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TINE BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 TINE BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TINE BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 TINE BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE BOW strike, check 1 of 1: the next note heard
+  PASS  F2 TINE BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE COLOURS: control: no jump, no kill
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 TINE COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING: control: no jump, no kill
+  PASS  F2 STRING ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 STRING ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 STRING ringing, check 1 of 1: the next note heard
+  PASS  F2 STRING ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING strike, check 1 of 1: the next note heard
+  PASS  F2 STRING strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING BOW: control: no jump, no kill
+  PASS  F2 STRING BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING BOW ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 STRING BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 STRING BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 STRING BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING BOW strike, check 1 of 1: the next note heard
+  PASS  F2 STRING BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING COLOURS: control: no jump, no kill
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 STRING COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE: control: no jump, no kill
+  PASS  F2 TUBE ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TUBE ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TUBE ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TUBE ringing, check 1 of 1: the next note heard
+  PASS  F2 TUBE ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE strike, check 1 of 1: the next note heard
+  PASS  F2 TUBE strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE BOW: control: no jump, no kill
+  PASS  F2 TUBE BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TUBE BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TUBE BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 TUBE BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE BOW strike, check 1 of 1: the next note heard
+  PASS  F2 TUBE BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE COLOURS: control: no jump, no kill
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL: control: no jump, no kill
+  PASS  F2 MODAL ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 MODAL ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 MODAL ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 MODAL ringing, check 1 of 1: the next note heard
+  PASS  F2 MODAL ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL strike, check 1 of 1: the next note heard
+  PASS  F2 MODAL strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL BOW: control: no jump, no kill
+  PASS  F2 MODAL BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 MODAL BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 MODAL BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 MODAL BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL BOW strike, check 1 of 1: the next note heard
+  PASS  F2 MODAL BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL COLOURS: control: no jump, no kill
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED: control: no jump, no kill
+  PASS  F2 COUPLED ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 COUPLED ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 COUPLED ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED ringing, check 1 of 1: the next note heard
+  PASS  F2 COUPLED ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED strike, check 1 of 1: the next note heard
+  PASS  F2 COUPLED strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED BOW: control: no jump, no kill
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 COUPLED BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the next note heard
+  PASS  F2 COUPLED BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED COLOURS: control: no jump, no kill
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SILT, fifteen behind it: cut at its last check, or the deadline just after it: the walk ends within its reserve (41041)
+  PASS  SILT, the last one sounding on sixteen tracks: cut at its last check, or the deadline just after it: the walk ends within 26041 (F126)
+  PASS  STRATA, fifteen behind it: cut at its last check, or the deadline just after it: the walk ends within its reserve (41041)
+  PASS  STRATA, the last one sounding on sixteen tracks: cut at its last check, or the deadline just after it: the walk ends within 34041 (F126)
+  PASS  CONTOUR: control: no jump, no kill
+  PASS  CONTOUR ringing, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR ringing, check 1 of 7: the note goes on after one late block
+  PASS  CONTOUR ringing, check 1 of 7: the walk ends within P/32
+  PASS  CONTOUR ringing, check 1 of 7: the cut block no louder than the voice
+  PASS  CONTOUR ringing, check 1 of 7: no step past twice its own into the cut block
+  PASS  CONTOUR ringing, check 1 of 7: no step past twice its own where it comes back
+  PASS  CONTOUR ringing, check 1 of 7: the next note heard
+  PASS  CONTOUR ringing, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR ringing, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR ringing, check 4 of 7: the note goes on after one late block
+  PASS  CONTOUR ringing, check 4 of 7: the walk ends within P/32
+  PASS  CONTOUR ringing, check 4 of 7: the cut block no louder than the voice
+  PASS  CONTOUR ringing, check 4 of 7: no step past twice its own into the cut block
+  PASS  CONTOUR ringing, check 4 of 7: no step past twice its own where it comes back
+  PASS  CONTOUR ringing, check 4 of 7: the next note heard
+  PASS  CONTOUR ringing, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR ringing, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR ringing, check 7 of 7: the note goes on after one late block
+  PASS  CONTOUR ringing, check 7 of 7: the walk ends within P/32
+  PASS  CONTOUR ringing, check 7 of 7: the cut block no louder than the voice
+  PASS  CONTOUR ringing, check 7 of 7: no step past twice its own into the cut block
+  PASS  CONTOUR ringing, check 7 of 7: no step past twice its own where it comes back
+  PASS  CONTOUR ringing, check 7 of 7: the next note heard
+  PASS  CONTOUR ringing, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  CONTOUR strike, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR strike, check 1 of 7: the note goes on after one late block
+  PASS  CONTOUR strike, check 1 of 7: the walk ends within P/32
+  PASS  CONTOUR strike, check 1 of 7: the cut block no louder than the voice
+  PASS  CONTOUR strike, check 1 of 7: the next note heard
+  PASS  CONTOUR strike, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR strike, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR strike, check 4 of 7: the note goes on after one late block
+  PASS  CONTOUR strike, check 4 of 7: the walk ends within P/32
+  PASS  CONTOUR strike, check 4 of 7: the cut block no louder than the voice
+  PASS  CONTOUR strike, check 4 of 7: the next note heard
+  PASS  CONTOUR strike, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR strike, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  CONTOUR strike, check 7 of 7: the note goes on after one late block
+  PASS  CONTOUR strike, check 7 of 7: the walk ends within P/32
+  PASS  CONTOUR strike, check 7 of 7: the cut block no louder than the voice
+  PASS  CONTOUR strike, check 7 of 7: the next note heard
+  PASS  CONTOUR strike, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  CONTOUR strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SPALL: control: no jump, no kill
+  PASS  SPALL ringing, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL ringing, check 1 of 7: the note goes on after one late block
+  PASS  SPALL ringing, check 1 of 7: the walk ends within P/32
+  PASS  SPALL ringing, check 1 of 7: the cut block no louder than the voice
+  PASS  SPALL ringing, check 1 of 7: no step past twice its own into the cut block
+  PASS  SPALL ringing, check 1 of 7: no step past twice its own where it comes back
+  PASS  SPALL ringing, check 1 of 7: the next note heard
+  PASS  SPALL ringing, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL ringing, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL ringing, check 4 of 7: the note goes on after one late block
+  PASS  SPALL ringing, check 4 of 7: the walk ends within P/32
+  PASS  SPALL ringing, check 4 of 7: the cut block no louder than the voice
+  PASS  SPALL ringing, check 4 of 7: no step past twice its own into the cut block
+  PASS  SPALL ringing, check 4 of 7: no step past twice its own where it comes back
+  PASS  SPALL ringing, check 4 of 7: the next note heard
+  PASS  SPALL ringing, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL ringing, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL ringing, check 7 of 7: the note goes on after one late block
+  PASS  SPALL ringing, check 7 of 7: the walk ends within P/32
+  PASS  SPALL ringing, check 7 of 7: the cut block no louder than the voice
+  PASS  SPALL ringing, check 7 of 7: no step past twice its own into the cut block
+  PASS  SPALL ringing, check 7 of 7: no step past twice its own where it comes back
+  PASS  SPALL ringing, check 7 of 7: the next note heard
+  PASS  SPALL ringing, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SPALL strike, check 1 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL strike, check 1 of 7: the note goes on after one late block
+  PASS  SPALL strike, check 1 of 7: the walk ends within P/32
+  PASS  SPALL strike, check 1 of 7: the cut block no louder than the voice
+  PASS  SPALL strike, check 1 of 7: the next note heard
+  PASS  SPALL strike, check 1 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL strike, check 4 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL strike, check 4 of 7: the note goes on after one late block
+  PASS  SPALL strike, check 4 of 7: the walk ends within P/32
+  PASS  SPALL strike, check 4 of 7: the cut block no louder than the voice
+  PASS  SPALL strike, check 4 of 7: the next note heard
+  PASS  SPALL strike, check 4 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL strike, check 7 of 7: returns, finite, the voice cut (SILT counts each player)
+  PASS  SPALL strike, check 7 of 7: the note goes on after one late block
+  PASS  SPALL strike, check 7 of 7: the walk ends within P/32
+  PASS  SPALL strike, check 7 of 7: the cut block no louder than the voice
+  PASS  SPALL strike, check 7 of 7: the next note heard
+  PASS  SPALL strike, check 7 of 7: quiet or ringing on after it, never back from silence
+  PASS  SPALL strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  ORGAN: control: no jump, no kill
+  PASS  ORGAN ringing, check 1 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN ringing, check 1 of 14: the note goes on after one late block
+  PASS  ORGAN ringing, check 1 of 14: the walk ends within P/32
+  PASS  ORGAN ringing, check 1 of 14: the cut block no louder than the voice
+  PASS  ORGAN ringing, check 1 of 14: no step past twice its own into the cut block
+  PASS  ORGAN ringing, check 1 of 14: no step past twice its own where it comes back
+  PASS  ORGAN ringing, check 1 of 14: the next note heard
+  PASS  ORGAN ringing, check 1 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN ringing, check 8 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN ringing, check 8 of 14: the note goes on after one late block
+  PASS  ORGAN ringing, check 8 of 14: the walk ends within P/32
+  PASS  ORGAN ringing, check 8 of 14: the cut block no louder than the voice
+  PASS  ORGAN ringing, check 8 of 14: no step past twice its own into the cut block
+  PASS  ORGAN ringing, check 8 of 14: no step past twice its own where it comes back
+  PASS  ORGAN ringing, check 8 of 14: the next note heard
+  PASS  ORGAN ringing, check 8 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN ringing, check 14 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN ringing, check 14 of 14: the note goes on after one late block
+  PASS  ORGAN ringing, check 14 of 14: the walk ends within P/32
+  PASS  ORGAN ringing, check 14 of 14: the cut block no louder than the voice
+  PASS  ORGAN ringing, check 14 of 14: no step past twice its own into the cut block
+  PASS  ORGAN ringing, check 14 of 14: no step past twice its own where it comes back
+  PASS  ORGAN ringing, check 14 of 14: the next note heard
+  PASS  ORGAN ringing, check 14 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  ORGAN strike, check 1 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN strike, check 1 of 14: the note goes on after one late block
+  PASS  ORGAN strike, check 1 of 14: the walk ends within P/32
+  PASS  ORGAN strike, check 1 of 14: the cut block no louder than the voice
+  PASS  ORGAN strike, check 1 of 14: the next note heard
+  PASS  ORGAN strike, check 1 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN strike, check 8 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN strike, check 8 of 14: the note goes on after one late block
+  PASS  ORGAN strike, check 8 of 14: the walk ends within P/32
+  PASS  ORGAN strike, check 8 of 14: the cut block no louder than the voice
+  PASS  ORGAN strike, check 8 of 14: the next note heard
+  PASS  ORGAN strike, check 8 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN strike, check 14 of 14: returns, finite, the voice cut (SILT counts each player)
+  PASS  ORGAN strike, check 14 of 14: the note goes on after one late block
+  PASS  ORGAN strike, check 14 of 14: the walk ends within P/32
+  PASS  ORGAN strike, check 14 of 14: the cut block no louder than the voice
+  PASS  ORGAN strike, check 14 of 14: the next note heard
+  PASS  ORGAN strike, check 14 of 14: quiet or ringing on after it, never back from silence
+  PASS  ORGAN strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SILT: control: no jump, no kill
+  PASS  SILT ringing, check 1 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 1 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 1 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 1 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 1 of 4: the next note heard
+  PASS  SILT ringing, check 1 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing, check 3 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 3 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 3 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 3 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 3 of 4: the next note heard
+  PASS  SILT ringing, check 3 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing, check 4 of 4: returns, finite, the voice cut (SILT counts each player)
+  PASS  SILT ringing, check 4 of 4: the note goes on after one late block
+  PASS  SILT ringing, check 4 of 4: the walk ends within P/32
+  PASS  SILT ringing, check 4 of 4: the cut block no louder than the voice
+  PASS  SILT ringing, check 4 of 4: the next note heard
+  PASS  SILT ringing, check 4 of 4: quiet or ringing on after it, never back from silence
+  PASS  SILT ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  SILT strike: no check of its own, and the whole block within P/32
+  PASS  STRATA: control: no jump, no kill
+  PASS  STRATA ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 1 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 1 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 1 of 8: no step past twice its own into the cut block
+  PASS  STRATA ringing, check 1 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 1 of 8: the next note heard
+  PASS  STRATA ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 5 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 5 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 5 of 8: no step past twice its own into the cut block
+  PASS  STRATA ringing, check 5 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 5 of 8: the next note heard
+  PASS  STRATA ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA ringing, check 8 of 8: the note goes on after one late block
+  PASS  STRATA ringing, check 8 of 8: the walk ends within P/32
+  PASS  STRATA ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  STRATA ringing, check 8 of 8: no step past twice its own into the cut block
+  PASS  STRATA ringing, check 8 of 8: no step past twice its own where it comes back
+  PASS  STRATA ringing, check 8 of 8: the next note heard
+  PASS  STRATA ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 1 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 1 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 1 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 1 of 8: the next note heard
+  PASS  STRATA strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 5 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 5 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 5 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 5 of 8: the next note heard
+  PASS  STRATA strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA strike, check 8 of 8: the note goes on after one late block
+  PASS  STRATA strike, check 8 of 8: the walk ends within P/32
+  PASS  STRATA strike, check 8 of 8: the cut block no louder than the voice
+  PASS  STRATA strike, check 8 of 8: the next note heard
+  PASS  STRATA strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  STRATA strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA FREE: control: no jump, no kill
+  PASS  STRATA FREE ringing, check 1 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 1 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 1 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 1 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 1 of 13: no step past twice its own into the cut block
+  PASS  STRATA FREE ringing, check 1 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 1 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 1 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing, check 7 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 7 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 7 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 7 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 7 of 13: no step past twice its own into the cut block
+  PASS  STRATA FREE ringing, check 7 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 7 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 7 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing, check 13 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE ringing, check 13 of 13: the note goes on after one late block
+  PASS  STRATA FREE ringing, check 13 of 13: the walk ends within P/32
+  PASS  STRATA FREE ringing, check 13 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE ringing, check 13 of 13: no step past twice its own into the cut block
+  PASS  STRATA FREE ringing, check 13 of 13: no step past twice its own where it comes back
+  PASS  STRATA FREE ringing, check 13 of 13: the next note heard
+  PASS  STRATA FREE ringing, check 13 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  STRATA FREE strike, check 1 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 1 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 1 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 1 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 1 of 13: the next note heard
+  PASS  STRATA FREE strike, check 1 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike, check 7 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 7 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 7 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 7 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 7 of 13: the next note heard
+  PASS  STRATA FREE strike, check 7 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike, check 13 of 13: returns, finite, the voice cut (SILT counts each player)
+  PASS  STRATA FREE strike, check 13 of 13: the note goes on after one late block
+  PASS  STRATA FREE strike, check 13 of 13: the walk ends within P/32
+  PASS  STRATA FREE strike, check 13 of 13: the cut block no louder than the voice
+  PASS  STRATA FREE strike, check 13 of 13: the next note heard
+  PASS  STRATA FREE strike, check 13 of 13: quiet or ringing on after it, never back from silence
+  PASS  STRATA FREE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION KICK: control: no jump, no kill
+  PASS  JUNCTION KICK ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION KICK ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION KICK ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION KICK ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION KICK strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK strike, check 1 of 8: the next note heard
+  PASS  JUNCTION KICK strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK strike, check 5 of 8: the next note heard
+  PASS  JUNCTION KICK strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION KICK strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION KICK strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION KICK strike, check 8 of 8: the next note heard
+  PASS  JUNCTION KICK strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION KICK strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION SNARE: control: no jump, no kill
+  PASS  JUNCTION SNARE ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION SNARE ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION SNARE ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION SNARE ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION SNARE strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE strike, check 1 of 8: the next note heard
+  PASS  JUNCTION SNARE strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE strike, check 5 of 8: the next note heard
+  PASS  JUNCTION SNARE strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION SNARE strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION SNARE strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION SNARE strike, check 8 of 8: the next note heard
+  PASS  JUNCTION SNARE strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION SNARE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION HAT: control: no jump, no kill
+  PASS  JUNCTION HAT ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION HAT ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION HAT ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION HAT ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION HAT strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT strike, check 1 of 8: the next note heard
+  PASS  JUNCTION HAT strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT strike, check 5 of 8: the next note heard
+  PASS  JUNCTION HAT strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION HAT strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION HAT strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION HAT strike, check 8 of 8: the next note heard
+  PASS  JUNCTION HAT strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION HAT strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION CLAP: control: no jump, no kill
+  PASS  JUNCTION CLAP ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing: a check passed just before the deadline: the walk still ends within P/32
+  FAIL  JUNCTION CLAP strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 1 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  FAIL  JUNCTION CLAP strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  FAIL  JUNCTION CLAP strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 5 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  FAIL  JUNCTION CLAP strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  FAIL  JUNCTION CLAP strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 8 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION CYMBAL: control: no jump, no kill
+  PASS  JUNCTION CYMBAL ringing: no check of its own, and the whole block within P/32
+  PASS  JUNCTION CYMBAL strike: no check of its own, and the whole block within P/32
+  PASS  JUNCTION TOM: control: no jump, no kill
+  PASS  JUNCTION TOM ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION TOM ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION TOM ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION TOM ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION TOM strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM strike, check 1 of 8: the next note heard
+  PASS  JUNCTION TOM strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM strike, check 5 of 8: the next note heard
+  PASS  JUNCTION TOM strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION TOM strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION TOM strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION TOM strike, check 8 of 8: the next note heard
+  PASS  JUNCTION TOM strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION TOM strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR: control: no jump, no kill
+  PASS  F2 BAR ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 BAR ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 BAR ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR ringing, check 1 of 1: the next note heard
+  PASS  F2 BAR ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR strike, check 1 of 1: the next note heard
+  PASS  F2 BAR strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR BOW: control: no jump, no kill
+  PASS  F2 BAR BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 BAR BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 BAR BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 BAR BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR BOW strike, check 1 of 1: the next note heard
+  PASS  F2 BAR BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR COLOURS: control: no jump, no kill
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 BAR COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 BAR COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE: control: no jump, no kill
+  PASS  F2 TINE ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TINE ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TINE ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TINE ringing, check 1 of 1: the next note heard
+  PASS  F2 TINE ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE strike, check 1 of 1: the next note heard
+  PASS  F2 TINE strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE BOW: control: no jump, no kill
+  PASS  F2 TINE BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TINE BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 TINE BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TINE BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 TINE BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE BOW strike, check 1 of 1: the next note heard
+  PASS  F2 TINE BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE COLOURS: control: no jump, no kill
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 TINE COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TINE COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TINE COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 TINE COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TINE COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING: control: no jump, no kill
+  PASS  F2 STRING ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 STRING ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 STRING ringing, check 1 of 1: the next note heard
+  PASS  F2 STRING ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING strike, check 1 of 1: the next note heard
+  PASS  F2 STRING strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING BOW: control: no jump, no kill
+  PASS  F2 STRING BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING BOW ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 STRING BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 STRING BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 STRING BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING BOW strike, check 1 of 1: the next note heard
+  PASS  F2 STRING BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING COLOURS: control: no jump, no kill
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 STRING COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 STRING COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 STRING COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 STRING COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 STRING COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE: control: no jump, no kill
+  PASS  F2 TUBE ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TUBE ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TUBE ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TUBE ringing, check 1 of 1: the next note heard
+  PASS  F2 TUBE ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE strike, check 1 of 1: the next note heard
+  PASS  F2 TUBE strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE BOW: control: no jump, no kill
+  PASS  F2 TUBE BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 TUBE BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TUBE BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TUBE BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 TUBE BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE BOW strike, check 1 of 1: the next note heard
+  PASS  F2 TUBE BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE COLOURS: control: no jump, no kill
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 TUBE COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 TUBE COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 TUBE COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL: control: no jump, no kill
+  PASS  F2 MODAL ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 MODAL ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 MODAL ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 MODAL ringing, check 1 of 1: the next note heard
+  PASS  F2 MODAL ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL strike, check 1 of 1: the next note heard
+  PASS  F2 MODAL strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL BOW: control: no jump, no kill
+  PASS  F2 MODAL BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 MODAL BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 MODAL BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 MODAL BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 MODAL BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL BOW strike, check 1 of 1: the next note heard
+  PASS  F2 MODAL BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL COLOURS: control: no jump, no kill
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 MODAL COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 MODAL COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 MODAL COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED: control: no jump, no kill
+  PASS  F2 COUPLED ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 COUPLED ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 COUPLED ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED ringing, check 1 of 1: the next note heard
+  PASS  F2 COUPLED ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED strike, check 1 of 1: the next note heard
+  PASS  F2 COUPLED strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED BOW: control: no jump, no kill
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 COUPLED BOW ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: the next note heard
+  PASS  F2 COUPLED BOW ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED BOW ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED BOW strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED BOW strike, check 1 of 1: the next note heard
+  PASS  F2 COUPLED BOW strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED BOW strike: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED COLOURS: control: no jump, no kill
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: no step past twice its own into the cut block
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: the next note heard
+  PASS  F2 COUPLED COLOURS ringing, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED COLOURS ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: the next note heard
+  PASS  F2 COUPLED COLOURS strike, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED COLOURS strike: a check passed just before the deadline: the walk still ends within P/32
+
+WAVs:
+
+  FAIL  (6291 s; report: out/waverider/m5_report.json)

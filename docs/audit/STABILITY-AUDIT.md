@@ -14325,3 +14325,32 @@ pass). One line for the build session's next handoff; not drafted.
 `dlall`'s other rows on the tip (STRATA FREE, the JUNCTION strikes after RENOTE, LASTOF16); the hit cache after a machine change away and
 back (read only: `fresh` clears the key when the slot's magic is gone; whether every other machine's state overwrites that word is not
 checked); FASCIA 2's line and its full cost; direction 4 under `emacfix`; the ledger (standing ask 2) not re-read; GUARD OFF on any row.
+
+### 5. Added after the firing's message arrived: `dlall` run whole on the tip: it FAILS here, 16 of 724 checks (F136)
+
+The firing's message came after the report was pushed: "rc/v0.62-t15 pushed at a9eb5720 ... dlall on 67123c18 still owed on both sides."
+So the gate's own step was run, unchanged, on `a9eb5720` (`--steps dlall --no-selmap`; the runner's own count 6,291 s; GUARD and clock as
+the step sets them). Log: `docs/audit/data/r71_dlall_tip_a9eb5720.log`. **The step ends FAIL**, so t15's full gate would stop at it.
+I have not found either cause: the pass was far over its time when it ended. What the rows say:
+
+- **JUNCTION CLAP struck, the deadline put at its checks 1, 5 and 8 of 8: the voice is not cut (KILLS 0 on all three).** "returns, finite,
+  the voice cut" fails three times; at checks 5 and 8 there is no reading of the walk's end at all ("the walk ends within P/32" fails
+  twice); at check 1 the walk ends 2,693 later. The five peaks are the same on all three (0, 0, 0.016, 0.056, 0.111): the note plays as if
+  no deadline were set. CLAP ringing passes (cut at 1, 5 and 8; 10,114, 9,228, 8,564 to the walk's end), and KICK, SNARE, HAT and TOM pass
+  struck and ringing. Either the scene no longer finds CLAP's strike checks since `04dc8667` / `67123c18` (the lazy draw, RENOTE), or a
+  struck CLAP no longer looks at the clock where it did. Its row "from its admission to its first check 27,637" (HAT 28,537, TOM 27,001,
+  KICK 24,620) is the stretch a strike's admission has to cover either way.
+- **FASCIA 2 ringing, eleven rows: "no step past twice its own into the cut block".** BAR, BAR BOW, TINE, TINE BOW, TUBE, TUBE BOW, MODAL,
+  MODAL BOW, COUPLED, COUPLED BOW (and TINE BOW also "where it comes back"). The voice is cut (KILLS 1), the walk ends in time (7,925 for
+  BAR), the cut block is no louder than the voice: the fault is the jump at the cut block's first sample, a click, F124's kind (STRATA
+  FREE had it until `cut_ramp`). The COLOURS rows and STRING pass. Whether this was so before `6b86274b` (LIGHT, which F130 shows is
+  latched on every FASCIA 2 note) I did not run.
+- Everything else passes: SILT (four checks; the last of sixteen sounding 5,016 + 13,054 and 9,048 + 11,267 of 26,041; fifteen behind
+  5,016 + 26,700 of 41,041), STRATA and STRATA FREE (F124's port holds: both cut blocks pass), CONTOUR, SPALL, ORGAN, the other four
+  JUNCTION types, every FASCIA 2 strike.
+
+**F136 (the gate's step fails on `a9eb5720`; the FASCIA 2 half is sound, a click where the deadline cuts a ringing note; the CLAP half is
+a test gap or a missing cut, not yet told apart).** Smallest reproduction: `DLALL_ONLY=JUNCTION` and the FASCIA 2 rows of the same step, if
+the step's filter takes them (I ran it whole). No fix proposed: the causes are not named. Next pass, first thing: CLAP's strike block
+traced to see which check sites it passes; one FASCIA 2 row on `67123c18`'s parent and with F130's fix A, to see whether LIGHT brought
+the click.
