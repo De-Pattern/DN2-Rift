@@ -63,6 +63,8 @@ def main() -> int:
     p.add_argument("--save-at", type=int, default=800_000_000)
     p.add_argument("--out", required=True)
     p.add_argument("--json", default=None)
+    p.add_argument("--usbcfg", type=int, default=None,
+                   help="USB CONFIG as saved (0 MIDI, 1 OVERBRIDGE, 2 AUDIO, 3 USB MULTI/MIDI), set before the boot runs on")
     p.add_argument("--digikit", default=os.environ.get("DIGIKIT", str(HERE.parent.parent / "digikit")))
     a = p.parse_args()
     types = [int(x) for x in a.types.split(",")]
@@ -139,6 +141,8 @@ def main() -> int:
         uc.hook_add(UC_HOOK_CODE, frame, begin=profile.panel_diff, end=profile.panel_diff)
         from emulib.emacfix import install as emac_install   # DN2 mk2, 2026-12-23: fractional products (emulib/emacfix.py)
         emac_install()
+        if a.usbcfg is not None:                     # USB CONFIG as saved, before the views are built (DN2 mk2, 2026-12-05)
+            write(uc, 0x405CD898, bytes([a.usbcfg & 0xFF]))
         print(f"install: {len(runs)} run(s), {len(copies)} run-time copies; types {types}", flush=True)
         # guirun's terminal-loop detector is Digitakt II's address (0x4012d2fa), ordinary code on
         # DN2 1.11, where it ends a healthy boot at ~63M (docs/emulator.md, "Port 3"): registered

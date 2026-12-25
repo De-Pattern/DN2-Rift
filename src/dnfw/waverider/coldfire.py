@@ -637,6 +637,19 @@ JUMP_ISR_SITES = (                       # (site, stock bytes, its symbol, the i
     (0x400DA6E6, "43f942c5a9c4", "jmp_switch", "lea 0x42c5a9c4,%a1: the switch's start step"),
     (0x400DA8CC, "4879401f6b25", "jmp_tracks", "pea 0x401f6b25: the per-track positions' end"),
 )
+USB_MULTI = True        # USB MULTI/MIDI (DN2 mk2's stab/v117 4bf12a2e, taken 2026-12-24 on the owner's word). False: USB as stock's, none of the nine sites changed
+# USB MULTI/MIDI's sites on stock 1.11 (docs/usb-multi.md): (va, stock bytes, jsr|jmp|bytes, symbol or new bytes, why)
+UM_SITES = (
+    (0x400040E6, "203c40380000", "jsr", "um_dqh", "mode 5's endpoints: EP 0x83 IN's dQH word (56 or 882 bytes)"),
+    (0x40027772, "4eb940003d00", "jsr", "um_send", "the block handler, USB AUDIO mode: the stereo sender, or the 42"),
+    (0x400279D4, "4eb940003d00", "jsr", "um_mute", "the block handler's silent path: the same"),
+    (0x4000655E, "4eb940003b32", "jsr", "um_start", "SET_INTERFACE: the stream's start, the stock's or ours"),
+    (0x40006880, "10bc0022f4684e75", "jmp", "um_desc", "the descriptors' run-time values: the stock's last write, then mode 5's"),
+    (0x400CF0C8, "6606", "bytes", "6e06", "the start-up's USB mode: bne -> bgt, so a saved 3 starts mode 5"),
+    (0x40104F40, "205242a72f06", "jsr", "um_menu_hook", "the USB CFG menu: a fourth item, USB MULTI/MIDI"),
+    (0x40104A74, "4eb9400bb634", "jsr", "um_cfg_get", "USB AUDIO/MIDI's check box: 0-3, so a 3 does not tick it"),
+    (0x40104B22, "4ef940006c16", "jmp", "um_mode_set", "USB AUDIO/MIDI's choice: USB restarted when only the descriptors change"),
+)
 JUMP_KEY_SLOT = 0x402008CC               # the PTN view's key handler, in its vtable
 JUMP_KEY_STOCK = 0x400FA6BE
 JUMP_GUARDS = (                          # what the shims jump back to and rely on
@@ -1012,6 +1025,18 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     edit(JUMP_KEY_SLOT, _long(csyms["jmp_key"]),
          "DIRECT JUMP: the PTN view's key handler (vtable): PTN held + YES / NO sets it on / off; "
          "everything else to stock's 0x400fa6be", _long(JUMP_KEY_STOCK))
+
+    # USB MULTI/MIDI (csrc/usbmulti, ported to 1.11 by DN2 mk2 from naturarum's usb-multi 0.4, GPL-2.0-or-later; docs/usb-multi.md): a fourth USB CONFIG
+    # choice that sends all 42 DSP channels as a class-compliant USB Audio 2.0 device. Each site falls back to stock's code unless the choice is on
+    if USB_MULTI:
+        for va, stock, kind, sym, what in UM_SITES:
+            st = bytes.fromhex(stock)
+            if kind == "bytes":
+                edit(va, bytes.fromhex(sym), what, st)
+                continue
+            new = bytes.fromhex("4eb9" if kind == "jsr" else "4ef9") + _long(csyms[sym])
+            edit(va, new + bytes.fromhex("4e71") * ((len(st) - len(new)) // 2), what, st)
+        layout["um_on"] = csyms["um_on"]
 
     # the RECORDER page's YES (v0.15): the parameter page's key handler through smp_key,
     # which takes YES on that page and hands everything else to stock's
