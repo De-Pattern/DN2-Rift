@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T10:59:36+00:00",
+ "updated": "2026-12-25T11:01:54+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move"
    ],
-   "log_written": "05:58"
+   "log_written": "06:01"
   }
  ]
 }
