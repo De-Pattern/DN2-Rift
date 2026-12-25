@@ -486,6 +486,15 @@ def scenario_ctrlwide(m, a, last):
                             if key == "SYN" and syn[t] is not None and (k != slot or (y - x) * d < 0 and x >> 8 != y >> 8) \
                                     or k not in {c[0] for v in got.values() for c in v if key != "SYN"} | ({k} if key == "SYN" else set()):
                                 wrong.append((name, enc, d, t + 1, (k, x, y), "its knob is slot", slot))
+                    if key == "SYN":                      # 0.62-t16: on STRT's, LEN's and LOOP's records (a sample machine's range, live) RIFT's
+                        steps = [abs(y - x) for v in got.values() for _k, x, y in v]      # engines go the step the other tracks go, as on stock
+                        step = max(set(steps), key=steps.count) if steps else 0
+                        for t in range(16):
+                            if types[t] < 18 or n >= len(syn[t] or []) or syn[t][n][enc] not in (239, 257, 258):
+                                continue
+                            for k, x, y in got.get(t + 1, []):
+                                if abs(y - x) != step and not (0 < abs(y - x) < step and y in (0, 0x7F00)) and x >> 8 != y >> 8:
+                                    wrong.append((name, enc, d, t + 1, (k, x, y), "not the other tracks' step", step))
                         if key == "SYN" and slot >= 0 and types[t] <= 4 and got and now[t][slot] == was[t][slot] \
                                 and (was[t][slot] > lo if d < 0 else was[t][slot] < hi) and rec(syn[0][n][enc])[1] >= 0:
                             wrong.append((name, enc, d, t + 1, slot, was[t][slot], "did not follow"))

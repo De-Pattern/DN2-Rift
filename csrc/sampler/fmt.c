@@ -350,22 +350,23 @@ int smp_fine_mask(int kind);
 extern int smp_fine_on;
 static int pos_rec[3][3];
 /* 2026-12-25 (step ctrlwide): the other way round too. RIFT's engines have a knob on STRT's and on LEN's record (FASCIA on LOOP's), whole
- * 0..127; turned from SMEAR or ONESHOT the record is the fine one, 0..120.00, so another track's 125 went to 120 on a turn up. Near and past
- * 120 such a track goes a whole step from its own value, to its record's own top */
-static int pos_held(const u8 *s, int slot, u32 id, int value)
+ * 0..127; turned from SMEAR or ONESHOT the record is the fine one, 0..120.00, so another track's 125 went to 120 on a turn up. Such a track
+ * is held to its record's own range instead, from stock's own sum of value and step, kept before stock clamps it (hooks.S smp_ca_sum) */
+int smp_ca_raw __attribute__((section(".data"))) = 0;
+int smp_ca_track __attribute__((section(".data"))) = -1;       /* the track the sum is for; -1 once used */
+u32 smp_ca_id __attribute__((section(".data"))) = 0;            /* and its record */
+static int pos_held(const u8 *s, u32 id, int value)
 {
+    int t = smp_ca_track;
+    smp_ca_track = -1;
     int k = id == SMP_STRT_ID ? 0 : id == SMP_LEN_ID ? 1 : id == SMP_LOOP_ID ? 2 : -1;
     if (k < 0)
         return value;
-    int own = smp_fine_mask((signed char)s[SOUND_TYPE] - 4) & (1 << k);
-    if (own)
+    if (smp_fine_mask((signed char)s[SOUND_TYPE] - 4) & (1 << k))
         return value > POS_RANGE ? POS_RANGE : value;
-    int old = *(volatile u16 *)(s + SOUND_VALUES + 2 * slot);
-    if (!(smp_fine_on & (1 << k)) || value != POS_RANGE || !smp_knob_d || *(volatile u32 *)0x4058E8D4u - smp_knob_at > KNOB_FRESH
-        || old < POS_RANGE || (old == POS_RANGE && smp_knob_d < 0))
+    if (!(smp_fine_on & (1 << k)) || t < 0 || t > 15 || smp_ca_id != id || (u32)s != *(volatile u32 *)0x800052A0u + 52u + 1163u * (u32)t || smp_ca_raw < POS_RANGE)
         return value;
-    old += 256 * smp_knob_d;                        /* (detents: the panel sends several as one) */
-    return old > pos_rec[k][0] ? pos_rec[k][0] : old < POS_RANGE ? POS_RANGE : old;
+    return smp_ca_raw > pos_rec[k][0] ? pos_rec[k][0] : smp_ca_raw;
 }
 
 int smp_samp_direct __attribute__((section(".data"))) = 0;   /* v0.55: smp_set_samp's own write */
@@ -376,7 +377,7 @@ int smp_quant(u8 *s, int slot, int value, u32 id)
         smp_samp_turned = *(volatile u32 *)0x4058E8D4u;    /* (as below, for every SAMP write) */
         return smp_samp_direct > 0 ? smp_samp_direct << 8 : value;
     }
-    value = pos_held(s, slot, id, value);
+    value = pos_held(s, id, value);
     if (!fsc_q_off && (signed char)s[SOUND_TYPE] == ORG_TYPE)
         value = org_unlegacy(s, slot, value);
     int fk = func_kind(s, slot, id);

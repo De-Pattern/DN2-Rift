@@ -172,3 +172,14 @@ fsc_clear_hook:
         move.l  (%sp)+, %d0
 1:      tst.b   %d0
         rts
+
+| 0.62-t16: in stock's loop over the tracks a turned knob writes (0x40066da0, its jsr 0x400dbff0: the record's range), %d2 the track, %d3 the record, %d4 the value,
+| the step on the stack: keep value + step before stock clamps it to the record's range (fmt.c pos_held), then stock's own. %d0/%d1 are its scratch
+        .globl  smp_ca_sum
+smp_ca_sum:
+        move.l  80(%sp),%d0
+        add.l   %d4,%d0
+        move.l  %d0,smp_ca_raw
+        move.l  %d2,smp_ca_track
+        move.l  %d3,smp_ca_id
+        jmp     0x400dbff0

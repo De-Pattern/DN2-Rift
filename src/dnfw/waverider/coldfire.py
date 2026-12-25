@@ -623,6 +623,7 @@ KEY_SLOT = 0x401D49A8                    # the parameter page view's key handler
 KEY_STOCK = 0x40016480                   # stock's: code 2 cycles the pages, the rest to its base
 QUANT_SITE = 0x40037BE6                  # the setter's write: movea.l %d0,%a0 ; move.w %d3,14(%a0,%d2.l*2)
 QUANT_STOCK = bytes.fromhex("204031832a14")
+CA_SUM_SITE = 0x40066DA0                # a turned knob's loop over the tracks: jsr 0x400dbff0, the record's range
 CLEAR_SITE, CLEAR_STOCK = 0x40071F1E, "4fef001c4a00"   # RIFT v0.4: TRK + CLEAR, after 0x4004d5f0 re-inits the sound
 MUTE_SITE, MUTE_STOCK = 0x400275B0, "4eb940134490"   # v0.52: the frame ISR, after its voice loop: jsr 0x40134490 (a copy)
 TDM_SITE = 0x40026098                    # the SSI ISR, its transmit fill done: move.l %fp,%d2 ; addi.l #-72,%d2 (v0.16)
@@ -1051,6 +1052,11 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     edit(QUANT_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_quant_hook"]),
          "the parameter setter's write: smp_quant moves a sample machine's few-choice "
          "control one choice a detent, then writes as stock", QUANT_STOCK)
+    # 0.62-t16: a turned knob's loop over the tracks: value + step kept before it is clamped to a record whose range is the active machine's
+    _need(content, CA_SUM_SITE - 6, bytes.fromhex("2f0341ef0030"), "the loop's push of the record and lea of its range")
+    _need(content, CA_SUM_SITE + 6, bytes.fromhex("d8af004c"), "... and its add of the step")
+    edit(CA_SUM_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_ca_sum"]),
+         "a turned knob's loop over the tracks: smp_ca_sum keeps the unclamped sum, then stock's range reader", bytes.fromhex("4eb9400dbff0"))
 
     # 7. getMachineType(track): WaveTone for the UI, the real type where it is identity
     _need(content, TRACK_TYPE_FN, TRACK_TYPE_FN_STOCK, "getMachineType(track), as raw_track copies it")
