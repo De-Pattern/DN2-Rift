@@ -614,3 +614,11 @@ park.asm outgrew its room by 84 bytes: fxrest.asm's code moved up 256 bytes (0x2
   real code: six cases, the frame holds).
 - **CHORUS's first note cleared its line twice:** 111,807 on the cost model, now 60,564, the output bit for bit the same. Ringing it costs 12,800 (16,400 cycles),
   under the reserve, as the sample machines (strikes of 14,948 at most): none of them needs a check of its own.
+
+## 2026-12-25: a late block raised the guard's own limit (ours, found in the 12-track soak)
+
+The frame's length is read as MARK0 less the last MARK0, and MARK0 is when a block started. The band of 0.9..1.1 (mk2's F30) keeps a very late block out, but one that
+starts up to a tenth of a frame late passed: LIMIT and HARD rose by up to seven eighths of the lateness, in the block with the least room. In the soak a block after
+an ENTRY of 215,000 read 731,667: LIMIT 292,293 for 235,418, four waiting notes let in, the end at 332,625 where the line is 318,667. The sample clock's frame is
+always 666,667 cycles: `guard.PERIOD_CAP` = 673,000, three instructions. Step `lateguard` has the case and its control (LIMIT 433,125 without the cap, 404,850
+with it). In every release so far; it needs a late block first, so it lengthened overruns and started none.

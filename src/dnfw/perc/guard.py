@@ -383,6 +383,10 @@ COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most
 # not a new length; the last good one is kept. False: v0.27..0.62-t2's band, 300,000..3,000,000
 PERIOD_BAND = True
 PERIOD_MIN, PERIOD_MAX = (600_000, 733_000) if PERIOD_BAND else (300_000, 3_000_000)
+# 2026-12-25: a block that started up to a tenth of a frame late still passed that band, and its length raised LIMIT and HARD by up to 58,000 cycles
+# in the very block with the least room (the soak's 12-track pattern, block 624: 332,625 where the line is 318,667). The frame's length is the sample
+# clock's: 666,667 at 1 GHz, always. A reading counts as this at most (1% over, for the handler's own jitter); a short one stays: it only lowers them
+PERIOD_CAP = 673_000                       # None: as before
 
 
 def keep_triggers(p, trig_word: int) -> None:
@@ -444,6 +448,9 @@ def entry(p) -> None:
     p.iconst(10, PERIOD_MAX)
     p.e("COMP(R9, R10);")
     p.jump("GT", keep)
+    if PERIOD_CAP:
+        p.iconst(10, PERIOD_CAP)
+        p.iop(9, 9, "MIN", 10)
     p.st(PERIOD, 9)
     p.lsh(8, 9, -1)                            # 1/2 + 1/16 + 1/32 + 1/128 = 0.6016
     p.lsh(10, 9, -4)

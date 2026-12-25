@@ -8689,7 +8689,9 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
     are block lengths (1.6, then 0.65 frames), not the frame. Built: LIMIT is the same on every block after the long
     one as before it (a reading outside PERIOD_MIN..PERIOD_MAX is kept out). The control: the same build with the band
     as it was (300,000..3,000,000, patched into the PERC object) moves LIMIT after the long block, as mk2's audit
-    measured. (The runner has no DMA: frames lost are F28's, step pageslip; this is the guard's reading alone.)"""
+    measured. (The runner has no DMA: frames lost are F28's, step pageslip; this is the guard's reading alone.)
+    2026-12-25: and one block of 1.08 frames, whose late start passes the band: LIMIT never rises past PERIOD_CAP's share;
+    its control, the cap at the band's end, raises it by a tenth of a frame's."""
     import tempfile as _tf                           # noqa: PLC0415
     from dnfw.image import sharc_object              # noqa: PLC0415
     from dnfw.perc import guard as G                 # noqa: PLC0415
@@ -8700,20 +8702,24 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
         return sharc_object.load_bytes(m3._selas_line(f"R10 = {v:#x};", work)[0])
     real = dsp.objects
     swap = {enc(G.PERIOD_MIN): enc(300_000), enc(G.PERIOD_MAX): enc(3_000_000)}
-    start, t = [], float(P)
-    for b in range(blocks):                          # block b's frame is posted at (b + 1) P
-        t = max(t, (b + 1) * P)
-        start.append(int(t))
-        t += hit * P if b == hit_at else 0.65 * P
+    caps = {enc(G.PERIOD_CAP): enc(G.PERIOD_MAX - 1)}
+
+    def starts(hit):
+        out, t = [], float(P)
+        for b in range(blocks):                      # block b's frame is posted at (b + 1) P
+            t = max(t, (b + 1) * P)
+            out.append(int(t))
+            t += hit * P if b == hit_at else 0.65 * P
+        return out
 
     def frame(b):
         return base_frame(sound, machines, trigger=False).to_bytes()
     got = {}
-    for label in ("build", "control"):
-        if label == "control":
-            def patched():
+    for label, start, sw in (("build", starts(hit), None), ("control", starts(hit), swap), ("near", starts(1.08), None), ("near control", starts(1.08), caps)):
+        if sw:
+            def patched(sw=sw):
                 o = dict(real())
-                for a_, b_ in swap.items():
+                for a_, b_ in sw.items():
                     assert o["perc"].count(a_) == 1, "the band's constants are not in the PERC object once each"
                     o["perc"] = o["perc"].replace(a_, b_)
                 return o
@@ -8726,7 +8732,7 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
         init._cache = {}
         cur, limits = {"b": 0}, []
 
-        def at_perc(r):
+        def at_perc(r, start=start):
             m2.poke(r.state, G.MARK0, start[cur["b"]] & 0xFFFFFFFF)
             if cur["b"] == 0:
                 m2.poke(r.state, G.PREV, (start[0] - P) & 0xFFFFFFFF)
@@ -8741,13 +8747,17 @@ def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16,
         gc.collect()
     b_, c_ = got["build"]["limit"], got["control"]["limit"]
     before = b_[hit_at]
-    checks = {f"runs return": got["build"]["ok"] and got["control"]["ok"],
+    room = before + G.PERIOD_CAP - P                 # (LIMIT is a part of the length: it rises by less than the length does)
+    checks = {f"runs return": all(v["ok"] for v in got.values()),
+              f"a block of 1.08 frames: LIMIT on every later block at most {room} (the highest {max(got['near']['limit'][hit_at:])})":
+                  max(got["near"]["limit"][hit_at:]) <= room,
+              f"its control (no cap) goes past it ({max(got['near control']['limit'][hit_at:])})": max(got["near control"]["limit"][hit_at:]) > room,
               f"one block of {hit} frames: LIMIT on every later block as before it ({before})":
                   all(x == before for x in b_[hit_at:]),
               "the control (the band before 0.62-t3) moves LIMIT after the long block":
                   any(x != c_[hit_at] for x in c_[hit_at + 1:])}
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"start_frames": [round(x / P, 3) for x in start], **{k: v["limit"] for k, v in got.items()}}}
+            "numbers": {"start_frames": [round(x / P, 3) for x in starts(hit)], **{k: v["limit"] for k, v in got.items()}}}
 
 
 def step_pageslip(snap, m2mach, m5, stock_img) -> dict:
@@ -9734,9 +9744,19 @@ def step_lsoak(init, sound, machines) -> dict:
     erng = random.Random(seed + 7919)               # (unit) the entries: their own stream, so the events stay the seed's
     entry_of = {}                                   # block -> ENTRY (unit)
 
+    # LSOAK_CLOCK=A-B: every read of the clock in the blocks A..B, its time from the frame's start, the instruction and the cost words changed since
+    ck = [int(x) for x in os.environ["LSOAK_CLOCK"].split("-")] if os.environ.get("LSOAK_CLOCK") else None
+    seen_cost = {}
+
     def clock(r):
         base = (cur["b"] + 1) * P
-        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        now = int(base + cur["K"] * getattr(r, "steps_n", 0))
+        if ck and ck[0] <= cur["b"] <= ck[1]:
+            cw = [(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) & 0xFFFFF for t_ in range(16)]
+            chg_ = {t_: v_ for t_, v_ in enumerate(cw) if seen_cost.get(t_) != v_}
+            seen_cost.update(chg_)
+            print(f"      clock b{cur['b']} {now - ((m2.word(r.state, G.MARK0) or 0) & 0xFFFFFFFF)} pc {getattr(r, 'pc', 0) or 0:#x} limit {m2.word(r.state, G.LIMIT)} cost {chg_}", flush=True)
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(now & 0xFFFFFFFF)
 
     def at_perc(r):
         base = (cur["b"] + 1) * P
