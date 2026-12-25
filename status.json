@@ -1,16 +1,20 @@
 {
- "updated": "2026-12-25T08:11:03+00:00",
+ "updated": "2026-12-25T08:13:18+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 0,
+   "done": 3,
    "total": 75,
-   "frac": 0.0,
-   "status": "running: setting up",
+   "frac": 0.04,
+   "status": "running: $ /home/sicze/gatepy/bin/python3 -c from dnfw.cli.main impor",
    "state": "run",
-   "last": [],
-   "log_written": "03:11"
+   "last": [
+    "preflight: bootstrap/updater/meta/Outbox untouched, signature, DSP size",
+    "ColdFire code current: src/dnfw/mods/waverider_code.json matches csrc/ and the composer ()",
+    "DSP objects current: every generator gives the committed object"
+   ],
+   "log_written": "03:12"
   }
  ]
 }
