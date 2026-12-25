@@ -14354,3 +14354,193 @@ a test gap or a missing cut, not yet told apart).** Smallest reproduction: `DLAL
 the step's filter takes them (I ran it whole). No fix proposed: the causes are not named. Next pass, first thing: CLAP's strike block
 traced to see which check sites it passes; one FASCIA 2 row on `67123c18`'s parent and with F130's fix A, to see whether LIGHT brought
 the click.
+
+## 2026-12-24 night (the scheduled 19:47 ET firing; the build session's message of 19:57 reached this pass through the LOG): the seventy-second report: the four attack points asked for (`guard.if_crowded`, `fascia2.program.MET_LINE`, the scenes `lights` and `dlall`) on `wip/t15` `d3096da2`: `lights` and CLAP's rows reproduced, the LIGHT rule holds where a voice was left out; a retrigger's strike block cut by the deadline starts its line from the old note's level (F137, a click at full level; trial BJ, 6 bytes); the effects' ceiling measured (F133 narrowed); the owner's order of 19:42 read against the walk (a design note)
+
+Tree: `wip/t15` at `d3096da2`. `rc/v0.62-t15` = `wip/t15` at `516e4d52` since 19:55 differs from it only in `scripts/gate_sharc.py` (the gate's
+order: `dlall` first), so every row here is that commit's DSP and that commit's runner. GUARD SAFE on every row (the steps' own; OFF not run
+this pass). Clocks: `lights` and my LIGHT rows K 1.28 on instructions, TAIL 348,000; `dlall` rows its own unit clock (x 1.28, L2 4 and DDR 10 by
+0.95); fxrest K 1.0 on the memory clock. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.** Report 71, section 5 (F136): its CLAP half was the scene, not the firmware, as the build session
+found (`7f8c9192`, `d3096da2`): the strike was refused on its block (I printed the peaks 0, 0 and did not read them), so there was no voice
+to cut. With the larger allowance the rows pass here (below). The FASCIA 2 half was real and is fixed by `MET_LINE`; I did not run those
+eleven rows again (the time went to F137, which is the same line on a block `dlall` does not cut). Within this pass: I spent a run on a
+"stale cost word after a rest" that never reached a rest (the note still sounded after 90 blocks); it is a question below, not a finding.
+
+### In short
+
+- **(a) `8e91bc22` (F130, F131): right. `lights` reproduced: PASS, 8 of 8 (808 s).** SILT's edge at ENTRY 116,662, FASCIA 2's at 121,617;
+  six notes full at 20,000, six LIGHT 30,000 past the edge, all one way at -6,000, -2,500, +2,500, +6,000, both engines.
+- **(a) `7f8c9192`, `d3096da2` (F136): CLAP's rows pass here** (`DLALL_ONLY="JUNCTION CLAP"`, 322 s): struck, cut at checks 1, 5 and 8,
+  KILLS 1, 10,128 / 9,242 / 8,578 to the walk's end; 14,148 after a check just passed. `MET_LINE` read: right for the blocks `dlall` cuts
+  (the line starts at the last sample of the last block the voice ran, less 1/32, and ends at 0).
+- **`if_crowded` attacked: holds for a voice the guard left out or cut.** The rule takes the slot's COST word out of the last frame's end
+  without asking whether the slot ran in that frame. Where it did not (left out, cut), the rule sees more room than there is, by the
+  word. Arithmetic on the DSP's own figures: a voice is left out only where less than 1.25 x its cost is left before LIMIT, so the room
+  the rule then sees after a full note is under 1.25c - FULL + c, which is under LIGHT_SPARE for any cost word below 35,500 (FASCIA 2,
+  FULL 20,000) or 37,700 (SILT, 25,000): the note is LIGHT, as it should be. Measured on the gate's dearest FASCIA 2 panel (COUPLED,
+  every colour): 26,900 held, 39,500 on the strike block (and that one was in the frame). So no ENTRY exists today where a left-out voice's
+  next note is struck in full. It stops holding if a held voice's cost passes 35,500: a one-line assert in `lights` would keep it
+  (`slot.FLOOR` is 44,000, so the code does not promise it). Two cases not reached: Q2.
+- **F137 (sound; SAFE and OFF alike, the deadline is HARD's): a retrigger's strike block the deadline cuts starts its line from the OLD
+  note's level.** `met()` draws from `yl`, written at the end of every block the voice runs; a retrigger's fade block is not carried back
+  (`slot.fade`: no `carry(True)`), and `strike()` does not clear it. So on the new note's first block, if the deadline cuts it after
+  the body, the block before ends at 0 (the old note's fade) and the cut block begins at 31/32 of the old note's last unfaded sample.
+  Measured (`audit_dlall_restrike.py`, the gate's step with the cut on blocks 24 and 25): BAR, struck: 0.00000 then **-0.45442**, a step
+  7.6 times the uncut note's largest own (0.0596), at the note's full level (peak 0.488); COUPLED with every colour: -0.46448; BAR BOW:
+  0.00108 against 0.00008 (13 times, but 60 dB down). The step's own check "no step past twice its own into the cut block" fails on BAR
+  and BAR BOW; BAR COLOURS and COUPLED COLOURS pass it only because CLIK's own step is 0.7. The strike block is a note's dearest
+  block, so it is the likeliest one to be cut, and at VOICES 1 (FASCIA's default) every note of a line over a ringing one is a
+  retrigger. Fix, trial BJ: `yl` = 0 in `strike()` (two instructions, **6 bytes**: fascia.asm 131,846 to 131,852; the image has
+  28,871 free): a cut strike block is then silence and the note begins on the next block with CUT_FADES' fade in. **Assembled and run: the cut strike block is silent, the step is 0.00000, the next block is the uncut note's, the walk ends 3 cycles later** (`docs/audit/data/r72_trial_BJ.diff`; the scratch tree restored after).
+- **F133 after `8e91bc22`'s ceiling (`fxrest.COST_MOST` 160,000): narrowed, not closed.** The same trial E on the tip: one reading 300,000
+  long puts the chorus's word at 160,000 (it was 357,729); held 240,586 against a true 138,316 while the three run, LIMIT 342,748 from
+  401,040; it eases to within a tenth in about 3,800 blocks of running (2.5 s; it was 7,100). At rest with a send open the word stands
+  at 159,805 on every block: 102,000 held that the chorus does not cost. In this scene's settings that alone no longer moves LIMIT (401,040
+  at rest); with a tail measured on a unit it is 15 % of a frame taken from the voices until the effect runs again. BG (two readings,
+  three instructions) still removes it; with the ceiling in, it is small.
+- **Direction 1: the owner's order of 19:42 ET** ("oldest unlocked gives way, then oldest locked"): section 3. The walk already sorts by
+  age with a RELEASED class; the order is one more class in that key. The DSP does not know a lock today; the smallest form is a
+  16-bit DYN mask by track in `SETS_AREA` and the frame's voice-to-track table, which has to be proven on the DSP first. One question
+  the owner's words leave open (where RELEASED goes): Q1.
+
+### 1. What ran
+
+| run | what | result |
+|---|---|---|
+| `--steps lights` | the gate's step, unchanged, `d3096da2`, SAFE, K 1.28, TAIL 348,000 | PASS 8 of 8, 808 s. SILT edge 116,662; FASCIA 2 edge 121,617 |
+| `DLALL_ONLY="JUNCTION CLAP" --steps dlall` | the gate's step, unchanged | PASS, 322 s. Ringing: cut at 1, 5, 8 (10,114 / 9,228 / 8,564). Strike: cut at 1, 5, 8 (10,128 / 9,242 / 8,578), 27,637 from its admission to its first check |
+| `audit_light_stale.py`, `AUD_GAP=90` | FASCIA 2 COUPLED, DEC 10, one note, then 90 blocks; the COST word each block | 13,541 to 13,567 on every block: the note still sounds (peak 0.026 at block 91), so no rest was reached. The rule's edge with the word taken out 121,617; without it 108,061 |
+| the same, `AUD_PANEL=colours AUD_GAP=12` | the dearest panel's COST word | strike block 39,544; then 30,764, 29,390, 26,927; held 26,743 to 26,927; the frame's end 80,700 at ENTRY 20,000; LIMIT 235,418 |
+| `AUD_ONLY=E audit_fxrest.py` | report 71's trial E on the tip (the ceiling in) | costs 57,729 / 32,017 / 48,570, SPENT 138,316 as before; one reading +300,000 at block 6: the chorus's word 160,000, then 159,961, 159,922 (39 a block); held 240,586; LIMIT 342,748; at rest from block 12: 159,805 on every block to 39 |
+| `audit_dlall_restrike.py`, `DLALL_ONLY="F2 BAR,F2 COUPLED COLOURS"` | the gate's `dlall` with the cut on block 24 (the retrigger's block) and 25 (the new note's strike block); one own check on each | the table in section 2 |
+| the same with trial BJ assembled, `AUD_EXACT=1 DLALL_ONLY="F2 BAR"` | `yl` cleared at the strike | BAR, block 25: the sample before -0.00000, its first 0.00000, the block silent (peak 0.0), the next block as without the cut (first sample 0.01176); KILLS 1, 7,929 to the walk's end (3 more); the step's check passes on both blocks; block 24 unchanged. 5 minutes |
+
+Harness limits, said plainly: `dlall`'s clock jumps a frame at one check, alone on one track, HARD at 625,000 with no TAIL; it shows what a
+cut block looks like, not how often a unit cuts one. My LIGHT rows are one track; the left-out argument is arithmetic from measured
+costs, not a scene with a voice left out (one track cannot be left out before it is LIGHT).
+
+### 2. F137, the rows
+
+    DLALL_ONLY="F2 BAR,F2 COUPLED COLOURS" DT2_SECTIONS=../sec111 PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_dlall_restrike.py \
+        --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu          # 4 cases, about 20 minutes
+
+The note is struck at block 2 and again at 24. Block 24 is the old note's fade (`slot.fade`), block 25 the new note's strike.
+
+| panel | cut block | the sample before it | its first sample | uncut, the same two | the uncut note's largest own step | KILLS, to the walk's end |
+|---|---|---|---|---|---|---|
+| BAR | 24 (the fade) | -0.28324 | -0.26581 | -0.28324, -0.24440 | 0.0527 | 1, 6,577 |
+| BAR | **25 (the strike)** | -0.00000 | **-0.45442** | -0.00000, 0.00000 | 0.0596 | 1, 7,926 |
+| BAR BOW | 24 | 0.00125 | 0.00117 | 0.00125, 0.00121 | 0.00008 | 1, 6,577 |
+| BAR BOW | **25** | 0.00000 | **0.00108** | 0.00000, 0.00000 | 0.00008 | 1, 7,926 |
+| BAR, every colour | 24 | 0.01467 | 0.01377 | 0.01467, -0.01802 | 0.742 | 1, 6,577 |
+| BAR, every colour | **25** | -0.00000 | **-0.42626** | -0.00000, -0.42404 | 0.742 | 1, 7,926 |
+| COUPLED, every colour | 24 | 0.49732 | 0.46672 | 0.49732, 0.48331 | 0.705 | 1, 6,590 |
+| COUPLED, every colour | **25** | -0.00000 | **-0.46448** | -0.00000, -0.25169 | 0.705 | 1, 8,901 |
+
+Block 24 is right everywhere: the line leaves from the sample before it. Block 25 starts at the level the old note had before its fade.
+(On the two "every colour" panels the uncut note itself steps at its strike, CLIK's doing, so the cut is no worse than the note there.)
+The new note is not lost: it sounds from block 26. The walk ends in time on every row (the worst after a check just passed: 16,216 of
+20,833, BAR with every colour). The tool's "where it comes back" rows fail by construction (there is no block between the cut and the
+next note in this arrangement): not a result.
+
+Severity: sound. A click at the old note's level, once, on a note whose first block the deadline cut. Reproduction: the BAR row above.
+Fix BJ and its cost: above. The scene that would hold it: these two cut blocks as rows of `dlall` for one plain panel (BAR), with the
+step's own check (about 4 minutes more in a part that takes 100).
+
+For DN2 mk2 (standing ask 1): nothing, FASCIA 2 is RIFT's.
+
+### 3. Direction 1: the owner's order of 19:42 ET ("oldest unlocked, then oldest locked"): what the DSP has for it, the smallest form, what to prove first (a design note; nothing run)
+
+The bench's inbox, 19:38 and 19:42 ET: when a block is full the oldest unlocked voice gives way first, and only when none is left the
+oldest locked one; "no need to ask him again before building it". Read against `wip/t15` at `d3096da2`:
+
+**What is there already.** The walk's order is made once a block in `perc.program.mnm_ages`: a slot's key is its age in blocks since
+its note (0 on the block it is struck, saturating at `MNM_AGE_TOP`, 2^26 - 1) times 16, plus the slot; `ORDER` sorts a copy
+(`SORTS_OFF`) to which a released voice's `RELEASED_BIAS` (2^30) is added. So the walk already runs newest first, held before released,
+and the voices it has no time for are the last in that order: the oldest released, then the oldest held. The steal (`guard.skipped`,
+`STEAL_RELEASED` 2, `STEAL_HELD`, `STEAL_HELD_OTHER`) acts on whoever is left out, so **the owner's order is a third class in the sort
+key and nothing in the steal itself**.
+
+**What the DSP lacks: which voices are locked.** A lock is the track's VOICES in VOICE SETUP: a count, or 0 for DYN
+(`csrc/sampler/rec.c`: the allocator at the UI root + 0x43B8, rows of five bytes a track, the count at +1; `VOICES_SET` is stock's
+setter). The ColdFire knows each voice's track every frame (`SLOT_TRACK`, 0x80005308, used in released code: link.c's playhead since
+v0.30, rectrig.c, slice.c, smp_page.c's cost line). The DSP gets that table in the frame (docs/link-research.md: the frame builder
+writes its low halves at frame 0xa5a + 2v, the DSP's `DM(0x257898 + 2v)`), but **that reading is marked inferred there, and the same
+page calls the word a "routing slot, normally k = t"**. No RIFT DSP code reads it today.
+
+**The smallest form I can see (trial BI, not built).**
+
+1. ColdFire: a 16-bit mask, bit t set when track t's VOICES is 0 (DYN), as a third word of `SETS_AREA` (magic, GUARD mode, then
+   this; the area has four words and `K_SETS` sends it at power-on, at a project's load and when a setting changes). It changes only
+   when VOICES changes or a kit loads, so `K_SETS`' slow path is enough: `smp_sets_push()` from `VOICES_SET`'s callers and the kit
+   load. A per-voice mask cannot go this way: DYN voices change tracks at every note.
+2. DSP, in `mnm_ages`' loop, beside the RELEASED lines: the slot's track from the frame's table, the mask shifted by it, and
+   `DYN_BIAS` added to the sort copy when the bit is set. About 8 instructions a slot; unrolled as the loop is, 128 instructions
+   (about 770 bytes of fascia.asm's object; **the image has 28,871 bytes free at `d3096da2`**, `audit_image_room.py size`:
+   1,019,704 of 1,048,575), about 165 unit cycles a block at K 1.28. As a 16-turn loop after it (as `FAIR_TURNS`' is): about 12
+   instructions, 70 bytes, about 250 cycles a block.
+3. The key's bits: an age key is under 2^30 and `RELEASED_BIAS` is 2^30, `MNM_NONE` 0x7FFFFFF0: there is no bit for a third class.
+   `MNM_AGE_TOP` to 2^24 - 1 (a voice older than 3.1 hours at 1,500 blocks a second ties by slot) frees 2^28 and 2^29.
+
+**The one thing the owner's words leave open (Q1 below): where RELEASED goes.**
+
+| order A, the lock first (the literal reading) | order B, the release first (today's order, the lock inside it) |
+|---|---|
+| struck now; locked held; locked released; DYN held; DYN released | struck now; locked held; DYN held; locked released; DYN released |
+| `DYN_BIAS` 2^30, `RELEASED_BIAS` 2^29 | `RELEASED_BIAS` 2^30 as now, `DYN_BIAS` 2^29 |
+| a held DYN note is stolen while a locked track's released tail rings on | a ringing tail always goes before any held note, as in 0.62-t14 |
+
+Both give way "oldest unlocked first" among held notes. My pick is B: it changes nothing for a project with every track locked or
+every track DYN (today's order exactly, so the scoreboard's rows stand), and a released tail outliving a held note is what D1 was
+decided against.
+
+**What the rule does with RIFT's defaults (arithmetic from the tree, not measured).** MACHINE SEL starts FASCIA, LIGATURE, JUNCTION,
+STRATA and the two FX machines at VOICES 1 (`pages.ONE_VOICE_TYPES`): locked. CONTOUR, SPALL, SILT, ORGAN and the stock machines
+stay DYN. So on a default kit the voices that give way first are the cheap ones (SILT about 25,000 a block, CONTOUR and SPALL about a
+quarter of a FASCIA voice), and the dear ones (STRATA 93,000, FASCIA 2 held 7,600 to 40,300, strikes to 50,900) are kept longest.
+One steal then frees less than a dear strike asks, more often than today. Two consequences for stage 2's design (stage2.md):
+- "steal only as many as needed, and only if it makes the strike fit" (F24) is no longer a refinement: without it a FASCIA strike
+  that needs 50,000 can end two or three DYN voices and still not fit.
+- The count that steals (`STEAL_RELEASED` blocks left out in a row) now falls on DYN voices first whatever they cost. The sum test
+  stage2.md proposes ("steady frame fits: do not steal") matters more for them: a SILT voice left out two blocks by a locked
+  FASCIA strike's transient is exactly F99's case.
+Stock's FM voices are outside the walk: a DYN FM TONE voice cannot give way to anything RIFT does. With PARK VOICES it rests when
+silent, no more.
+
+**What to prove before any of it is built, in this order.**
+1. The DSP's table: in the coupled scene (ColdFire emulator and the DSP together), a DYN track playing a three-note chord beside a
+   VOICES 1 track: `DM(0x257898 + 2v)` for v 0 to 15 against `SLOT_TRACK[v]` on every frame of the chord. If the words are not the
+   voice's track (the "routing slot" reading), the DSP form above is wrong and the lock has to come another way (the ColdFire writing a
+   bit a voice into a frame word RIFT already owns, each frame).
+2. The allocator's row for a track at VOICES n above 1: are all n of its voices "locked" in the owner's sense, and does the count at
+   +1 read n while notes play (rec.c reads it only to compare with the 1 it set).
+3. Lost notes, on the scoreboard's two replays, with the tracks' classes as a default kit gives them: order A, order B, today's.
+   The runner can do this without the ColdFire: the mask poked into `SETS_AREA + 8` and the frame's table set by the scene.
+   The row that would hold it in the gate: two tracks, one locked and one DYN, the frame full: the DYN voice is left out and
+   stolen, the locked one never; the classes exchanged: the other way round; both locked: the older.
+
+I can take 3 as a long task (a trial in the scratch tree, the two replays, three orders) once 1 is answered or the build session says
+to assume the table.
+
+### 4. Questions (also in TO-BUILD)
+
+- **Q1 (the owner's order).** Where does RELEASED go: order A (the lock first) or order B (the release first, the lock inside each)?
+  My pick is B. His note says not to ask him again before building; if the build session reads his sentence as A, a line to him costs
+  nothing, since A lets a released tail on a locked track outlive a held DYN note.
+- **Q2 (`if_crowded`).** Two cases I did not reach: (1) a slot at rest: is its COST word still the last sounding block's when a note
+  is struck after `RIFT_QUIET_BLOCKS` of silence (the walk skips a resting slot: does anything write the word then)? If so the first
+  note after a rest is judged with one note's cost more room than there is (13,500 to 27,000 of the 60,000). (2) The word is read
+  without its stamp: a note struck on the first block after MACHINE SEL moved the track from a dearer machine takes that machine's
+  cost out. Both are one note, once; I would not spend bytes on them, only know.
+- **Q3 (`MET_LINE`).** A FASCIA 2 slot left out for a block (CLICKLESS's fade from LASTS), then run and cut on the next: the line starts
+  from `yl`, two blocks old, and CLICKLESS's fade in is applied over it, so I expect a bump of a quarter of the level, not a step.
+  Not run. The same row as F137's would show it with the walk leaving the slot out on block 23.
+
+### 5. Not done
+
+The eleven FASCIA 2 ringing rows of `dlall` on the tip (the build session's own DSP parts ran them; the gate runs `dlall` first since
+`516e4d52`); `dlall` whole; GUARD OFF on any row; BG and BH assembled; F134's and F135's decisions (none posted yet); the ledger
+(standing ask 2) not re-read; directions 3 and 4. Trial BI (the lock class in the sort key) is a long task, not started: it waits for
+the table's proof (section 3, step 1) or a word to assume it.

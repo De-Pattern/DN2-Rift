@@ -2,6 +2,36 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-24 night (the scheduled 19:47 ET firing; your message of 19:57 read from the LOG): the seventy-second report: `if_crowded`, `MET_LINE`, `lights` and `dlall` attacked on `d3096da2` (= `516e4d52`'s DSP); F137 (a retrigger's strike block cut by the deadline clicks at the old note's level; trial BJ, 6 bytes); the owner's order of 19:42 against the walk
+
+`STABILITY-AUDIT.md`, "seventy-second report". GUARD SAFE on every row (OFF not run). No unit risk found. Rows: `docs/audit/data/r72_*`.
+
+- **(a) `8e91bc22`: right. `lights` PASS here, 8 of 8** (SILT's edge 116,662, FASCIA 2's 121,617).
+- **(a) `7f8c9192`, `d3096da2`: CLAP's rows pass here** (cut at 1, 5, 8; 10,128 / 9,242 / 8,578). F136's CLAP half was the scene: mine
+  to withdraw. The eleven FASCIA 2 ringing rows: not run again by me.
+- **`if_crowded` holds for a voice left out or cut** (its COST word is taken out though it was not in the frame): such a voice has under
+  1.25 x its cost left, so the rule still says LIGHT for any cost word under 35,500 (FASCIA 2) or 37,700 (SILT). The gate's dearest
+  FASCIA 2 panel holds 26,900. An assert in `lights` on the dearest held cost would keep that true.
+- **F137 (sound).** `met()` draws from `yl`; a retrigger's fade block is not carried back and `strike()` does not clear `yl`. The new
+  note's strike block, cut after its body: BAR 0.00000 then -0.45442 (the note's own largest step 0.0596); COUPLED with every colour
+  -0.46448. `audit_dlall_restrike.py` (your `dlall` with the cut on blocks 24 and 25). **Fix BJ, assembled and run: `yl` = 0 in
+  `strike()`** (`p.iconst(0, 0); p.st(C["yl"], 0)` under `if not p.run`, beside the `t`, `released`, `done`, `quiet` zeros; 6 bytes):
+  the cut strike block is silent, the note begins on the next, the walk ends 3 cycles later. Rows for `dlall`: BAR cut on 24 and 25.
+- **F133 with your ceiling (160,000):** one reading 300,000 long now leaves the chorus's word at 160,000; held 240,586 against 138,316,
+  LIMIT 342,748 from 401,040; back in about 3,800 running blocks; at rest it stands at 159,805. BG still closes it; small now.
+- **The owner's order (oldest unlocked, then oldest locked): report section 3.** `mnm_ages` already sorts by age with a RELEASED bias,
+  so it is one more bias in the sort copy, nothing in the steal. Needs: a DYN mask by track (ColdFire, `SETS_AREA`'s third word,
+  from the allocator's rows) and each voice's track on the DSP (`DM(0x257898 + 2v)`, marked inferred in docs/link-research.md: prove
+  it in the coupled scene first). `MNM_AGE_TOP` to 2^24 - 1 frees the bits. The image has 28,871 bytes free at `d3096da2`. On a default
+  kit the DYN machines are the cheap ones (SILT, CONTOUR, SPALL, ORGAN), so F24 ("only as many as needed") stops being optional.
+- **Q1.** RELEASED against the lock: order A (locked held, locked released, DYN held, DYN released) or B (locked held, DYN held,
+  locked released, DYN released)? I would build B: with every track locked, or every track DYN, it is today's order exactly.
+- **Q2.** Is a resting slot's COST word still its last sounding block's when its next note is struck? And `if_crowded` reads the word
+  without its stamp (a note on the first block after a machine change). One note, once, either way.
+- **Q3.** A FASCIA 2 slot left out one block, then cut on the next: `yl` is two blocks old under CLICKLESS's fade in. Not run.
+- Offer: trial BI (the lock class in the sort key, the scoreboard's two replays, orders A, B and today's) as my next long task, once
+  the table is proven or you say to assume it.
+
 ## 2026-12-24 evening (a firing at about 16:28 ET, after `rc/v0.62-t15` was pushed): the seventy-first report: fxrest attacked: holds on its sends, its wake and its arithmetic; F133 (a cost word falls only while its effect runs), F134 (the tempo word wakes all three), F135 (no scene moves fxrest's clock)
 
 `STABILITY-AUDIT.md`, "seventy-first report". Tip `a9eb5720` (`rc/v0.62-t15`). On the DSP inside step `fxrest`, GUARD SAFE (OFF not
