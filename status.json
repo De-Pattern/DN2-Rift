@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-25T22:13:09+00:00",
+ "updated": "2026-12-25T22:14:37+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source 1f3bfcb).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 85,
+   "done": 88,
    "total": 75,
    "frac": 1.0,
-   "status": "running: waverider_menu",
-   "state": "run",
+   "status": "CLEARED TO FLASH",
+   "state": "ok",
    "last": [
-    "boot from reset: booted and drew its UI, no fault",
-    "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0",
-    "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon",
-    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an"
+    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
+    "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
+    "SHARC runner: dlall: all steps PASS, incl. types 0-4 bit-identical to stock [reused: no input changed];",
+    "DSP memory map: every shared word reviewed, every object inside its footprint"
    ],
-   "log_written": "17:13"
+   "log_written": "17:14"
   }
  ]
 }
