@@ -230,6 +230,9 @@ def recip_c(x):
 TUBE_WORDS = MODE_WORDS * LV.LATE_N
 
 
+RETS = 30                                       # the routines' return words (FASCIA 1's 28 until the late feedback)
+
+
 class Layout:
     """absolute words: the voice's state, the modes, the knobs, the block's work; to be placed in L1 by the walk"""
 
@@ -253,11 +256,12 @@ class Layout:
         self.cf = at + 8 * BLOCK                 # the fed-back bodies' packed coefficients and states, both sets (sample_modes)
         self.ys = self.cf + 16 * (NMODES + NCOUP) + 8       # (the word before them is written: sample_modes)
         self.rets = self.ys + 8 * (NMODES + NCOUP)               # the routines' return words (Gen.rt)
-        self.end = self.rets + 4 * FP_.RETS
+        self.end = self.rets + 4 * RETS
 
 
 class V2(FP_.Gen):
     """FASCIA's expression compiler, every word absolute; the pointers I1, I2, I4 for the kernels, I3 for tables"""
+    RETS = RETS
 
     def c(self, n) -> Mv:
         return Mv("a", self.L.C[n])
