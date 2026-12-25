@@ -5,7 +5,11 @@
  * load each of the project's 128 kits is read once, and such a value goes back to its record's default.
  * NOTHING ELSE IS TOUCHED. Stock's own factory sounds hold values past their record's range (WAVETONE's "AMBIENTOUS" 512 of 256, SWARMER and
  * FM DRUM alike: seen in a clean stock project, 2026-12-25), and they must sound as stock plays them; no factory sound has one of these four.
- * A few kits a pass of the UI loop. heal_on 0: off (the gate's control) */
+ * A few kits a pass of the UI loop. heal_on 0: off (the gate's control)
+ * 2026-12-25 (the t16 review's B2): the playing kit's settings also stand in stock's own copy, which the frames are built from; a value put
+ * back in the kit alone showed right and went on sounding wrong until the kit was loaded again. So it goes there too, by the call stock's
+ * setter makes after its own write (0x40037C3E). And the playing kit is read again every AGAIN passes: a kit or a sound saved with such a
+ * value and loaded later (reload kit, a sound from the +Drive) is put back as well */
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -23,6 +27,8 @@ typedef unsigned char u8;
 #define FIRST 25                                /* ALGO; RATIO C, A, B */
 #define LAST 28
 #define KITS_A_PASS 4
+#define AGAIN 128                               /* passes of the UI loop between two looks at the playing kit */
+#define STOCK_PLAY ((void (*)(int value, u32 track, u32 slot))0x4002585Au)    /* a setting of the playing kit into stock's running copy */
 
 extern volatile u32 smp_pj_loads;
 extern int smp_booted;
@@ -31,6 +37,7 @@ int heal_on D = 1;
 u32 heal_fixed D = 0;                           /* values put back since power-on (the gate reads it) */
 int heal_next D = 0;                            /* the next kit to read; 128: done */
 static u32 heal_loads D = 0;
+static u32 heal_pass D = 0;
 
 static void heal_kit(u8 *kit)
 {
@@ -54,6 +61,8 @@ static void heal_kit(u8 *kit)
                 int x = *v;
                 if (x < r[2] || (r[3] & 0xFF ? x > r[3] : x >> 8 > r[3] >> 8)) {
                     *v = (u16)r[4];
+                    if (kit == KIT_LIVE)
+                        STOCK_PLAY(r[4], t, (u32)r[1]);
                     heal_fixed++;
                 }
             }
@@ -71,8 +80,11 @@ void heal_poll(void)
         heal_loads = smp_pj_loads;
         heal_next = 0;
     }
-    if (heal_next >= 128)
+    if (heal_next >= 128) {
+        if (++heal_pass % AGAIN == 0)
+            heal_kit(kit);
         return;
+    }
     /* the project, from the playing pattern and the live kit, which must agree on one index (as smp_fb_unused_scan) */
     int d = (int)(PRJ_KITS - PRJ_PATTERNS) - (int)((u32)kit - (u32)pat);
     const int step = (int)PRJ_PATTERN_BYTES - (int)PRJ_KIT_BYTES;

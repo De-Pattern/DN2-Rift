@@ -636,3 +636,10 @@ The locks end to end (`emu_coupled_vtrack.py`, both processors, t16's build): tr
 | stage2.md's three questions | open | the auditor's next pass |
 
 The soak moved the frame's start by ENTRY and kept our entry regular; on a unit it is the other way round. Turned (0.62-t16): its older counts of lost notes are a little high.
+
+## Report 74 (2026-12-25): F139, F140, trial BL
+
+**Taken into 0.62-t16** (`96684057`), 0 bytes: PERIOD is the length as read, so `if_crowded` places the last frame right on a late block and on the one after; the band is half a frame either way, so
+a later block is given what is left. In the gate: `lights` and `latevoice`. A lateness kept across blocks: not taken, by the report's own reasons. `a2filters`' PERIOD / 8: left (7,500 cycles wider on a
+late block). **stage2.md's three answers are taken into its second part's design:** a struck slot priced at its dearest block of ages 1 to 3; the walk tests a slot the sum holds with the sum's own figure
+and line, and a held block does not arm the rest; the new strike waits up to four blocks, not the held note.

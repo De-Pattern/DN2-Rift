@@ -369,6 +369,33 @@ def scenario_heal(m, a, last):
         checks[f"{tag}: counted"] = u32(syms["heal_fixed"])[0] - n0 == bad
         res[tag] = [bad, len(diff), u32(syms["heal_fixed"])[0] - n0, u32(syms["heal_next"])[0],
                     [(i // 23921, (i % 23921 - 52) // 1163, (i % 23921 - 52) % 1163) for i in diff[:6]]]
+    # 2026-12-25 (the t16 review's B2): the playing kit alone spoiled after all that, as a reload of a kit or a sound does it, in stock's running copy
+    # too (what the frames are built from: 0x80003B12 + 202 a voice, whose track is the table's at 0x800052A8 + 96): both are put back
+    kit, spoilt = u32(0x800052A0)[0], {}
+    of = [(0, 2, 5, 9)[v % 4] for v in range(16)]               # (no note has played in the snapshot: every voice is track 0's there)
+    m.write(0x800052A8 + 96, struct.pack(">16I", *of))
+    for t in (0, 2, 5):
+        m.write(kit + 52 + 1163 * t + 0xDE, bytes([0]))
+        for s in range(25, 29):
+            lo, hi, dflt = slots[0][s]
+            bad = s == 25 + t % 4 or t == 5
+            v = (hi | 0xFF) + 1 + 256 * t if bad else dflt
+            m.write(kit + 52 + 1163 * t + 20 + 2 * s, struct.pack(">H", v))
+            for w in [w for w in range(16) if of[w] == t]:
+                m.write(0x80003B12 + 202 * w + 2 * s, struct.pack(">H", v))
+            spoilt[(t, s)] = dflt
+    m.flush()
+    n0 = u32(syms["heal_fixed"])[0]
+    for _ in range(60):
+        panel.settle(5_000_000)
+        if u32(syms["heal_fixed"])[0] - n0 >= 6:
+            break
+    word = lambda at: struct.unpack(">H", m.read(at, 2))[0]                              # noqa: E731
+    left = [(t, s) for (t, s), d in spoilt.items() if word(kit + 52 + 1163 * t + 20 + 2 * s) != d & 0xFFFF]
+    runs = [(t, s, w) for (t, s), d in spoilt.items() for w in range(16) if of[w] == t and word(0x80003B12 + 202 * w + 2 * s) != d & 0xFFFF]
+    checks["a kit reloaded with such values: put back in the kit"] = not left
+    checks["and in stock's running copy, for every voice of those tracks"] = not runs and [u32(0x800052A8 + 96 + 4 * v)[0] for v in range(16)] == of
+    res["reloaded"] = [u32(syms["heal_fixed"])[0] - n0, left[:6], runs[:6], of]
     return {"checks": checks, "numbers": res, "ok": all(checks.values())}
 
 
