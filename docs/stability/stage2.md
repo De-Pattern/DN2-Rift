@@ -57,3 +57,14 @@ steps (JUNCTION) free more.
 3. Is F99's short hole (2-4 blocks) better than its ending? The owner's D1 asked for a clean steal over a voice
    fading in and out; a hole of 1.3-2.7 ms once per strike burst is neither. Say if a fade-out-and-back (the
    left-out block faded from LASTS, as SHORT_STAMPS do) should go with it.
+
+## Evidence for the second part (2026-12-25, the 8-track pattern on 9caf0f4a, all three effects in use)
+
+- All five lost notes are on beats where all eight tracks strike on one block. Each starts (0 to 2 blocks), is left out, and is stolen as a held voice two
+  blocks later (STEAL_RELEASED), then rests until its next note.
+- The room was there soon after. Track 6 (STRATA), struck at block 562: stolen at 564, and from 565 on the blocks end near 265,600. Its ringing cost, 9,547
+  units (12,220 cycles) to 16,768 (21,460), would end them at 278,000 to 287,000, under HARD (292,710). Track 2 (JUNCTION), struck at 375, is the other kind:
+  the blocks after it end at 290,000 to 293,000, so there was no room.
+- So a steal decided on the sum of the ringing costs, not on two blocks left out during a chord's own strikes, should save the first kind and not the second.
+  Not built; the counts are one run each (0.62-t15 lost 2 of 48 in the same pattern).
+- A stolen voice's cost word in the trace is its stored estimate, not time spent: blocks add up (13,000 to 16,000 cycles of fixed work) only without it.
