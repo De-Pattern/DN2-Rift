@@ -136,7 +136,8 @@ The owner asked for it as a TEST build and the doc's first line says what is ope
 `guard.py:393`, `:455-459`. Before this rc PERIOD was the measured distance between two frames, so the limits
 followed the unit whatever its clock. Now a reading P gives `min(P_NOM, 2 P_NOM + 2,000 - P)`.
 
-- A unit whose frame is **longer** than P_NOM by d is given d less every block: safe, costs voices.
+- A unit whose frame is **longer** than P_NOM by d is given P_NOM - d + 2,000, up to 2 d less than it has, every
+  block: safe, costs voices.
 - A unit whose frame is **shorter** by d (d over the 2,000 slack) reads as "the last block was early" and is given
   P_NOM: **d more than it has on every block, for good, with nothing to show it.**
 
