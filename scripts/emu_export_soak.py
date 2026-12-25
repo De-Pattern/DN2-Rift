@@ -128,12 +128,13 @@ class Unit:
             sp = uc.reg_read(K.UC_M68K_REG_A7)
             fv, sr, pc = struct.unpack(">HHI", bytes(uc.mem_read(sp, 8)))
             op = struct.unpack(">H", bytes(uc.mem_read(pc, 2)))[0]
-            if (fv >> 2) & 0xFF != 4 or not 0xC0 <= op <= 0xC7:
+            if (fv >> 2) & 0xFF != 4 or op & ~0x207 != 0xC0:                # (BYTEREV, 0x02C0, is not either)
                 self.fault = f"exception {(fv >> 2) & 0xFF} at {pc:#x} ({op:#06x})"
                 uc.emu_stop()
                 return
             reg = K.UC_M68K_REG_D0 + (op & 7)
-            uc.reg_write(reg, int(f"{uc.reg_read(reg) & 0xFFFFFFFF:032b}"[::-1], 2))
+            v = uc.reg_read(reg) & 0xFFFFFFFF
+            uc.reg_write(reg, int.from_bytes(v.to_bytes(4, "big"), "little") if op & 0x200 else int(f"{v:032b}"[::-1], 2))
             uc.reg_write(K.UC_M68K_REG_A7, sp + 8)
             uc.reg_write(K.UC_M68K_REG_SR, sr)
             uc.reg_write(K.UC_M68K_REG_PC, pc + 2)
@@ -309,7 +310,10 @@ class Unit:
     # -- the USB controller --------------------------------------------------------------
     def usb_init(self):
         self.reg = collections.defaultdict(int)
-        self.cur = {1: 0, 17: 0}                # the descriptor each direction is on (0: not primed)
+        self.cur = {1: 0, 17: 0, 19: 0}         # the descriptor each direction is on (0: not primed); 19: endpoint 3 IN, USB AUDIO's stream
+        self.audio = None                       # the computer takes endpoint 3's packets: called with each one's bytes
+        self.reg[0xFC0B01A4] = 1 << 11          # the cable is in
+        self.on_run = lambda up: None           # the unit starts or stops its controller
         self.host_q = collections.deque()       # packets to the unit
         self.host_in = bytearray()
         self.stalled = False                    # the computer takes nothing
@@ -334,19 +338,106 @@ class Unit:
         if a in (0xFC0B0144, 0xFC0B0178, 0xFC0B01BC, 0xFC0B01AC):      # write one to clear
             self.reg[a] &= ~v
         elif a == 0xFC0B01B0:
-            for b in (1, 17):
+            for b, qh in ((1, 0x80), (17, 0xC0), (19, 0x1C0)):
                 if v >> b & 1:
-                    d = self.r(0x80000080 + (0x40 if b == 17 else 0) + 8)
+                    d = self.r(0x80000000 + qh + 8)
                     self.cur[b] = 0 if d & 1 else d
                     self.count("primes")
             self.kick()
         elif a == 0xFC0B01B4:
-            for b in (1, 17):
+            for b in (1, 17, 19):
                 if v >> b & 1 and self.cur[b]:
                     self.cur[b] = 0
                     self.count("flushes_with_data")
         else:
-            self.reg[a] = v
+            was, self.reg[a] = self.reg[a], v
+            if a == 0xFC0B0140 and (was ^ v) & 1:
+                if not v & 1:                       # stopped: nothing goes either way, the computer sees the unit leave
+                    self.cur = {b: 0 for b in self.cur}
+                    self.host_q.clear()
+                    self.host_in.clear()
+                    self.sx = None
+                    self.packets, self.bad_frames, self.live_frames = 0, 0, 0       # (what is counted is the new choice's)
+                    getattr(self, "sizes", {}).clear()
+                self.on_run(v & 1)
+
+    # -- USB AUDIO's stream (endpoint 3 IN) and a change of USB CONFIG (2026-12-25, the owner's condition for USB MULTI) ----------
+    def stream_init(self):
+        s = lambda site: self.r(site + 2)       # noqa: E731  (what the build's jsr/jmp at a site goes to)
+        self.um = {"send": s(0x40027772), "start": s(0x4000655E), "mode": s(0x40104B22)}
+        q = H + 0x900                           # stock's USB queue (its readers are the UI's, not here)
+        self.w(0x402875A8, q)
+        for k, v in enumerate((0, 0, 0, 0, 15, q + 0x40, 0)):
+            self.w(q + 4 * k, v)
+        self.w(0x4058E2A8, 2)
+        self.w(0x4058E2A4, 1076393392 + 40 * 2)
+        save, rest = "4feffff048d70303", "4cd703034fef00104e73"
+        frames = H + 0xA00
+        for vec, fn in ((244, b"\x48\x78\x00\x20\x48\x79" + struct.pack(">I", frames) + b"\x4e\xb9" + struct.pack(">I", self.um["send"])),
+                        (245, b"\x48\x78\x00\x01\x42\xa7\x4e\xb9" + struct.pack(">I", self.um["start"]))):
+            va = H + 0x1000 + 0x40 * (vec - 244)
+            if vec == 245:                      # (one argument: the alternate setting)
+                fn = b"\x48\x78\x00\x01\x4e\xb9" + struct.pack(">I", self.um["start"]) + bytes.fromhex("588f")
+            else:
+                fn += bytes.fromhex("508f")
+            self.uc.mem_write(va, bytes.fromhex(save) + fn + bytes.fromhex(rest))
+            self.w(0x40000000 + 4 * vec, va)
+        self.mode_sem, self.mode_arg, code = H + 0x420, H + 0x430, H + 0x1100    # a task beside the UI's: the menu's choice
+        self.uc.mem_write(code, b"\x48\x79" + struct.pack(">I", self.mode_sem) + bytes.fromhex("4eb94000141a588f")
+                          + b"\x2f\x39" + struct.pack(">I", self.mode_arg) + b"\x4e\xb9" + struct.pack(">I", self.um["mode"])
+                          + bytes.fromhex("588f60e2"))
+        va = H + 0x1180
+        self.uc.mem_write(va, bytes.fromhex(save) + b"\x48\x79" + struct.pack(">I", self.mode_sem) + bytes.fromhex("4eb94000155c588f") + bytes.fromhex(rest))
+        self.w(0x40000000 + 4 * 246, va)
+        self.packets, self.sizes, self.blocks, self.took = 0, collections.Counter(), 0, 0.0
+        for a in range(0, 0x1000, 4):           # each channel its own steady value: SSI slot c: 0x10000 (c + 1), SPI sample c likewise
+            self.w(0x4E6DF100 + a, 0x10000 * (a // 4 % 16 + 1) if a // 4 % 16 < 14 else 0)
+        self.uc.mem_write(0x800053C0, b"".join(bytes([15 + c, 0, 0]) for c in range(28)) * 32)
+        chans = [2 + c + 1 for c in range(12)] + [15 + c for c in range(20)] + [1, 2] + [35 + c for c in range(8)]
+        self.want = b"".join(bytes([0, 0, c]) for c in chans)
+        self.bad_frames, self.live_frames = 0, 0
+
+    def choose(self, cfg):
+        """USB CONFIG picked in the menu: saved, then stock's own call (0x40104b22's target for both USB AUDIO choices)"""
+        self.uc.mem_write(0x405CD898, bytes([cfg]))
+        self.w(self.mode_arg, 2 if cfg == 0 else 5)
+        self.count("usb_config")
+        self.irq(246, 2)
+
+    def block(self):
+        self.irq(244, 5)
+        self.blocks += 1
+        self.at(2000 / 3, self.block)
+
+    def frame_time(self):
+        """each microframe the computer takes one packet of the stream, when there is one"""
+        d = self.cur[19]
+        if d and self.reg[0xFC0B0140] & 1 and self.r(d + 4) & 0x80:
+            n, buf = self.r(d + 4) >> 16 & 0x7FFF, self.r(d + 8)
+            got = bytes(self.uc.mem_read(buf, n))
+            self.packets += 1
+            self.sizes[n] += 1
+            if n % 126 == 0:
+                for o in range(0, n, 126):
+                    if any(got[o:o + 126]):
+                        self.live_frames += 1
+                        self.bad_frames += got[o:o + 126] != self.want
+            ioc = self.r(d + 4) & 0x8000
+            e284, had = self.r(0x4058E284), self.pend.get(134)
+            self.retire(19, 0)
+            if not ioc and not had:             # (an interrupt only where the descriptor asks for one)
+                self.pend.pop(134, None)
+                self.w(0x4058E284, e284)
+        self.at(125, self.frame_time)
+
+    def set_up(self, stream):
+        """the computer sees the unit and sets it up: stock's own interrupt calls the running mode's start; then the stream's setting"""
+        self.w(0x4058E238, 1)
+        self.uc.mem_write(0x4058E2AC, b"\x01")
+        self.w(0x4058E284, self.r(0x4058E284) | 0x100)
+        self.irq(134, 4)
+        if stream:
+            self.at(50_000, lambda: self.irq(245, 4))
 
     def kick(self):
         if not self.polling:
@@ -505,6 +596,7 @@ class Page:
                 self.last = self.u.now
             else:
                 self.wrong += 1
+                self.wrong_log = getattr(self, "wrong_log", []) + [(round(self.u.now / 1e3), r[3], at, len(r) - 4, sum(x != y for x, y in zip(r[4:], self.u.data[at:at + 128])))]
         else:
             self.got[q] = (r[2] & 0x7F, r[3], bytes(r[4:]))
         self.pump()
@@ -677,6 +769,40 @@ def run(name, build, syms, asks):
         for _ in range(10):
             u.replug(u.rng.choice((50, 300, 2000)))
             out["alive"] = out["alive"] and p.read(asks // 11, 5)
+    elif name in ("multi", "stereo"):
+        # 2026-12-25 (the owner's condition for USB MULTI): an export while 42 channels stream, and USB CONFIG changed in the middle of it, away
+        # and back, to each other choice. `stereo`: the same with Elektron's own two channels, to compare
+        mine = 3 if name == "multi" else 2
+        size = 126 if name == "multi" else 8
+        u.stream_init()
+        u.run_until(u.now + 100_000, lambda: u.idle)
+        regs = [getattr(K, f"UC_M68K_REG_{c}{i}") for c in "DA" for i in range(8)] + [K.UC_M68K_REG_SR, K.UC_M68K_REG_PC]
+        keep = [u.uc.reg_read(x) for x in regs]
+        u.task(H + 0xC00, H + 0x1100, 5, 4)
+        for x, v in zip(regs, keep):
+            u.uc.reg_write(x, v)
+        u.pend[205] = 1
+        cfg = [0]
+        u.on_run = lambda up: up and u.at(100_000, lambda: u.set_up(cfg[0] >= 2))
+        u.at(100, u.block)
+        u.at(100, u.frame_time)
+        steps, out["alive"] = [], True
+        for c in (mine, 0, mine, 5 - mine, mine, 0, mine):
+            p.read(5, 1)                        # a request on its way at the change
+            cfg[0] = c
+            u.choose(c)
+            u.sizes.clear()
+            u.packets = u.bad_frames = u.live_frames = 0
+            t = u.now
+            went = p.read(asks // 7, 5)
+            n = 126 if c == 3 else 8
+            u.run_until(max(u.now, t + 2_600_000))     # (stock leaves the bus for about 1.1 s)
+            went = went and p.read(asks // 7, 5)
+            ok = went and (c == 0 or u.packets > 8000 and set(u.sizes) <= {5 * n, 6 * n, 7 * n}) and not u.bad_frames and (c != 3 or u.live_frames > 48000)
+            steps.append([c, bool(went), u.packets, {k: v for k, v in sorted(u.sizes.items())}, u.live_frames, u.bad_frames, round((u.now - t) / 1e6, 2)])
+            print("   ", name, steps[-1], "ok" if ok else "FAIL", flush=True)
+            out["alive"] = out["alive"] and bool(ok)
+        out["steps"], out["frame"], out["wrong_log"] = steps, size, getattr(p, "wrong_log", [])[:4]
     elif name in ("lock", "pending"):
         # stock's sender stopped for 3 seconds: its lock held by another task, or its ring full
         p.read(100, 5)

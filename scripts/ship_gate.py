@@ -289,6 +289,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
        ("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)"),
        ("ctrlall", "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)"),
+       ("ctrlwide", "CONTROL ALL on every page: stock machines as on untouched stock, RIFT's each its own (ColdFire)"),
        ("heal", "FM TONE values past their lists put back after a load, nothing else touched (ColdFire)"),
        ("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
@@ -1115,7 +1116,7 @@ def main() -> int:
                 xs_mk = [sys.executable, "scripts/build_export_soak.py", a.stock, xs]
                 xs_run = lambda b, s, runs, js: [a.venv, "-u", "scripts/emu_export_soak.py", "--build", b, "--syms", s, "--runs", runs,   # noqa: E731
                                                  "--asks", "300", "--json", js]
-                xs_new = xs_run(bdir, xs / "gated.json", "plain,late,cut,midsysex,replug,lock", xs / "new_res.json")
+                xs_new = xs_run(bdir, xs / "gated.json", "plain,late,cut,midsysex,replug,lock,multi", xs / "new_res.json")
                 xs_old = xs_run(xs / "old", xs / "old.json", "lock", xs / "old_res.json")
 
                 def xs_body(tdir):
@@ -1128,9 +1129,10 @@ def main() -> int:
                     old = json.loads((xs / "old_res.json").read_text())[0]
                     dead = [k for k, r in new.items() if not (r["alive"] and r["hello_after"])]
                     took, was = new["lock"]["received_while_stopped"], old["received_while_stopped"]
-                    good = len(new) == 6 and not dead and new["plain"]["status"]["refused"] == 0 and took >= 30 and was <= 5
+                    good = len(new) == 7 and not dead and new["plain"]["status"]["refused"] == 0 and took >= 30 and was <= 5
                     why = (f"the link's task through stock's USB path: {len(new)} runs alive ({', '.join(new)}); with the sender's lock held it took {took} "
-                           f"requests, the link as it was (control) {was}") if good else f"dead {dead}, took {took}, control {was}: {json.dumps(new)[:600]}"
+                           f"requests, the link as it was (control) {was}; with USB MULTI's 42 channels streaming beside it and USB CONFIG changed six times "
+                           f"in the middle, every channel in its place and the export goes on") if good else f"dead {dead}, took {took}, control {was}: {json.dumps(new)[:600]}"
                     return good, why
                 later("exsoak", "the export link's task (ColdFire)", "the export link's task (ColdFire)",
                       [xs_mk, xs_new, xs_old, sorted(EMU_ENV.items())], xs_body)
@@ -5324,6 +5326,38 @@ def main() -> int:
         later("ctrlall", "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)",
               "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)",
               [*ca_cmds, sorted(EMU_ENV.items())], ca_body)
+
+        # 2026-12-25 (the owner: CONTROL ALL must be 100 % as on stock): every page FM TONE's track reaches, FLTR, AMP, FX and MOD too, each knob both
+        # ways with [TRK] held, let go half way, and pressed: a kit of stock machines on this build and on untouched stock must move alike, value for value.
+        # Then every page of each of RIFT's machines, on a kit of all of them
+        cw_run = lambda n, *x: [a.venv, "-u", "scripts/emu_mirror.py", "--build", bdir, "--snapshot", snap, "--scenario", "ctrlwide",   # noqa: E731
+                                "--json", work / f"ctrlwide_{n}.json", "--png-dir", work / f"ctrlwide_{n}", *x]
+        cw_cmds = [("build", cw_run("build", "--active", "0", "--common", "--letgo")),
+                   ("stock", cw_run("stock", "--active", "0", "--common", "--letgo", "--stock")),
+                   ("ours", cw_run("ours", "--active", "18,9,8,19,20,22,25,26,28,29", "--kit", "0,1,2,3,4,18,9,8,20,22,25,26,29,19,28"))]
+
+        def cw_body(tdir):
+            for n, cmd in cw_cmds:
+                rc, out = run(f"ctrlwide {n}", cmd, logs, env=EMU_ENV, trace=tdir)
+                if rc != 0:
+                    return False, f"{n}: " + out[-900:]
+            mine, stk = (json.loads((work / f"ctrlwide_{n}.json").read_text()) for n in ("build", "stock"))
+            bad = EMI.ctrlwide_same(mine, stk)
+            if bad:
+                return False, f"{len(bad)} turns differ from stock's: {str(bad[:2])[:600]}"
+            n = len(stk["rows"])
+            k = next((i for i, x in enumerate(stk["rows"]) if x[3]), None)
+            if k is None or n < 200:
+                return False, f"only {n} turns, or none moved a setting"
+            turned = json.loads(json.dumps(stk))
+            next(iter(turned["rows"][k][3].values()))[0][2] += 1
+            if len(EMI.ctrlwide_same(turned, stk)) != 1:
+                return False, "the control: one value moved by hand was not found"
+            return True, (f"a kit of stock machines: {n} turns with [TRK] held move every track as on untouched stock (one value changed by hand is found); "
+                          "every page of RIFT's machines moves each track's own setting")
+        later("ctrlwide", "CONTROL ALL on every page: stock machines as on untouched stock, RIFT's each its own (ColdFire)",
+              "CONTROL ALL on every page: stock machines as on untouched stock, RIFT's each its own (ColdFire)",
+              [*(c for _n, c in cw_cmds), sorted(EMU_ENV.items())], cw_body)
 
         # 2026-12-25 (owner, 2026-12-23: "existing projects must recover"): FM TONE's ALGO and RATIOs saved past their lists by the old CONTROL ALL
         # fault are put back after power-on and after each load (csrc/sampler/heal.c), and no other byte of the 128 kits moves, whatever it holds:

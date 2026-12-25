@@ -1,4 +1,4 @@
-<!-- Taken into RIFT from DN2 mk2 (stab/v117 4bf12a2e) on 2026-12-24, on branch wip/usb-multi: a TEST build only until a unit confirms it. Open: the freeze on a USB CONFIG change and the hang in Logic have no cause found. -->
+<!-- Taken into RIFT from DN2 mk2 (stab/v117 4bf12a2e) on 2026-12-24, on branch wip/usb-multi: a TEST build only until a unit confirms it. Open: the freeze on a USB CONFIG change and the hang in Logic have no cause found (what was ruled out in the emulator: the last section). -->
 # USB MULTI/MIDI: every track over USB, class compliant (OS 1.11)
 
 Owner, 2026-12-04: "lets bypass outbox and just do multi track out over usb via the usb out" (testers on
@@ -68,7 +68,7 @@ Data: USB CONFIG `0x405cd898`; the sender's state `0x4058de78..0x4058dee8`; mode
 - `overbridge`: none of the sites lies in Overbridge's path (mode 6).
 - The rest of the gate as for every build.
 
-**Not testable in the emulator:** it has no USB controller, so enumeration and the stream are the unit's.
+**In the emulator since 2026-12-25:** a modelled controller (step `exsoak`, run `multi`; the last section). Real enumeration, the bus and the computer's driver stay the unit's.
 
 ## What only a unit can show
 
@@ -77,3 +77,18 @@ Data: USB CONFIG `0x405cd898`; the sender's state `0x4058de78..0x4058dee8`; mode
 3. A busy pattern with USB MULTI/MIDI streaming: no sequencer lag, no dropouts over a long run.
 4. Switching between USB AUDIO/MIDI and USB MULTI/MIDI: the device leaves and comes back.
 5. Transfer (firmware upgrade, sample import) in USB MIDI after using it.
+
+## USB CONFIG changed in the middle of an export, 42 channels streaming (2026-12-25)
+
+`scripts/emu_export_soak.py --runs multi` (and `stereo`, Elektron's two channels, to compare). Stock's own code runs: the menu's choice in a task, the
+controller's stop, the 30 ticks' wait (about 1.1 s in the model), its start, the interrupt that sets the mode up, the stream's start, the block sender 1,500 times a second.
+A modelled computer takes one packet a microframe and asks for a sample's data all along. The choice goes MULTI, MIDI, MULTI, AUDIO, MULTI, MIDI, MULTI.
+
+- After every change the stream is back with the right packet size (756 bytes for 42 channels, 48 for two), none over 882, and each of about 68,000 frames a
+  step has every channel in its place. The export goes on by itself; requests on their way at the change are asked again.
+- A request cut in half by the change is answered with status 2 and no data (once in 38,000; with Elektron's stereo mode 16 times). No wrong data came.
+- **The freeze, read:** mode 5's stop (`0x40004054`) turns the stream off before anything else, and the sender's one wait on the controller
+  (`0x40005b6c`) gives up after 1,000 tries. No endless wait was found on this path. Nothing else of RIFT's uses the ring's memory.
+- **Not shown:** the real controller's behaviour when stopped with a packet in flight, the cache, a computer's driver. A freeze that lives there stays open,
+  so the post keeps its warning.
+
