@@ -891,3 +891,9 @@ names; as LOAD TO PROJECT knows a sample again by its name too, a renamed one lo
 
 An example, before packing: `00 05 29 03 00 4B 49 43 4B` renames entry 3 to KICK, sequence number 5. Whole:
 `F0 00 20 3C 7D 01 00 00 05 29 03 00 4B 49 00 43 4B F7`; the reply's body unpacked: `00 05 A9 00`.
+
+## Numbers other programs rely on (2026-12-25)
+
+The site's patch pool shares sounds over stock's own preset messages (0x6B asks for a track's sound, 0x5B sets it) and tells the firmwares apart by PROTO in
+HELLO's answer: 10 and 11 are DN2 mk2, 12 to 99 RIFT, 100 and up kept for DN2 mk2. So RIFT's PROTO stays below 100, those two messages stay stock's, a stored
+sound's machine type stays at byte 244, and a machine's type number is never given to another machine.
