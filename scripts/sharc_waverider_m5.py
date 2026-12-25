@@ -10125,7 +10125,7 @@ def step_dlall(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     from dnfw.silt import bench as SLB              # noqa: PLC0415
-    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000        # (alone: P/32 as before; HARD keeps more, hard_margin)
+    P, ROOM, BUSY, JUMP, EASE = 666_667, 666_667 // 32, 440_000, 190_000, 110_000        # (alone: P/32 as before; HARD keeps more, hard_margin)
     sites = set(_after_emuclk("fascia"))
     free = dict(DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127)
     cases = {"CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
@@ -10155,14 +10155,14 @@ def step_dlall(init, sound, machines) -> dict:
             eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
             if b == at and jump and reads[b] >= jump:
                 seen.setdefault("from", unit(r))
-                eff += far + 70_000 * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD)
+                eff += far + EASE * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD; 70,000 kept CLAP's out, t14's gate)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
 
         # the frame busy before the walk (its clock at BUSY there, 185,000 before HARD, which is 625,000 with no TAIL set), then JUMP at the check: not a
         # whole frame at the check, which the guard would take for the voice's own cost (DEAD_RAN) and leave it out for good
         def at_walk(r):
             if now["b"] == at:
-                seen["busy"] = max(0, busy - 70_000 * (at == 2) - getattr(r, "steps_n", 0))
+                seen["busy"] = max(0, busy - EASE * (at == 2) - getattr(r, "steps_n", 0))
 
         def at_perc(r):
             base = (now["b"] + 1) * P
@@ -10264,6 +10264,9 @@ def step_dlall(init, sound, machines) -> dict:
                     if G.CUT_FADES and what == "ringing" and not name.startswith(("SILT", "JUNCTION")):       # (F121: no click where it comes back)
                         f0 = [v for b_ in w0[at - 4:at + 4] for v in b_]
                         own_step = max(abs(y - x) for x, y in zip(f0, f0[1:]))
+                        # (0.62-t15: or the slope of the fade itself, a line over the block's 32 samples: a slow, quiet tone's own steps are smaller
+                        # than any fade's. The halving fade t14 failed with, half the level at once, is 16 times over it)
+                        own_step = max(own_step, 0.55 * max(abs(v) for v in f0) / 32)
                         back = next((b for b in range(at + 1, again) if pk[b] > 1e-5), None)
                         # (F124: and into the cut block)
                         checks[f"{tag}: no step past twice its own into the cut block"] = abs(w[at][0] - w[at - 1][-1]) <= 2 * own_step

@@ -138,6 +138,7 @@ def sample_modes(p: Prog, n: int | None, bow: bool) -> None:
 
 
 # -- the voice: a struck or plucked BAR, TINE or MODAL with FDBK at 0 (live.Voice.by_block) ------------------------
+MET_LINE = True                            # a block the deadline cut ends in a line (0.62-t15), not a halving
 NMODES, NCOUP = 12, 8                      # a body's modes at most; each of COUPLED's two sets
 KNOBS = tuple(c for c in LV.CONTROLS if c not in LV.CHOICES)
 MALLET, HAMMER, PLUCK, BOW, BLOW, DUST = range(6)
@@ -1746,17 +1747,20 @@ class V2(FP_.Gen):
         p.st(C["loud"], 3)
 
     def met(self) -> None:
-        """the block's sums: the last sample out, halved each time (emit only: the model's clock never moves)"""
+        """the block's sums: a straight line from the last sample out to 0 (emit only: the model's clock never moves). Until 0.62-t15 it was halved each
+        sample, whose first step was half the voice's level: a click on every cut (dlall, F124's check; MET_LINE False puts it back)"""
         p, C = self.p, self.L.C
         self.point(1, self.L.sums)
         p.ld(0, C["yl"])
         p.iconst(1, 0x7FFFFFFF)
         p.iop(1, 0, "AND", 1)
         p.st(C["loud"], 1)
-        p.fconst(1, 0.5)
+        p.fconst(1, 1.0 / BLOCK if MET_LINE else 0.5)
+        if MET_LINE:
+            p.fop(1, 0, "*", 1)
 
         def one():
-            p.fop(0, 0, "*", 1)
+            p.fop(0, 0, "-" if MET_LINE else "*", 1)
             p.stpost(1, 0)
         p.loop_r(10, BLOCK, one, one=11)
 
