@@ -97,7 +97,7 @@ GROUPS = (("dlall",),             # 2026-12-23: every engine cut at its own dead
           ("glass",),
           ("sanitize",),
           ("rcost",),             # RIFT v0.18: the unit's cost model (memory stalls too) on each machine          # RIFT v0.18: nothing non-finite or past 64 leaves our code (the owner's silent unit)             # RIFT v0.18: GLASS (filter 6) bit-exact on FM Tone and FASCIA tracks, a negative control
-          ("smear",), ("smrdl",),             # RIFT v0.16: SMEAR's stage bit-exact to its program, lanes, an empty slot
+          ("smear",), ("smrdl",), ("flock",),             # RIFT v0.16: SMEAR's stage bit-exact to its program, lanes, an empty slot
           ("mstress",))           # RIFT v0.16: sixteen SMEAR tracks
 # RIFT (2026-11-13): no Machinedrum or Monomachine engine. The runner's parts that test only
 # them do not exist on RIFT (sharc_waverider_m5.py, RIFT_GONE); the rest run as before, with

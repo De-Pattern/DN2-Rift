@@ -605,3 +605,12 @@ park.asm outgrew its room by 84 bytes: fxrest.asm's code moved up 256 bytes (0x2
   frame lost it rings on at its level to the end of the run (90 blocks, no fall). A DSP block that runs past its frame can lose the next frame; the project overran
   on every block with the sequencer stopped (an idle SMEAR track, mended since). So it is the overrun again, not a fault of its own. What is not shown: that the
   unit loses exactly that frame. Deferred: sending each note-off twice, which would touch stock's own release.
+
+## 2026-12-25: the voice budget's stage 2, its first part; CHORUS's first block
+
+- **Who gives way (the owner, 2026-12-25):** a locked track's released note first, then the oldest unlocked voice, the oldest locked one last. `guard.LOCK_ORDER`: one class
+  bit in the walk's sort key; the locked voices are the complement of stock's own pool mask (`0x4059ca34`), sent in the settings' second word whenever it changes. A project
+  with no voice locked, or all, keeps the order it had. `test_lock_order.py` (random notes against the rule written out), the runner's `flock` (twelve voices, the
+  real code: six cases, the frame holds).
+- **CHORUS's first note cleared its line twice:** 111,807 on the cost model, now 60,564, the output bit for bit the same. Ringing it costs 12,800 (16,400 cycles),
+  under the reserve, as the sample machines (strikes of 14,948 at most): none of them needs a check of its own.

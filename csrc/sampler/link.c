@@ -886,8 +886,19 @@ void smp_wire_push(int slot)
     } else if (slot < LIG_WSLOTS)
         wire_bits[(u32)slot >> 5] |= 1u << (slot & 31);
 }
+/* the voice budget's stage 2 (the owner, 2026-12-25): the DSP's guard gives way by voice, a locked track's last. Which voices are
+ * locked: stock's 0x4002a5c2 hands them out from voice 0 in track order and leaves the shared pool's mask here; sent beside the GUARD
+ * mode (the settings' second word, its high half) whenever it changes (a pattern's load, the VOICES menu) */
+#define VOICE_POOL (*(volatile u32 *)0x4059CA34u)
+static u32 locks_sent __attribute__((section(".data"))) = 0;
+static u32 voice_locks(void)
+{
+    return ~VOICE_POOL & 0xFFFFu;
+}
 static int wire_due(void)
 {
+    if (voice_locks() != locks_sent)
+        smp_sets_due = 1;
     return smp_sets_due || wire_all || wire_magic || wire_bits[0] || wire_bits[1] || wire_bits[2] || wire_bits[3];
 }
 static int l_area_read __attribute__((section(".data"))) = 0;   /* K_AREA from the +Drive (else from the copy) */
@@ -1197,7 +1208,8 @@ static int next_range(void)
         extern u8 jmp_guard, jmp_clip, jmp_park;
         smp_sets_due = 0;
         put_le32((u8 *)&sets_words[0], SETS_MAGIC);
-        put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
+        locks_sent = voice_locks();
+        put_le32((u8 *)&sets_words[1], (jmp_guard <= 2u ? jmp_guard : 0u) | locks_sent << 16);
         extern u8 ms_movd;                      /* RIFT v0.53: LONGHAND: 1 | the master overdrive knob << 8 (rectrig.c) */
         put_le32((u8 *)&sets_words[2], jmp_clip ? 2u | (u32)ms_movd << 8 : 0u);   /* RIFT v0.56: 2 TAPE (1 was LONGHAND) */
         put_le32((u8 *)&sets_words[3], jmp_park ? 1u : 0u);     /* 1: park.asm may rest voices; 0, or no SETS yet: none (REVIEW-v0.62-t14 B1) */

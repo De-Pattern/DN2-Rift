@@ -188,7 +188,13 @@ class HG(CNP.CG):
             # The v0.33 re-cut's R-B1: and only after a gap of two blocks or more: a note the guard left out on its
             # struck block is struck again the next (perc.guard.KEPT, once), a gap of one, and keeps the line)
             p.ld(1, C["trig"])
-            p.ifz(1, "NE", lambda: p.if_(11, "LT", 8, self.line_clear, kind="i"))
+            # (2026-12-25: not when the render sets the room up below (track_init), which clears the same line: twice was 111,807 on
+            # the first note, about 143,000 cycles where a strike is admitted for 77,000)
+            def gap():
+                p.ldi(2, CH.S["kind"] - RB_WORD, 4)
+                p.iconst(3, TRACK_MAGIC)
+                p.if_(2, "EQ", 3, self.line_clear, kind="i")
+            p.ifz(1, "NE", lambda: p.if_(11, "LT", 8, gap, kind="i"))
             self.rt("ch_render", self.render)
             # this block, after the render (track_init, run inside it, clears the room's words)
             p.ld(9, C["mine"])

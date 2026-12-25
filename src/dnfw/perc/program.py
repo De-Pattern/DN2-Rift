@@ -153,7 +153,8 @@ def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
     p.ifz(0, "NE", held_or_quiet)
 MNM_SCRATCH = 0x200A4000                   # dsp.MNM_SCRATCH_L2 (v0.32: L2; test_waverider_dsp holds them equal)
 ORDER = MNM_SCRATCH + ORDER_OFF
-MNM_AGE_TOP = (1 << 26) - 1
+MNM_AGE_TOP = (1 << 24) - 1                 # (2^26 until stage 2: LOCK_BIAS above the ages; 3 hours)
+LOCK_BIAS = 1 << 28                        # guard.LOCK_ORDER: a held unlocked voice after the held locked ones; a released locked one last
 MNM_NONE = 0x7FFFFFF0
 SEED = 0x2545F491
 OFF_LEVEL = 0.0002
@@ -465,6 +466,16 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         assert _CH.TYPE == _CN.TYPE + 1
         p.iconst(0, 0)
         p.st(L.md.mnm.scratch + RANK_U, 0)
+        lock_order = Gk.LOCK_ORDER
+        if lock_order:                         # R14: the locked voices, bit u (the settings' second word, high half; no magic: none)
+            from ..waverider import dsp as _D
+            p.iconst(12, _D.SMP_POOL_DDR + SMx.SETS_AREA)
+            p.seti(1, 12)
+            p.ldi(0, 0, 1)
+            p.ldi(14, 1, 1)
+            p.iconst(12, SMx.SETS_MAGIC)
+            p.if_(0, "NE", 12, lambda: p.iconst(14, 0), kind="i")
+            p.lsh(14, 14, -16)
 
         def fx_first():
             p.ld(9, L.md.mnm.scratch + RANK_U)
@@ -487,7 +498,31 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
                     p.iop(10, 10, "OR", 12)
                     p.sti(0, 1, 10)            # SORTS[u] |= 1 << 31: first, in age order
                 p.if_(10, "LT", 12, first, kind="i")   # (an empty slot, MNM_NONE, stays last)
-            p.ifz(12, "EQ", put)
+
+            def lock():                        # stage 2: + LOCK_BIAS where RELEASED (bit 30 of the key) and locked agree
+                p.lsh(13, 9, 2)
+                p.iconst(11, sorts)
+                p.iop(13, 11, "+", 13)
+                p.seti(1, 13)
+                p.ldi(10, 0, 1)
+                p.iconst(12, MNM_NONE)
+
+                def ours():
+                    def aged():                # (struck this block: first, whatever it is)
+                        p.lsh(11, 10, -30)     # 1 released
+                        p.iop(11, 11, "+", 14)
+                        p.iconst(12, 1)
+                        p.iop(11, 11, "AND", 12)     # 0 where they agree
+                        p.iconst(12, LOCK_BIAS)
+                        p.ifz(11, "EQ", lambda: (p.iop(10, 10, "+", 12), p.sti(0, 1, 10)))
+                    p.iconst(12, 16)
+                    p.if_(10, "GE", 12, aged, kind="i")
+                p.if_(10, "LT", 12, ours, kind="i")    # (an empty slot stays last)
+            if lock_order:
+                p.ifz(12, "EQ", put, lock)
+                p.lsh(14, 14, -1)
+            else:
+                p.ifz(12, "EQ", put)
             p.iconst(12, 1)
             p.iop(9, 9, "+", 12)
             p.st(L.md.mnm.scratch + RANK_U, 9)

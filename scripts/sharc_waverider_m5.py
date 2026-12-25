@@ -843,7 +843,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1157,6 +1157,8 @@ def main(argv=None):
                                 lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
                                 lambda: step_sanitize(warm(), sound, machines)),
+                               ("flock", "when a block is full: a locked track's released note first, then the oldest unlocked voice, the oldest locked last (2026-12-25)",
+                                lambda: step_flock(warm(), sound, machines)),
                                ("smrdl", "SMEAR's deadline in its sample loops, a cut or left-out block a line to 0, its next faded in (2026-12-25)",
                                 lambda: step_smrdl(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
@@ -8356,6 +8358,74 @@ def step_fsteal(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
+def step_flock(init, sound, machines) -> dict:
+    """The voice budget's stage 2 (the owner, 2026-12-25): when a block is full a locked track's released note goes first, then the oldest
+    unlocked voice, last the oldest locked one (perc.guard.LOCK_ORDER; the locks as the ColdFire sends them, the settings' second word).
+    Eleven vibraphones ring on tracks 0 (the oldest) to 10, struck two blocks apart; at block 26 a twelfth is struck on track 11 and the frame
+    is short from then on (E, the first ENTRY where, with no lock, one voice is lost; low enough that a strike's own 77,000 cycles fit,
+    fsteal's note). Who is lost, by lock and release; every block ends by P - TAIL."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P, K, TAILP, nb, N = 666_667, 1.3, 328_000, 44, 12
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    vib = fsc_audition()["03_vibraphone"][0]
+    checks, out = {}, {}
+
+    def run(E, locks, off):
+        b_now, ends = {"b": 0}, []
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            if b_now["b"] > 0:
+                ends.append((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - (60_000 if b_now["b"] < 26 else E)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, locks << 16)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, {t: (vib, 50.0 + 2 * t, 1.0) for t in range(N)},
+                             trig=(b // 2 - 1,) if b in range(2, 24, 2) else (N - 1,) if b == 26 else (), offs=off if b == 24 else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        last = [b for b in range(nb - 8, nb)]
+        gone = [t for t in range(N) if not any(b < len(rr.get("fsc", [])) and t in rr["fsc"][b]
+                                               and V.peak(rr["fsc"][b][t]["out"]) > 1e-5 for b in last)]
+        return gone, bool(rr["ok"]) and max(ends) <= P - TAILP, max(ends)
+    full = None
+    for E in range(148_000, 212_000, 6_000):
+        gone, ok, worst = run(E, 0, ())
+        print(f"    flock no lock, ENTRY {E}: lost {gone}, worst end {worst}", flush=True)
+        if gone:
+            full = E
+            checks[f"no lock, ENTRY {E}: the oldest goes, alone"] = gone == [0]
+            checks[f"no lock, ENTRY {E}: the frame holds"] = ok
+            break
+    checks["an ENTRY where one voice is lost"] = full is not None
+    if full is not None:
+        for name, locks, off, want in (("track 1 locked: the oldest unlocked goes", 0x001, (), [1]),
+                                       ("all but track 10 and the new note's locked: the one unlocked that rings goes", 0x5FF, (), [9]),
+                                       ("all locked: the oldest goes", 0xFFF, (), [0]),
+                                       ("track 11 locked and released: it goes", 0x400, (10,), [10]),
+                                       ("track 11 locked and released, track 1 released: the locked one goes", 0x400, (0, 10), [10]),
+                                       ("track 11 released, track 1 locked: the released one goes", 0x001, (10,), [10])):
+            gone, ok, worst = run(full, locks, off)
+            print(f"    flock {name}: lost {gone}, worst end {worst}", flush=True)
+            out[name] = gone
+            checks[f"{name}"] = gone == want
+            checks[f"{name}: the frame holds"] = ok
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
 def step_silt4(init, sound, machines) -> dict:
     """v0.59 (the Stability Auditor's report 18: F48, Discord Q-R-20; F47). Four SILT tracks on the default panel, notes a
     fourth apart, all struck together every 30 blocks, K 1.3, TAIL 328,000, SAFE, 100 blocks.
@@ -12237,6 +12307,7 @@ def step_rprof(init, sound, machines) -> dict:
             "STRATA INIT": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(), 48.0)}, trig=tr),
             "STRATA FREE": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(
                 DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127), 48.0)}, trig=tr),
+            "CHORUS": lambda tr: ch_frame(sound, machines, {0: _chr_heavy()}, trig=tr),
             "ONESHOT": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["ONESHOT"], overrides=smp_words(),
                                              trigger=bool(tr)).to_bytes(),
             "GRID": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["GRID"], overrides=smp_words({SM.SAMP_REC: 4}),

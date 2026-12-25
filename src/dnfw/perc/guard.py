@@ -302,6 +302,10 @@ STEAL_RELEASED = 2                # v0.59 budget stage 2: a released voice left 
 # row while notes are struck is stolen too (the oldest, as the walk is newest first: a hardware synth's voice steal);
 # False, only a released one (v0.59..: a held voice is thinned, never ended). One switch; the owner's answer picks it
 STEAL_HELD = True
+# the voice budget's stage 2 (the owner, 2026-12-25): when a block is full, first a locked track's released note goes, then the oldest unlocked
+# voice (released before held), last the oldest locked one. The walk's last is the first left out, so it is the walk's order: a class bit in
+# the sort key (perc.program.mnm_ages). The locked voices come with the settings (link.c voice_locks). False: every voice alike, as before
+LOCK_ORDER = True
 STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HELD on: one held bell, no other note, stolen 2 blocks
 # after its own strike): a HELD voice is stolen only when the last strike block struck another slot (LASTBITS is not this
 # slot's bit alone): a NEW note needs the room (the owner's D1 as asked). A released voice: as before. False: any strike
@@ -473,6 +477,8 @@ def mode_read(p) -> None:
     p.ldi(8, 1, 4)
     p.iconst(10, SM.SETS_MAGIC)
     p.if_(9, "NE", 10, lambda: p.iconst(8, 0), kind="i")
+    p.iconst(10, 0xFFFF)                       # (the high half: the locked voices, perc.program LOCK_ORDER)
+    p.iop(8, 8, "AND", 10)
     p.st(GMODE, 8)
     p.iconst(9, -32)                           # mode()'s two words, so each voice's test is branch-free
     p.iconst(10, -1)
