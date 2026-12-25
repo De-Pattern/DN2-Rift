@@ -233,8 +233,9 @@ FB_PUSH = {b: F((M.FB_LINE if b in ("STRING", "TUBE") else M.FB_MODES) * (-1.0 i
 # FASCIA's loop. The body plays into a small tube (odd harmonics, a little stretched), and the tube, held by soft, into the body a block late: so each part
 # is a pass over the block, and nothing runs sample by sample. The body's pitch rises with its level. Not for BOW and BLOW, whose loop is their own
 LATE = True                                    # False: the push of model.FB_MODES / FB_LINE
-LATE_N = 5
-LATE_AMP = tuple(F(x) for x in (1.0, 3.5, 1.5, 1.0, 0.8))
+LATE_N = 3                                     # the tube's tones: the owner's choice of 2026-12-25 (three and their levels); 5: the version of 2026-12-24
+LATE_AMPS = {3: tuple(F(x) for x in (1.0, 2.9, 1.2)), 5: tuple(F(x) for x in (1.0, 3.5, 1.5, 1.0, 0.8))}
+LATE_AMP = LATE_AMPS[LATE_N]
 LATE_HARM = tuple(F(r * (1.0 + 0.0006 * r * r)) for r in (1.0, 3.0, 5.0, 7.0, 9.0))
 LATE_T = tuple(F(math.sqrt(r)) for r in (1.0, 3.0, 5.0, 7.0, 9.0))      # 1 / T60 grows so
 LATE_K = {"BAR": F(-110.0), "MODAL": F(-250.0), "COUPLED": F(-250.0), "TINE": F(-150.0), "STRING": F(-16.0), "TUBE": F(16.0)}
