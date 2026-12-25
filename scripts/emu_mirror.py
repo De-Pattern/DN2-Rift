@@ -393,6 +393,11 @@ def scenario_ctrlwide(m, a, last):
     words = lambda: [[struct.unpack_from(">H", allw, 1163 * t + 20 + 2 * k)[0] for k in range(101)] for t in range(16)]     # noqa: E731
     rec = lambda i: struct.unpack(">5i", m.read(0x401F7F94 + 60 * i, 20))                 # noqa: E731  (page, slot, low, high, default)
 
+    def listed(ty, i):
+        """record I is a list on machine TY of ours (a turn goes a whole choice, by its own detents: smp_quant)"""
+        M = next(x for x in (pages._fsc, pages._org, pages._slt, pages._dgd, pages._ctr, pages._spl, pages._chr, pages._str) if x.TYPE == ty)
+        return any(M.is_choice(c) for c in M.SLOTS if M.SLOTS[c][0] == i)
+
     def syn_pages(ty):
         """the record ids of machine type TY's SYN pages: stock's own table, or ours"""
         if ty <= 4:
@@ -490,7 +495,7 @@ def scenario_ctrlwide(m, a, last):
                         steps = [abs(y - x) for v in got.values() for _k, x, y in v]      # engines go the step the other tracks go, as on stock
                         step = max(set(steps), key=steps.count) if steps else 0
                         for t in range(16):
-                            if types[t] < 18 or n >= len(syn[t] or []) or syn[t][n][enc] not in (239, 257, 258):
+                            if types[t] < 18 or n >= len(syn[t] or []) or syn[t][n][enc] not in (239, 257, 258) or listed(types[t], syn[t][n][enc]):
                                 continue
                             for k, x, y in got.get(t + 1, []):
                                 if abs(y - x) != step and not (0 < abs(y - x) < step and y in (0, 0x7F00)) and x >> 8 != y >> 8:
