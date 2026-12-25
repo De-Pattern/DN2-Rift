@@ -4154,21 +4154,22 @@ def step_lights(init, sound, machines) -> dict:
     engines = {"SILT": (30, SLP.FULL_NOTE, "silt_light", lambda n, tr: sl_frame(sound, machines, {0: (kn, n, 110)}, trig=(0,) if tr else ())),
                "FASCIA 2": (2, F2S.FULL_NOTE, "light", fascia)}
 
-    def line(name, entry):
+    def line(name, entry, late=(None, 0)):
         warm, _full, word, frame = engines[name]
         hits = [warm + STEP * i for i in range(N)]
         now, seen = {"b": 0}, {}
 
         def clock(r):
-            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((now["b"] + 1) * P + (late[1] if now["b"] == late[0] else 0) + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
         def at_perc(r):
             b = now["b"]
+            x = late[1] if b == late[0] else 0
             seen[b] = (((m2.word(r.state, G.OURS_END) or 0) - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF, m2.word(r.state, G.LIMIT) or 0,
                        (m2.word(r.state, FSC_L.cost) or 0) & G.COST_MASK)
             m2.poke(r.state, G.TAIL, TAILP)
-            m2.poke(r.state, G.MARK0, ((b + 1) * P - entry) & 0xFFFFFFFF)
-            m2.poke(r.state, G.MARK, int((b + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, ((b + 1) * P + x - entry) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int((b + 1) * P + x + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
         def frames(b):
             now["b"] = b
@@ -4219,6 +4220,13 @@ def step_lights(init, sound, machines) -> dict:
         top, _h, _r = line(name, edge + 30_000)
         rows[str(edge + 30_000)] = top
         checks[f"{name}: crowded, six notes LIGHT"] = top == [1] * N
+        # (0.62-t16, the auditor's F139, report 74) one block 60,000 late, the frame 30,000 under the edge: the note tested on it has 30,000 too little
+        # and is LIGHT; tested on the block after, a whole frame is there again: full. Until trial BL both were the other way round
+        h3 = _w + STEP * 3
+        for where, at, want in (("the late block", h3 + 1, [0, 0, 0, 1, 0, 0]), ("the block after a late one", h3, [0] * N)):
+            got, _h, _r = line(name, edge - 30_000, (at, 60_000))
+            rows[where] = got
+            checks[f"{name}: tested on {where}: {want}"] = got == want
         side = {}
         for d in (-6_000, -2_500, 2_500, 6_000):
             side[d] = line(name, edge + d)[0]
@@ -8805,7 +8813,7 @@ def step_latevoice(dk, snap, m2mach, stock, sound, machines) -> dict:
             f.trigger(0)
         return f.to_bytes()
     checks, nums = {}, {}
-    for label, X, ctl in (("60,000 late", 60_000, False), ("20,000 late", 20_000, False), ("the control, 60,000 late", 60_000, True)):
+    for label, X, ctl in (("60,000 late", 60_000, False), ("20,000 late", 20_000, False), ("70,000 late", 70_000, False), ("the control, 60,000 late", 60_000, True)):
         dsp.objects = patched if ctl else real
         try:
             img = Image(dk, dsp.section7(stock))
@@ -8840,6 +8848,11 @@ def step_latevoice(dk, snap, m2mach, stock, sound, machines) -> dict:
         print(f"    latevoice {label}: silent blocks {silent}, the worst end {past:+} from its tick's line, late {nums[label]['late']}", flush=True)
         if ctl:
             checks[f"{label}: the late block ends past its line ({past:+})"] = past > 10_000
+        elif X > 66_333:
+            # (F140, report 74: past the old band's edge the block was given a whole frame and ended 28,477 past its line; now the voice gives way and the
+            # fixed part alone is past it, 10,160)
+            checks[f"{label}: runs return, at most one block silent ({len(silent)}), the voice given up: under 15,000 past its line ({past:+})"] = (
+                rr["ok"] and len(silent) <= 1 and past < 15_000)
         else:
             checks[f"{label}: runs return, at most one block silent ({len(silent)}), and no block ends 2,000 past its line ({past:+})"] = (
                 rr["ok"] and len(silent) <= (1 if X > 40_000 else 0) and past < 2_000)
@@ -13806,7 +13819,7 @@ def step_sstress(init, sound, machines) -> dict:
     from dnfw.silt import bench as SB            # noqa: PLC0415
     from dnfw.silt import machines as SIM         # noqa: PLC0415
     late = 1 if SIM.SILT_V1 else 3                # (2026-12-22: SILT 2 sets a note up in a silent block, and its bow's onset is soft)
-    most = 0.745                                  # (0.62-t16: SILT 1 too, below)
+    most = 0.735                                  # (0.62-t16: SILT 1's 0.731, below; 0.745 is SILT 2's)
     # K = 2, not fstress's 3: at 3 clocks an instruction one MASS DEEP voice, its expected cost
     # x 1.5, is past the limit on its own, so even the newest is left out (measured 2026-11-17:
     # newest heard 0.50 at K = 3, 0.89 at K = 2 and at K = 1, with skips at every K)
@@ -13865,7 +13878,7 @@ def step_sstress(init, sound, machines) -> dict:
         # blocks, level from block 45; a note struck again within 11 ms waits 4 to 6 blocks for its lines, and every one sounds
         # 0.62-t15: every block's end, not the last one's alone, and no voice ended by its deadline: what the figure stood for. The figure rose with
         # a lighter SILT (0.631 with 138 voices left out, 0.670 with 121, 0.707 with 93: the room is used), 0.717 at most on block 30
-        # 0.62-t16: 0.731 at most with 79 left out, so SILT 1 is held to SILT 2's 0.745, still under HARD's 0.75; a voice its deadline ends fails below
+        # 0.62-t16: 0.731 at most with 79 left out, so SILT 1 is held to 0.735 (SILT 2's bound is 0.745), under HARD's 0.75; a voice its deadline ends fails below
         f"our voices done by {most:.3f} of the frame on every block (the guard's limit holds, under the deadline's 0.75)":
             out["worst_end_over_P"] is not None and out["worst_end_over_P"] <= most,
         "no voice runs into its deadline": out["kills"] == 0,

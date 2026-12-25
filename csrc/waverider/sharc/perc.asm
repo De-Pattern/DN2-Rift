@@ -2972,17 +2972,17 @@ wr_pk_else_414.:
       R9 = DM(0x2de004);
       DM(0x2de004) = R8;
       R9 = R8 - R9;                     // the frame's length
-      R10 = 0x927c0;
+      R10 = 0x51616;
       COMP(R9, R10);
       IF LT JUMP 0xbdb811;                   // -> wr_pk_gkeep_415.
-      R10 = 0xb2f48;
+      R10 = 0xf4240;
       COMP(R9, R10);
       IF GT JUMP 0xbdb811;                   // -> wr_pk_gkeep_415.
+      DM(0x2de010) = R9;
       R10 = 0x146026;
       R10 = R10 - R9;
       R9 = 0xa2c2b;
       R9 = MIN(R9, R10);
-      DM(0x2de010) = R9;
       R8 = LSHIFT R9 BY -1;
       R10 = LSHIFT R9 BY -4;
       R8 = R8 + R10;

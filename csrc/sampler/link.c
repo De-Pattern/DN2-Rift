@@ -1141,7 +1141,9 @@ static int range_held(void)
 {
     if (!smp_drop_on || l_kind != K_FRAMES || l_off < REC_OFFSET || l_off >= REC_OFFSET + REC_BYTES)
         return 1;
-    for (u32 k = 0; dir_ok && k < POOL_SLOTS; k++) {
+    if (!dir_ok)                    /* (the t16 review's C1: no directory to ask: as before, the range goes on) */
+        return 1;
+    for (u32 k = 0; k < POOL_SLOTS; k++) {
         const u8 *e = DIR + 8 + 16 * k;
         u32 a = le32(e), f = le32(e + 4);
         if (a < SMP_POOL_DDR + DATA_OFFSET || f == 0 || (sstate_now() && k == s_slot_now()))

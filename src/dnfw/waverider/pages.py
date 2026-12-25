@@ -815,6 +815,7 @@ def md_c_header() -> str:
     """md_page.c's: where the MD's graphics are and how they are laid out (dnfw.md.ui: no
     Elektron data here), the FX page's clips, the machines' descriptions in capitals."""
     from ..md import ui
+    assert ui.blob_bytes() <= 0x2000, "the MD graphics' span (MDUI_LOAD)"
     q = chr(34)
     upper = ", ".join(q + DESCRIPTIONS[n.split("-")[1]].upper() + q for n in _perc.NAMES)
     return (ui.c_header() + f"#define MDUI_LOAD {MDUI_LOAD:#x}u\n#define MD_FX_NIBBLES {MD_FX_NIBBLES:#x}u\n"
