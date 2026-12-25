@@ -347,10 +347,25 @@ static int org_unlegacy(u8 *s, int slot, int value)
  * that has them stops at 120.00 (DN2 mk2, 01269e79; 0.62-t15 kept other machines' tracks from following at all) */
 int smp_fine_mask(int kind);
 #define POS_RANGE 0x7800
-static int pos_held(const u8 *s, u32 id, int value)
+extern int smp_fine_on;
+static int pos_rec[3][3];
+/* 2026-12-25 (step ctrlwide): the other way round too. RIFT's engines have a knob on STRT's and on LEN's record (FASCIA on LOOP's), whole
+ * 0..127; turned from SMEAR or ONESHOT the record is the fine one, 0..120.00, so another track's 125 went to 120 on a turn up. Near and past
+ * 120 such a track goes a whole step from its own value, to its record's own top */
+static int pos_held(const u8 *s, int slot, u32 id, int value)
 {
-    int bit = id == SMP_STRT_ID ? 1 : id == SMP_LEN_ID ? 2 : id == SMP_LOOP_ID ? 4 : 0;
-    return bit && value > POS_RANGE && (smp_fine_mask((signed char)s[SOUND_TYPE] - 4) & bit) ? POS_RANGE : value;
+    int k = id == SMP_STRT_ID ? 0 : id == SMP_LEN_ID ? 1 : id == SMP_LOOP_ID ? 2 : -1;
+    if (k < 0)
+        return value;
+    int own = smp_fine_mask((signed char)s[SOUND_TYPE] - 4) & (1 << k);
+    if (own)
+        return value > POS_RANGE ? POS_RANGE : value;
+    int old = *(volatile u16 *)(s + SOUND_VALUES + 2 * slot);
+    if (!(smp_fine_on & (1 << k)) || value != POS_RANGE || !smp_knob_d || *(volatile u32 *)0x4058E8D4u - smp_knob_at > KNOB_FRESH
+        || old < POS_RANGE || (old == POS_RANGE && smp_knob_d < 0))
+        return value;
+    old += 256 * smp_knob_d;                        /* (detents: the panel sends several as one) */
+    return old > pos_rec[k][0] ? pos_rec[k][0] : old < POS_RANGE ? POS_RANGE : old;
 }
 
 int smp_samp_direct __attribute__((section(".data"))) = 0;   /* v0.55: smp_set_samp's own write */
@@ -361,7 +376,7 @@ int smp_quant(u8 *s, int slot, int value, u32 id)
         smp_samp_turned = *(volatile u32 *)0x4058E8D4u;    /* (as below, for every SAMP write) */
         return smp_samp_direct > 0 ? smp_samp_direct << 8 : value;
     }
-    value = pos_held(s, id, value);
+    value = pos_held(s, slot, id, value);
     if (!fsc_q_off && (signed char)s[SOUND_TYPE] == ORG_TYPE)
         value = org_unlegacy(s, slot, value);
     int fk = func_kind(s, slot, id);

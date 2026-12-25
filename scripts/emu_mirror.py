@@ -482,7 +482,8 @@ def scenario_ctrlwide(m, a, last):
                         i = syn[t][n][enc] if key == "SYN" and syn[t] is not None and n < len(syn[t]) else 0
                         slot, lo, hi = rec(i)[1:4] if i else (-1, 0, 0)
                         for k, x, y in got.get(t + 1, []):
-                            if key == "SYN" and syn[t] is not None and (k != slot or (y - x) * d < 0) \
+                            # (a list's record at its top drops a fraction another machine's fine step left, 105.02 -> 105.00: the same choice)
+                            if key == "SYN" and syn[t] is not None and (k != slot or (y - x) * d < 0 and x >> 8 != y >> 8) \
                                     or k not in {c[0] for v in got.values() for c in v if key != "SYN"} | ({k} if key == "SYN" else set()):
                                 wrong.append((name, enc, d, t + 1, (k, x, y), "its knob is slot", slot))
                         if key == "SYN" and slot >= 0 and types[t] <= 4 and got and now[t][slot] == was[t][slot] \
