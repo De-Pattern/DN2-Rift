@@ -622,3 +622,6 @@ starts up to a tenth of a frame late passed: LIMIT and HARD rose by up to seven 
 an ENTRY of 215,000 read 731,667: LIMIT 292,293 for 235,418, four waiting notes let in, the end at 332,625 where the line is 318,667. The sample clock's frame is
 always 666,667 cycles: `guard.PERIOD_CAP` = 673,000, three instructions. Step `lateguard` has the case and its control (LIMIT 433,125 without the cap, 404,850
 with it). In every release so far; it needs a late block first, so it lengthened overruns and started none.
+
+The locks end to end (`emu_coupled_vtrack.py`, both processors, t16's build): tracks 1 and 3 with 2 and 3 voices: the mask the DSP holds is 0x1f, the allocator's own;
+438 blocks, 23 voice tables, none wrong. Gate step `voicelock` runs its locked half. The soak's 12-track pattern with PERIOD_CAP: block 624 ends at 288,918.

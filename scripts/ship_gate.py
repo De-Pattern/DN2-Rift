@@ -286,6 +286,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("flexlag", "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled)"),
        ("tempoyes", "TEMPO + YES on a slice track is stock's (ColdFire)"),
        ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
+       ("voicelock", "voice budget: the DSP knows which track plays each voice and which are locked (coupled)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
        ("stockval", "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire)"),
        ("ctrlall", "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire)"),
@@ -5263,6 +5264,24 @@ def main() -> int:
 
             # (DN2 mk2 v0.77's flexlag0, a take on PLAY's own first step, is not taken yet: on RIFT v0.35 the take
             # starts 176..208 samples (3.7..4.3 ms) after the step's note, outside its 144; docs/qa/TAKEN-v0.35.md)
+
+        # 0.62-t16, the voice budget's stage 2 (the owner's order of who gives way): the DSP walks voices, so it must know which track plays
+        # each and which are locked (its controls, --break table and --break locks, are run by hand)
+        if (ROOT / "scripts/emu_coupled_vtrack.py").is_file():
+            vl_js = work / "voicelock.json"
+            vl_cmd = [a.coupled_py, "-u", "scripts/emu_coupled_vtrack.py", "--quick", "--build", a.build, "--stock", a.stock,
+                      "--snapshot", snap, "--json", vl_js]
+
+            def vl_body(tdir):
+                rc, out = run("voice locks coupled", vl_cmd, logs, env=EMU_ENV, trace=tdir)
+                last = out.strip().splitlines()[-1] if out.strip() else ""
+                if rc != 0 or last != "PASS":
+                    return False, out[-900:]
+                return True, ("on the ColdFire and the DSP together: tracks 1 and 3 with 2 and 3 locked voices; every note lands on its own "
+                              "track's voices, the DSP's voice table is the ColdFire's, its lock mask the allocator's")
+            later("voicelock", "voice budget: the DSP knows which track plays each voice and which are locked (coupled)",
+                  "voice budget: the DSP knows which track plays each voice and which are locked (coupled)",
+                  [vl_cmd, sorted(EMU_ENV.items())], vl_body)
 
         # v0.52 FLEX MUTE SRC (owner, option B): knob H on REC SETUP turns it ON; a note on the SRC
         # track: its voices' frame LEVEL and FX sends 0 (the DSP's LEVEL too), the other voices' as

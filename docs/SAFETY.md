@@ -153,6 +153,10 @@ every gesture: what moved three values on a player's untouched FM TONE tracks (0
 machine's setting under that knob, inside its range, and nothing else. Until 0.62-t13 our page reader answered for the active track, and a turn on a RIFT page
 moved the wrong settings of other machines (FM TONE's ERR on RATIO B); 0.62-t15 kept them from moving at all.
 
+**Who gives way when a block is too full (step `voicelock`, gate part `flock`).** The DSP leaves out or steals voices in the owner's order: a locked track's
+released note, then the oldest unlocked voice, the oldest locked one last. It learns which voices are locked from the settings' second word. The step locks voices on two
+tracks with both processors running and checks that word and the DSP's voice table against stock's own allocator, block by block. A wrong mask costs a note, never the unit.
+
 **FM TONE put back in its lists (step `heal`).** The old CONTROL ALL fault left ALGO and RATIO values past the end of FM TONE's lists in saved projects
 (ERR on the screen). After power-on and after each project load `csrc/sampler/heal.c` reads the 128 kits once and puts those four settings, and only those,
 back to their defaults when they are past their list. The step fills every other setting with any value at all and compares all 128 kits byte for byte:

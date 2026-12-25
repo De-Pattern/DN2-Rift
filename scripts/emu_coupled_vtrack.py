@@ -44,6 +44,7 @@ def main() -> int:
     p.add_argument("--snapshot", default=str(HERE.parent.parent / "digikit/out/snapshots/dn2-1.11/ui800M-v014.snap"))
     p.add_argument("--break", dest="brk", default=None, choices=("table", "locks"))
     p.add_argument("--json", default=None)
+    p.add_argument("--quick", action="store_true", help="the gate's: the locked scene alone, two notes a track")
     a = p.parse_args()
     c = Coupled(a.build, a.snapshot, a.stock, verbose=True)
     c.watchdog()
@@ -94,7 +95,7 @@ def main() -> int:
     cfg = bytearray(c.read(kit + VOICES_CFG, 1 + 5 * 16))
     print("  the kit's voice settings:", cfg.hex(" "), flush=True)
     counts = [cfg[1 + 5 * t] for t in range(16)]
-    for scene, locks in (("as the project has them", None), ("tracks 1 and 3 with 2 and 3 voices", {0: 2, 2: 3})):
+    for scene, locks in (("as the project has them", None), ("tracks 1 and 3 with 2 and 3 voices", {0: 2, 2: 3}))[a.quick:]:
         if locks:
             for t in range(16):
                 cfg[1 + 5 * t] = locks.get(t, 0)
@@ -111,7 +112,7 @@ def main() -> int:
             track(t)
             if not c.read(KB_ON, 1)[0]:
                 held(18, True); held(18, False)
-            for k in (33, 35, 37):
+            for k in (33, 35) if a.quick else (33, 35, 37):
                 c.poke(SLOT_TRACK, struct.pack(">16i", *[15] * 16))      # (track 16 plays nothing here: what stands after is this note's)
                 periods(2)
                 held(k, True, 6)
