@@ -26,6 +26,8 @@ RISE, NB = int(os.environ.get("AUD_RISE", 0)), int(os.environ.get("AUD_NB", 0))
 LATES = [int(x) for x in os.environ.get("AUD_LATES", "").split(",") if x]     # lateness of blocks LATE, LATE+1, ... (else X alone)
 CHAIN = os.environ.get("AUD_CHAIN") == "1"   # a later block starts when the one before it (and stock's tail) ended, if that is past its tick
 TRIAL = os.environ.get("AUD_TRIAL") == "1"
+TRIGS = [int(x) for x in os.environ.get("AUD_TRIGS", "").split(",") if x]     # report 74: the note struck again on these blocks (LIGHT's test, if_crowded)
+INTEG = os.environ.get("AUD_INTEG") == "1"   # report 74, a harness lever: PREV set so every block's reading is P plus its own lateness (what a kept lateness would read)
 STRUCK = int(os.environ.get("AUD_STRUCK", 0))   # the ENTRY the note is struck at (the full voice), rising to AUD_E by 5,000 a block from block 6
 
 
@@ -43,9 +45,8 @@ def step(init, sound, machines):
     carried = {}
 
     def late(b):
-        if CHAIN and b in carried:
-            return carried[b]
-        return 0 if RISE or not LATE <= b < LATE + len(lates) else lates[b - LATE]
+        forced = 0 if RISE or not LATE <= b < LATE + len(lates) else lates[b - LATE]
+        return max(forced, carried.get(b, 0)) if CHAIN else forced       # (report 74: AUD_LATES and AUD_CHAIN together, the later of the two)
 
     def entry_of(b):
         if RISE:
@@ -84,19 +85,21 @@ def step(init, sound, machines):
         m2.poke(r.state, G.TAIL, TAILP + (late(b) if TRIAL else 0))
         if b == 0 or TRIAL:
             m2.poke(r.state, G.PREV, (mark0 - P) & 0xFFFFFFFF)
+        if INTEG and b:
+            m2.poke(r.state, G.PREV, (mark0 - P - late(b)) & 0xFFFFFFFF)
         m2.poke(r.state, G.MARK0, mark0)
         m2.poke(r.state, G.MARK, int(base(b) + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
         seen[b] = {"mark0": mark0, "late": late(b), "entry": entry_of(b)}
 
     def frames(b):
         now["b"] = b
-        return frame(b == 2)
+        return frame(b == 2 or b in TRIGS)
     rr = M.run_blocks(init, frames, nb, extra_hooks={dsp.PERC_SW: at_perc, **{x: clock for x in sites}})
     line = P - TAILP
     for b in range(nb):
         x = rr["fsc"][b].get(0, {}) if b < len(rr["fsc"]) else {}
         s = seen.get(b, {})
-        if RISE or b >= LATE - 3 or b < 5:
+        if RISE or TRIGS or b >= LATE - 3 or b < 5:
             end = s.get("end")
             pk = M.V.peak(x["out"]) if "out" in x else None
             past = None if end is None else end + s["late"] - line

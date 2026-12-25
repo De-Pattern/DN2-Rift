@@ -1,0 +1,30 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 4cfee47c..58320da2 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -382,7 +382,7 @@ COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most
+ # frame and the next blocks ran over. True: a reading outside 0.9..1.1 of the frame (666,667 cycles) is a late block,
+ # not a new length; the last good one is kept. False: v0.27..0.62-t2's band, 300,000..3,000,000
+ PERIOD_BAND = True
+-PERIOD_MIN, PERIOD_MAX = (600_000, 733_000) if PERIOD_BAND else (300_000, 3_000_000)
++PERIOD_MIN, PERIOD_MAX = (333_334, 1_000_000) if PERIOD_BAND else (300_000, 3_000_000)      # trial BL (report 74)
+ # 2026-12-25: a block that started up to a tenth of a frame late still passed that band, and its length raised LIMIT and HARD by up to 58,000 cycles
+ # in the very block with the least room (the soak's 12-track pattern, block 624: 332,625 where the line is 318,667). The frame's length is the sample
+ # clock's: 666,667 at 1 GHz, always. A reading counts as this at most (1% over, for the handler's own jitter); a short one stays: it only lowers them
+@@ -453,6 +453,7 @@ def entry(p) -> None:
+     p.e("COMP(R9, R10);")
+     p.jump("GT", keep)
+     if TICK_LEFT:
++        p.st(PERIOD, 9)                        # trial BL: the length as read (if_crowded's "where that frame began")
+         p.iconst(10, 2 * P_NOM + TICK_SLACK)
+         p.iop(10, 10, "-", 9)                  # what is left to the next tick (+ the slack)
+         p.iconst(9, P_NOM)
+@@ -460,7 +461,7 @@ def entry(p) -> None:
+     elif PERIOD_CAP:
+         p.iconst(10, PERIOD_CAP)
+         p.iop(9, 9, "MIN", 10)
+-    p.st(PERIOD, 9)
++        p.st(PERIOD, 9)
+     p.lsh(8, 9, -1)                            # 1/2 + 1/16 + 1/32 + 1/128 = 0.6016
+     p.lsh(10, 9, -4)
+     p.iop(8, 8, "+", 10)

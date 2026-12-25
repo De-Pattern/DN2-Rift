@@ -14652,3 +14652,181 @@ voice is given up on the late block, plays on the block after, and that no block
 - A kept SILT or JUNCTION strike ranks as struck (`KEPT_FIRST`), ahead of every class: on a locked project a kept hit on an unlocked
   track outranks held locked voices for its kept blocks. By the rule's words (a new note comes first) that is right; `flock` has no row for it.
 - Direction 3 (the unexplained bugs) and 4 not touched this pass.
+
+## 2026-12-25 afternoon (the scheduled 13:47 ET firing): the seventy-fourth report: `9caf0f4a` (F138 as `TICK_LEFT`) checked and attacked: right on its own cases; F139 (my BK changed what PERIOD means, and `if_crowded` still reads it as the frame's length: LIGHT is chosen wrong on a late block and on the block after it); F140 (the band stops `TICK_LEFT` at 66,333 late); trial BL (0 bytes) assembled and run; stage2.md's three questions answered
+
+Tree: **`wip/t16` at `9caf0f4a`** (VERSION 0.62-t16; `perc` 10,718 bytes, the objects regenerate unchanged here). **GUARD SAFE on every
+row** (the step's own, SETS not sent; **OFF not run this pass**: on OFF the guard leaves nothing out, so the reading changes nothing there;
+that is from the code, not a run). Clock: K 1.28 on instructions, TAIL 348,000, P 666,667: the line a block must end by is 318,667 after
+its tick. Trials were built in a scratch tree only and the tree was restored; nothing was built for a unit. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.**
+
+- **Report 73, trial BK: I named `a2filters` as PERIOD's only other reader. `guard.if_crowded` reads it too** ("MARK0 less PERIOD is where
+  that frame began"), and BK, as I wrote it and as `9caf0f4a` took it, stores the time left in PERIOD, not the length. F139 below is
+  that: my trial's fault, carried into the build. The fix is to store the reading one line earlier (0 bytes).
+- **Report 73, "a second late block in a row reads about P and is treated as on time; a lateness word climbs for good, I do not propose
+  it".** Still my view, now measured (section 2): a kept lateness is exact over a run of late blocks, and what it buys is paid back by the
+  rest (two left-out blocks in a row rest a voice 32 blocks).
+- **Report 73's entry in TO-BUILD was put at the foot of the file, not the head.** This one is at the head.
+
+### In short
+
+- **(a) `9caf0f4a` (`TICK_LEFT`): right, and the same figures here as BK's.** One held FASCIA 2 voice (COUPLED, every colour), ENTRY
+  225,000, one block 60,000 late, later starts chained: the late block reads 726,667, PERIOD 608,667, LIMIT 184,668, HARD 236,976, gives
+  the voice up with a fade and ends **160 past its line**; the next block fades it back in; no silent block (`r74_late_tip_60.log`).
+  The gate part `latevoice` is my scene with the chain and a control; read, not run here.
+- **F139 (sound, small; SAFE; new with `2506d7f9`, wider with `9caf0f4a`): PERIOD is no longer the frame's length, and `if_crowded`
+  (LIGHT's test for SILT and FASCIA 2) still places the last frame's start with it.** On a block X late PERIOD is P - X + 2,000 where the
+  length was P + X, so the last frame's end reads 2X - 2,000 early: the frame looks emptier by about 1.1 X (118,000 less 50,750 of LIMIT
+  at X 60,000: **67,000 too roomy**). On the block after it PERIOD is P where the length was P - X: **X too crowded**. Measured, a note
+  struck again on one FASCIA 2 track (the test runs on the block after the trigger's frame; on time the note turns LIGHT between ENTRY
+  110,000 and 130,000):
+
+  | case (`9caf0f4a`, SAFE) | on time | tip, a block 60,000 late | trial BL |
+  |---|---|---|---|
+  | ENTRY 140,000, the test on the late block (it has 60,000 less) | LIGHT | **full** (ends 204,523 from its start; LIMIT 184,668) | LIGHT |
+  | ENTRY 100,000, the test on the block after the late one (a whole frame) | full | **LIGHT** | full |
+
+  What a player gets: a note's weight (full or five eighths) flips on and after a late block, against the rule F130/F131 set ("a line on
+  one track is all one way"). No block ran past its line from it here (the full note cost 5,800 more on its strike block).
+- **F140 (function; SAFE; the band is 0.62-t3's, the gap is in what `TICK_LEFT` reaches): a block more than 66,333 late is outside the
+  band (600,000..733,000), so its reading is thrown away and it keeps the last limits: a whole frame's.** That is F138's first half
+  again for the latest blocks, the ones with the least left. Measured (same voice, ENTRY 225,000):
+
+  | lateness of block 40 (later starts chained) | tip `9caf0f4a`: past the line, block by block | trial BL | a lateness kept across blocks (a harness lever on BL) |
+  |---|---|---|---|
+  | 60,000 | +160, then in time | +160, then in time | same |
+  | 70,000 | **+28,477** (whole frame given), then in time | **+10,160** (the voice given up; the rest is the fixed part) | same as BL |
+  | 150,000 | **+108,477, +67,243, +26,038** | +90,162, +49,323, +8,089 | +90,162, +30,330, then in time; **the voice rests 32 blocks** |
+  | 60,000 on two blocks in a row | +160, **+19,161** | +160, +19,161 | +160, +168; **the voice rests 32 blocks** |
+  | 40,000 then 110,000 | -19,840, **+49,912** (block 41 kept block 40's limits); the voice rests 32 blocks | -19,840, +50,168 (the fixed part alone); rests 32 blocks | same as BL |
+
+  A block that ends past its line pushes stock's tail past the tick; the build session's own finding of 12-25 is that such a block can
+  lose the next frame (a note-off with it).
+- **Trial BL, assembled and run: 0 bytes (`perc` 10,718 before and after; `docs/audit/data/r74_trial_bl.diff`).** Two changes in
+  `guard.entry`: (1) PERIOD is stored as read, before the time left is worked out in R9 (the limits take R9 from the register;
+  `tail_limit` never loads PERIOD): `if_crowded` is exact again, both rows of F139's table; (2) the band is 333,334..1,000,000 (half
+  a frame either way): a block up to half a frame late is given what is left. A short reading still gives P whatever the band is.
+  **The build's own gate parts on BL, unchanged: `lateguard` PASS 5 of 5, `latevoice` PASS 3 of 3** (+160, -21,139; the control +18,861).
+  Not run on BL: `lsoak`, the rest of the gate. One thing BL moves the other way: `a2filters`' margin is PERIOD / 8, so on a block 60,000 late it is 7,500
+  wider than P / 8 where the tip's is 7,250 narrower; `P_NOM / 8` as a constant there would be exact (not built).
+- **A lateness kept across blocks: measured, not proposed.** It needs a word and three instructions, and a leak so it cannot climb. It
+  takes the second late block's overrun away (+19,161 to +168) and the price is the rest: the voice is left out on two blocks in a row
+  and is silent for 32. If the build session ever wants it, the rest must first not count a block the clock left out (section 3, Q2).
+- **stage2.md's three questions: section 3.** Q1: not at the steady cost: the blocks after a strike are dearer than the ringing note for JUNCTION (two blocks, up to 8,300 over its dearest ringing block), FASCIA (one block, 3,600), SILT and ORGAN (under 1,000); price a struck slot at its dearest block of ages 1 to 3, not at its ringing cost. Q2: yes as written, unless the walk and the sum use one figure and one line,
+  and the rest does not count a block the sum is holding. Q3: neither; let the new note wait a block or two instead of the held one.
+
+### 1. What ran (all on `9caf0f4a`, GUARD SAFE, K 1.28, TAIL 348,000)
+
+The bench was rebuilt (`audit_bench_setup.sh` at `origin/wip/t16`; the stock files from the project; the start-up snapshot built first
+this time, 6 minutes). `scripts/audit_late_start.py` has three new levers: `AUD_LATES` with `AUD_CHAIN` now takes the later of the two for
+a block; `AUD_TRIGS` strikes the note again on the blocks named; `AUD_INTEG=1` sets PREV so each block's reading is P plus its own
+lateness (what a kept lateness would read; a harness lever, no DSP code). Rows: `docs/audit/data/r74_late_*.log` (`tip_*` the tip,
+`bl_*` trial BL, `bli_*` BL with the lever, `lt_*` the LIGHT cases, `scan` the on-time LIGHT edge).
+
+- **The soak on the tip** (`lsoak`, LSOAK_UNIT=1, 1,000 blocks, seed 1, SAFE, with a trace): PASS, 5 of 5; no block over the line (the
+  worst end 297,778 of 318,667), nothing wiped, nothing non-finite, the coda heard on every track. 25 minutes.
+- **F139's and F140's rows:** the tables above. Each run is 56 blocks, about 80 s.
+- **`lateguard` and `latevoice` on trial BL** (the steps as `9caf0f4a` has them): PASS, 8 of 8 (`r74_bl_gateparts_lateguard_latevoice.log`); 6 minutes.
+- The scratch tree was restored to `9caf0f4a` after each trial and its objects regenerated unchanged.
+
+### 2. Why a kept lateness is not proposed
+
+Kept across blocks, the lateness is right on every block of a run (the lever's column in F140's table), and a leak of the slack a block
+would stop it climbing if a unit's frame were a little long (report 73's objection). But the frame it protects is paid for by the voice:
+on the second late block the voice is left out again, two left-out blocks in a row arm the rest, and the note is silent 32 blocks. One
+block ending 19,161 past its line, against a held note gone for 21 ms: which is worse depends on whether that overrun loses a frame on
+a unit, which the runner cannot say (it has no DMA). The two late blocks in a row need stock's side late twice, or a first late block
+more than 66,333 late with BL not in; a measured TAIL takes over from the third block (TAIL_TWO). So: BL now, the kept lateness only
+if a unit shows runs of late blocks, and then with the rest changed first.
+
+### 3. stage2.md's three questions
+
+The data for Q1: the soak above, its trace read by the new `scripts/audit_age_profile.py` (host only): each machine's cost words on the
+blocks it ran, by age (blocks since its strike). Median / 95th percentile / highest, cycles (`r74_age_profile_9caf0f4a_safe.txt`):
+
+| machine | age 0 (the strike) | age 1 | age 2 | age 3 | age 8 to 15 | age 16 on |
+|---|---|---|---|---|---|---|
+| CONTOUR | 10,947 / 11,278 / 11,280 | 10,795 / 11,119 / 11,124 | 10,796 / 11,119 / 11,124 | 10,795 / 11,120 / 11,123 | 10,765 / 11,095 / 11,130 | 6,079 / 10,768 / 11,129 |
+| FASCIA | 9,833 / 20,777 / 21,833 | 10,684 / 21,533 / 21,778 | 9,238 / 18,116 / 18,160 | 8,922 / 18,116 / 18,156 | 5,640 / 18,116 / 18,163 | 5,008 / 8,939 / 18,131 |
+| JUNCTION | 13,957 / 23,385 / 28,891 | 16,279 / 23,459 / **30,557** | 16,283 / 28,754 / **30,565** | 16,130 / 22,863 / 23,405 | 13,834 / 21,901 / 22,263 | 7,900 / 21,806 / 22,090 |
+| ORGAN | 11,248 / 12,009 / 12,124 | 11,154 / 11,983 / 11,984 | 10,665 / 11,400 / 11,602 | 10,668 / 11,401 / 11,505 | 10,720 / 11,208 / 11,556 | 6,303 / 11,206 / 11,231 |
+| SILT | 18,628 / 19,105 / 19,193 | 17,570 / 18,620 / 19,102 | 17,508 / 17,611 / 18,674 | 17,563 / 17,608 / 17,613 | 17,560 / 17,602 / 18,242 | 9,907 / 17,592 / 18,256 |
+| SPALL | 8,421 / 8,528 / 8,533 | 8,446 / 8,475 / 8,525 | 8,447 / 8,475 / 8,478 | 8,447 / 8,475 / 8,524 | 8,444 / 8,476 / 8,524 | 4,767 / 8,524 / 8,524 |
+| STRATA | 12,457 / 16,059 / 16,921 | 10,709 / 12,471 / 12,474 | 10,682 / 10,710 / 12,474 | 10,682 / 10,710 / 10,713 | 11,591 / 15,002 / 15,037 | 6,516 / 16,711 / **16,778** |
+
+What the table is not: one seed, 999 blocks, the soak's own patches (31 to 100 strikes a machine); a machine's row mixes its patches, so
+a median is no patch's cost; SAFE, so a cut voice's cheaper blocks are in it; the dearest panels of report 37's size table are not.
+
+**Q1. Is "the struck slots at their machine's steady cost" safe at the unit's figures? Not as written; yes with one change.**
+
+- **The block after a strike is not the steady block.** JUNCTION's first two blocks after the strike are its dearest: 30,557 and 30,565
+  where its dearest ringing block is 22,263 and its strike block 28,891: **8,300 over steady, for two blocks**. FASCIA's first is 21,778
+  against 18,163 ringing: 3,600 over, one block. SILT 19,102 against 18,242 (900; its strike 1,000 more), ORGAN 11,984 against 11,556
+  (400), STRATA, CONTOUR and SPALL at or under their ringing cost. So a sum at steady cost says "fits" up to 8,300 a struck JUNCTION
+  and 3,600 a struck FASCIA short of what the next block costs.
+- **Does that pass the line?** The sum is held against HARD less the margin, and HARD is 25,957 before the line (292,710 of 318,667, as
+  measured on every on-time row). With the margin at nothing, four JUNCTION notes struck on one block (33,200 under-priced) pass the
+  line; three do not. With F22's margin (a
+  machine's worst less its typical) there is more room than that. So no unit risk from this alone; but the sum's own purpose (the voice
+  comes back on the next block) fails for those two blocks: the walk leaves v out again, and the second left-out block arms the rest.
+- **The change: price a struck slot at its dearest block of ages 1 to 3, not its ringing cost.** A table entry a machine, the same size.
+  From this trace (to be taken from the size table's panels, not from here): JUNCTION 30,600, FASCIA 21,800, SILT 19,100, STRATA 12,500,
+  ORGAN 12,000, CONTOUR 11,200, SPALL 8,600.
+- **Which steady costs no table entry bounds.** (1) FASCIA and JUNCTION are two populations each: FASCIA rings at 5,000 to 9,000 or at
+  18,100 by its patch, JUNCTION at 7,900 to 13,800 or at 22,000. One entry a machine is the dear one, and then a cheap patch is priced
+  9,000 to 13,000 too high and the sum steals where the frame fits. For a slot that was sounding before this strike, its own cost
+  word from before the strike is the better price (the same patch on the same track, most of a pattern's strikes); the table only for
+  a slot with no history. A lock on alternate steps (F89) defeats that by one step: take the higher of the two. (2) **STRATA's cost
+  rises inside the note**: 10,700 at ages 2 and 3, 11,600 from 4, up to 15,000 at 8 to 15, 16,778 at age 32: 5,200 over its own
+  median at ages 8 to 15 (or two patches of different cost: the trace does not separate them; either way one entry does not hold it). A sum taken at the strike with STRATA at its age-1 cost is right for that
+  block and 5,200 a voice short later; the later blocks are the walk's to hold, as today. (3) A moving setting: nothing in this trace
+  isolates one; not measured.
+
+**Q2. Does keeping v left out bring back Q-R-12 (a voice left out for good)? As written, yes, in a band; two changes close it.**
+
+- The sum decides the steal, the walk decides each block. They use different figures and lines: the sum v's last cost against HARD
+  less the margin, the walk v's last cost grown a quarter against LIMIT (57,292 under HARD on a whole frame). Between them is a band
+  about 57,000 plus a quarter of v's cost wide where the sum says "fits, do not steal" and the walk says "does not fit, leave out",
+  for as long as the frame stays there: a held pad silent under a steady pattern, back only when the pattern stops. That is Q-R-12.
+- **So: a slot the sum is holding is tested by the walk with the sum's own figure against the sum's own line** (stage2.md says the
+  figure, for F97; the line must go with it). Then "fits" means it runs on the next block.
+- **And the rest must not count those blocks.** Measured this pass and last, on `f3f1e355` and `9caf0f4a`: two left-out blocks in a row
+  rest a held FASCIA 2 voice for 32 blocks (`r73_late_c225_60_long.log`, blocks 42 to 73; `r74_late_bl_40_110.log`). "Left out 2 to 4
+  blocks, back whole" is today "left out 2, silent 32, faded back, kept 64". A block the sum held v out on must not arm REST_HOLD.
+- **A bound, so nothing waits for good:** a count on the held slot: left out more than a few blocks (8, about 5 ms) while the sum keeps
+  saying "fits" is a disagreement, and it ends as a steal. With it the worst case is D1's.
+- **Every word the sum reads must fall while v is out** (direction 2). v's own last cost (GFLAGC) is from a block it ran: if that was
+  its strike block it is the dearest it ever was, and it does not fall while v is left out (F122's shape). The sum should read v at
+  its ringing price (the table's, or its cost word before the strike), not GFLAGC as it stands.
+
+**Q3. Is the short hole better than the ending? Neither: let the new note wait, not the old one.**
+
+- What a hole is today, measured: the left-out block is faded out across the block and the next fades in (`r74_late_tip_60.log`, block
+  40: first sample -0.466, last 0.0; block 41 from -0.015 back to level). So one left-out block is a dip to nothing and back inside
+  1.3 ms, at full level, in a held note. That is a tick. Two blocks is the 32-block rest. The fades stage2.md asks about are already
+  there; they make the hole clean, not inaudible.
+- The overload in F99's band is the strike's own two or three dear blocks (the table: JUNCTION's ages 0 to 2, FASCIA's 0 and 1). The
+  sum already knows, at the strike, that the ringing frame fits. So the note that should give way is the one causing the burst: **hold
+  the new strike back a block at a time until its strike block fits, up to 4 blocks** (F110's (B), already taken into the design for a
+  refused trig). 0.7 to 2.7 ms of lateness on a drum hit, once, against a tick or an ending in a held pad. Two strikes on one step
+  that do not fit together then land on two blocks, which is what the walk's order does to them anyway.
+- If after 4 blocks it still does not fit, the overload is lasting: steal, the owner's order (D1, and 12-25's lock order). The hole
+  stays out of the design.
+
+### 4. Questions (also in TO-BUILD)
+
+1. F139, F140, trial BL (0 bytes): take, or say what PERIOD should mean from here on. If PERIOD stays "the time left", `if_crowded`
+   needs the reading some other way.
+2. Is a block more than 66,333 late something a unit does? The 12-25 project "overran on every block": by how much, if the FUNC line
+   or the soak can say? It sizes F140.
+3. Q2's two changes (one figure and one line for the walk and the sum; the rest not armed by a held block) and Q3's (the strike waits)
+   change stage2.md's design: say which you take before building, and I attack that form.
+
+### 5. Not done
+
+GUARD OFF rows; `flock`, `test_lock_order.py` and a kept SILT strike on an unlocked track (asked 12-25; the time went to the late
+block and the three questions); `dlall`; F134, F135 (no decision yet); the crossing ledger (standing ask 2); a moving setting's cost
+for Q1; the age table from the size table's dear panels. Standing ask 1: BL's two changes are for DN2 mk2 too if it took `TICK_LEFT`
+(its F30 band is the same word): one line here, no handoff drafted. Standing ask 3: nothing new.

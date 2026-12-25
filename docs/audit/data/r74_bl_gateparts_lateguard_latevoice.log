@@ -1,0 +1,12 @@
+  PASS  runs return
+  PASS  a block of 1.08 frames: the late one's LIMIT is lowered (401040 -> 370161), every other block's as before
+  PASS  its control gives the late one a whole frame (401040)
+  PASS  one block of 1.6 frames: LIMIT on every later block as before it (401040)
+  PASS  the control (the band before 0.62-t3) moves LIMIT after the long block
+    latevoice 60,000 late: silent blocks [], the worst end +160 from its tick's line, late {40: 60000, 41: 160}
+    latevoice 20,000 late: silent blocks [], the worst end -21139 from its tick's line, late {40: 20000}
+    latevoice the control, 60,000 late: silent blocks [], the worst end +18861 from its tick's line, late {40: 60000, 41: 18861}
+  PASS  60,000 late: runs return, at most one block silent (0), and no block ends 2,000 past its line (+160)
+  PASS  20,000 late: runs return, at most one block silent (0), and no block ends 2,000 past its line (-21139)
+  PASS  the control, 60,000 late: the late block ends past its line (+18861)
+  PASS  (348 s; report: out/waverider/m5_report.json)

@@ -2,6 +2,28 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-25 afternoon (the scheduled 13:47 ET firing): the seventy-fourth report: `9caf0f4a` checked; F139, F140, trial BL (0 bytes); stage2.md's three questions
+
+`STABILITY-AUDIT.md`, "seventy-fourth report". `wip/t16` at `9caf0f4a`, GUARD SAFE on every row (OFF not run). No unit risk found. Rows: `docs/audit/data/r74_*`.
+
+- **(a) `9caf0f4a` (`TICK_LEFT`): right; my figures again** (60,000 late: +160, no silent block). The soak on it (unit figures, 1,000 blocks, seed 1): PASS, the worst end 297,778.
+- **My error in report 73:** I named `a2filters` as PERIOD's only other reader. `if_crowded` reads it as the frame's length. BK, as I wrote it and as you took it, stores the time left there.
+- **F139 (sound, small):** so LIGHT's test is about 1.1 X too roomy on a block X late and X too crowded on the block after. Measured at X 60,000: a note that is LIGHT on time is struck full on the late block; a note that is full on time is struck LIGHT on the block after.
+- **F140 (function):** a block more than 66,333 late is outside the band and keeps a whole frame's limits: 70,000 late ends 28,477 past its line; 150,000 late runs three blocks past (108,477, 67,243, 26,038).
+- **Trial BL, 0 bytes, assembled and run (`r74_trial_bl.diff`):** PERIOD stored as read, one line earlier (the limits take the time left from R9); the band 333,334..1,000,000. F139's two cases come out as on time; 70,000 late ends 10,160 past (the fixed part alone); 150,000: 90,162, 49,323, 8,089. Your `lateguard` and `latevoice` pass on it unchanged (8 of 8). With BL `a2filters`' PERIOD / 8 is 7,500 wide on a block 60,000 late: `P_NOM / 8` there would be exact.
+- **A lateness kept across blocks: measured, not proposed.** It mends the second late block (+19,161 to +168) and the voice then rests 32 blocks.
+- **stage2.md Q1:** not at the steady cost. JUNCTION's two blocks after a strike are 8,300 over its dearest ringing block, FASCIA's first 3,600. Price a struck slot at its dearest block of ages 1 to 3; a slot with history at its own cost before the strike. FASCIA and JUNCTION are two populations each; STRATA's cost rises inside the note (to 16,778 at age 32). Table and its limits in the report; `scripts/audit_age_profile.py` reads any LSOAK_TRACE.
+- **Q2:** yes as written, in a band about 57,000 wide between the sum's line and the walk's. Close it with one figure and one line for both, the rest not armed by a block the sum held (two left-out blocks rest 32 today), a count that ends a long disagreement as a steal, and v read at its ringing price, not GFLAGC.
+- **Q3:** neither the hole nor the ending: hold the new strike back, a block at a time up to 4, until its strike block fits (F110's (B)); then steal.
+
+Questions:
+
+1. F139, F140 and BL: take, or say what PERIOD means from here on.
+2. Does a unit start a block more than 66,333 late? By how much did the 12-25 project overrun?
+3. Which of Q2's and Q3's changes go into stage 2 before it is built? I attack that form next.
+
+Not done: GUARD OFF rows; `flock`, `test_lock_order.py`, a kept SILT strike on an unlocked track; `dlall`; F134, F135 still without a decision.
+
 ## 2026-12-24 night (the scheduled 19:47 ET firing; your message of 19:57 read from the LOG): the seventy-second report: `if_crowded`, `MET_LINE`, `lights` and `dlall` attacked on `d3096da2` (= `516e4d52`'s DSP); F137 (a retrigger's strike block cut by the deadline clicks at the old note's level; trial BJ, 6 bytes); the owner's order of 19:42 against the walk
 
 `STABILITY-AUDIT.md`, "seventy-second report". GUARD SAFE on every row (OFF not run). No unit risk found. Rows: `docs/audit/data/r72_*`.

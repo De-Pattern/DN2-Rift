@@ -1,0 +1,17 @@
+step 3lsoak: the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model
+    lsoak K 1.28 seed 1: 250/1000 blocks, 370 s; mismatches 964 track-blocks differ (excused or not) nonfinite 0 worst end 297778 over 0 blown 0 kills 3 skips 936
+    lsoak K 1.28 seed 1: 500/1000 blocks, 729 s; mismatches 2457 track-blocks differ (excused or not) nonfinite 0 worst end 297778 over 0 blown 0 kills 5 skips 2436
+    lsoak K 1.28 seed 1: 750/1000 blocks, 1126 s; mismatches 3547 track-blocks differ (excused or not) nonfinite 0 worst end 297778 over 0 blown 0 kills 5 skips 3564
+    lsoak K 1.28 seed 1: 1000/1000 blocks, 1506 s; mismatches 5236 track-blocks differ (excused or not) nonfinite 0 worst end 297778 over 0 blown 0 kills 8 skips 5213
+    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {0: True, 1: True, 2: True, 3: True, 4: True, 5: True, 6: True, 7: True, 8: True, 9: True, 10: True, 11: True, 12: True, 14: True, 15: True}
+  PASS  all 1000 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 297778 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  all 1000 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 297778 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  (1756 s; report: out/waverider/m5_report.json)
