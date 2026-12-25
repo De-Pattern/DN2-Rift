@@ -240,6 +240,10 @@ LATE_T = tuple(F(math.sqrt(r)) for r in (1.0, 3.0, 5.0, 7.0, 9.0))      # 1 / T6
 LATE_K = {"BAR": F(-150.0), "MODAL": F(-250.0), "COUPLED": F(-250.0), "TINE": F(-150.0), "STRING": F(16.0), "TUBE": F(16.0)}
 LATE_BD = F(0.6 / 12.0)                        # octaves at a level of 1
 LATE_MIX = F(0.8)
+LATE_KF = (0.0, 1.0)                           # how the loop grows with the note over 110 Hz, into the tube and into the body (powers): beside its
+#                                              peak a mode answers as 1 / f, and the stretch and the level's pull set each part beside the other's
+LATE_PH = F(110.0 / RATE * BLOCK)              # the loop's delay in turns of the note, note 45's with one block: a fixed delay is another phase at every
+#                                              pitch, and the movement came and went with the note. Whole turns are added until it is a block or more
 PK = F(RATE / (2.0 * math.log(1000.0)))        # a mode's peak gain is amp T60 PK
 
 
@@ -389,10 +393,15 @@ class Voice:
             na = recip(sum((abs(a) * recip(x) for a, x in zip(self.modes.amp, self.modes.t60_inv)), F(0.0)) * PK)
         else:
             na = F(0.05)
-        self.tb_in = nb * TWO
-        self.tb_out = (fk * LATE_K[self.body]) * (F(0.5) * na)
+        rel = self.f0 * F(1.0 / 110.0)
+        self.tb_in = nb * TWO * F(float(rel) ** LATE_KF[0])
+        self.tb_out = (fk * LATE_K[self.body]) * (F(0.5) * na) * F(float(rel) ** LATE_KF[1])
         self.tb_mix = LATE_MIX * min(F(1.0), F(4.0) * fk)
-        self.tb = [F(0.0)] * BLOCK
+        ph = LATE_PH
+        while ph * F(RATE) < F(BLOCK - 0.5) * self.f0 and LATE_PH > F(0.0):
+            ph = ph + F(1.0)
+        self.tb_d = max(int(ph * F(RATE) * recip(self.f0) + F(0.5)), BLOCK) if LATE_PH > F(0.0) else BLOCK
+        self.tb = [F(0.0)] * self.tb_d             # the tube's last tb_d samples
         self.tb_lv = F(0.0)
 
     @property
@@ -580,7 +589,7 @@ class Voice:
             self.t = t0 + j
             xs.append(self._excite() * self.in_gain)
         if self.late:                                  # the tube's last block, held, into the body
-            xs = [x + soft(TWO * b) * self.tb_out for x, b in zip(xs, self.tb)]
+            xs = [x + soft(TWO * b) * self.tb_out for x, b in zip(xs, self.tb[:BLOCK])]
         silent = not any(xs)
         out = []
         for j in range(BLOCK):
@@ -592,9 +601,10 @@ class Voice:
             out.append(sat(y))
         if self.late:
             self.tb_lv = max(abs(y) for y in out)
-            self.tb = [self.tube.tick(min(max(y, F(-1.0)), F(1.0)) * self.tb_in) for y in out]
+            new = [self.tube.tick(min(max(y, F(-1.0)), F(1.0)) * self.tb_in) for y in out]
             self.tube.bound()
-            out = [y + b * self.tb_mix for y, b in zip(out, self.tb)]
+            self.tb = self.tb[BLOCK:] + new
+            out = [y + b * self.tb_mix for y, b in zip(out, new)]
         self.t, self.fb_lv = t0, max([abs(y) for y in out] + [F(0.0)])
         self._ceiling()
         return np.array([self._post(y) for y in out], F)
