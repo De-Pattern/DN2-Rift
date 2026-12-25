@@ -1,0 +1,342 @@
+# Release review: v0.62-t16 (`rc/v0.62-t16`, `8faca300`)
+
+Reviewer's pass of 2026-12-25, before the gate. Advisory: the build session decides every item.
+
+**How it was done: by reading, with two small runs.** No message named the version, so the newest `rc/*` without a
+review was taken. The last released tag `v0.62-t15` is a release commit on `main`, so the diff read is
+`rc/v0.62-t15` (`bb227c05`) `..` `rc/v0.62-t16` (`8faca300`): 47 commits. This session has no stock firmware, no
+emulator, no selas, and the bench repository was not given to this run (the users' reports were read from QA's
+assessments of 2026-12-24 and 2026-12-25, by id). **No gate step and no runner scene was run. Every figure below is
+quoted from the tree or from the auditor's report 74 with its place, except the two under "Run here".**
+
+Read whole: `csrc/sampler/heal.c`, `src/dnfw/codec/apopt.c`, `scripts/gate_depack.py`, `test/test_apopt.py`,
+`docs/usb-multi.md`, `docs/fresh-eyes/usb-multi/REVIEW.md`, the `heal` and `dropload` scenarios; the diffs of
+`fmt.c`, `link.c`, `rec.c`, `hooks.S`, `smp_page.c`, `guard.py`, `perc/program.py` (LOCK_ORDER), `smear/stage.py`,
+`smear/program.py`, `chorus/program.py`, `fascia/program.py` (SANITIZE_MASK), `fascia2/live.py`, `aplibpack.py`,
+`pages.py`, `coldfire.py`, `cpage.py`, `ship_gate.py`, `gate_sharc.py`, `SAFETY.md`. Skimmed only: `asmopt.py`
+(its header and how it is held), `um.c` (its comments and ring), `hot.py`. Not read: the generated objects,
+`um_stubs.S`, `emu_export_soak.py`, FASCIA 2's `program.py`, JUNCTION's strike table.
+
+**Run here** (host gcc 64-bit, node 22, the repository's `apopt.wasm`):
+
+- `test_apopt.py`, `test_naming.py`, `test_fe3_ui.py`, `test_usbmulti.py`, `test_asmopt.py`: 66 passed, 1 skipped;
+  2 could not run (they open the Machinedrum ROM and stock 1.11, not here); `test_lock_order.py` could not be
+  collected for the same reason.
+- The browser's packer against the host's on larger input than the unit test's (C2 below): the same bytes at
+  200,000, 1,000,000 and 1,790,000 bytes of the repository's own objects; the WebAssembly memory stood at 14.3 MB,
+  61.5 MB and 108.1 MB.
+
+## Headline
+
+**Nothing read could damage a unit.** No bootstrap, updater or flash path is touched. Two things are near that line
+and are answered in the tree: the update file is now packed by a new packer, and the new step `depack` unpacks the
+gated file on the unit's own depacker with a control (`scripts/gate_depack.py`); `heal.c` writes into the project in
+RAM, four settings of FM TONE tracks only, and its scenario compares all 128 kits byte for byte with a control.
+
+**What a player would meet, most important first:**
+
+1. **Two faults the auditor measured in this very tree are in the rc and in no ledger (B1).** Report 74 (written
+   three hours before the rc's last commit): LIGHT is chosen wrong on a late block and on the block after it (F139),
+   and a block more than 66,333 cycles late is still given a whole frame (F140). Its trial BL is 0 bytes.
+2. **Projects "recover" in part only, and silently (B2).** `heal` puts ALGO and the RATIOs back to their defaults,
+   not to what the player had; every other setting the old fault moved stays moved; nothing on the screen says a
+   value was changed.
+3. **USB MULTI/MIDI ships with the two faults its own review found and did not fix (B3):** the 15-packet ring is
+   overrun after about five missed microframes (scrambled audio on all 42 inputs until the stream restarts, "likely
+   on hubs and iPads"), and the freeze on a USB CONFIG change has no cause. Its time in the block interrupt is not
+   measured on RIFT.
+4. **The frame's length is now a constant, 666,667 cycles, where it was read (B4).** Right if the unit's clock is
+   what the init program says; if a unit's frame is shorter, every block is given more than it has, with no sign.
+
+## Findings
+
+### B1. The auditor's F139 and F140 are in the rc, and not in `TAKEN-stability.md`
+
+`src/dnfw/perc/guard.py:452-463` (`entry`), `:385` (the band), `:1961` (`if_crowded`).
+
+- **F139.** `entry` works the time left into R9 and stores it as PERIOD (`:463`). `if_crowded` still loads PERIOD as
+  the last frame's length (`:1961`, "OURS_END - MARK0 + PERIOD"). Confirmed here by reading both. The auditor's rows
+  (report 74, on `9caf0f4a`): a FASCIA 2 note that should be LIGHT on a block 60,000 late is struck full (ends
+  204,523 from its start; LIMIT 184,668), and a note that should be full on the block after is struck LIGHT. For a
+  player: a line on one track changes weight on and after a late block, against the rule 0.62-t15 set.
+- **F140.** PERIOD_MIN, PERIOD_MAX are 600,000 and 733,000 (`:385`), so a reading over 733,000 jumps to `keep` before
+  `TICK_LEFT`'s lines and the block keeps the last limits: a whole frame's. The auditor's rows: 70,000 late ends
+  28,477 past its line; 150,000 late 108,477, 67,243 and 26,038 past on three blocks. Those are the blocks with the
+  least left.
+- **Trial BL** (report 74): PERIOD stored as read, one line earlier; the band 333,334..1,000,000. 0 bytes; the
+  auditor ran `lateguard` and `latevoice` on it, 8 of 8. Not run by it: `lsoak` and the rest of the gate.
+- `git grep` for F139 and F140 in the rc: nothing. So they are neither taken nor declined. **Asked: decide both
+  before the gate; if BL is taken, `lsoak` on it first.** The auditor also notes `a2filters`' margin reads PERIOD / 8
+  and moves by about 7,000 on a late block either way; `P_NOM / 8` there would be exact.
+
+### B2. `heal`: what "existing projects must recover" does and does not get
+
+`csrc/sampler/heal.c`, `scripts/emu_mirror.py:302` (`scenario_heal`), `docs/SAFETY.md`.
+
+Read whole. The write is narrow and well held: FM TONE tracks only, slots 25 to 28 only, only a value outside its
+record's range, the project found from stock's two pointers with three checks (`:79`), and the scenario's control
+(`heal_on 0`) fails. What the player still meets:
+
+- **The value that comes back is the default, not theirs.** An FM TONE track whose RATIO B the old fault moved now
+  plays RATIO B's default. The owner's project had it on eleven tracks: those eleven change sound again on t16. It
+  cannot be otherwise (the old value is gone), but the post must say it in those words, or testers will report the
+  repair as a new fault.
+- **Nothing on the screen.** `heal_fixed` counts and only the gate reads it. A failure, or a repair, with no sign is
+  a finding by the charter. Asked: one line once after a load that repaired something ("FM TONE: n SETTINGS RESET"),
+  or the count on the FUNC line.
+- **Only what shows ERR is repaired.** The 0.62-t15 review listed the old fault's writes from SMEAR's page as FM
+  TONE's slots 25, 28 and 43; a turn on another RIFT page reached other slots. Slot 43 and every in-range value
+  moved on FM TONE, and everything moved on WAVETONE, SWARMER and FM DRUM tracks, stays as the fault left it
+  (`heal.c:6-7` says why for the other machines). Right as a decision; it is not what "recover" will be read as.
+- **Not shown by the scenario, asked:**
+  1. *Does the sound follow the repair on the playing kit?* `heal_kit` writes the kit's word itself, not through
+     stock's setter (`:53-57`). If stock's engine keeps its own copy of ALGO and the RATIOs until the next write or
+     kit load, the page shows the default and the track still plays the spoiled value. The scenario compares bytes
+     only. One read of the frame's FM words after the repair settles it.
+  2. *A reload brings them back?* If [FUNC] + [NO] (reload kit or pattern) reads a saved copy that is not one of the
+     128 kits the repair walks, the spoiled values return until the next power-on or load. The same for a sound
+     saved to the +Drive from a spoiled track and loaded later: `heal_poll` runs only after power-on and after a
+     project load (`:70`).
+  3. *"A load" is the counter moved by hand* (`emu_mirror.py`, `smp_pj_loads + 1`); no project is loaded in the
+     scenario. That the 128 kits hold their final bytes when `smp_pj_loaded_hook` counts is read from `hooks.S`
+     ("the LOAD is over"), not run.
+- Small: `heal_kit(kit)` for the playing kit runs on every poll while `heal_next == 0`, and that kit is walked again
+  in its turn (`:83-85`): twice, harmless.
+
+### B3. USB MULTI/MIDI: taken with its own review's two open faults, and its interrupt time not measured
+
+`csrc/usbmulti/um.c`, `docs/usb-multi.md`, `docs/fresh-eyes/usb-multi/REVIEW.md` (2026-12-18, in this diff).
+
+The owner asked for it as a TEST build and the doc's first line says what is open. For the record of this release:
+
+- **The packet queue is never brought back to its place.** The review in this very diff: "every microframe the host
+  misses adds one waiting packet for good; about five misses and the newest packet overwrites one still waiting in
+  the 15-slot ring: scrambled audio on all 42 inputs at the block rate until the stream restarts. Likely on hubs and
+  iPads." Its fix (`proposed-um.diff`, +196 bytes) is in the tree as a proposal, not applied; `um.c` has no depth
+  count. The feature exists for iPad and AUM users. `exsoak`'s `multi` run cannot show it: its modelled computer
+  "takes one packet a microframe". **Asked: the post names the symptom and its cure (pick another USB CONFIG and
+  back, or replug), and a run of `multi` with a host that misses one microframe in a few hundred.**
+- **The freeze on a USB CONFIG change and the hang when Logic changes device: no cause found.** `docs/usb-multi.md`
+  rules out the sender's own wait; the suspects left are stock's unbounded `ENDPTFLUSH` waits. The post keeps its
+  warning. **What a tester needs beside it:** what to do if the unit freezes (power off; nothing is lost that was
+  saved), and that a unit which will not start with a host attached and CONFIG 3 saved should be started with the
+  cable out. The second power-on in the gate (`machines`, `--usbcfg 3`) has no host on the bus.
+- **The block interrupt's new work is not measured.** The review: "14 DDR reads a frame and 126 byte stores,
+  unmeasured on this build with 16 voices". That is 4,032 byte stores a block, 1,500 blocks a second, in the handler
+  RIFT's own link and recorder live in. `keystream` and `exsoak` count events, not time. Asked: the handler's
+  cycles with and without USB MULTI streaming, on the emulator's instruction count if nothing better, before a
+  tester reports sequencer lag.
+- Q-R-10 (MAIN records nothing with USB attached) is still open and is the same neighbourhood: worth one sentence
+  in the post that it is unchanged.
+- Going back: a saved 3 is read as USB MIDI by stock, by v0.61 and by every earlier RIFT (the doc says so for
+  stock). Safe. Read, right.
+
+### B4. `TICK_LEFT` assumes the frame is 666,667 cycles; until now it was read
+
+`guard.py:393`, `:455-459`. Before this rc PERIOD was the measured distance between two frames, so the limits
+followed the unit whatever its clock. Now a reading P gives `min(P_NOM, 2 P_NOM + 2,000 - P)`.
+
+- A unit whose frame is **longer** than P_NOM by d is given d less every block: safe, costs voices.
+- A unit whose frame is **shorter** by d (d over the 2,000 slack) reads as "the last block was early" and is given
+  P_NOM: **d more than it has on every block, for good, with nothing to show it.**
+
+`TAKEN-stability.md:633` rests P_NOM on the init program's PLL words (`docs/sharc-load.md`). That is a derivation,
+not a reading from a unit. The crystals' tolerance is well inside 2,000 (100 ppm is 67 cycles); the question is only
+whether 1 GHz is right. **Asked: the raw frame reading on the FUNC line (the owner's FUNC photos are already asked
+for), once, on one unit. Until then say "assumed" where the tree says "always".**
+
+Two late blocks in a row: the second reads about P and is given a whole frame (the auditor measured +19,161 past the
+line, report 74, and does not propose a kept lateness because of what the rest then costs). Listed so the limit is
+on record here too: `TICK_LEFT` is exact for one late block after an on-time one, and for nothing else.
+
+### B5. SMEAR's deadline: its own cost is not stated, and its edge shares the walk's words across a hand-over
+
+`src/dnfw/perc/guard.py:1850` (`timed_samples`), `src/dnfw/smear/stage.py:128` (`_edges`), `docs/memmap.json`.
+
+- **Cost.** Each of the two 32-sample loops now runs two loads and two tests of DEAD on every sample, and the
+  deadline's read on every fourth. Neither `57dcf3f8`'s message nor a doc gives SMEAR's block before and after. A
+  protection's own cost is a number the ledger wants: `rcost` for one PLAY voice and one grain voice, and `mstress`
+  (sixteen), on t15 and on this rc.
+- **The hand-over block.** `memmap.json`'s reason: AT and LASTS are indexed by voice, "which one machine plays in a
+  block, and a sample is used only when AT says the voice ran the block before". True inside one machine. When a
+  voice passes from SMEAR to a walk machine (or back) on the next block, AT says "ran the block before" and LASTS
+  holds the other machine's last sample: if that first block is cut or left out, the line starts from a level this
+  voice never had (a click of up to the old voice's level, one block). Rare: a steal across machines on a full
+  frame. Asked: AT cleared for the voice when its machine changes, or one sentence saying why it cannot happen.
+- **A struck note after a cut.** `_edges` fades the first whole block in "unless its note is struck on it", read from
+  `V.TRIG`. Read only: if `emit_voice` has cleared TRIG by then, a strike on the block after a cut loses its first
+  32 samples' edge. `smrdl`'s text says the next note is heard; it does not say its first block is the model's
+  bits. One line in the scene would close it.
+- `smrdl`'s "control" is the clean run (no jump: the model's bits). That is a baseline, not a control that fails.
+  With `smear.program.DEADLINE = False` the scene must fail (a block past the reserve); it is not run so.
+
+### B6. FASCIA 2's new feedback: the testers' first complaint has no answer in the tree
+
+`src/dnfw/fascia2/live.py` (LATE), `docs/stability/fascia2-late-feedback.md`.
+
+Q-R-43 (a) was "FDBK above about 14 sustains for ever", and QA's point was load: a voice that never ends never frees
+its slot. The loop was rebuilt in this rc (the owner chose its sound by ear; that is his). Read: the tube is fed
+back through `soft()` with a gain that grows with FDBK and with the note's pitch (`tb_out`, `:392`, `:408`), so past
+some FDBK it holds itself up by design; the release still ends the note (`amp * rel`, `:589`). The doc gives costs
+and says nothing of: from which FDBK a held note no longer decays, on which bodies, and whether DEC still sets
+anything there. No test strikes a held note with FDBK up and asks whether it ends. **Asked: that table (FDBK's
+edge by body, at notes 33, 45 and 69), one line in the manual, and the complaint marked answered or by design.**
+Without it the same report comes back on t16.
+
+### C1. `range_held` drops a load when the directory is not readable
+
+`csrc/sampler/link.c:1144`. The loop is `for (k = 0; dir_ok && k < POOL_SLOTS; k++)` and the function then returns
+0, "no slot holds frames here". So with `dir_ok` 0 every chunk left in the recordings' area is dropped (`load_poll`
+counts `smp_dropped` and goes to the next range). `dir_ok` is set from `header_read()` in `smp_load` (`:1428`) and
+in `smp_pl_read_image` (`:3379`); if the second runs with a header that does not read while frames still load, the
+rest of the recordings is silently not loaded, where t15 loaded it. `if (!dir_ok) return 1;` keeps the old way when
+the directory cannot be asked. Read, not run; `dropload` has the directory good throughout.
+
+### C2. The browser's packer is not the one the bundle check runs
+
+`src/dnfw/codec/aplibpack.py:194-250`, `scripts/web_bundle.py:34-60`, `test/test_apopt.py`.
+
+`web_bundle.py`'s "the zip's build, run as the browser runs it" starts `sys.executable`, where `pack` takes
+`_native` (gcc). In the browser it takes `_wasm`. The two are held to each other only by
+`test_the_wasm_gives_the_same_bytes`: four synthetic inputs of at most 20 KB, **skipped when node is absent**. So
+the first time `apopt.wasm` packs a real MAIN OS is in a user's browser. It fails closed (the page refuses a file
+whose sha256 is not the cleared one), so no unit is at risk; what is at risk is a release nobody can build.
+
+- Run here: the same bytes at three sizes up to 1.79 MB (above). Not the real sections: no stock file here.
+- **Memory.** `apopt_work(n)` is 56 n + 2.4 MB; with the content and the output about 59 n. Measured here 108 MB
+  at 1.79 MB of content. `docs/ele3-format.md:199` calls MAIN OS three megabytes: about 180 MB of WebAssembly
+  memory in one `grow`, beside Pyodide's own. A phone's browser may refuse it; `_wasm` then raises, and falling
+  back to the greedy parse cannot help (other bytes, the sha256 check refuses them). Not measured on a phone.
+- Asked: (1) `web_bundle.py` packs each section with `apopt.wasm` under node as well and compares, before it
+  writes the bundle; (2) the node test not skipped in the gate's `unit` step (fail without node); (3) the patcher
+  page says in words when memory was refused, and the release's tests include "build it on a phone".
+
+### C3. `asmopt`: the emulator's check of its rebuilt stretches is not a gate step
+
+`src/dnfw/perc/asmopt.py`, `scripts/asmopt_concrete.py`, `scripts/ship_gate.py:170`. The optimizer's own proof is
+symbolic and, as `asmopt_concrete.py` says of it, "shares its reading of the instructions". The independent check
+(each rebuilt stretch run in the SHARC emulator beside the one it replaces) was run by hand for `25b5b579` ("1,415
+rebuilt stretches the same"). The gate has `test_asmopt.py` and the engines' bit-exact scenes, which reach only the
+branches a scene plays. Every later change to an engine is optimized again. **Asked: `asmopt_concrete.py` as a gate
+part over the pairs of the build in hand, with a control (one rebuilt stretch with an operand changed must be
+found).** This is the charter's "every new feature brought its step in the same commit".
+
+### C4. Controls that are not in the gate
+
+- `voicelock`: "its controls, --break table and --break locks, are run by hand" (`ship_gate.py:5269`).
+- `smrdl`: B5. `flock`: no control named in its text (`sharc_waverider_m5.py:8367`).
+- `depack`, `heal`, `ctrlall`, `ctrlwide`, `dropload`, `latevoice`: each has one inside the step. Read, good.
+- `3e4561e1` moves `sstress`'s bound for SILT 1 from 0.73 to 0.745 of the frame (measured 0.731). It is still under
+  HARD's 0.75 and has a reason, but it is a bound loosened by the release that met it: 0.735 holds the measurement
+  and keeps the room a regression would need to show.
+
+### C5. A write that is not a knob's is told from a knob's by time alone
+
+`csrc/sampler/fmt.c:204`, `:227-231`, `:493-495`. A choice sent by MIDI or by stock's randomize is "taken as sent"
+only if no knob was turned in the last 150 ticks (KNOB_FRESH, "100 ms", assumed, not measured). A CC that arrives
+while the player turns any knob is counted as detents, the old fault. Small; the write's caller would tell them
+apart for certain.
+
+### C6. Voice ages now tie after about three hours
+
+`src/dnfw/perc/program.py:156`. MNM_AGE_TOP went from 2^26 - 1 to 2^24 - 1 to make room for LOCK_BIAS: 2^24 blocks
+is 3.1 hours. Voices held longer (a drone, an installation) all read the same age, so "the oldest" among them is no
+longer the oldest. No harm to a unit; one sentence in `stage2.md`.
+
+### Read and found right
+
+- `smp_ca_sum` (`hooks.S`): the stack offset (stock's `add.l 76(%sp)` plus the return address), the registers it
+  may use, and `coldfire.py`'s two `_need` checks either side of the site.
+- `voice_locks` and the settings' second word: `mode_read` masks the low half (`guard.py:496`); the other readers
+  of SETS take the third word (`sampler/program.py:3759`) and the fourth (`gen_park_asm.py:147`), not the second.
+- `rec.c`'s naming changes (the t15 review's B11, C10, C11) are as asked; `test_naming.py` passes here.
+- `SANITIZE_MASK`: a type of 31 or more reads bit 31, which is 0, and the assert holds the types under 31.
+- The renderer's span and the MD graphics' new place: the assert leaves the graphics 8 KB where the comment says
+  they are 6.8 KB. Nothing checks the blob's own length against 0x2000 (`pages.py:809`): one assert.
+- `apopt.c`: arrival words (cost under 2^29, K = 6 in 3 bits, length under 4,096, offset under 2^20), the reuse of
+  `prev` for the way back, the 8-byte reads inside the content. The repeat-offset code is free in every state
+  because BIAS makes every real offset's first code 3 or more.
+
+## Time and memory
+
+**`docs/qa/LEDGER.md` has no row for any 0.62 build** (`grep -c "0.62"`: 0). Six test builds have gone out since
+v0.61 with the engines rebuilt under them. This pass measured nothing and writes no row. What the tree states for
+this release, quoted: `asmopt` 29,650 to 27,034 instructions over `fascia.asm` and `smp.asm` with FASCIA 2's
+feedback (`89cafd00`); FASCIA 2's bodies with FDBK, ringing, 15,298 to 20,684 against t15's 16,020 to 24,570
+(`fascia2-late-feedback.md`); the update file 139 KB smaller (`1a9d5d7d`); the renderer's area 8 KB larger. **Asked
+of the build session: the ledger's row for t16 from its own `rcost`, and SMEAR's with the deadline (B5).**
+
+## What nobody asked
+
+**Subsystem taken: saved data and project changes**, by the charter's first rule (where trouble is reported): the
+owner's own project came back with ERR on tracks nobody touched, and this release is the one that repairs it and
+changes CONTROL ALL again. It was read as a slice: `heal.c` whole, CONTROL ALL's new path, the `heal` and `ctrlwide`
+steps; not the pools, not the project switch. **Next in turn: FLEX and the recorder.**
+
+A player with a project saved on 0.62-t4 to t14, on t16:
+
+- loads it; some FM TONE tracks sound different again (defaults), with no word on the screen (B2);
+- other tracks still carry what the old fault moved, in range and so unseen (B2);
+- holds [TRK] and turns a knob on a FASCIA page: every other track's knob in the same place moves, FM TONE's ALGO
+  on knob A among them. That is stock's CONTROL ALL and the owner's decision of 2026-12-25. It is the third
+  behaviour in three test builds (t13 wrong settings, t15 nothing moves, t16 the same knob). **The post should say
+  the rule in one line, and that a knob brushed while [TRK] is held to change tracks moves all sixteen, as on
+  stock.**
+
+### The questions
+
+- **Does stock already have this, and is ours weaker?** CONTROL ALL is now stock's own loop with our page lookup
+  answering for each track (`pages.py`, `wr_page`): the right way round, and `ctrlwide` holds a kit of stock
+  machines to untouched stock turn for turn. Stock has no range check at a load, so `heal` has no stock equal.
+  Stock's USB AUDIO sender resynchronises nothing either, but it sends 48 bytes where ours sends 756: B3.
+- **Measured or assumed?** Assumed: P_NOM (B4); KNOB_FRESH (C5); TICK_SLACK 2,000 (comfortable); the 15-packet
+  ring's depth against a real host (B3); the browser's memory (C2). Measured in the tree: the strike table
+  (`jstrike`), SILT's 0.731, FASCIA 2's costs.
+- **What fails with no sign?** `heal`'s repair (B2); a range dropped by `range_held` (`smp_dropped`, read by the
+  gate only; C1); a block given a whole frame by F140 (B1); the USB ring's overrun (B3).
+- **What was never tested because its author wrote the test?** `scenario_heal` writes the kit's layout with the same
+  constants `heal.c` reads it with; the project's place is found independently (PROJECT against the two pointers),
+  the load is not (B2, 3). `smrdl` moves the clock itself and has no failing control (B5). `multi`'s host never
+  misses a microframe (B3).
+- **A simpler way?** `pos_held` and `smp_ca_sum` exist because STRT, LEN and LOOP's records take the active
+  machine's range (`fmt.c`, `smp_formats`). Three records of our own for the fine controls would leave stock's
+  alone and need neither hook. Proposed, about two hours, not for this build.
+
+### The users' reports and their causes
+
+| report | cause |
+|---|---|
+| Q-R-43 a, FDBK sustains for ever | the loop rebuilt in this rc; **whether it still does is not stated or tested: B6** |
+| Q-R-43 b, one patch differs between hits | t15's B7 (FDBK's edge with VARY, F129); F139 adds a cause on late blocks (B1); **partly unexplained** |
+| Q-R-43 i, j, MORPH, TUNE do not move in a note | by design; the manual now lists what moves (`5f44450a`). Read: the list is there |
+| FM TONE's ERR on untouched tracks | cause `wr_page` answering for the active track (fixed, `aa228239`); saved projects: `heal`, B2 |
+| Q-R-13 fades | TAKEN-stability names F138's late block as "a likely part", rightly not claimed; F140 leaves the latest blocks as they were (B1) |
+| Q-R-45, Q-R-46 (requests) | parked by the freeze |
+| Q-R-10, Q-R-14, the v0.48 machine-switch video, the sample after CLEAR | not re-examined in this pass; **still unexplained** |
+
+## Optimizations
+
+None made: no bench here to measure one. Proposed: nothing new beyond "a simpler way" above.
+
+## For the build session
+
+1. F139 and F140: take trial BL or decline, in `TAKEN-stability.md` (B1).
+2. The post: `heal` resets to defaults and repairs only ERR (B2); CONTROL ALL's rule in one line; USB MULTI's two
+   symptoms and their cures (B3).
+3. `link.c:1144`: `if (!dir_ok) return 1;` (C1).
+4. `web_bundle.py`: the sections packed by `apopt.wasm` too, compared (C2); the node test not skippable in the gate.
+5. `asmopt_concrete.py` as a gate part with a control (C3); `voicelock`'s and `smrdl`'s controls in the gate (C4).
+6. `pages.py:809`: assert the MD graphics' length under 0x2000.
+7. `docs/qa/LEDGER.md`: a row for t16.
+
+## Not checked
+
+- No gate step, runner scene or emulator scenario was run; nothing here is a measurement of the DSP or the ColdFire.
+- The generated objects, and whether they regenerate unchanged (the auditor says they do on `9caf0f4a`).
+- `um.c`'s code line by line, `um_stubs.S`, the nine sites' bytes (their test needs stock 1.11).
+- `asmopt.py` beyond its header: its liveness and its symbolic check were not reviewed.
+- FASCIA 2's `program.py` (the DSP side of the feedback), `hot.py`'s placement, JUNCTION's lighter strike table,
+  `chorus`'s line cleared once, `emu_coupled_vtrack.py`, `emu_export_soak.py`.
+- The sound of anything: no render was made.
+- The bench's `feedback/LATEST.md` itself: the bench was not given to this run; QA's assessments of 12-24 and 12-25
+  were read from the owner's project.
