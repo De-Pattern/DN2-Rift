@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-25T21:42:40+00:00",
+ "updated": "2026-12-25T21:44:55+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source 1f3bfcb).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 79,
+   "done": 80,
    "total": 75,
    "frac": 1.0,
-   "status": "running: boot_engine",
+   "status": "running: boot_check",
    "state": "run",
    "last": [
-    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
-    "the export link's task (ColdFire): the link's task through stock's USB path: 6 runs alive (plain, late,"
+    "the export link's task (ColdFire): the link's task through stock's USB path: 6 runs alive (plain, late,",
+    "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip"
    ],
-   "log_written": "16:36"
+   "log_written": "16:42"
   }
  ]
 }
