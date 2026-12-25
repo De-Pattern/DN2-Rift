@@ -1,0 +1,120 @@
+
+step 3dlall: every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)
+    dlall F2 BAR retrigger block, check 1 of 1: KILLS 1, 6577 cycles to the walk's end, peaks [0.488, 0.266, 0.391, 0.479, 0.524]
+      AUD the last sample before the cut block -0.28324, the cut block's first -0.26581, last -0.00000; uncut: -0.28324, -0.24440; the uncut note's largest own step there 0.05272; the block after: first 0.00000
+    dlall F2 BAR retrigger block: 8373 cycles after a check just passed (between two checks 0, from the last to the end 8373); from its admission to its first check 4955
+    dlall F2 BAR retrigger strike block, check 1 of 1: KILLS 1, 7926 cycles to the walk's end, peaks [0.244, 0.454, 0.479, 0.524, 0.315]
+      AUD the last sample before the cut block -0.00000, the cut block's first -0.45442, last -0.00000; uncut: -0.00000, 0.00000; the uncut note's largest own step there 0.05964; the block after: first 0.01176
+    dlall F2 BAR retrigger strike block: 9399 cycles after a check just passed (between two checks 0, from the last to the end 9399); from its admission to its first check 15852
+    dlall F2 BAR BOW retrigger block, check 1 of 1: KILLS 1, 6577 cycles to the walk's end, peaks [0.001, 0.001, 0.001, 0.004, 0.004]
+      AUD the last sample before the cut block 0.00125, the cut block's first 0.00117, last -0.00000; uncut: 0.00125, 0.00121; the uncut note's largest own step there 0.00008; the block after: first 0.00000
+    dlall F2 BAR BOW retrigger block: 8219 cycles after a check just passed (between two checks 0, from the last to the end 8219); from its admission to its first check 14701
+    dlall F2 BAR BOW retrigger strike block, check 1 of 1: KILLS 1, 7926 cycles to the walk's end, peaks [0.001, 0.001, 0.004, 0.004, 0.004]
+      AUD the last sample before the cut block 0.00000, the cut block's first 0.00108, last 0.00000; uncut: 0.00000, 0.00000; the uncut note's largest own step there 0.00008; the block after: first 0.00005
+    dlall F2 BAR BOW retrigger strike block: 9568 cycles after a check just passed (between two checks 0, from the last to the end 9568); from its admission to its first check 19530
+    dlall F2 BAR COLOURS retrigger block, check 1 of 1: KILLS 1, 6577 cycles to the walk's end, peaks [0.498, 0.014, 0.43, 0.497, 0.497]
+      AUD the last sample before the cut block 0.01467, the cut block's first 0.01377, last 0.00000; uncut: 0.01467, -0.01802; the uncut note's largest own step there 0.74206; the block after: first -0.01325
+    dlall F2 BAR COLOURS retrigger block: 13531 cycles after a check just passed (between two checks 0, from the last to the end 13531); from its admission to its first check 14884
+    dlall F2 BAR COLOURS retrigger strike block, check 1 of 1: KILLS 1, 7926 cycles to the walk's end, peaks [0.382, 0.426, 0.491, 0.497, 0.498]
+      AUD the last sample before the cut block -0.00000, the cut block's first -0.42626, last -0.00000; uncut: -0.00000, -0.42404; the uncut note's largest own step there 0.74206; the block after: first -0.00767
+    dlall F2 BAR COLOURS retrigger strike block: 16216 cycles after a check just passed (between two checks 0, from the last to the end 16216); from its admission to its first check 22584
+    dlall F2 COUPLED COLOURS retrigger block, check 1 of 1: KILLS 1, 6590 cycles to the walk's end, peaks [0.498, 0.467, 0.492, 0.497, 0.499]
+      AUD the last sample before the cut block 0.49732, the cut block's first 0.46672, last 0.00000; uncut: 0.49732, 0.48331; the uncut note's largest own step there 0.70532; the block after: first -0.01290
+    dlall F2 COUPLED COLOURS retrigger block: 11400 cycles after a check just passed (between two checks 0, from the last to the end 11400); from its admission to its first check 22373
+    dlall F2 COUPLED COLOURS retrigger strike block, check 1 of 1: KILLS 1, 8901 cycles to the walk's end, peaks [0.483, 0.464, 0.43, 0.486, 0.469]
+      AUD the last sample before the cut block -0.00000, the cut block's first -0.46448, last -0.00000; uncut: -0.00000, -0.25169; the uncut note's largest own step there 0.70532; the block after: first 0.01465
+    dlall F2 COUPLED COLOURS retrigger strike block: 15511 cycles after a check just passed (between two checks 0, from the last to the end 15511); from its admission to its first check 33872
+  FAIL  F2 BAR retrigger block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 BAR BOW retrigger block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 BAR BOW retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR BOW retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 BAR COLOURS retrigger block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 BAR COLOURS retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 COUPLED COLOURS retrigger block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR: control: no jump, no kill
+  PASS  F2 BAR retrigger block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR retrigger block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR retrigger block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR retrigger block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR retrigger block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR retrigger block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR retrigger block, check 1 of 1: the next note heard
+  PASS  F2 BAR retrigger block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR retrigger block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR retrigger strike block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the next note heard
+  PASS  F2 BAR retrigger strike block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR retrigger strike block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR BOW: control: no jump, no kill
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR BOW retrigger block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: the next note heard
+  PASS  F2 BAR BOW retrigger block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR BOW retrigger block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR BOW retrigger strike block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR BOW retrigger strike block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR BOW retrigger strike block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR BOW retrigger strike block, check 1 of 1: the cut block no louder than the voice
+  FAIL  F2 BAR BOW retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR BOW retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR BOW retrigger strike block, check 1 of 1: the next note heard
+  PASS  F2 BAR BOW retrigger strike block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR BOW retrigger strike block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR COLOURS: control: no jump, no kill
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR COLOURS retrigger block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: the next note heard
+  PASS  F2 BAR COLOURS retrigger block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR COLOURS retrigger block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR COLOURS retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: the next note heard
+  PASS  F2 BAR COLOURS retrigger strike block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR COLOURS retrigger strike block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED COLOURS: control: no jump, no kill
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 COUPLED COLOURS retrigger block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: the next note heard
+  PASS  F2 COUPLED COLOURS retrigger block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED COLOURS retrigger block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: the note goes on after one late block
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: the walk ends within P/32
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: the next note heard
+  PASS  F2 COUPLED COLOURS retrigger strike block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 COUPLED COLOURS retrigger strike block: a check passed just before the deadline: the walk still ends within P/32
+
+WAVs:
+
+  FAIL  (532 s; report: out/waverider/m5_report.json)
+
+real	8m54.116s
+user	8m48.804s
+sys	0m4.397s

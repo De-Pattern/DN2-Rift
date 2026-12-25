@@ -1,0 +1,37 @@
+
+step 3dlall: every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)
+    dlall F2 BAR retrigger block, check 1 of 1: KILLS 1, 6577 cycles to the walk's end, peaks [0.488, 0.266, 0.391, 0.479, 0.524]
+      AUD the last sample before the cut block -0.28324, the cut block's first -0.26581, last -0.00000; uncut: -0.28324, -0.24440; the uncut note's largest own step there 0.05272; the block after: first 0.00000
+    dlall F2 BAR retrigger block: 8373 cycles after a check just passed (between two checks 0, from the last to the end 8373); from its admission to its first check 4955
+    dlall F2 BAR retrigger strike block, check 1 of 1: KILLS 1, 7929 cycles to the walk's end, peaks [0.244, 0.0, 0.479, 0.524, 0.315]
+      AUD the last sample before the cut block -0.00000, the cut block's first 0.00000, last 0.00000; uncut: -0.00000, 0.00000; the uncut note's largest own step there 0.05964; the block after: first 0.01176
+    dlall F2 BAR retrigger strike block: 9399 cycles after a check just passed (between two checks 0, from the last to the end 9399); from its admission to its first check 15853
+  FAIL  F2 BAR retrigger block, check 1 of 1: no step past twice its own where it comes back
+  FAIL  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR: control: no jump, no kill
+  PASS  F2 BAR retrigger block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR retrigger block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR retrigger block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR retrigger block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR retrigger block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR retrigger block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR retrigger block, check 1 of 1: the next note heard
+  PASS  F2 BAR retrigger block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR retrigger block: a check passed just before the deadline: the walk still ends within P/32
+  PASS  F2 BAR retrigger strike block, check 1 of 1: returns, finite, the voice cut (SILT counts each player)
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the note goes on after one late block
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the walk ends within P/32
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the cut block no louder than the voice
+  PASS  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own into the cut block
+  FAIL  F2 BAR retrigger strike block, check 1 of 1: no step past twice its own where it comes back
+  PASS  F2 BAR retrigger strike block, check 1 of 1: the next note heard
+  PASS  F2 BAR retrigger strike block, check 1 of 1: quiet or ringing on after it, never back from silence
+  PASS  F2 BAR retrigger strike block: a check passed just before the deadline: the walk still ends within P/32
+
+WAVs:
+
+  FAIL  (152 s; report: out/waverider/m5_report.json)
+
+real	2m34.540s
+user	2m31.649s
+sys	0m2.322s

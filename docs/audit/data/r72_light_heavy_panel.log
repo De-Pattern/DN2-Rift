@@ -1,0 +1,32 @@
+
+step 3jhatk: v0.62 (the auditor's F86): a JUNCTION HAT at ENTRY 150,000 and a CYMBAL at 130,000, K 1.28, TAIL 348,000, SAFE: every hit starts, the third and fourth on time; control: v0.61's record, the first hit only
+    block 0: COST word 0 (stamp 0); the frame before ended 0 into it; LIMIT 400000; on 0 light 0 peak 0.0
+    block 1: COST word 381 (stamp 1); the frame before ended 54588 into it; LIMIT 217918; on 0 light 0 peak 0.0
+    block 2: COST word 393 (stamp 1); the frame before ended 54289 into it; LIMIT 235418; on 1 light 0 peak 0.4913742244243622
+    block 3: COST word 39544 (stamp 1); the frame before ended 93637 into it; LIMIT 235418; on 1 light 0 peak 0.4967919588088989
+    block 4: COST word 30764 (stamp 1); the frame before ended 85331 into it; LIMIT 235418; on 1 light 0 peak 0.46280142664909363
+    block 5: COST word 29390 (stamp 1); the frame before ended 83198 into it; LIMIT 235418; on 1 light 0 peak 0.4816456735134125
+    block 6: COST word 26927 (stamp 1); the frame before ended 80736 into it; LIMIT 235418; on 1 light 0 peak 0.5002058744430542
+    block 7: COST word 26927 (stamp 1); the frame before ended 80736 into it; LIMIT 235418; on 1 light 0 peak 0.4998178780078888
+    block 8: COST word 26891 (stamp 1); the frame before ended 80700 into it; LIMIT 235418; on 1 light 0 peak 0.1362166553735733
+    block 9: COST word 26779 (stamp 1); the frame before ended 80587 into it; LIMIT 235418; on 1 light 0 peak 0.48578670620918274
+    block 10: COST word 26920 (stamp 1); the frame before ended 80728 into it; LIMIT 235418; on 1 light 0 peak 0.4979168772697449
+    block 11: COST word 26743 (stamp 1); the frame before ended 80551 into it; LIMIT 235418; on 1 light 0 peak 0.49858540296554565
+    block 12: COST word 26850 (stamp 1); the frame before ended 80659 into it; LIMIT 235418; on 1 light 0 peak 0.4996308982372284
+    block 13: COST word 26922 (stamp 1); the frame before ended 80730 into it; LIMIT 235418; on 1 light 0 peak 0.49987560510635376
+    block 14: COST word 26779 (stamp 1); the frame before ended 80587 into it; LIMIT 235418; on 0 light 0 peak 0.48293787240982056
+    block 15: COST word 25623 (stamp 1); the frame before ended 79735 into it; LIMIT 235418; on 1 light 0 peak 0.49774402379989624
+    block 16: COST word 32028 (stamp 1); the frame before ended 94251 into it; LIMIT 235418; on 1 light 0 peak 0.4913623332977295
+    block 17: COST word 30803 (stamp 1); the frame before ended 84611 into it; LIMIT 235418; on 1 light 0 peak 0.48336800932884216
+    block 18: COST word 29277 (stamp 1); the frame before ended 83086 into it; LIMIT 235418; on 1 light 0 peak 0.5001280903816223
+    block 19: COST word 26907 (stamp 1); the frame before ended 80715 into it; LIMIT 235418; on 1 light 0 peak 0.5001745223999023
+    at the second strike (block 14): the last frame's end 80587 at ENTRY 20,000, COST word 26779; the rule's edge ENTRY 121610; with the word 0: 94831
+  PASS  measured
+
+WAVs:
+
+  PASS  (45 s; report: out/waverider/m5_report.json)
+
+real	0m47.050s
+user	0m46.072s
+sys	0m0.885s

@@ -1,0 +1,14 @@
+diff --git a/src/dnfw/fascia2/program.py b/src/dnfw/fascia2/program.py
+index 411fc732..9c6dbd8e 100644
+--- a/src/dnfw/fascia2/program.py
++++ b/src/dnfw/fascia2/program.py
+@@ -350,6 +350,9 @@ class V2(FP_.Gen):
+         self.set(c("f0"), mn(mx(k(440.0) * exp2(((c("note") + c("semis")) - k(69.0)) * k(1.0 / 12.0)), k(8.0)), k(12000.0)))
+         for n in ("t", "released", "done", "quiet"):
+             self.iset(i(n), 0)
++        if not p.run:                           # AUDIT TRIAL BJ (F137): a new note has no last sample: a cut strike block is a line from 0
++            p.iconst(0, 0)
++            p.st(C["yl"], 0)
+         self.set(c("s"), mx(q("DEC"), k(1e-6)))
+         self.set(c("dec"), k(0.08) + k(12.0) * (c("s") * (c("s") * rsqrt(c("s")))))
+         self.set(c("dec_inv"), recip(c("dec")))

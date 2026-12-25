@@ -4,6 +4,8 @@ The rule (8e91bc22, F130/F131's port): LIGHT when LIMIT - (the last frame's end 
 read masked, without its stamp and without asking whether the slot ran in the last frame. This prints the word block by block through a short
 FASCIA 2 note and the silence after it, then strikes again at AUD_GAP blocks, at an ENTRY AUD_D past the edge the gate's scene computes
 (room - FULL - LIGHT_SPARE): LIGHT is due there. Control (AUD_ZERO=1): the same with the COST word set to 0 on the second strike's block.
+AUD_ENTRY=e: ENTRY e from block AUD_FROM (default two before the second strike) on, every block printed. AUD_PANEL=colours: COUPLED with
+every colour up (the gate's dearest FASCIA 2 panel).
 
 One FASCIA 2 track (COUPLED, SPRD 90, DEC AUD_DEC), K 1.28, TAIL 348,000, GUARD SAFE (the step's own; SETS not sent).
 
@@ -16,6 +18,7 @@ sys.path.insert(0, "scripts"); sys.path.insert(0, "src")
 import sharc_waverider_m5 as M  # noqa: E402
 GAP, D, DEC = int(os.environ.get("AUD_GAP", 90)), int(os.environ.get("AUD_D", 6000)), int(os.environ.get("AUD_DEC", 10))
 ZERO, ENTRY0 = os.environ.get("AUD_ZERO") == "1", os.environ.get("AUD_ENTRY")
+HEAVY, FROM = os.environ.get("AUD_PANEL") == "colours", os.environ.get("AUD_FROM")
 
 
 def step(init, sound, machines):
@@ -32,7 +35,8 @@ def step(init, sound, machines):
     def frame(note, trig):
         f = M.base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
         f.header(FR.MACHINE, 0, FSM.TYPE)
-        for c, w in B2.words(B2.panel(BODY="COUPLED", SPRD=90, DEC=DEC)).items():
+        pan = B2.panel(BODY="COUPLED", EXCT="HAMMER", **M.F2_COLOURS) if HEAVY else B2.panel(BODY="COUPLED", SPRD=90, DEC=DEC)
+        for c, w in B2.words(pan).items():
             f.param(0, F2M.SLOTS[c][1], w)
         f.header(FR.NOTE, 0, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, 0, 100 << 8)
@@ -80,11 +84,15 @@ def step(init, sound, machines):
               f"{lim - (end - 20_000) - F2S.FULL_NOTE - G.LIGHT_SPARE}", flush=True)
         return {"ok": True, "checks": {"measured": True}, "numbers": {}}
     e2 = int(ENTRY0)
-    rr, seen = line(lambda b: 20_000 if b < hits[1] - 2 else e2)
-    for b in range(hits[1] - 3, nb):
+    frm = int(FROM) if FROM else hits[1] - 2
+    rr, seen = line(lambda b: 20_000 if b < frm else e2)
+    for b in range(max(0, frm - 3), nb):
         x = rr["fsc"][b].get(0, {}) if b < len(rr["fsc"]) else {}
         end, lim, raw = seen[b]
-        print(f"    block {b}: COST word {raw & G.COST_MASK}; end {end}; LIMIT {lim}; on {x.get('on')} light {x.get('light')}", flush=True)
+        pk = M.V.peak(x["out"]) if "out" in x else None
+        print(f"    block {b}: COST word {raw & G.COST_MASK}; the frame before ended {end} into it; LIMIT {lim}; a full note would leave "
+              f"{lim - end - F2S.FULL_NOTE} if this slot was not in that frame, {lim - (end - (raw & G.COST_MASK)) - F2S.FULL_NOTE} by the rule; "
+              f"on {x.get('on')} light {x.get('light')} peak {pk}", flush=True)
     return {"ok": True, "checks": {"measured": True}, "numbers": {}}
 
 
