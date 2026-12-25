@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T12:13:34+00:00",
+ "updated": "2026-12-25T12:15:48+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN "
    ],
-   "log_written": "07:08"
+   "log_written": "07:14"
   }
  ]
 }
