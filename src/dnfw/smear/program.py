@@ -492,7 +492,7 @@ def _grain(p: Prog, G: GLayout) -> None:
     p.ifz(0, "NE", live_)
 
 
-def emit_grn(p: Prog, G: GLayout) -> None:
+def emit_grn(p: Prog, G: GLayout, dead: int | None = None) -> None:
     """live.Grn.block: 32 samples into OUT."""
     p.comment("SMEAR grains")
     p.iconst(0, G.OUT)
@@ -522,7 +522,11 @@ def emit_grn(p: Prog, G: GLayout) -> None:
             p.iop(14, 14, "+", 12)
         p.loop_r(15, LV.GRAINS, one)
         p.stpost(5, 11)
-    p.loop(G.CNT, 32, sample)
+    if dead is None:
+        p.loop(G.CNT, 32, sample)
+    else:
+        from ..perc import guard as GD
+        GD.timed_samples(p, G.CNT, dead, 32, sample)
 
     p.comment("the limiter")
     p.ld(0, G.MS)
@@ -638,7 +642,7 @@ class VLayout:
                                                   "LSIZE", "SI", "SF", "VG", "PG", "GG", "JOB",
                                                   "LW2", "LWD", "LST", "TMP", "CNT2",
                                                   "TI", "TF", "HEADS", "HVA",   # RIFT v0.24: PLAY's heads
-                                                  "KX", "KPOS", "KKEY", "KKP", "KPI0", "KT"]   # RIFT v0.26: the stretch's scratch
+                                                  "KX", "KPOS", "KKEY", "KKP", "KPI0", "KT", "DEAD"]   # RIFT v0.26: the stretch's scratch
         for k, n in enumerate(names):
             setattr(self, n, a + 4 * k)
         a += 4 * len(names)
@@ -814,6 +818,11 @@ def _kf_splice_body(p: Prog, V: VLayout) -> None:
         p.st(getattr(V, w), 0)
     p.iconst(0, 1)
     p.st(V.KFD, 0)
+
+
+# 2026-12-25 (the owner's order: no engine may pass the frame's line): both sample loops ask the frame's deadline every four samples; past it V.DEAD is 1,
+# the voice's state stays where it was and the stage ends the block (stage.EDGES). False: nothing asked once the voice is let in, up to 58,000 cycles
+DEADLINE = True
 
 
 def emit_voice(p: Prog, V: VLayout) -> None:
@@ -1067,7 +1076,7 @@ def emit_voice(p: Prog, V: VLayout) -> None:
         for w in ("SIZE", "BASE", "FMT"):
             p.ld(0, getattr(V, w))
             p.st(getattr(G, w), 0)
-        emit_grn(p, G)
+        emit_grn(p, G, V.DEAD if DEADLINE else None)
         p.ld(2, V.GG)
         p.iconst(9, G.OUT)
         p.seti(4, 9)
@@ -1343,7 +1352,11 @@ def emit_voice(p: Prog, V: VLayout) -> None:
         p.iconst(9, 1)
         p.ldi(0, 0, 5)
         p.stpost(5, 0)                               # on to the next sample
-    p.loop(V.CNT2, 32, sample)
+    if DEADLINE:
+        from ..perc import guard as GD
+        GD.timed_samples(p, V.CNT2, V.DEAD, 32, sample)
+    else:
+        p.loop(V.CNT2, 32, sample)
     if LV.KF_ON:
         # RIFT v0.26: no VOC share: the stretch follows the read point (live.Voice.block does it each
         # sample; only its last matters, as the stretch does not run this block)
