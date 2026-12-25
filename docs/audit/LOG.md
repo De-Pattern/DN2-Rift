@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-25
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 11:33 | this row's commit | **A firing at about 11:31 ET (not a scheduled hour; `wip/t16` was pushed at 11:02 at `f3f1e355`; no message text seen): started.** The last row is "stopped" (report 72): no overlap. A pass is being written from here; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-24
 
 | time (ET) | commit | what | why | what it changes |
