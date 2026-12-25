@@ -242,6 +242,7 @@ LATE_BD = F(0.6 / 12.0)                        # octaves at a level of 1
 LATE_MIX = F(0.8)
 LATE_KF = (0.0, 1.0)                           # how the loop grows with the note over 110 Hz, into the tube and into the body (powers): beside its
 #                                              peak a mode answers as 1 / f, and the stretch and the level's pull set each part beside the other's
+LATE_MAX = 512                                # the delay's most samples (a note of 7 Hz; what is left of a slot's lines past the pick's)
 LATE_PH = F(110.0 / RATE * BLOCK)              # the loop's delay in turns of the note, note 45's with one block: a fixed delay is another phase at every
 #                                              pitch, and the movement came and went with the note. Whole turns are added until it is a block or more
 PK = F(RATE / (2.0 * math.log(1000.0)))        # a mode's peak gain is amp T60 PK
@@ -301,9 +302,8 @@ class Voice:
         self.fb_g = FB_PUSH[self.body] * io
         self.dust_g = (self.vel * DUST_IN[self.body]) * io
         self.fb_lv = self.fb_out = F(0.0)
-        self.late = LATE and k["FDBK"] > F(0.0) and self.exct not in ("BOW", "BLOW")
-        if self.late:
-            self._build_late()
+        self.late = False
+        self._late_knob()
         self.og, self.og_d, self.lvh = self.out_mul, F(0.0), F(0.0)      # the ceiling (model.CEIL): the gain out, its step, the peak held
 
     # -- the bodies --------------------------------------------------------------------------------------------------
@@ -380,9 +380,19 @@ class Voice:
             self.pick_i = 0
             self.bow_d = max(2, int(F(self.guide.n) * (F(0.05) + F(0.45) * k["POS"])))
 
+    def _late_knob(self):
+        """once a block, FDBK live: up from 0 the tube is built, silent; at 0 it is off; the loop's two gains"""
+        fk = self.k["FDBK"]
+        on = LATE and fk > F(0.0) and self.exct not in ("BOW", "BLOW")
+        if on and not self.late:
+            self._build_late()
+        self.late = on
+        if on:
+            self.tb_out = ((fk * LATE_K[self.body]) * self.tb_na) * self.tb_rel
+            self.tb_mix = LATE_MIX * min(F(1.0), F(4.0) * fk)
+
     def _build_late(self):
         """the tube, and what the loop is worth on this body: both sides brought to a peak gain of 1"""
-        fk = self.k["FDBK"]
         t = max(F(0.6), self.dec)
         ti = recip(t)
         t60_inv = [ti * x for x in LATE_T[:LATE_N]]
@@ -393,14 +403,13 @@ class Voice:
             na = recip(sum((abs(a) * recip(x) for a, x in zip(self.modes.amp, self.modes.t60_inv)), F(0.0)) * PK)
         else:
             na = F(0.05)
-        rel = self.f0 * F(1.0 / 110.0)
-        self.tb_in = nb * TWO * F(float(rel) ** LATE_KF[0])
-        self.tb_out = (fk * LATE_K[self.body]) * (F(0.5) * na) * F(float(rel) ** LATE_KF[1])
-        self.tb_mix = LATE_MIX * min(F(1.0), F(4.0) * fk)
-        ph = LATE_PH
-        while ph * F(RATE) < F(BLOCK - 0.5) * self.f0 and LATE_PH > F(0.0):
-            ph = ph + F(1.0)
-        self.tb_d = max(int(ph * F(RATE) * recip(self.f0) + F(0.5)), BLOCK) if LATE_PH > F(0.0) else BLOCK
+        assert LATE_KF == (0.0, 1.0)
+        self.tb_rel = self.f0 * F(1.0 / 110.0)
+        self.tb_in = nb * TWO
+        self.tb_na = F(0.5) * na
+        n = self.f0 * F((BLOCK - 0.5) / RATE) - LATE_PH                              # whole turns more, until it is a block or longer
+        ph = LATE_PH + (F(int(n) + 1) if n > F(0.0) else F(0.0))
+        self.tb_d = min(max(int((ph * F(RATE)) * recip(self.f0) + F(0.5)), BLOCK), LATE_MAX)
         self.tb = [F(0.0)] * self.tb_d             # the tube's last tb_d samples
         self.tb_lv = F(0.0)
 
@@ -411,7 +420,8 @@ class Voice:
 
     def _retune_block(self):
         k = self.k
-        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0) and not self.late):
+        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0)
+                                  and not (self.late and self.tb_lv > F(0.0))):
             return
         t = F(self.t) * F(1.0 / RATE)
         bend = k["BEND"] * F(0.06) * exp2(t * F(-LOG2E / 0.04))
@@ -583,6 +593,7 @@ class Voice:
 
     def _block_modes(self) -> np.ndarray:
         """a struck body with no feedback (program.py): the exciter's 32 samples, the modes, then the colour"""
+        self._late_knob()
         self._retune_block()
         t0, xs = self.t, []
         for j in range(BLOCK):

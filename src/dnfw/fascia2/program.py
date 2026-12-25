@@ -30,7 +30,7 @@ F = np.float32
 
 A1, A2, B, Y1, Y2, FQ, TR, LR = range(8)   # a mode's words; FQ its frequency, TR 2 r, LR its ratio's log2
 MODE_WORDS = 8
-UNROLL = 4
+UNROLL = 8
 assert BLOCK % UNROLL == 0 and UNROLL % 2 == 0
 
 
@@ -65,43 +65,38 @@ def _save(p: Prog, prev: int) -> None:
     p.sti(Y2, 3, 11)
 
 
+# The kernels (2026-12-25; 5 and 8 instructions a sample until then, the same sums in the same order). In: I3 = the mode's words, I1 = the sums
+# read, I2 = the sums written, driven I4 = the input (alone: no transfer through I4 beside a compute, dsl.par; I0, I3, I5 are never moved). A sample's store waits for the next
+# one's second multiply, the last one's for the loop's own count.
 def mode_ring(p: Prog) -> None:
     _load(p)
 
-    def four():
+    def some():
         for i in range(UNROLL):
-            u, un = (12, 13) if i % 2 == 0 else (13, 12)
+            p.par(("*", 8, 0, 4), ("ld", 9, 1))                 # a1 y[n-1]; the sum so far
             if i == UNROLL - 1:
                 p.fpass(14, 4, "y[n-1], kept for y2")
-            p.par(("*", 8, 0, 4), ("ld", 9, 1))                 # a1 y[n-1]; the sum so far
-            p.par(("*", un, 1, 4))                              # a2 y[n-1], for the next sample
-            p.fop(4, 8, "-", u)                                 # y[n]
-            p.fop(9, 9, "+", 4)
-            p.stpost(2, 9)
-    p.loop_par(2, BLOCK // UNROLL, four, one=3)
+            p.par(("*", 12, 1, 4), ("-", 4, 8, 12), *([("st", 2, 10)] if i else []))       # a2 y[n-1], for the next; y[n]; the sum before's store
+            p.fop(10, 9, "+", 4)
+    p.loop_par(15, BLOCK // UNROLL, some, one=11, tail=("st", 2, 10))
     _save(p, 14)
 
 
 def mode_drive(p: Prog) -> None:
     _load(p)
-    p.ldi(15, B, 3)
+    p.ldi(2, B, 3)
 
-    def four():
+    def some():
         for i in range(UNROLL):
-            u, un = (12, 13) if i % 2 == 0 else (13, 12)
+            p.ldpost(5, 4, "x[n]")
+            p.par(("*", 8, 0, 4), ("ld", 9, 1))                 # a1 y[n-1]; the sum so far
+            p.par(("*", 13, 2, 5), ("-", 8, 8, 12))             # b x[n]; a1 y1 - a2 y2
             if i == UNROLL - 1:
                 p.fpass(14, 4)
-            p.ldpost(6, 4, "x[n]")
-            p.par(("*", 8, 0, 4), ("ld", 9, 1))
-            p.par(("*", un, 1, 4))
-            p.fop(4, 8, "-", u)
-            p.fop(6, 15, "*", 6)
-            p.fop(4, 4, "+", 6)
-            p.fop(9, 9, "+", 4)
-            p.stpost(2, 9)
-    p.loop_par(2, BLOCK // UNROLL, four, one=3)
+            p.par(("*", 12, 1, 4), ("+", 4, 8, 13), *([("st", 2, 10)] if i else []))       # a2 y[n-1]; y[n]
+            p.fop(10, 9, "+", 4)
+    p.loop_par(15, BLOCK // UNROLL, some, one=11, tail=("st", 2, 10))
     _save(p, 14)
-
 
 
 # -- the fed-back bodies: every mode at every sample --------------------------------------------------------------
@@ -148,7 +143,6 @@ BAR, TINE, STRING, TUBE, MODAL, COUPLED = range(6)
 assert M.BODIES == ("BAR", "TINE", "STRING", "TUBE", "MODAL", "COUPLED")
 INTERVALS = (7, 12, 19, 24, 5, 4, 3)       # the sympathetic string's (live._build), by SPRD
 LINE2, PICK = 4 * LV.GUIDE_MAX, 8 * LV.GUIDE_MAX      # its line, and the pick's comb, past the string's
-assert PICK + 4 * LV.PICK_MAX <= 0x5000     # (dsp.FSC2_LINES_STRIDE)
 _BARS = (LV.BAR_TUNED_L, LV.VIBE_L, LV.BAR_FREE_L)
 NBAR = len(LV.VIBE_L)
 NMAT = len(M.MATERIALS)
@@ -159,7 +153,7 @@ TAB["ROLL"] = TAB["MATL"] + NMAT * NMODES
 TAB["GAIN"] = TAB["ROLL"] + NMODES
 PRES_SHARE, = {v[1] for v in M.BLOW_P.values()}      # (every body's the same)
 NGAIN = 16                                           # a power of two (Gen.point)
-T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_DUST, T_REED, T_FB, T_BV, T_BU, T_BD = range(11)      # GAIN's row for a body: into it struck and
+T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_DUST, T_REED, T_FB, T_BV, T_BU, T_BD, T_LK = range(12)      # GAIN's row for a body: into it struck and
 # plucked, out of it bowed and blown, the breath's pressure at rest, a DUST grain's push, the reed's push, the feedback's gain,
 # the bow's speed, its slip at PRES 127 and what PRES 0 adds (M.BOW_V, BOW_U)
 TAB["IVAL"] = TAB["GAIN"] + NGAIN * len(M.BODIES)
@@ -175,11 +169,17 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
          "fb", "fb2", "fbh", "fb_g", "fb_lv", "dust_g", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul", "og", "lvh",
          "light",                          # read by the strike alone (live.Voice's: fewer modes, one string), kept to be seen
          "yl",                             # the last sample out: a block the frame's deadline meets fades from it (guard.DL_ALL)
+         # the late feedback (live.LATE): on; the note's f0, 1 / its tube's time and its body's gain (sum of amp x T60), kept by the strike for a FDBK
+         # turned up later (its other words: SHARED)
+         "tf", "tb_f", "tb_ti", "tb_gs",
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
         "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
-        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air", "og_d", "late")
+        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air", "og_d", "late", "rl")
+# the late feedback's words in those of a driven voice's (never both): the tube's gain in, half the body's inverse gain, f0 / 110; the body's
+# last peak; the delay: length, place, lap mask; the block's gain into the body and beside it
+SHARED = {"tb_in": "fb", "tb_na": "fb2", "tb_rel": "fbh", "tb_lv": "bvel", "tb_d": "mvel", "tb_i": "bx1", "tb_lap": "bx2", "tb_out": "fb_out", "tb_mix": "fb_in"}
 
 
 def k(x) -> Kc:
@@ -217,7 +217,7 @@ def tables_bytes() -> bytes:
     v += [recip_c(F(1.0) + F(0.15) * F(i)) for i in range(NMODES)]
     for b in M.BODIES:
         v += [*LV.IN_GAIN[b], LV.DRIVEN_OUT[b], LV.DRIVEN_OUT_BLOW[b], F(M.BLOW_P["TUBE" if b == "TUBE" else "REST"][0]), LV.DUST_IN[b],
-              F(M.BLOW_X[b]), LV.FB_PUSH[b], F(M.BOW_V[b]), F(M.BOW_U[b][1]), F(F(M.BOW_U[b][0]) - F(M.BOW_U[b][1])), *[F(0.0)] * (NGAIN - 11)]
+              F(M.BLOW_X[b]), LV.FB_PUSH[b], F(M.BOW_V[b]), F(M.BOW_U[b][1]), F(F(M.BOW_U[b][0]) - F(M.BOW_U[b][1])), LV.LATE_K[b], *[F(0.0)] * (NGAIN - 12)]
     v += [F(x / 12.0) for x in INTERVALS]
     assert len(v) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *[bits(float(x)) for x in v])
@@ -225,6 +225,9 @@ def tables_bytes() -> bytes:
 
 def recip_c(x):
     return F(L1.recip(x))
+
+
+TUBE_WORDS = MODE_WORDS * LV.LATE_N
 
 
 class Layout:
@@ -245,6 +248,7 @@ class Layout:
         for name in WORK + tuple("q_" + c for c in KNOBS):
             self.C[name] = at
             at += 4
+        self.C.update({a: self.C[b] for a, b in SHARED.items()})
         self.xs, self.sums = at, at + 4 * BLOCK
         self.cf = at + 8 * BLOCK                 # the fed-back bodies' packed coefficients and states, both sets (sample_modes)
         self.ys = self.cf + 16 * (NMODES + NCOUP) + 8       # (the word before them is written: sample_modes)
@@ -361,6 +365,11 @@ class V2(FP_.Gen):
         self.on_line(lambda: self.rt("f2_lines", self.lines), lambda: self.icmp(
             i("body"), "EQ", TINE, lambda: self.rt("f2_tine", self.tine), self.sets))
         self.iset(i("driven"), 0)
+        if LV.LATE:
+            self.iset(i("tf"), 0)
+            p.ld(0, C["f0"])
+            p.st(C["tb_f"], 0)
+            self.set(c("tb_ti"), recip(mx(k(0.6), c("dec"))))
 
         def drive():
             self.iset(i("driven"), 1)
@@ -436,6 +445,8 @@ class V2(FP_.Gen):
         self.set(c("fb0"), c("f0"))
         self.word_is("mb", self.L.modes)
         self.rt("f2_modal", self.modal)
+        if LV.LATE:
+            self.set(c("tb_gs"), c("gs"))
         gain = lambda n: self.set(c(n), Kc(float(LV.COUP_G)) * recip(c("gs")))         # live.coup_gain
 
         def second():
@@ -611,6 +622,8 @@ class V2(FP_.Gen):
             self.set(md(FQ), c("f0") * Kc(ratios[j]))
             self.set(c("ti"), c("dec_inv") * Kc(decays[j]))
             self.set(c("am"), amps[j])
+            if LV.LATE:
+                self.set(c("tb_gs"), (c("tb_gs") if j else k(0.0)) + c("am") * recip(c("ti")))
             self.rt("f2_coef", self.coef)
 
     # -- STRING and TUBE: live.Guide, the lines in DDR at the word `line` ----------------------------------------------
@@ -844,6 +857,201 @@ class V2(FP_.Gen):
             over(L.sums, L.sums, lambda: (p.ldpost(1, 4), p.fop(1, 4, "*", 1), p.ldpost(0, 1), p.fop(0, 0, "+", 1), p.stpost(2, 0)))
         self.icmp(self.i("sym"), "NE", 0, second)
 
+    # -- FDBK struck or plucked: the late loop (live.LATE) ------------------------------------------------------------
+    def late_on(self) -> None:
+        """live._build_late: on the block FDBK is first up (the note's first, or one it is turned up on)"""
+        p, C, L, c, i, md = self.p, self.L.C, self.L, self.c, self.i, self.md
+        self.iset(i("tf"), 1)
+        for j in range(LV.LATE_N):
+            p.ld(12, C["rl"])
+            p.iconst(13, 4 * MODE_WORDS * j)
+            p.iop(12, 12, "+", 13)
+            p.seti(4, 12)
+            self.set(md(FQ), c("tb_f") * Kc(float(LV.LATE_HARM[j])))
+            self.set(c("ti"), c("tb_ti") * Kc(float(LV.LATE_T[j])))
+            self.set(c("am"), Kc(float(LV.LATE_AMP[j])))
+            self.set(c("gx"), (c("gx") if j else k(0.0)) + c("am") * recip(c("ti")))
+            self.rt("f2_coef", self.coef)
+        assert all(a > 0 for a in LV.LATE_AMP)
+        self.set(c("tb_in"), recip(c("gx") * Kc(float(LV.PK))) * k(2.0))
+        self.icmp(
+            i("nm"), "EQ", 0, lambda: self.set(c("tb_na"), k(0.05)), lambda: self.set(c("tb_na"), recip(c("tb_gs") * Kc(float(LV.PK)))))
+        self.set(c("tb_na"), k(0.5) * c("tb_na"))
+        self.set(c("tb_rel"), c("tb_f") * k(1.0 / 110.0))
+        self.set(c("x"), c("tb_f") * k((BLOCK - 0.5) / M.RATE) - Kc(float(LV.LATE_PH)))
+        self.set(c("y"), Kc(float(LV.LATE_PH)))
+
+        def turns():
+            self.trunc_to("sn", c("x"))
+            p.ld(13, C["sn"])
+            p.iconst(12, 1)
+            p.iop(13, 13, "+", 12)
+            p.st(C["sn"], 13)
+            self.set(c("y"), Kc(float(LV.LATE_PH)) + fi(i("sn")))
+        self.cmp(c("x"), "GT", k(0.0), turns)
+        self.trunc_to("tb_d", (c("y") * k(M.RATE)) * recip(c("tb_f")) + k(0.5))
+        self.fz(c("tb_lv"))
+        self.iset(i("tb_i"), 0)
+        self.iset(i("tb_lap"), 0)
+
+    def ring(self, buf: int, store: bool) -> None:
+        """the block at BUF from the delay (0 where it has not been written since the note began), or into it there, and its place on"""
+        p, C = self.p, self.L.C
+        # the length held to BLOCK..LATE_MAX and the place inside it whatever the words say (held_line)
+        p.ld(13, C["tb_d"])
+        p.iconst(8, BLOCK)
+        p.iop(13, 13, "MAX", 8)
+        p.iconst(8, LV.LATE_MAX)
+        p.iop(13, 13, "MIN", 8)
+        p.ld(12, C["tb_i"])
+        p.iconst(8, 0)
+        p.iop(12, 12, "MAX", 8)
+        p.iconst(8, 1)
+        p.iop(8, 13, "-", 8)
+        p.iop(12, 12, "MIN", 8)
+        p.iop(10, 13, "-", 12)
+        p.iconst(8, BLOCK)
+        p.iop(10, 10, "MIN", 8)                                  # to the line's end, or the block
+        p.iop(7, 8, "-", 10)                                     # and what is left, from its start
+        if store:
+            p.st(C["tb_d"], 13)
+            p.iop(9, 12, "+", 8)
+            p.st(C["tb_i"], 9)
+
+            def back():
+                p.iop(9, 9, "-", 13)
+                p.st(C["tb_i"], 9)
+                p.iconst(9, -1)
+                p.st(C["tb_lap"], 9)
+            p.if_(9, "GE", 13, back, kind="i")
+        p.lsh(12, 12, 2)
+        p.ld(13, C["rl"])                                        # the tube's words, then the delay, in the voice's own slot (L2, played in place)
+        p.iconst(8, 4 * TUBE_WORDS)
+        p.iop(13, 13, "+", 8)
+        p.iop(12, 12, "+", 13)
+        src, dst = (2, 4) if store else (4, 2)
+        p.seti(4, 12)
+        p.iconst(12, buf)
+        p.seti(2, 12)
+        p.ld(9, C["tb_lap"])
+
+        def one():
+            p.ldpost(0, src)
+            if not store:
+                p.iop(0, 0, "AND", 9)
+            p.stpost(dst, 0)
+        p.loop_r(10, None, one, one=11)
+
+        def rest():
+            p.seti(4, 13)
+            p.iconst(9, -1)
+            p.ipass(10, 7)
+            p.loop_r(10, None, one, one=11)
+        p.iconst(8, 0)
+        p.if_(7, "GT", 8, rest, kind="i")
+
+    def late_in(self) -> None:
+        """the tube's block, late, held, into the body: xs = xs + soft(2 b) tb_out"""
+        p, C, L, c, q = self.p, self.L.C, self.L, self.c, self.q
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 4 * NGAIN)
+        p.ldi(0, T_LK, 3)
+        p.st(C["y"], 0)
+        self.set(c("tb_out"), ((q("FDBK") * c("y")) * c("tb_na")) * c("tb_rel"))
+        self.set(c("tb_mix"), Kc(float(LV.LATE_MIX)) * mn(k(1.0), k(4.0) * q("FDBK")))
+        self.set(c("tb_out"), c("tb_out") * k(2.0))
+        self.ring(L.sums, False)
+        p.ld(2, C["tb_out"])
+        p.fconst(3, -0.5 * float(LV.SOFT_TOP))                   # soft(2 b), the 2 in its constants: powers of two, so the same bits
+        p.fconst(4, 0.5 * float(LV.SOFT_TOP))
+        for n_, (reg, x) in enumerate(zip((5, 6, 7, 8), LV.SOFT_C)):
+            p.fconst(reg, float(x) * 4.0 ** n_)
+        for ireg, at in ((1, L.sums), (4, L.xs), (2, L.xs)):
+            self.point(ireg, at)
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "MAX", 3)
+            p.fop(0, 0, "MIN", 4)
+            p.fop(12, 0, "*", 0)
+            p.fop(13, 8, "*", 12)
+            for reg in (7, 6, 5):
+                p.fop(13, 13, "+", reg)
+                if reg != 5:
+                    p.fop(13, 13, "*", 12)
+            p.fop(0, 0, "*", 13)
+            p.fop(0, 0, "*", 2)
+            p.ldpost(1, 4)
+            p.fop(0, 1, "+", 0)
+            p.stpost(2, 0)
+        p.loop_par(10, BLOCK, one, one=11)
+        self.iset(self.i("loud"), 1)
+
+    def late_out(self) -> None:
+        """the body's block, held to 1, into the tube; the tube's into the delay and, by tb_mix, beside the body's; fb_lv the peak"""
+        p, C, L, i = self.p, self.L.C, self.L, self.i
+        buf = L.cf                                               # (a driven voice's: never both)
+        assert 16 * (NMODES + NCOUP) >= 4 * BLOCK
+        self.icmp(i("body"), "EQ", TINE, lambda: self.rt("f2_pick", self.pickup_sums))
+        p.fconst(3, 0.0)
+        p.fconst(1, -1.0)
+        p.fconst(2, 1.0)
+        p.fconst(5, -float(SAT))
+        p.fconst(6, float(SAT))
+        p.ld(7, C["tb_in"])
+        for ireg, at in ((1, L.sums), (2, L.sums), (4, L.xs)):
+            self.point(ireg, at)
+
+        def held():                                              # live.sat on the body's (a TINE's is under it); its peak; held to 1, into the tube
+            p.ldpost(0, 1)
+            p.fop(0, 0, "MAX", 5)
+            p.fop(0, 0, "MIN", 6)
+            p.fabs(4, 0)
+            p.fop(3, 3, "MAX", 4)
+            p.stpost(2, 0)
+            p.fop(0, 0, "MAX", 1)
+            p.fop(0, 0, "MIN", 2)
+            p.fop(0, 0, "*", 7)
+            p.stpost(4, 0)
+        p.loop_par(10, BLOCK, held, one=11)
+        p.st(C["tb_lv"], 3)
+        self.point(4, buf)
+        p.fconst(5, 0.0)
+        p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
+        p.ld(0, C["rl"])
+        p.st(C["mp"], 0)
+
+        def one():
+            p.ld(12, C["mp"])
+            p.seti(3, 12)
+            p.iconst(13, 4 * MODE_WORDS)
+            p.iop(13, 12, "+", 13)
+            p.st(C["mp"], 13)
+            p.iconst(0, buf)
+            p.seti(1, 0)
+            p.seti(2, 0)
+            p.iconst(0, L.xs)
+            p.seti(4, 0)
+            mode_drive(p)
+        p.loop(C["cnt"], LV.LATE_N, one)
+        self.ring(buf, True)
+        p.ld(7, C["tb_mix"])
+        p.fconst(3, 0.0)
+        for ireg, at in ((1, buf), (4, L.sums), (2, L.sums)):
+            self.point(ireg, at)
+
+        p.ldpost(0, 1)
+
+        def mix():
+            p.ldpost(1, 4)
+            p.par(("*", 8, 0, 7), ("ld", 0, 1))                  # (the next one's)
+            p.fop(9, 1, "+", 8)
+            p.fabs(4, 9)
+            p.fop(3, 3, "MAX", 4)
+            p.stpost(2, 9)
+        p.loop_par(10, BLOCK, mix, one=11)
+        p.st(C["fb_lv"], 3)
+        self.iset(i("fed"), 1)                                   # (post: held already, and a TINE's pickup had)
+
     # -- a block: live.Voice.block -----------------------------------------------------------------------------------
     def retune(self) -> None:
         """live._retune_block: BEND's drop and WATR's wander on every mode"""
@@ -853,6 +1061,9 @@ class V2(FP_.Gen):
         self.draw("nz")
         self.set(c("wander"), (c("wander") + (c("nz") * (k(M.WATR_LO * 3.0 ** 0.5) + k(M.WATR_HI * 3.0 ** 0.5) * q("WATR"))) * q("WATR")) * k(0.995))
         self.set(c("mul"), (k(1.0) + c("x")) + c("wander"))
+        if LV.LATE:
+            self.icmp(self.i("tf"), "NE", 0, lambda: self.set(
+                c("mul"), c("mul") * exp2(Kc(float(LV.LATE_BD)) * mn(c("tb_lv"), k(1.5)))))
 
         def one():
             self.set(c("s"), sinp(mn(md(FQ) * c("mul"), k(0.45 * M.RATE)) * Kc(float(LV.H_SCALE))))
@@ -998,7 +1209,8 @@ class V2(FP_.Gen):
         def ahead():
             self.set(c("xg"), k(1.0))
             self.rt("f2_ex", self.excite)
-        self.icmp(i("driven"), "EQ", 0, ahead)
+        if not LV.LATE:
+            self.icmp(i("driven"), "EQ", 0, ahead)
 
         def feedback():
             """fbh = fl(FB_R ((fbh + fb) - fb2)); fb2 = fb; x = x + soft(fbh fb_in) fb_out"""
@@ -1290,6 +1502,9 @@ class V2(FP_.Gen):
                     with self.given(tag, nm=nm, **words):
                         self.samples(one)
                 return run
+            if LV.LATE:                                               # (a struck one's FDBK is the late loop's)
+                loop("d", driven=None, pn=0)()
+                return
             self.icmp(i("driven"), "EQ", 0, loop("s", driven=0), loop("d", driven=None, pn=0))
 
         def lines():
@@ -1771,18 +1986,30 @@ class V2(FP_.Gen):
     def block(self) -> None:
         p, C, L, c, q, i = self.p, self.L.C, self.L, self.c, self.q, self.i
         z = k(0.0)
-        self.icmp(i("nm"), "NE", 0, lambda: self.cmp(                  # (a STRING or TUBE has no modes to retune)
-            q("BEND"), "GT", z, lambda: self.rt("f2_retune", self.retune),
-            lambda: self.cmp(q("WATR"), "GT", z, lambda: self.rt("f2_retune", self.retune))))
+        retune = lambda: self.rt("f2_retune", self.retune)                                                   # noqa: E731
+        moving = lambda: self.cmp(q("BEND"), "GT", z, retune, lambda: self.cmp(q("WATR"), "GT", z, retune))  # noqa: E731
+        if LV.LATE:
+            def up():
+                self.icmp(i("driven"), "EQ", 0, lambda: self.icmp(i("tf"), "EQ", 0, lambda: self.rt("f2_late0", self.late_on)))
+            self.cmp(q("FDBK"), "GT", z, up, lambda: self.iset(i("tf"), 0))
+            self.icmp(i("nm"), "NE", 0, lambda: self.icmp(
+                i("tf"), "NE", 0, lambda: self.cmp(c("tb_lv"), "GT", z, retune, moving), moving))
+        else:
+            self.icmp(i("nm"), "NE", 0, moving)                         # (a STRING or TUBE has no modes to retune)
         self.iset(i("fed"), 0)
         self.icmp(i("driven"), "NE", 0, lambda: self.iset(i("fed"), 1))
-        self.cmp(q("FDBK"), "GT", z, lambda: self.iset(i("fed"), 1))
+        if not LV.LATE:
+            self.cmp(q("FDBK"), "GT", z, lambda: self.iset(i("fed"), 1))
 
         def whole():
             self.set(c("xg"), c("in_gain"))
             self.rt("f2_ex", self.excite)
+            if LV.LATE:
+                self.icmp(i("tf"), "NE", 0, lambda: self.rt("f2_late1", self.late_in))
             self.on_line(lambda: self.rt("f2_string", self.string), lambda: self.icmp(
                 i("body"), "EQ", COUPLED, self.pair, lambda: (self.word_is("mb", L.modes), self.rt("f2_modes", self.modes))))
+            if LV.LATE:
+                self.icmp(i("tf"), "NE", 0, lambda: self.rt("f2_late2", self.late_out))
         self.icmp(i("fed"), "NE", 0, lambda: self.rt("f2_fed", self.fed), whole)
         from ..perc import guard as G_              # noqa: PLC0415
         if G_.DL_ALL and not p.run:                # past the frame's deadline once the body is done: no colours, a fade
