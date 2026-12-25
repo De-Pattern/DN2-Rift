@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T14:37:48+00:00",
+ "updated": "2026-12-25T14:40:01+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
    ],
-   "log_written": "09:37"
+   "log_written": "09:38"
   }
  ]
 }
