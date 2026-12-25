@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-25T10:57:22+00:00",
+ "updated": "2026-12-25T10:59:36+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
    "label": "v0.62-t15 \u00b7 full gate (laptop)",
-   "done": 43,
+   "done": 45,
    "total": 75,
-   "frac": 0.573,
-   "status": "running: sharc_memmap",
+   "frac": 0.6,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC",
-    "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a",
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N",
-    "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play"
+    "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play",
+    "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
+    "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move"
    ],
-   "log_written": "05:57"
+   "log_written": "05:58"
   }
  ]
 }
