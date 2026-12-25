@@ -10240,8 +10240,9 @@ def step_dtail(init, sound, machines) -> dict:
                               # out; SAFE and LOOSE run the met voice's tail against the walk)
                               # (v0.54, 2T-C1: K 3 throughout ran no kill on SAFE or LOOSE, whose walk leaves the voices out
                               # before any deadline; one block at K 8 after their strikes runs voices it admitted past it)
-                              ("K 8 at block 12, seven drums, SAFE", lambda b: 8 if b == late else 1, 7, 0),
-                              ("K 8 at block 12, seven drums, LOOSE", lambda b: 8 if b == late else 1, 7, 1)):
+                              # (0.62-t16: K 10, at 8 the lighter drums meet no deadline)
+                              ("K 10 at block 12, seven drums, SAFE", lambda b: 10 if b == late else 1, 7, 0),
+                              ("K 10 at block 12, seven drums, LOOSE", lambda b: 10 if b == late else 1, 7, 1)):
         if os.environ.get("DTAIL_ONLY") and os.environ["DTAIL_ONLY"] not in case:
             continue
         kinds = [(nk, {})] if isinstance(nk, str) else kinds_all[:nk]
