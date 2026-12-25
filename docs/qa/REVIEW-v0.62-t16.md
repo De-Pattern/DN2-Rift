@@ -163,10 +163,8 @@ on record here too: `TICK_LEFT` is exact for one late block after an on-time one
   holds the other machine's last sample: if that first block is cut or left out, the line starts from a level this
   voice never had (a click of up to the old voice's level, one block). Rare: a steal across machines on a full
   frame. Asked: AT cleared for the voice when its machine changes, or one sentence saying why it cannot happen.
-- **A struck note after a cut.** `_edges` fades the first whole block in "unless its note is struck on it", read from
-  `V.TRIG`. Read only: if `emit_voice` has cleared TRIG by then, a strike on the block after a cut loses its first
-  32 samples' edge. `smrdl`'s text says the next note is heard; it does not say its first block is the model's
-  bits. One line in the scene would close it.
+- A struck note after a cut: `_edges` fades the first whole block in "unless its note is struck on it", from `V.TRIG`.
+  Read: nothing in `smear/program.py` stores TRIG after the mailbox's copy, so the word still holds at `_edges`. Right.
 - `smrdl`'s "control" is the clean run (no jump: the model's bits). That is a baseline, not a control that fails.
   With `smear.program.DEADLINE = False` the scene must fail (a block past the reserve); it is not run so.
 
@@ -259,8 +257,9 @@ longer the oldest. No harm to a unit; one sentence in `stage2.md`.
 
 ## Time and memory
 
-**`docs/qa/LEDGER.md` has no row for any 0.62 build** (`grep -c "0.62"`: 0). Six test builds have gone out since
-v0.61 with the engines rebuilt under them. This pass measured nothing and writes no row. What the tree states for
+**`docs/qa/LEDGER.md` had no row for any 0.62 build** (`grep -c "0.62"`: 0). Six test builds have gone out since
+v0.61 with the engines rebuilt under them. This pass measured nothing; the row it adds (FASCIA 2 with FDBK) is the
+build session's own `rprof`, marked so. What the tree states for
 this release, quoted: `asmopt` 29,650 to 27,034 instructions over `fascia.asm` and `smp.asm` with FASCIA 2's
 feedback (`89cafd00`); FASCIA 2's bodies with FDBK, ringing, 15,298 to 20,684 against t15's 16,020 to 24,570
 (`fascia2-late-feedback.md`); the update file 139 KB smaller (`1a9d5d7d`); the renderer's area 8 KB larger. **Asked

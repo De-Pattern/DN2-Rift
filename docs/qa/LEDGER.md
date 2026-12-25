@@ -110,3 +110,15 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+## FASCIA 2, one voice with FDBK 60 and every colour, cycles a block less an idle frame (from 0.62-t16)
+
+| release | BAR ring / strike | TINE | STRING | TUBE | COUPLED | MODAL, no colour | STRING, no colour | source |
+|---|---|---|---|---|---|---|---|---|
+| 0.62-t15 | 19,544 / 27,668 | 17,181 / 23,001 | 18,643 / 23,918 | 16,020 / 21,206 | 24,570 / 35,921 | 9,022 / 20,630 | 6,169 / 13,246 | the build session's `rprof` (`docs/stability/fascia2-late-feedback.md`, 2026-12-25); not re-measured by the review |
+| 0.62-t16 (rc, `8faca300`), three tube tones | 17,507 / 26,344 | 15,298 / 21,807 | 17,528 / 23,428 | 15,501 / 21,285 | 20,684 / 32,702 | 8,188 / 19,407 | 6,243 / 13,314 | the same |
+
+Not in any row since v0.61 (the review of 0.62-t16 had no bench): the other engines after `asmopt` (29,650 to 27,034
+instructions over `fascia.asm` and `smp.asm`, `89cafd00`, a count of text, not a block's cost), SMEAR with its deadline
+tests (`57dcf3f8`), an idle frame, and the bytes to spare. Asked of the build session in `REVIEW-v0.62-t16.md`.
+
