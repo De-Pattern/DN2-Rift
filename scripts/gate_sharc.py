@@ -34,7 +34,9 @@ def default_steps() -> list[str]:
 # chords 16, smp 17, mnm/frame 20, decode..guard 35, link..tdm 46), so a failing part shows
 # early (v0.45: ping dropped with PING; the part is stock alone); ship_gate stops at the first part that fails. Each part runs in its own process, so
 # the order changes nothing a part checks.
-GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",),
+GROUPS = (("dlall",),             # 2026-12-23: every engine cut at its own deadline checks, the walk ending within the reserve (P/32). First since 0.62-t15:
+          # the longest part, and the one t14 failed on, twelve hours in
+          ("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",),
           ("mnm", "frame"), ("decode", "map", "voice", "guard"), ("link", "rec", "mainrec", "pvmix", "tdm"),
           ("flexlevel",), ("mainmark",),         # v0.50: a FLEX take's level, unity and GAIN
           ("recwhole",),          # v0.39: whole takes with the link at work (about 70 min)
@@ -72,7 +74,6 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("metro",),             # 2026-12-23: the metronome's click heard, in no MAIN take, no THRES start; stock's own call the control
           ("lights",),            # 2026-12-24: SILT and FASCIA 2 LIGHT only in a crowded frame, and a line all one way (F130, F131)
           ("gcut",),              # 2026-12-23: the auditor's F119 and F120 at the smaller reserve
-          ("dlall",),             # 2026-12-23: every engine cut at its own deadline checks, the walk ending within the reserve (P/32)
           ("dstrike",),           # RIFT v0.54 (3E-B1): a strike expected at its last measured strike of the TYPE
           ("grest",),             # RIFT v0.55: the guard's rest (render D): out 32 blocks, back 64, not one block in three
           ("dkept",),             # RIFT v0.54 (3G-C1): a strike the deadline meets keeps its cost word, not eased
