@@ -578,3 +578,12 @@ emulator on an even-numbered track: two 16-bit adds read as one 32-bit compute (
 known to be wrong with it, but what the gate cannot run it cannot check: the sum is combined in R10 instead, and `scripts/check_widths.py`, now part of the gate's `hwrules` step, holds
 every instruction of every DSP object to the width the assembler gave it. No other object had one.
 
+**The auditor's report 72 (2026-12-24).** **F137 taken into 0.62-t15**, trial BJ as written (`fascia2.program.YL_CLEARED`, 6 bytes): a FASCIA 2 note struck over a
+ringing one, its strike block cut by the deadline, began from the OLD note's level (0.454 in one step on BAR). It is silent now, and the note starts on the
+next block. `dlall` cuts the block a second note arrives on and the one after it, on F2 BAR, CONTOUR, SPALL, ORGAN and STRATA. **Q2 (1)**, a slot at rest credited
+with its last note's cost: closed by REVIEW-v0.62-t15 B8's fix, made after d3096da2 (`guard.if_crowded` asks whether the slot ran in the last frame). **Q2 (2)**, a track just moved
+from a dearer machine: one note, left. **F133**'s remainder (one wild reading held at the ceiling for 2.5 s of running) and **Q3** (a FASCIA 2 slot left out, then cut): deferred to the
+next build. **Q1, the owner's order**: B (a released tail goes before any held note; the lock decides inside each class). His words were about voices that
+have to drop, and B leaves a project with all tracks locked, or none, exactly as it is. **The table first**: the DSP's voice-to-track words are to be proven in the coupled scene
+before anything is built on them; nothing assumes them yet. Not in 0.62-t15.
+

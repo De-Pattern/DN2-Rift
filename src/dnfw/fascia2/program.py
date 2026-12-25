@@ -138,6 +138,7 @@ def sample_modes(p: Prog, n: int | None, bow: bool) -> None:
 
 
 # -- the voice: a struck or plucked BAR, TINE or MODAL with FDBK at 0 (live.Voice.by_block) ------------------------
+YL_CLEARED = True               # 0.62-t15 (the auditor's F137): False: a retrigger's strike block, cut by the deadline, was a line from the OLD note's level: a click
 MET_LINE = True                            # a block the deadline cut ends in a line (0.62-t15), not a halving
 NMODES, NCOUP = 12, 8                      # a body's modes at most; each of COUPLED's two sets
 KNOBS = tuple(c for c in LV.CONTROLS if c not in LV.CHOICES)
@@ -350,6 +351,9 @@ class V2(FP_.Gen):
         self.set(c("f0"), mn(mx(k(440.0) * exp2(((c("note") + c("semis")) - k(69.0)) * k(1.0 / 12.0)), k(8.0)), k(12000.0)))
         for n in ("t", "released", "done", "quiet"):
             self.iset(i(n), 0)
+        if YL_CLEARED and not p.run:               # (the auditor's F137) a new note has no last sample: its strike block, cut, is silence
+            p.iconst(0, 0)
+            p.st(C["yl"], 0)
         self.set(c("s"), mx(q("DEC"), k(1e-6)))
         self.set(c("dec"), k(0.08) + k(12.0) * (c("s") * (c("s") * rsqrt(c("s")))))
         self.set(c("dec_inv"), recip(c("dec")))

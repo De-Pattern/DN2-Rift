@@ -10219,7 +10219,7 @@ def step_gcut(init, sound, machines) -> dict:
 
 def step_dlall(init, sound, machines) -> dict:
     """2026-12-23 (guard.DL_ALL, the owner's two-day order: "No engine may be able to pass the line"): every sounding engine alone on its dearest
-    panel, struck at block 2 and again at 24. A first run counts its reads of the clock on block 12 and on the strike's; then the clock jumps a frame on
+    panel, struck at block 2 and again at 24 (cut there too, on five of them: F137). A first run counts its reads of the clock on block 12 and on the strike's; then the clock jumps a frame on
     at one of its own checks (the first, the middle, the last). Each time: every block returns, one voice is cut (KILLS), nothing not finite, the cut
     block is never louder than the voice was, silence until the next note, the next note heard; and from the jump the walk ends within the
     reserve (P/32, 20,833 unit cycles: x 1.28, L2 4 and DDR 10 by 0.95). The control: with no jump, no kill"""
@@ -10261,14 +10261,14 @@ def step_dlall(init, sound, machines) -> dict:
             eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
             if b == at and jump and reads[b] >= jump:
                 seen.setdefault("from", unit(r))
-                eff += far + EASE * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD)
+                eff += far + EASE * (at in (2, again, again + 1))      # (a strike is let in only to halfway between LIMIT and HARD)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
 
         # the frame busy before the walk (its clock at BUSY there, 185,000 before HARD, which is 625,000 with no TAIL set), then JUMP at the check: not a
         # whole frame at the check, which the guard would take for the voice's own cost (DEAD_RAN) and leave it out for good
         def at_walk(r):
             if now["b"] == at:
-                seen["busy"] = max(0, busy - EASE * (at == 2) - getattr(r, "steps_n", 0))
+                seen["busy"] = max(0, busy - EASE * (at in (2, again, again + 1)) - getattr(r, "steps_n", 0))
 
         def at_perc(r):
             base = (now["b"] + 1) * P
@@ -10337,14 +10337,17 @@ def step_dlall(init, sound, machines) -> dict:
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue
         # (SILT 1 sounds about 22 blocks after its trigger: its ringing block, and the next note, later)
-        nb, again, ring = (72, 44, 38) if name.startswith("SILT") else (30, 24, 12)
+        nb, again, ring = (72, 44, 38) if name.startswith("SILT") else (34, 24, 12)
         ok, kills0, when, w0, _ = run(fb, -1, 0, nb, again)
         checks[f"{name}: control: no jump, no kill"] = ok and kills0 == 0
         if not ok:
             checks[f"{name}: every block returns"] = False
             continue
         res = {}
-        for what, at in (("ringing", ring), ("strike", 2)):
+        # (the auditor's F137: and a note struck over a ringing one: the block it arrives on, FASCIA 2's fade of the old note, and the one after)
+        over = (("struck over", again), ("struck over, the block after", again + 1)) if name in ("F2 BAR", "CONTOUR", "SPALL", "ORGAN", "STRATA") else ()
+        for what, at in (("ringing", ring), ("strike", 2), *over):
+            till = nb if at >= again else again
             tm = when[at]                            # each read, then the walk's end
             n = len(tm) - 1                     # 1: the guard lets it in; the last two: its cost measured, the walk's end; between: the voice's own
             own = list(range(2, n - 1))
@@ -10354,7 +10357,7 @@ def step_dlall(init, sound, machines) -> dict:
                 print(f"    dlall {name} {what}: no check; {round(tm[-1] - tm[0])} cycles from its admission to the walk's end", flush=True)
                 continue
             lefts = {}
-            for j in sorted({own[0], own[len(own) // 2], own[-1]}):
+            for j in sorted({own[len(own) // 2], own[-1]} | (set() if at >= again else {own[0]})):
                 ok, kills, _r, w, left = run(fb, at, j, nb, again)
                 lefts[j] = left or 0
                 tag = f"{name} {what}, check {j - 1} of {len(own)}"
@@ -10367,14 +10370,14 @@ def step_dlall(init, sound, machines) -> dict:
                 checks[f"{tag}: the walk ends within P/32"] = left is not None and left <= ROOM
                 if ok:
                     checks[f"{tag}: the cut block no louder than the voice"] = pk[at] <= 1.05 * max(pk0[max(0, at - 2):at + 1]) + 1e-4
-                    if G.CUT_FADES and what == "ringing" and not name.startswith(("SILT", "JUNCTION")):       # (F121: no click where it comes back)
+                    if G.CUT_FADES and what != "strike" and not name.startswith(("SILT", "JUNCTION")):       # (F121: no click where it comes back)
                         f0 = [v for b_ in w0[at - 4:at + 4] for v in b_]
                         own_step = max(abs(y - x) for x, y in zip(f0, f0[1:]))
                         # (0.62-t15: or the slope of the fade itself, a line over the block's 32 samples: a slow, quiet tone's own steps are smaller
                         # than any fade's. The halving fade t14 failed with, half the level at once, is 16 times over it)
                         if name.startswith("F2 "):       # (its alone: the others pass without it)
                             own_step = max(own_step, 0.55 * max(abs(v) for v in f0) / 32)
-                        back = next((b for b in range(at + 1, again) if pk[b] > 1e-5), None)
+                        back = next((b for b in range(at + 1, till) if pk[b] > 1e-5), None)
                         # (F124: and into the cut block)
                         checks[f"{tag}: no step past twice its own into the cut block"] = abs(w[at][0] - w[at - 1][-1]) <= 2 * own_step
                         checks[f"{tag}: no step past twice its own where it comes back"] = back is not None and abs(w[back][0] - w[back - 1][-1]) <= 2 * own_step

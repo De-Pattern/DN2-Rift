@@ -26,5 +26,5 @@
 | C8 a control inside `lights` | deferred | run once by hand: every note LIGHT, the scene fails |
 | C9 the scoreboard's row is the best case | **taken** | counted again with the effects running; both in the post |
 | B11, C10, C11, C12 the sampler's naming | deferred to the next build | none loses data |
-| B2 (first part), the delay | **answered** | its `out` is the same with its VOL at 0 and up, an echo in its line: taken before VOL. The wake from a real track's send: open, being run |
+| B2 (first part), the delay | **answered** | its `out` is the same with its VOL at 0 and up, an echo in its line: taken before VOL. The wake from a real track's send: **not proven**: moving each of a track's 73 frame slots in the runner raised no send at all, so it cannot be shown there. What is shown: a signal on an effect's input wakes it on that block (`fxrest`), and a send can reach an effect no other way than by its input. A listening line for the owner's unit goes in the release's tests |
 
