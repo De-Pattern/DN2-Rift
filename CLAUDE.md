@@ -159,7 +159,7 @@ instruction-set check → unit tests (both cores) → the ColdFire emulator step
 0.43 on its screen):** bump `VERSION` to the release's number, then run
 `python3 scripts/gen_waverider_code.py` (the version is compiled into the ColdFire chunk;
 `VERSION` alone changes nothing on screen), then build. **Every step-by-step run starts with
-the preflight steps**: `--only preflight,code-fresh,rebuild,dsp-identity,hwrules,symbols,coldfire,overbridge`
+the preflight steps**: `--only preflight,code-fresh,rebuild,dsp-identity,hwrules,symbols,coldfire,overbridge,depack`
 (the full run checks them first; an `--only` run does not unless named).
 
 **Step by step first (owner, 2026-11-01).** When a change touches a step's inputs, run that
