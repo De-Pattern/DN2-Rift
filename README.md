@@ -44,6 +44,8 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 - **FLEX records a bus**: SRC BUS records the sum of any tracks you pick with the [TRIG] keys.
 - **+Drive export**: Copy samples and whole folders from the +Drive back to your computer as WAV files.
 - **RIFT SETTINGS**: A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC].
+- **PARK VOICES** *(TEST build)*: A stock FM TONE voice that has been silent for a second rests until its next note, which leaves more time for the other tracks. On or off in RIFT SETTINGS.
+- **The metronome stays out of recordings** *(TEST build)*: You hear the click, but it is not recorded into a take and does not start a threshold recording.
 
 **Sampling**
 
