@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T10:41:08+00:00",
+ "updated": "2026-12-25T10:43:24+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "multi-select delete (ColdFire): FUNC + YES marks a folder's samples; SELECT ALL a folder's; DELETE take",
     "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC"
    ],
-   "log_written": "05:38"
+   "log_written": "05:42"
   }
  ]
 }
