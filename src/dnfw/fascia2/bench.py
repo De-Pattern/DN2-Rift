@@ -14,6 +14,7 @@ from . import model as M
 from . import program as P
 
 F = np.float32
+RINGS = 0x20090000                         # the late feedback's tube and delay: in the slot (L2)
 AT, TABLES, SIN, LINES = 0x00010000, 0x81300000, 0x81310000, 0x82500000
 
 
@@ -22,7 +23,7 @@ MEM_SCALE = 0.9                    # the runner's memory clock (scripts/sharc_wa
 
 class Meter(Mem):
     """counts the DDR accesses; the words of a voice's state it wrote"""
-    ddr = 0
+    ddr = l2 = 0
 
     def __init__(self, *a):
         super().__init__(*a)
@@ -30,10 +31,12 @@ class Meter(Mem):
 
     def get(self, a):
         self.ddr += a >= 0x80000000
+        self.l2 += RINGS <= a < RINGS + 0x1000
         return super().get(a)
 
     def put(self, a, v):
         self.ddr += a >= 0x80000000
+        self.l2 += RINGS <= a < RINGS + 0x1000
         self.wrote.add(a)
         super().put(a, v)
 
@@ -71,6 +74,7 @@ class Dsp:
         put(C["vel"], bits(float(F(vel))))
         put(C["rng"], L1.XS(seed).s)
         put(C["line"], LINES)
+        put(C["rl"], RINGS)
         put(C["light"], int(light))
         if not strike:
             return
@@ -80,7 +84,7 @@ class Dsp:
 
     def _run(self, what) -> int:
         m = self.mem
-        m.ddr, m.wrote = 0, set()
+        m.ddr, m.l2, m.wrote = 0, 0, set()
         p = Count("run", mem=m)
         p.pool, p.spill = {}, None
         what(P.V2(p, self.L))
@@ -89,7 +93,7 @@ class Dsp:
         n = m.get(self.L.C["nm"])
         state = len(P.STATE) + P.MODE_WORDS * (2 * n if m.get(self.L.C["body"]) == P.COUPLED else n)
         out = sum(1 for a in m.wrote if self.L.base <= a < self.L.state_end)
-        self.last = int(p.n + MEM_SCALE * 10 * m.ddr + (state + out) * (2 + MEM_SCALE * 4))
+        self.last = int(p.n + MEM_SCALE * (10 * m.ddr + 4 * m.l2) + (state + out) * (2 + MEM_SCALE * 4))
         return p.n
 
     def note_off(self):

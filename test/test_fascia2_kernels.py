@@ -35,7 +35,7 @@ class Count(Prog):
         super().e(text, note)
 
 
-@pytest.mark.parametrize("kernel,limit", [("mode_ring", 6.5), ("mode_drive", 9.5)])
+@pytest.mark.parametrize("kernel,limit", [("mode_ring", 4.7), ("mode_drive", 6.7)])
 def test_kernel_is_the_model_bit_for_bit(kernel, limit):
     rng = np.random.default_rng(3)
     drive = kernel == "mode_drive"

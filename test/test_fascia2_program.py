@@ -123,7 +123,7 @@ def test_emits():
     p.emit_subs()
     n = sum(1 for x in p.text().splitlines() if x.strip().endswith(";") or ";" in x.split("//")[0])
     print(f"{n} instructions of code, {len(g.rt_ret)} routines, {(g.L.end - g.L.base)} bytes of words")
-    assert 0 < n < 4700                        # (2026-12-22: a loop each for struck and driven, 500 more, for 9 % of a fed-back or bowed block; the ceiling 100)
+    assert 0 < n < 5000                        # (2026-12-25: the late feedback, 4,916; a struck note no longer has the sample-by-sample loop. 4,700 until then)
 
 
 @pytest.mark.parametrize("body", BODIES)

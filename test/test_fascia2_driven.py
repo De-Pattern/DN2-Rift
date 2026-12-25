@@ -101,7 +101,8 @@ def test_a_tube_feeds_back_at_its_note(cls, fdbk):
 
 
 @pytest.mark.parametrize("fdbk", [30, 110])
-def test_that_check_sees_the_upright_feedback(fdbk):
+def test_that_check_sees_the_upright_feedback(fdbk, monkeypatch):
+    monkeypatch.setattr(L, "LATE", False)             # (the loop it was a fault of)
     periodic, fundamental = fed_back_tube(Upright, fdbk)
     assert periodic < 0.95 or fundamental < 0.1, (periodic, fundamental)
 

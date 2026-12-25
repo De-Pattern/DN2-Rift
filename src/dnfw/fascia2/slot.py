@@ -16,6 +16,7 @@ from ..organ import program as OP
 from ..perc import guard as G
 from ..perc import program as PP
 from ..perc.dsl import bits, f32
+from . import live as LV
 from . import machines as M2
 from . import model as M
 from . import program as P
@@ -34,7 +35,8 @@ MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
 HOME = SLOT.n                              # the voice's own words, after them
-assert 4 * (HOME + len(P.STATE) + P.MODE_WORDS * 2 * P.NCOUP + BLOCK) <= STRIDE
+TUBE_AT = HOME + len(P.STATE) + P.MODE_WORDS * 2 * P.NCOUP + BLOCK       # the late feedback's tube, then its delay: played in place, never carried
+assert 4 * (TUBE_AT + P.TUBE_WORDS + LV.LATE_MAX) <= STRIDE
 CH = ("EXCT", "BODY", "MATL")
 RECS = P.KNOBS + CH
 WORK = ("trig", "vv", "k146", "vba", "pick0", "pick1", "pick2")
@@ -366,6 +368,11 @@ class Slot(P.V2):
     def run_block(self) -> None:
         """a block of the voice in L1"""
         self.line_at()
+        if LV.LATE:
+            self.p.ld(12, self.L.C["vba"])
+            self.p.iconst(13, 4 * TUBE_AT)
+            self.p.iop(12, 12, "+", 13)
+            self.p.st(self.L.C["rl"], 12)
         self.ld(0, self.S("off"))
         self.p.ifz(0, "NE", lambda: self.iset(self.i("released"), 1))
         self.block()

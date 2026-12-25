@@ -831,7 +831,8 @@ class Gen:
         """routine NAME emitted with the others, its return word given (RIFT v0.55: for a caller that jumps into it)"""
         if name not in self.rts:
             self.rts[name] = body
-            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
+            n = getattr(self, "RETS", RETS)            # (FASCIA 2 has its own count)
+            assert len(self.rt_ret) < n, f"{len(self.rt_ret) + 1} routines: RETS is {n}"
             assert not (RNG_L1 and type(self) is FP) or len(self.rt_ret) < RETS - 1, "RNG_L1 uses the last return word"
             self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
 
