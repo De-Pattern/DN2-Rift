@@ -3,8 +3,7 @@
 **A second firmware for the Elektron Digitone II, built around new engines with no compromises.**
 
 RIFT puts nine new synthesis, drum and effect machines beside the Digitone II's own, plus the Digitakt II's sample
-machines, a recorder, Octatrack-style live buffers, five analog-modelled filters, track routing, parameter slides and
-microtuning. It is separate from the [DN2 mk2 mod](https://github.com/De-Pattern/dn2mk2-firmware), which has the
+machines, a recorder, Octatrack-style live buffers, parameter slides and microtuning. It is separate from the [DN2 mk2 mod](https://github.com/De-Pattern/dn2mk2-firmware), which has the
 Machinedrum and the Monomachine instead. You run one or the other.
 
 **Build it:** the [DN2 Mod Patcher](https://de-pattern.github.io/dn2mk2/patcher.html#rift), in your browser, from your own copies of
@@ -41,14 +40,10 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 
 **Only in this firmware**
 
-- **Five analog-modelled filters**: SVF, Ladder, OTA, Diode and MS-20 styles on every machine's FLTR page, each two filters in series with their own envelope and key tracking.
-- **Track routing**: Send any track through a CHORUS track, so you hear it through the effect. ROUTE AUDIO TO, in SETUP
 - **MSTR DRIVE TAPE**: The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project.
 - **FLEX records a bus**: SRC BUS records the sum of any tracks you pick with the [TRIG] keys.
 - **+Drive export**: Copy samples and whole folders from the +Drive back to your computer as WAV files.
 - **RIFT SETTINGS**: A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC].
-- **Animated controls**: Every control on RIFT's machines has an icon that moves as you turn it.
-- **TUNE as on the stock machines** *(TEST build)*: The same semitones, fine steps and [FUNC] jumps on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION.
 
 **Sampling**
 
@@ -64,11 +59,11 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 - **Up to 64 slices**: From the WAV's cue points, a grid, or detected hits.
 - **A slice editor**: Edits play live, with zero-crossing snap, split and zoom.
 - **Slices on the keys**: The [TRIG] keys play slices in KEYBOARD mode.
-- **ALLOCATE SLICE**: Locks slices onto the track's trigs, in order or at random.
+- **ALLOCATE SLICE**: On a GRID track: locks slices onto its trigs, in order or at random.
 
 **Recording**
 
-- **A sample recorder**: Records the inputs, the main mix or any track, with a threshold, input monitoring, trim, name and assign. [FUNC] + [UNISON]
+- **A sample recorder**: Records the inputs, the main mix or any track, with a threshold, input monitoring, trim, name and assign. Each take is copied to the +Drive too. [FUNC] + [UNISON], the key that opens VOICE SETUP
 - **FLEX live buffers**: Eight buffers, after the Octatrack. Recorder trigs on the sequencer record a track, the inputs or the mix while the pattern plays.
 - **Takes in every sample machine**: Any sample machine can play a FLEX buffer: slice it, stretch it, reverse it.
 - **MUTE SRC**: Takes the source track out of the mix while its take plays.
@@ -76,7 +71,7 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 **Sequencer**
 
 - **Parameter slides**: P-locks that glide to their value, for a set length or until the next trig. TRIG page 2
-- **Direct Jump**: A new pattern starts at once, from the same position. Hold [PTN], then [YES]
+- **Direct Jump**: The pattern you cue takes over on the next step and carries on from the same position. Hold [PTN], then [YES]
 - **The arpeggiator on MIDI tracks**: Its notes go out over MIDI.
 - **Arp offsets in key**: Offsets count steps of the scale, not semitones.
 - **In-key transpose**: Move a track by steps of its scale. [KEYBOARD] + [FUNC] + [+] / [-]
@@ -95,7 +90,7 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 
 **What changes from stock**
 
-- Both are built on **OS 1.11**, so OS 1.12's main-output routing (Outbox 8) isn't there.
+- Built on **OS 1.11**, so OS 1.12's main-output routing (Outbox 8) isn't there.
 - The plate **replaces** the stock reverb: every project's reverb sounds different.
 - **[PTN] + [KEYBOARD]** is HOLD and **[FUNC] + [UNISON]** opens the recorder, in place of what stock does with them.
 - RIFT has no Machinedrum or Monomachine machines, no PERFORM and one sample bank instead of four. From DN2 mk2, those tracks open as FM Tone.
