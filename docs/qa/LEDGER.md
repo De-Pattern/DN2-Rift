@@ -114,3 +114,5 @@ HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % few
 **v0.62-t14 (review of 2026-12-24, `4fbd504d`): not measured by the review** (no runner in its session). The build session's own figures are in `docs/stability/SCOREBOARD.md` and the commits named in `REVIEW-v0.62-t14.md`, "Time and memory"; 64-bit copies are off in this build.
 
 **v0.62-t15 (review of 2026-12-24, `a9eb5720`): not measured by the review** (no runner in its session). Its SILT and FASCIA 2 figures in the tree were made with LIGHT latched on every note (REVIEW-v0.62-t15 B1, the auditor's F130) and want measuring again once that is settled.
+
+**v0.62-t15, third part (review of 2026-12-25, `516e4d52`): not measured by the review** (no runner in its session). The scoreboard's t15 row (0 of 48, 1 of 72) was made with nothing sent to the effects; the row with them running is owed (REVIEW-v0.62-t15 C9).

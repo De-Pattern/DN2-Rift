@@ -2,6 +2,10 @@
 
 Reviewer's pass of 2026-12-24, before the gate. Advisory: the build session decides every item.
 
+**Third part, 2026-12-25: the five commits after this review (`a9eb5720..516e4d52`) are reviewed at the end of this
+file, "Third part".** Its headline: nothing that could harm a unit; LIGHT's new test still misjudges a chord and the
+first note after a rest (B8); t14's failed gate check on CLAP was answered in the test alone (B9).
+
 **How it was done: by reading only.** No message named the version, so the newest `rc/*` without a review was taken.
 This session has neither the stock firmware, the emulators, selas nor the bench, and the bench repository was not
 given to this run (the users' reports were read from QA's assessment of 2026-12-24, referred to by id). No test and
@@ -288,3 +292,224 @@ Everything that needs a run: every gate step, every scene, the screens (no pictu
 projects loading, the patcher. JUNCTION's `j_renote` cache after a machine change away and back (the auditor did not
 read it through either). `stockval`'s scenario beyond its gate lines. The G14 runner repair's effect on older
 scenes' verdicts. The bench's own feedback folder (not given to this run).
+
+---
+
+# Third part (2026-12-25): the five commits after the first two parts, `a9eb5720..516e4d52`
+
+**Why a third part.** This task fired again with no message naming a version. Every `rc/*` has a report, so by the
+letter there was nothing to review. But `rc/v0.62-t15` moved on five commits after the report above (`8e91bc22`,
+`6d674025`, `7f8c9192`, `d3096da2`, `516e4d52`: the answers to that report and to t14's failed gate), and nobody
+outside the build session has read them. They are read here. `gate-status` still shows t14's failed run, so this
+is taken to be before t15's gate.
+
+**By reading only, again.** No stock firmware, emulators or selas here; `pytest test/test_fascia2_slot.py` stops at
+collection (it wants a file beside the repository). The bench repository could not be attached (this session has no
+tool for it); the users' reports are QA's assessment of 2026-12-24, as in the second part. **The one thing measured
+here:** all 24 objects in `csrc/waverider/sharc/*.json` carry `object_parcels_be` and `instruction_offsets`
+(counted from the files), so `check_widths.py` skips none today. Every other number is the tree's, with its place.
+Read: the whole source diff of the five commits (`guard.if_crowded`, `fascia2/slot.py`, `fascia2/program.py` `met`
+and `block`, `silt/program.py`, `sampler/program.py`'s tail, `gen_park_asm.py`, `gen_fxrest_asm.py`, `fmt.c`
+`ctrl_all_other` and `rec.c` `smp_ui_pop`, `check_widths.py`, `gate_hwrules.py`, `gate_sharc.py`, `ship_gate.py`,
+the runner's `step_lights` and `step_dlall` diff, `emu_mirror.py`'s `ctrlall`, the unit test, `TAKEN-v0.62-t15.md`,
+`TAKEN-stability.md`'s and the scoreboard's new rows); every reader of `OURS_END`; the walk's branches to its end
+mark. Not read: the regenerated objects themselves (26,000 changed lines of `fascia.asm` and its JSON).
+
+## Headline
+
+**Nothing read could harm a unit or lose saved data.** The one ColdFire change narrows our own guard (more writes
+go through, as stock sends them); it adds no write. The DSP changes are in two strike paths, one fade, PARK's sum
+and a ceiling on a record.
+
+**Taking `end_mark` out of the sampler's tail is safe for the guard** (checked, since it is the one change here
+that touches every frame): `tail_limit` (`guard.py:652`) reads `OURS_END` at the next frame's entry, when the walk's
+end had overwritten the sampler's mark anyway; WORST is a minimum and the sampler's reading was always the larger
+headroom; every branch of the walk goes to `nxt` and so to `fascia/program.py:6124`. No reader is left a frame
+behind.
+
+**What a player would still meet:**
+
+1. **LIGHT is now right for the one case its scene plays and wrong, on the unsafe side, for two that players play
+   more (B8):** a chord, and the first note after a rest.
+2. **A CLAP is still refused where every other engine's strike is let in (B9).** t14's gate failed on it; the
+   answer was 40,000 more cycles of room in the scene, for CLAP alone. The firmware's behaviour is as it was.
+3. **A deadline cut on FASCIA 2 is a 32-sample ramp now** (C5): 16 times smaller than the step before, by the
+   tree's own arithmetic, and still a tick on a low sustained note. Nobody has heard it; no render is in the tree.
+
+## Findings
+
+### B8. LIGHT asks about one note, with a cost the slot may not have spent: a chord and a first note are judged with room that is not there
+
+`guard.py:1876-1898` `if_crowded`, `fascia2/slot.py:295-298`, `silt/program.py:808`. The test is
+`LIMIT - (last frame's end - this slot's COST word) < LIGHT_SPARE + FULL_NOTE`. Three things it takes for granted:
+
+- **That the slot ran in the last frame.** The cost word is written only when the voice runs (`around`'s
+  `after()`, `guard.py:1380-1590`); a slot that has ended, or that the guard left out, keeps its last figure. The
+  guard itself does not trust the word blindly: `before()` reads a cost with another machine's stamp as none
+  (`guard.py:1049-1053`). `if_crowded` masks the stamp off and subtracts whatever is there. So the first note
+  after a rest on a track (every note of a sparse line whose notes die between hits), a track just switched from
+  another RIFT machine, and a slot the guard skipped in the last frame are all credited with a cost nobody spent:
+  about one block of the old note. By the figures the first part quoted from the auditor's report 70 that is
+  24,972 for SILT SOLO and 41,774 for SILT MASS, out of a LIGHT_SPARE of 60,000 that the comment in t14 derived as
+  "a heaviest strike's FLOOR and a quarter more", that is, already spoken for by the strike block.
+- **That it is the only note struck in this frame.** Each strike asks whether one full note fits, against the same
+  last frame. Six notes struck together on six tracks (a chord across tracks; a pattern's downbeat) each get the
+  answer for one. With 100,000 cycles of room all six are full: 6 x 24,972 a block for SILT SOLO, against the
+  100,000, and the strike blocks dearer still. This is the case LIGHT was ordered for, and it is the one it does not
+  see. The deadline then cuts voices on the following frames, which is what LIGHT is there to avoid.
+- **That `FULL_NOTE` is the note's cost.** SILT's is SOLO's 25,000 for every mode (MASS in full: 41,774, the same
+  source). FASCIA 2's 20,000 carries no measurement in the tree; its own strike floors add up to 44,000 for a
+  COUPLED, fed, coloured body (`slot.py:27-29`). For F131 this does not matter (a line stays all one way whatever
+  the constant, as the test's `own` rows show); for "would a full note fit" it does: MASS is asked 16,800 short.
+
+Taken together, for a SILT MASS note struck after a rest: 60,000 less 41,774 less 16,774 leaves about 1,500 of
+LIGHT_SPARE. By reading, not run.
+
+**Why the scene and the test pass.** `step_lights` plays one track, six notes, "each replacing the last": the slot
+always ran in the frame before and is always alone. `test_light_by_the_last_frames_spare_time` always writes the
+cost word with stamp 5 and treats it as spent. Neither has a silent slot, a foreign stamp or a second strike in
+the frame.
+
+**Suggested, small:** (1) count the slot's cost only if its stamp is the machine's now and the slot ran last frame
+(the walk knows: its ON word before the strike), else 0; (2) one word cleared at the frame's entry, to which every
+note judged full adds its FULL_NOTE, and which `if_crowded` adds to the last frame's end: the third note of a chord
+then sees the first two; (3) FULL_NOTE by mode for SILT (a table of four) and FASCIA 2's measured, with the figure's
+source in the comment. And the scene's missing rows: six tracks struck on one block at the edge; a note after 20
+silent blocks; a track switched from STRATA.
+
+### B9. t14's gate failed on a CLAP that was not heard; the answer is in the test alone, and the cause is not named
+
+`sharc_waverider_m5.py` `step_dlall` (`ease`), commits `7f8c9192`, `d3096da2`; `gate-status`: "dlall: ... check 1 of
+1: the next note heard". The scene loads the frame to BUSY before the walk and leaves a struck block some room so
+its strike is let in. That room was 70,000 for every engine. It is now 110,000 for JUNCTION CLAP and 70,000 for the
+rest, because with 70,000 "the guard kept it out", and with 110,000 for all the scene's own jump was booked as the
+voice's cost.
+
+- **This moves the check to where the firmware passes it.** The charter's item 3 ("nothing widened or loosened")
+  is met only if the 70,000 was the scene's mistake. The tree does not argue that; it says CLAP "needs more".
+- **What it says about CLAP, from the scene's own constants** (an inference by reading; the run would print it):
+  BUSY 440,000, LIMIT 400,000 with no TAIL, HARD 625,000, a strike let in to halfway, 512,500. Refused with 70,000
+  left out and let in with 110,000 puts the guard's expectation for a CLAP strike between about 142,000 and 182,000
+  cycles: a fifth to a quarter of a frame for one clap.
+- **And it is the wrong drum to be the dearest.** The ledger's last JUNCTION rows have CLAP's strike under HAT's
+  and CYMBAL's (47,952 steps against 53,991 and 61,138, `LEDGER.md`), and those two are let in with 70,000. So
+  either CLAP's strike has grown since (this rc's two JUNCTION savings change what a strike computes:
+  `04dc8667`, `67123c18`), or its expectation is not its cost (its floor, its TYPE's last strike, `dstrike`'s rule).
+  Whichever it is, a player with a busy frame loses claps that would have fitted, or loses them rightly and nobody
+  can say which. "JUNCTION hats/cymbals glitch" is on the open list with no cause; this is the same family and the
+  first time the gate has shown one.
+
+**Asked:** the guard's expectation and the measured cost of each JUNCTION type's strike printed in dlall's row (the
+scene has both to hand), and one line in `TAKEN-stability.md` saying why CLAP's is where it is. If the expectation
+is well over the cost, that is a protection triggering needlessly, and the fix belongs in the guard, with `ease`
+back at 70,000 for all.
+
+### C5. The cut block's line: right, with three things about how it is held
+
+`fascia2/program.py:1749-1766`. Read: the line starts one step under the last sample out and ends at 0 after the
+block's 32 samples; `block()` then stores that end as the new `yl` (`:1790-1791`), so a second cut block in a row is
+silence, not a new ramp from a stale level. Good.
+
+- **dlall's click bound was rewritten round the new fade, for every engine that has the check.** `own_step` is
+  now at least `0.55 x peak / 32`, and the bound is twice that: 1.1 of a full-scale line's own slope. FASCIA 1,
+  STRATA, CONTOUR, SPALL, ORGAN and the rest pass through the same line of the scene; any of them that passed the
+  bound as it was now has a looser one for no reason of its own. As with `ease`: narrow it to FASCIA 2.
+- **No control is kept.** `MET_LINE = False` must fail that check, and nothing runs it so (`grep MET_LINE test
+  scripts`: nothing). `gate-status` shows t14 failing a different check of dlall, so the tree holds no record that
+  the halving ever failed this one.
+- **For the owner's ear, not the gate's:** 32 samples is under a millisecond. On a low held note at full level
+  that is still a tick, once per cut. A render of one cut FASCIA 2 note, before and after, would let him judge it;
+  none is in the tree.
+
+### C6. `check_widths.py`: a good catch, held loosely
+
+`scripts/check_widths.py`, `gate_hwrules.py:63-68`. The first form of F132's fix halted the emulator on even tracks
+because the emulator reads two 16-bit adds as one 32-bit compute. The answer (combine in R10; hold every object to
+the assembler's widths in `hwrules`) is the right kind.
+
+- **It compares lengths only.** Two instructions misread as two others of the same lengths pass. The emulator
+  chooses by looking ahead where the chip decides from the opcode alone, so the gate runs a guess wherever the two
+  encodings overlap. Comparing the decoded type against the assembler's own listing for each instruction would
+  close it; the listing is already in each JSON's neighbourhood (`*.asm`).
+- **No negative control** (charter, item 3). `8e91bc22`'s `park.json` is one, ready made: the step must fail on it.
+- **An object with no boundaries recorded is printed and passed** (`:65-67`). All 24 have them today (counted
+  here); an unchecked object should fail the step, by this repository's own rule.
+- **The question behind it, for the owner's list:** the first form was never on a unit, and "nothing on the chip is
+  known to be wrong with it". True, and it also means the emulator's decoder has now been wrong once about code the
+  assembler wrote. Every bit-for-bit claim rests on that decoder. Has it been run against stock's own code at the
+  assembler's boundaries (stock's objects have none recorded, but selas can disassemble stock's sections)?
+
+### C7. CONTROL ALL's guard now asks for a fresh knob turn: read, right, two cases not run
+
+`fmt.c:352-362`, `rec.c:2333-2337`. The knob's time is set in `smp_ui_pop`, before stock handles the item, so the
+first detent of a turn is already fresh; `ctrlall` runs both directions and has its control (`ca_on` 0). Left:
+
+- "A MIDI write passes" is by reading; the scene sends none. And a CC that arrives within 100 ms of a knob turned
+  with [TRK] held is still dropped. Rare; one sentence in the manual's note is enough.
+- Two different RIFT machines (TAKEN says so), and a page other than a machine's first.
+
+### C8. `lights`' control is not in the gate
+
+The control (the double mark put back, `guard.END_MARK_TWICE`) was run once and is described in
+`TAKEN-stability.md`; the step itself runs no control, because it needs the objects built the other way. A cheaper
+one that fits inside the step: poke `OURS_END` forward by one PERIOD in the "with room" line and require six LIGHT.
+
+### C9. The scoreboard's t15 row is the best case, and says so in a bracket
+
+`docs/stability/SCOREBOARD.md`: "loses 0 of 48 and 1 of 72 ... nothing sent to the effects, so they rest ... A
+project that uses the effects has up to 170,000 cycles less and will lose more: to be measured." Most of what the
+testers play has a reverb send. If the post quotes the row, it should quote the bracket; better, the row measured
+again with the three effects running before the post is written. Also: in these patterns "the frame is crowded, so
+SILT and FASCIA 2 notes struck there may be LIGHT": how many of the 120 were, is the number that says what the 0
+and the 1 cost in sound.
+
+### Read for registers and state: nothing found
+
+- PARK's sum (`gen_park_asm.py:216-240`): R1 carries the plain sum and is next written, not read, at `wr_ps_kept`;
+  R10 is the loop's counter, spent before it is reused, and reloaded from the record after; R6 is 0 on an even
+  track before the flags are set by `PASS R7`. The new sum is `rotated + R6 + ((plain + R6) << 8)`.
+- fxrest's ceiling (`gen_fxrest_asm.py:100-101`): applied to the reading after SPENT has taken it raw, so this
+  frame's spend stays true and only the record is bounded; R1 is free there.
+- `if_crowded` now clobbers I1 in both strikes. I could not follow I1 through the 29,315 instructions of the walk
+  by reading; the bit-for-bit scenes (`silt`, FASCIA 2's) and the unit test's `array_equal` cover it, if they were
+  run again after `8e91bc22`.
+- The gate: dlall first is order only; `lights` is in `GROUPS` and in the runner's default steps; `cfframe` now
+  fails when its script is missing (C2 of the first part); VERSION reads 0.62-t15.
+
+## Time and memory
+
+Not measured. From the tree: PARK's sum 80 cycles a watched voice a block more (`TAKEN-stability.md`, F132);
+`if_crowded` about ten instructions more at a SILT or FASCIA 2 strike; `met` one multiply more on a cut block. The
+image's bytes to spare: preflight's to print.
+
+## What nobody asked, for these five commits
+
+(The subsystem pass for this release is the second part's, FASCIA 2. **Next is still the sampler's pages, lists and
+naming.**)
+
+- **Measured or assumed?** `FULL_NOTE` 20,000 (FASCIA 2): assumed. `COST_MOST` 160,000: twice the runner's figure
+  for the reverb; the unit's own has never been read (the first part asked for the records on the FUNC line).
+  `KNOB_FRESH` 100 ms: borrowed from `func_turn`, fits. CLAP's 110,000: found by trying (B9).
+- **What can never be seen?** A note struck LIGHT, still. With B8 open, a count of LIGHT notes on the FUNC line
+  would also be the cheapest way for a tester's unit to show whether chords are being judged full in full frames.
+- **Never tested because its builder wrote the test?** The chord and the rested slot (B8); every engine's click
+  bound but FASCIA 2's after its loosening (C5).
+- **A simpler way?** The first part's stands: LIGHT decided for the frame, once (crowded or not, from the last
+  frame's end and the notes this frame brings), not per note per slot. One word, one test at the walk's entry, no
+  per-slot arithmetic, and a chord is all one way by construction.
+
+## For the build session
+
+1. B8: the slot's cost only when it ran, and a running word for the notes struck this frame; the scene's three rows.
+2. B9: dlall prints each JUNCTION strike's expectation and cost; why CLAP; `ease` back to one figure if the guard
+   is the cause.
+3. C5: the slope allowance for FASCIA 2 only; a control with `MET_LINE` off; one render for the owner.
+4. C6: `check_widths` compares types, fails on an object without boundaries, and has `8e91bc22`'s `park.json` as
+   its control.
+5. C8, C9: a control inside `lights`; the scoreboard's row with the effects running, and the count of LIGHT notes.
+
+## Not checked
+
+Everything that needs a run. The regenerated objects against their generators (`code-fresh` does that). Whether
+the step-by-step runs after `d3096da2` included the bit-for-bit scenes for SILT and FASCIA 2. The bench's feedback
+folder. Anything outside the five commits and the functions they call.
