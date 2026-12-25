@@ -843,7 +843,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1157,6 +1157,8 @@ def main(argv=None):
                                 lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
                                 lambda: step_sanitize(warm(), sound, machines)),
+                               ("smrdl", "SMEAR's deadline in its sample loops, a cut or left-out block a line to 0, its next faded in (2026-12-25)",
+                                lambda: step_smrdl(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
                                 lambda: step_smear(warm(), sound, machines)),
                                ("fixedcost", "a probe: our part's stages with no voice sounding (not gated)",
@@ -12600,6 +12602,96 @@ def _route_identity(r):
     other SMEAR voice and the several-voice cases played one at a time)"""
     for v in range(0, 16, 2):
         m2.poke(r.state, SM.TRK_ROUTE + 2 * v, v | (v + 1) << 16)
+
+
+def step_smrdl(init, sound, machines) -> dict:
+    """2026-12-25 (smear.program.DEADLINE, the owner's order: "No engine may be able to pass the line"): SMEAR alone, PLAY and its dearest grains, struck at
+    block 2 and again at 24. The clock jumps past the deadline on block 12 (and on the strike) at the voice's admission (left out), its first check, the
+    middle one and the last. Each time: every block returns, the cut counted (KILLS; a block left out is not one), nothing not finite, the block a line
+    down from the last sample (no step past twice the tone's own, there or where it comes back), the note goes on, the next note heard; and from the jump
+    to the end of SMEAR's stage within the reserve (P/32 of the unit's cycles). The control: no jump, no kill, and the model's bits"""
+    from dnfw.perc import guard as G
+    P, ROOM = 666_667, 666_667 // 32
+    sites = set(_after_emuclk("smear"))
+    counts, undo = _count_memory()
+    counts["on"] = True
+    checks, out = {}, {}
+
+    def unit(r):
+        return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
+
+    def run(kn, at, jump, nb=34, again=24):
+        now, reads, seen, when = {"b": 0}, {}, {}, {}
+
+        def clock(r):
+            b = now["b"]
+            reads[b] = reads.get(b, 0) + 1
+            when.setdefault(b, []).append(unit(r))
+            eff = getattr(r, "steps_n", 0)
+            if b == at and jump and reads[b] >= jump:
+                seen.setdefault("from", unit(r))
+                eff += 640_000
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_end(r):
+            when.setdefault(now["b"], []).append(unit(r))
+            if now["b"] == at and "from" in seen:
+                seen.setdefault("to", unit(r))
+
+        def frame(b):
+            now["b"] = b
+            return smr_frame(sound, machines, {0: kn}, trig=(0,) if b in (2, again) else ())
+        rr = run_blocks(init, frame, nb, extra_hooks={dsp.PERC_SW: at_perc, dsp.FSC_SW: at_end, m3.DISPATCH: _route_identity, **{a_: clock for a_ in sites}})
+        st = rr.pop("state", None)
+        kills = m2.word(st.state, G.KILLS) if rr["ok"] and st is not None else None
+        w = []
+        for b in range(nb if rr["ok"] else 0):
+            o = ((rr["smr"][b] or {}).get("tracks", {}) if b < len(rr["smr"]) else {}).get(0, {}).get("bits")
+            w.append([V.bits_f32(x) for x in o] if o else [0.0] * 32)
+        return rr, kills, when, w, round(seen["to"] - seen["from"]) if "to" in seen else None
+    for name, kn in {"PLAY": dict(BLND=64), "GRN": dict(BLND=127, DENS=127, OVLP=127)}.items():
+        rr, kills0, when, w0, _ = run(kn, -1, 0)
+        c = smr_check(rr)
+        checks[f"{name}: control: no jump, no kill, the model's bits"] = bool(c["ok"] and kills0 == 0 and c["out_mismatches"] == 0 and c["state_mismatches"] == 0)
+        if not rr["ok"]:
+            continue
+        pk0 = [max(abs(v) for v in b_) for b_ in w0]
+        f0 = [v for b_ in w0[8:16] for v in b_]
+        own_step = max(max(abs(y - x) for x, y in zip(f0, f0[1:])), max(abs(v) for v in f0) / 32)
+        for what, at in (("sounding", 12), ("strike", 2)):
+            tm = when[at]                            # the admission, its own checks, its cost measured, the stage's end
+            own = list(range(2, len(tm) - 1))
+            checks[f"{name} {what}: it asks the deadline"] = len(own) >= 8
+            for j in (1, own[0], own[len(own) // 2], own[-1]):
+                rj, kills, _w, w, left = run(kn, at, j)
+                tag = f"{name} {what}, " + ("left out" if j == 1 else f"check {j - 1} of {len(own)}")
+                pk = [max(abs(v) for v in b_) for b_ in w] if w else []
+                fin = bool(w) and all(math.isfinite(v) for b_ in w for v in b_)
+                checks[f"{tag}: returns, finite, " + ("no cut counted" if j == 1 else "the cut counted")] = fin and kills == (j != 1)
+                if not fin:
+                    continue
+                checks[f"{tag}: the stage ends within P/32"] = left is not None and left <= ROOM
+                checks[f"{tag}: the note goes on"] = max(pk[at + 1:at + 8]) > 0.3 * max(pk0[at + 1:at + 8]) > 0
+                checks[f"{tag}: the next note heard"] = max(pk[25:]) > 0.5 * max(pk0[25:]) > 0
+                if what != "strike":
+                    checks[f"{tag}: no step into it, nor where it comes back"] = (abs(w[at][0] - w[at - 1][-1]) <= 2 * own_step
+                                                                                 and abs(w[at + 1][0] - w[at][-1]) <= 2 * own_step)
+                out[tag] = {"kills": kills, "left": left}
+                print(f"    smrdl {tag}: KILLS {kills}, {left} cycles to the stage's end, peaks {[round(x, 3) for x in pk[at - 1:at + 4]]}", flush=True)
+            gap = max((y - x for x, y in zip(tm[1:-2], tm[2:-1])), default=0.0)
+            worst = gap + max(o["left"] or 0 for k, o in out.items() if k.startswith(f"{name} {what}, check"))
+            checks[f"{name} {what}: the deadline just after a check: the stage still ends within P/32"] = worst <= ROOM
+            print(f"    smrdl {name} {what}: {len(own)} checks, at most {round(gap)} between two; {round(worst)} cycles at worst; from its admission to its first check "
+                  f"{round(tm[1] - tm[0])}; whole {round(tm[-1] - tm[0])}", flush=True)
+    undo()
+    for kk, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {kk}", flush=True)
+    return {"ok": bool(checks) and all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_smear(init, sound, machines) -> dict:

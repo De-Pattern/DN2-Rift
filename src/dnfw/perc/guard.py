@@ -1825,6 +1825,27 @@ def deadline_word(p, dead: int) -> None:
     p.ifz(0, "NE", lambda: (p.st(dead, 0), count_kill(p)))
 
 
+def timed_samples(p, cnt: int, dead: int, n: int, sample, every: int = 4) -> None:
+    """2026-12-25 (SMEAR): p.loop(CNT, N, SAMPLE) with the deadline every EVERY samples, the first too: past it (DEAD, which the caller clears before the
+    voice's first loop) no further SAMPLE runs; the caller ends the block (cut_ramp). Emit only"""
+    if not DL_ALL or p.run:
+        p.loop(cnt, n, sample)
+        return
+    assert every & (every - 1) == 0
+
+    def one():
+        def due():
+            p.ld(0, cnt)
+            p.iconst(1, every - 1)
+            p.iop(1, 0, "AND", 1)
+            p.ifz(1, "EQ", lambda: deadline_word(p, dead))
+        p.ld(0, dead)
+        p.ifz(0, "EQ", due)
+        p.ld(0, dead)
+        p.ifz(0, "EQ", sample)
+    p.loop(cnt, n, one)
+
+
 def timed_loop(p, cnt: int, outp: int, dead: int, n: int, sample, every: int = 4, prev=None) -> None:
     """p.loop(CNT, N, SAMPLE), its output through the pointer word OUTP. With DL_ALL (emit only) the deadline every EVERY
     samples but the first (DEAD cleared here; with PREV the caller cleared it and may have set it already): past it the block's

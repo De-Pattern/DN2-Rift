@@ -125,6 +125,53 @@ def _s32(x: int) -> int:
     return x - (1 << 32) if x & 0x80000000 else x
 
 
+def _edges(p: Prog, S: SLayout) -> None:
+    """2026-12-25: a block left out or cut by its deadline (V.DEAD) is a line from the voice's last sample to 0 (until then: silence from one sample
+    to the next), and the first whole block after one fades in unless its note is struck on it. The guard's own words of the slot (AT, LASTS), which
+    no other machine's code touches on a SMEAR track. Emit only"""
+    from ..perc import guard as G
+
+    def slot_word(ireg, base):
+        p.ld(9, S.T)
+        p.lsh(9, 9, 2)
+        p.iconst(12, base)
+        p.iop(9, 12, "+", 9)
+        p.seti(ireg, 9)
+
+    def whole():
+        slot_word(5, G.AT)
+        slot_word(4, S.BUFFERS)
+        p.ldi(9, 0, 4)
+        p.seti(4, 9, "the track's buffer")
+        p.ldi(8, 0, 5)
+        p.inc(8)
+        p.ld(11, G.BLOCKS)
+        p.sti(0, 5, 11)
+
+        def back():
+            def fade_in():
+                p.fconst(5, 0.0)
+                p.fconst(6, 1.0 / 32.0)
+
+                def f():
+                    p.fop(5, 5, "+", 6)
+                    p.ldi(0, 0, 4)
+                    p.fop(0, 0, "*", 5)
+                    p.stpost(4, 0)
+                p.loop_r(15, 32, f)
+                slot_word(4, S.BUFFERS)
+                p.ldi(9, 0, 4)
+                p.seti(4, 9)
+            p.ld(0, S.V.TRIG)
+            p.ifz(0, "EQ", fade_in)
+        p.if_(8, "NE", 11, back, kind="i")
+        p.ldi(0, 31, 4)
+        slot_word(5, G.LASTS)
+        p.sti(0, 5, 0)
+    p.ld(0, S.V.DEAD)
+    p.ifz(0, "EQ", whole, lambda: G.cut_ramp(p, S.T))
+
+
 def _track(p: Prog, S: SLayout) -> None:
     """track T: its mailbox on -> its voice's block into its buffer."""
     V = S.V
@@ -225,9 +272,19 @@ def _track(p: Prog, S: SLayout) -> None:
             p.e("COMP(R8, R10);")
             p.jump("GT", skip)
             P.emit_voice(p, V)
+            if P.DEADLINE:                      # cut by its deadline: what it cost says how full the frame was, not what it needs: at least its last cost kept
+                p.ld(9, S.T)
+                p.lsh(9, 9, 2)
+                p.iconst(10, S.COST)
+                p.iop(9, 10, "+", 9)
+                p.seti(5, 9)
+                p.ldi(7, 0, 5)
+                p.ld(6, V.DEAD)
             p.e("R8 = EMUCLK;")
             p.ld(9, G.START)
             p.e("R8 = R8 - R9;", "what the voice cost")
+            if P.DEADLINE:
+                p.ifz(6, "NE", lambda: p.iop(8, 8, "MAX", 7))
             p.ld(9, S.T)
             p.lsh(9, 9, 2)
             p.iconst(10, S.COST)
@@ -264,7 +321,13 @@ def _track(p: Prog, S: SLayout) -> None:
                 p.iop(8, 8, "OR", 10)
                 p.st(G.LASTSKIP, 8)
             _zero_out(p, V)
+            if P.DEADLINE:
+                p.iconst(8, 1)
+                p.st(V.DEAD, 8)                 # (left out: its block ends as a cut one's)
             p.place(done)
+        if P.DEADLINE:
+            p.iconst(8, 0)
+            p.st(V.DEAD, 8)
         p.ifz(0, "GT", play, lambda: _zero_out(p, V))
         # the track's buffer
         p.ld(9, S.T)
@@ -309,6 +372,8 @@ def _track(p: Prog, S: SLayout) -> None:
             p.ifz(0, "NE", faded, lambda: p.loop_r(15, 32, cp))
         else:
             p.loop_r(15, 32, cp)
+        if P.DEADLINE and S.COST is not None and not p.run:
+            _edges(p, S)
         # RIFT v0.19 (owner: a granular display on SMEAR's page): the read point to the sample
         # machines' voice state's "pos" (what the idle packet sends the ColdFire as the playhead),
         # so the page draws SMEAR's own playhead and its grain cloud around it
