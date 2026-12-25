@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t15 | 2026-12-25 | ROOM TO PLAY (TEST build): FASCIA in full again; the stock send effects rest while silent; the metronome stays out of recordings; PARK VOICES; far fewer lost notes; lighter engines | `builds/test/v0.62-t15-ROOMTOPLAY/` | yes |
 | v0.62-t13 | 2026-12-23 | NEW ENGINES (TEST build): FASCIA and JUNCTION's CYMBAL rewritten; lighter STRATA, KICK and TOM; fewer lost notes in a full project (12 of 48, 28 of 72 in our two test patterns); slice 64 can be picked; CONTACT removed | `builds/test/v0.62-t13-NEWENGINES/` | yes |
 | v0.62-t10 | 2026-12-22 | TRUE TUNE (TEST build): TUNE on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION turns as the stock machines' does, [FUNC] included; the +Drive loader leaves a take alone while it is saved; RIFT SETTINGS shows the version | `builds/test/v0.62-t10-TRUETUNE/` | yes |
 | v0.62-t9 | 2026-12-22 | TRUE DASH (TEST build): the DSP identity check (UPDATE NOT FINISHED), LIGATURE removed for now, "--" only where a control does nothing, FASCIA's FORM recovery (F105) | `builds/test/v0.62-t9-TRUEDASH/` | yes |
@@ -90,6 +91,27 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t15 · ROOM TO PLAY (TEST build)
+
+- **File:** `RIFT_v0.62-t15_ROOMTOPLAY_OS1.11.syx` (`builds/test/v0.62-t15-ROOMTOPLAY/`)
+- **sha256:** `25a41da7b45dd7e4ea4747dfcf6da33c4282aa307b314cbba2cf623626b77fd0`
+- **Gate:** CLEARED TO FLASH, 2026-12-25 17:14 ET (the owner's laptop, bench run 51844385696)
+- **Source:** `1f3bfcb4` (wip/t15), after 0.62-t13. 0.62-t14 did not pass its gate and never came out; its work is in here.
+
+What it adds since 0.62-t13:
+1. FASCIA 2 plays in full when there is room: on 0.62-t13 every note was LIGHT (the voices' end was marked twice). `guard.if_crowded` decides per note, counting the frame's own notes; gate part `lights`.
+2. The stock chorus, delay and reverb rest once silent for longer than their longest line, and wake in the same block (`waverider.fxrest`, gate part `fxrest`).
+3. The metronome leaves the main mix at stock's player and returns after the MAIN tap: in no take, no THRES start, no meter movement (gate part `metro`). It no longer passes the master overdrive.
+4. The guard's reserve P/32 (P/16 before), with a deadline check in every sounding engine (`dlall`, `gcut`); a cut block is a line to 0, no click, also where a note is struck over a ringing one.
+5. PARK VOICES: an idle stock FM TONE voice rests until its next trigger or until one of its settings moves (`park`). Every other stock machine is never parked.
+6. Lighter JUNCTION, SILT, STRATA, CONTOUR and SPALL; the guard's table for CLAP and SNARE brought down to what they cost (`jstrike`).
+7. CONTROL ALL from a RIFT page reaches only tracks with the same machine (`ctrlall`); stock moves the same knob on every track, which the next build does too.
+8. JUNCTION KICK and TOM on PICK BUS; FASCIA's WATR; the settings page's row counter.
+9. The sample link answers in its own task with a bounded send; RENAME (41, 42), PROTO 14.
+
+Lost notes (`docs/stability/SCOREBOARD.md`), send effects at rest: 8 RIFT tracks 0 of 48, 12 tracks 8 of 72 (cut short, none silent; the corrected harness of 2026-12-25, so not to be set beside 0.62-t13's 12 and 28); with all three in use: 2 of 48, 15 of 72 (5 of them silent).
+Known issues and tests: as the announcement (releases/v0.62-t15.md).
 
 ## v0.62-t13 · NEW ENGINES (TEST build)
 
