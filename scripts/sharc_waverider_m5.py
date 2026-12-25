@@ -13471,7 +13471,7 @@ def step_sstress(init, sound, machines) -> dict:
     from dnfw.silt import bench as SB            # noqa: PLC0415
     from dnfw.silt import machines as SIM         # noqa: PLC0415
     late = 1 if SIM.SILT_V1 else 3                # (2026-12-22: SILT 2 sets a note up in a silent block, and its bow's onset is soft)
-    most = 0.70 if SIM.SILT_V1 else 0.745
+    most = 0.73 if SIM.SILT_V1 else 0.745
     # K = 2, not fstress's 3: at 3 clocks an instruction one MASS DEEP voice, its expected cost
     # x 1.5, is past the limit on its own, so even the newest is left out (measured 2026-11-17:
     # newest heard 0.50 at K = 3, 0.89 at K = 2 and at K = 1, with skips at every K)
@@ -13484,8 +13484,12 @@ def step_sstress(init, sound, machines) -> dict:
         base = (b_now["b"] + 1) * P
         r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
+    ends, kills = {}, {}
+
     def at_perc(r):
         base = (b_now["b"] + 1) * P
+        ends[b_now["b"] - 1] = ((m2.word(r.state, G.OURS_END) or 0) - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF      # (the block before's)
+        kills[b_now["b"]] = m2.word(r.state, G.KILLS) or 0
         m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
         m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
     hooks = {dsp.PERC_SW: at_perc}
@@ -13501,6 +13505,10 @@ def step_sstress(init, sound, machines) -> dict:
     skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
     end = m2.word(st.state, G.OURS_END) if rr["ok"] else None
     mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
+    if rr["ok"]:
+        ends[nb - 1] = (end - mark0) & 0xFFFFFFFF
+        kills[nb] = m2.word(st.state, G.KILLS) or 0
+    worst = max((v for b, v in ends.items() if b >= 0), default=None)
     rr.pop("state", None)
     heard = tot = 0
     for b in range(27, nb - late):                # SILT's amp opens over its first block: its block or the next
@@ -13511,7 +13519,7 @@ def step_sstress(init, sound, machines) -> dict:
             heard += 1
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
     out = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
-           if end is not None else None, "newest_heard": heard / max(tot, 1), "finite": fin,
+           if end is not None else None, "worst_end_over_P": round(worst / P, 3) if worst else None, "kills": max(kills.values(), default=None), "newest_heard": heard / max(tot, 1), "finite": fin,
            "instructions_per_block": rr.get("instructions", 0) // nb}
     print(f"    sstress: {out}", flush=True)
     checks = {
@@ -13520,8 +13528,11 @@ def step_sstress(init, sound, machines) -> dict:
         # under the deadline's 0.75 P, so SILT running into its deadline fails here (0.8 let it pass)
         # 2026-12-22: SILT 2 rings on where SILT 1 was cut, so its voices fill the room up to HARD (0.75 P): 0.735 at most over 84
         # blocks, level from block 45; a note struck again within 11 ms waits 4 to 6 blocks for its lines, and every one sounds
-        f"our voices done by {most:.3f} of the frame (the guard's limit holds, under the deadline's 0.75)":
-            out["our_end_over_P"] is not None and out["our_end_over_P"] <= most,
+        # 0.62-t15: every block's end, not the last one's alone, and no voice ended by its deadline: what the figure stood for. The figure rose with
+        # a lighter SILT (0.631 with 138 voices left out, 0.670 with 121, 0.707 with 93: the room is used), 0.717 at most on block 30
+        f"our voices done by {most:.3f} of the frame on every block (the guard's limit holds, under the deadline's 0.75)":
+            out["worst_end_over_P"] is not None and out["worst_end_over_P"] <= most,
+        "no voice runs into its deadline": out["kills"] == 0,
         "with time short, voices are left out and counted": bool(out["skips"]),
         "the newest note heard in most blocks (newest first)": out["newest_heard"] >= 0.8,
         "every buffer finite": out["finite"],
