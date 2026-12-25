@@ -9770,7 +9770,8 @@ def step_lsoak(init, sound, machines) -> dict:
             for k_, e_x in enumerate(FX.EFFECTS):
                 m2.poke(r.state, FX.rec(k_) + 4 * FX.R_AGE, e_x.need)
         if cur["b"] == 0:
-            m2.poke(r.state, G.PREV, (base - P) & 0xFFFFFFFF)
+            m2.poke(r.state, G.PREV, (base - e_ - P) & 0xFFFFFFFF)       # (the last frame's start, a frame before this one's: without e_ the
+            #                                                              guard refused the reading and block 0 ran on LIMIT_DEFAULT)
         m2.poke(r.state, sets, SMg.SETS_MAGIC)
         m2.poke(r.state, sets + 4, gmode)           # SAFE (LSOAK_GMODE)
     hooks = {dsp.PERC_SW: at_perc}
