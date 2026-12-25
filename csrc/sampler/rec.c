@@ -1393,6 +1393,7 @@ static int sn_seen __attribute__((section(".data"))) = 0;      /* the view seen 
 static u32 sn_at __attribute__((section(".data"))) = 0;
 u32 sn_opens __attribute__((section(".data"))) = 0;            /* (the gate reads these) */
 u32 sn_results __attribute__((section(".data"))) = 0;
+u32 sn_ours __attribute__((section(".data"))) = 0;             /* 0.62-t16 (C10): times stock's did not open, and ours was shown */
 
 static void sn_invoke(void *functor, u32 *str, int id)        /* the view's YES: the name */
 {
@@ -1512,6 +1513,8 @@ static void name_open(const char *title)
     t[last + 1] = 0;
     if (sn_open(title, t, nm_max))
         rec_phase = PH_SNAME;
+    else
+        sn_ours++;
 }
 /* RIFT v0.62 (a tester, 2026-12-17: "if you just keep recording and saving with the default file name you get six
  * files named REC005"): a recording's default name, REC + its slot, is numbered on past the highest RECnnn already in
@@ -1623,11 +1626,28 @@ static void name_done(void)
         if (t[j] != ' ')
             last = j;
     }
+    /* 0.62-t16 (the t15 review's C11): the rules link_rename holds a computer to, on the unit too: no space first, and no '/' in
+     * a folder's name (stock's screen may offer it, and a path would read it as a folder inside another) */
+    int lead = 0;
+    while (lead < last && t[lead] == ' ')
+        lead++;
+    if (lead) {
+        for (int k = lead; k <= last; k++)
+            t[k - lead] = t[k];
+        last -= lead;
+    }
+    if (nm_only == 2)
+        for (int k = 0; k <= last; k++)
+            if (t[k] == '/')
+                t[k] = '-';
     if (last >= 0 && nm_only == 2) {           /* v0.33: CREATE FOLDER */
         extern int smp_lib_folder_make_in(int parent, const char *name);
         extern int smp_fb_store, smp_fb_folder;
         t[last + 1] = 0;                        /* v0.40: in the folder that is open (none past */
-        smp_lib_folder_make_in(smp_fb_store == 1 ? smp_fb_folder : -1, t);    /* the depth limit) */
+        if (smp_lib_folder_make_in(smp_fb_store == 1 ? smp_fb_folder : -1, t) < 0) {    /* the depth limit) */
+            smp_fb_say = "FOLDER NOT MADE";     /* 0.62-t16 (B11): 64 already, too deep, or the +Drive refused: said */
+            smp_fb_say_at = *(volatile u32 *)0x4058E8D4u;
+        }
         extern void smp_lib_refresh(void);
         smp_lib_refresh();
     } else if (last >= 0) {                     /* trailing spaces off; an empty name stays as it was */

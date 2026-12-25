@@ -25,6 +25,9 @@
 | C7 two RIFT machines, a MIDI write | deferred | |
 | C8 a control inside `lights` | deferred | run once by hand: every note LIGHT, the scene fails |
 | C9 the scoreboard's row is the best case | **taken** | counted again with the effects running; both in the post |
-| B11, C10, C11, C12 the sampler's naming | deferred to the next build | none loses data |
+| B11 CREATE FOLDER that makes none says nothing | **taken for 0.62-t16** | the browser's title says FOLDER NOT MADE for two seconds |
+| C10 is our own naming screen ever shown | **taken for 0.62-t16**: `sn_ours` counts it | not on the FUNC line yet: read in the emulator first |
+| C11 a '/' or a first space in a name typed on the unit | **taken for 0.62-t16** (`name_done`: '-' for '/', in a folder's name; leading spaces off) | `test/test_naming.py` |
+| C12 the default name before the library is read | declined | it cannot happen: the library is read in the same pass that first finds the DSP and its pool (`link.c`, `smp_booted = 2`), before any take can be made; an unreadable +Drive holds no file to clash with |
 | B2 (first part), the delay | **answered** | its `out` is the same with its VOL at 0 and up, an echo in its line: taken before VOL. The wake from a real track's send: **not proven**: moving each of a track's 73 frame slots in the runner raised no send at all, so it cannot be shown there. What is shown: a signal on an effect's input wakes it on that block (`fxrest`), and a send can reach an effect no other way than by its input. A listening line for the owner's unit goes in the release's tests |
 
