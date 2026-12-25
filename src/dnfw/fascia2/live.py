@@ -229,6 +229,20 @@ class Guide:
 FB_PUSH = {b: F((M.FB_LINE if b in ("STRING", "TUBE") else M.FB_MODES) * (-1.0 if b == "TUBE" else 1.0)) for b in BODIES}
 
 
+# -- FDBK, late (2026-12-24, the owner: "unruly chaotic but pretty harmonic"; the third note of renders/fascia2/2026-12-24-feedback's file 5): the first
+# FASCIA's loop. The body plays into a small tube (odd harmonics, a little stretched), and the tube, held by soft, into the body a block late: so each part
+# is a pass over the block, and nothing runs sample by sample. The body's pitch rises with its level. Not for BOW and BLOW, whose loop is their own
+LATE = True                                    # False: the push of model.FB_MODES / FB_LINE
+LATE_N = 5
+LATE_AMP = tuple(F(x) for x in (1.0, 3.5, 1.5, 1.0, 0.8))
+LATE_HARM = tuple(F(r * (1.0 + 0.0006 * r * r)) for r in (1.0, 3.0, 5.0, 7.0, 9.0))
+LATE_T = tuple(F(math.sqrt(r)) for r in (1.0, 3.0, 5.0, 7.0, 9.0))      # 1 / T60 grows so
+LATE_K = {"BAR": F(-150.0), "MODAL": F(-250.0), "COUPLED": F(-250.0), "TINE": F(-150.0), "STRING": F(16.0), "TUBE": F(16.0)}
+LATE_BD = F(0.6 / 12.0)                        # octaves at a level of 1
+LATE_MIX = F(0.8)
+PK = F(RATE / (2.0 * math.log(1000.0)))        # a mode's peak gain is amp T60 PK
+
+
 class Voice:
     def __init__(self, params: dict, note: float, vel: float = 0.8, light: bool = False, seed: int = 1):
         p = dict(DEFAULTS)
@@ -283,6 +297,9 @@ class Voice:
         self.fb_g = FB_PUSH[self.body] * io
         self.dust_g = (self.vel * DUST_IN[self.body]) * io
         self.fb_lv = self.fb_out = F(0.0)
+        self.late = LATE and k["FDBK"] > F(0.0) and self.exct not in ("BOW", "BLOW")
+        if self.late:
+            self._build_late()
         self.og, self.og_d, self.lvh = self.out_mul, F(0.0), F(0.0)      # the ceiling (model.CEIL): the gain out, its step, the peak held
 
     # -- the bodies --------------------------------------------------------------------------------------------------
@@ -327,6 +344,7 @@ class Voice:
         u = max(k["DEC"], F(1e-6))
         dec = F(0.08) + F(12.0) * (u * (u * rsqrt(u)))               # u^1.5
         dec_inv = recip(dec)
+        self.dec = dec
         self.modes = self.modes2 = self.guide = self.guide2 = None
         self.pick = None
         if b in ("BAR", "MODAL", "COUPLED"):
@@ -358,19 +376,40 @@ class Voice:
             self.pick_i = 0
             self.bow_d = max(2, int(F(self.guide.n) * (F(0.05) + F(0.45) * k["POS"])))
 
+    def _build_late(self):
+        """the tube, and what the loop is worth on this body: both sides brought to a peak gain of 1"""
+        fk = self.k["FDBK"]
+        t = max(F(0.6), self.dec)
+        ti = recip(t)
+        t60_inv = [ti * x for x in LATE_T[:LATE_N]]
+        amp = LATE_AMP[:LATE_N]
+        self.tube = Modes([self.f0 * h for h in LATE_HARM[:LATE_N]], t60_inv, amp)
+        nb = recip(sum((abs(a) * recip(x) for a, x in zip(amp, t60_inv)), F(0.0)) * PK)
+        if self.modes is not None:
+            na = recip(sum((abs(a) * recip(x) for a, x in zip(self.modes.amp, self.modes.t60_inv)), F(0.0)) * PK)
+        else:
+            na = F(0.05)
+        self.tb_in = nb * TWO
+        self.tb_out = (fk * LATE_K[self.body]) * (F(0.5) * na)
+        self.tb_mix = LATE_MIX * min(F(1.0), F(4.0) * fk)
+        self.tb = [F(0.0)] * BLOCK
+        self.tb_lv = F(0.0)
+
     @property
     def by_block(self) -> bool:
         """the body feeds nothing back into its exciter: its modes can run one at a time over the block"""
-        return self.exct not in ("BOW", "BLOW") and not self.k["FDBK"] > F(0.0)
+        return self.exct not in ("BOW", "BLOW") and (LATE or not self.k["FDBK"] > F(0.0))
 
     def _retune_block(self):
         k = self.k
-        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0)):
+        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0) and not self.late):
             return
         t = F(self.t) * F(1.0 / RATE)
         bend = k["BEND"] * F(0.06) * exp2(t * F(-LOG2E / 0.04))
         self.wander = (self.wander + (self.rng.bi() * (F(M.WATR_LO * math.sqrt(3.0)) + F(M.WATR_HI * math.sqrt(3.0)) * k["WATR"])) * k["WATR"]) * F(0.995)
         mul = F(1.0) + bend + self.wander
+        if self.late:
+            mul = mul * exp2(LATE_BD * min(self.tb_lv, F(1.5)))
         for m in (self.modes, self.modes2):
             if m is not None:
                 m.retune(mul)
@@ -419,7 +458,7 @@ class Voice:
                 x = dp * max(F(0.0), F(1.0) - F(0.9) * abs(dp)) * F(M.BLOW_X[self.body]) + k["AIR"] * F(0.1) * self.rng.bi() * pres
         if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
             x = x + self.dust_g * (F(0.6) + F(0.4) * self.rng.bi())
-        if k["FDBK"] > F(0.0):
+        if k["FDBK"] > F(0.0) and not self.late:
             x = x + soft(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * self.fb_out
         return x
 
@@ -540,6 +579,8 @@ class Voice:
         for j in range(BLOCK):
             self.t = t0 + j
             xs.append(self._excite() * self.in_gain)
+        if self.late:                                  # the tube's last block, held, into the body
+            xs = [x + soft(TWO * b) * self.tb_out for x, b in zip(xs, self.tb)]
         silent = not any(xs)
         out = []
         for j in range(BLOCK):
@@ -549,6 +590,11 @@ class Voice:
             else:
                 y = self._shape(self.modes.ring() if silent else self.modes.tick(xs[j]))
             out.append(sat(y))
+        if self.late:
+            self.tb_lv = max(abs(y) for y in out)
+            self.tb = [self.tube.tick(min(max(y, F(-1.0)), F(1.0)) * self.tb_in) for y in out]
+            self.tube.bound()
+            out = [y + b * self.tb_mix for y, b in zip(out, self.tb)]
         self.t, self.fb_lv = t0, max([abs(y) for y in out] + [F(0.0)])
         self._ceiling()
         return np.array([self._post(y) for y in out], F)
