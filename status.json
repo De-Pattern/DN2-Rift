@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T10:04:54+00:00",
+ "updated": "2026-12-25T10:07:06+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 31,
    "total": 75,
    "frac": 0.413,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "CONTACT out of the build: a project's CONTACT track draws, pages and plays without a fault; MACHINE SEL",
@@ -15,7 +15,7 @@
     "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire): SILT, GEST BOW, MODE SOLO: ag",
     "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):"
    ],
-   "log_written": "05:00"
+   "log_written": "05:05"
   }
  ]
 }
