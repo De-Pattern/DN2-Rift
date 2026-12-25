@@ -69,9 +69,17 @@ def test_fascia_asm_is_the_programs_as_they_now_are():
         ln = re.sub(r"(JUMP|CALL) 0x[0-9a-f]+;\s*", r"\1 T; ", ln)
         # (v0.27: and Prog.call's own form, R12 = the return address, the guard's leaves in the walk)
         return re.sub(r"(I12|R12) = 0x[0-9a-f]+;\s*(// return address)", r"\1 = T; \2", ln)
-    want = [norm(ln) for ln in G.build().splitlines()]
-    have = [norm(ln) for ln in (SHARC / "fascia.asm").read_text().splitlines()]
-    assert have == want, "run scripts/gen_fascia_asm.py, then gen_waverider_sharc.py --assemble"
+    from dnfw.perc import asmopt
+    import gen_smp_asm as GS
+    for name, gen, on in (("fascia", G, asmopt.ON), ("smp", GS, asmopt.ON and asmopt.SMP)):
+        text, file = gen.build(), (SHARC / f"{name}.asm").read_text()
+        if on:                   # Fresh Eyes 3: the file is the text optimized, and says from which text and by which optimizer
+            assert file.splitlines()[0] == asmopt.stamp(text), f"run scripts/gen_{name}_asm.py, then gen_waverider_sharc.py --assemble"
+            assert asmopt.stamp(text + " ") != asmopt.stamp(text)
+            continue
+        want = [norm(ln) for ln in text.splitlines()]
+        have = [norm(ln) for ln in file.splitlines()]
+        assert have == want, f"run scripts/gen_{name}_asm.py, then gen_waverider_sharc.py --assemble"
 
 
 def test_our_sources_avoid_dag1_m0_m3_in_memory_accesses():

@@ -155,13 +155,8 @@ class Layout:
         self.t_word = fascia.C["t"]
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
         self.tables = tables
-        at = fascia.arrays
-        self.C = {}
-        for name in WORDS:
-            if name in ("tanh_x", "tanh_n"):
-                continue
-            self.C[name] = at
-            at += 4
+        from ..perc import hot as _H
+        self.C, at = _H.place("ligature", fascia, [w for w in WORDS if w not in ("tanh_x", "tanh_n")], fascia.arrays)
         for name in ("tanh_x", "tanh_n"):      # FASCIA's leaves' own words
             self.C[name] = fascia.C[name]
         self.A = {}

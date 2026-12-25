@@ -62,6 +62,12 @@ def main(argv=None) -> int:
     from dnfw.strata import program as STP    # noqa: PLC0415
     STP.write_ddr_json()                    # RIFT v0.41: and STRATA (type 29)
     text = build()
+    from dnfw.perc import asmopt     # noqa: PLC0415
+    if asmopt.ON:                    # Fresh Eyes 3: the same results in fewer instructions, every stretch checked (perc.asmopt)
+        (ROOT / "out").mkdir(exist_ok=True)
+        mark = asmopt.stamp(text)
+        text = asmopt.optimize(text, log=print, cache_file=ROOT / "out" / "asmopt_cache.json", pairs_file=ROOT / "out" / "asmopt_pairs.json")
+        text = mark + "\n" + text
     if not a.no_resolve:
         import sharc_resolve_jumps as R  # noqa: PLC0415  (selas)
         with tempfile.TemporaryDirectory() as tmp:

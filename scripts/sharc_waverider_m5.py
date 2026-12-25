@@ -748,6 +748,17 @@ def decode_check(dk, image: Image, work: pathlib.Path, use_selmap: bool) -> dict
         sel_code = bytearray(code)
         for k in lws:
             sel_code[offsets[k]:offsets[k] + 4] = sharc_object.load_bytes(bytes.fromhex("0fa40002"))      # M4 = 0x2
+        # Fresh Eyes 3: selmap's width rule takes any `compute, DM(k, I5)` with k >= 0 for the 32-bit type 4b (visa.rs: sub5 01010, bit 0
+        # clear); the PRM tells 4b by bits 22-19 = 0111, which no compute has, and stock's own (sw 0x1c94ad, 0x1cbbea, ...) are 48 bits: read
+        # as 32, what follows them is no code. So such a one is shown to selmap on I1 (one bit), and digikit's fields must say I5
+        i5s = set()
+        for k, ln in enumerate(lines):
+            m_ = re.match(r".+, .*DM\((\d+), I5\)", ln.split("//", 1)[0].strip())
+            b_ = code[offsets[k]:offsets[k] + 6]
+            p1_, p2_ = int.from_bytes(b_[0:2], "little"), int.from_bytes(b_[2:4], "little")
+            if m_ and p1_ >> 8 & 0xFF == 0x6A and not p1_ & 1 and p2_ >> 3 & 0xF not in (0b0111, 0b0110):
+                i5s.add(k)
+                sel_code[offsets[k]:offsets[k] + 2] = (p1_ & ~0x0800).to_bytes(2, "little")
         sel = selmap_text(bytes(sel_code), work) if use_selmap else {}
         bad = []
         for k, off in enumerate(offsets):
@@ -762,7 +773,12 @@ def decode_check(dk, image: Image, work: pathlib.Path, use_selmap: bool) -> dict
             elif use_selmap:
                 n, text = sel.get(off, (0, "?"))
                 want = norm(lines[k])
-                got = norm(text)
+                # (Fresh Eyes 3: type 6a's shift code 0x00 is LSHIFT by an immediate; selmap prints the code)
+                got = re.sub(r"^(r\d+)=shift\(0x0\)(r\d+)by(0x[0-9a-f]+):0x0,", r"\1=lshift\2by\3,", norm(text))
+                if k in i5s:
+                    want = want.replace(",i5)", ",i1)")
+                    if insn.type_name != "4a" or (insn.fields or {}).get("i[2:0]") != 5:
+                        bad.append(f"+{off} not a type 4a on I5: {insn.type_name} {insn.fields}")
                 if "do" in want and "until" in want:
                     same = got.startswith(want.split("do")[0] + "do")
                 else:
@@ -9994,8 +10010,8 @@ def step_dtail(init, sound, machines) -> dict:
                  ("CYMBAL", dict(RING=120)), ("CYMBAL", dict(DEC=127))]
     nb, late, again = 44, 12, 30
     checks, out = {}, {}
-    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "4.5").split(","))
-    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5; 0.62-t14, the reserve P/32 and lighter drums: none at 3.5 and 4, so 4.5):
+    DT_KS = tuple(float(x) if "." in x else int(x) for x in os.environ.get("DTAIL_KS", "6.5").split(","))
+    # 2026-12-23: KICK and TOM at half rate finish before any deadline K can bring them (no K both admits one and cuts it; at K 3 seven drums met no deadline either, so 3.5; 0.62-t14, the reserve P/32 and lighter drums: none at 3.5 and 4, so 4.5; asmopt's drums: none at 4.5, one kill at 5.5, three at 6.5, so 6.5):
     # each alone, admitted on the true time, and at block 12 the clock a frame on from its Nth read in the walk (1 the guard admits it, 2..9 its own checks)
     alone = [(f"the clock jumps at read {n_} of block 12, {ty_} alone", lambda b: 1, ty_, 0)
              for ty_ in ("KICK", "TOM") for n_ in map(int, os.environ.get("DTAIL_READS", "2,5,9").split(","))]
@@ -10173,11 +10189,11 @@ def step_gcut(init, sound, machines) -> dict:
     checks["F120 control: with its old cost it is cut again and again"] = okc and rosec >= 6
     out["F120"] = (rose, rosec)
 
-    # F122 (reports 65, 66): heavy for blocks 12..14 only, the slot reached 30,000 before HARD (SPALL 17,000): cut, then heard again within 64 blocks. With
+    # F122 (reports 65, 66): heavy for blocks 12..14 only, the slot reached 30,000 before HARD (SPALL 13,000; 17,000 until asmopt made it a quarter cheaper: KILLS 0 there): cut, then heard again within 64 blocks. With
     # the panel left heavy: after the first cut nothing at all, no piece of the note on a try the deadline cuts. The control: WHOLE never falls
     from dnfw.spall import bench as SPB             # noqa: PLC0415
     fr = {"STRATA": (lambda b, h: st_frame(sound, machines, {0: (_str_heavy() if h else light, 48.0)}, trig=(0,) if b == 2 else ()), 30_000),
-          "SPALL": (lambda b, h: sp_frame(sound, machines, {0: (_spl_heavy() if h else SPB.panel_knobs(), 48.0)}, trig=(0,) if b == 2 else ()), 17_000)}
+          "SPALL": (lambda b, h: sp_frame(sound, machines, {0: (_spl_heavy() if h else SPB.panel_knobs(), 48.0)}, trig=(0,) if b == 2 else ()), 13_000)}
 
     def held(state, b, mem={}):                     # noqa: B006  (the control: the largest WHOLE it has had, put back each block)
         w = m2.word(state, FSC_L.whole) or 0

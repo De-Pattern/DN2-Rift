@@ -87,6 +87,8 @@ class Layout(P.Layout):
             self.C[n] = at
             at += 4
         self.end = at
+        from ..perc import hot as _H             # Fresh Eyes 3: the work words most used, within reach of I5 (perc.hot)
+        self.C.update(_H.place("fascia2", fascia, [n for n in (*P.WORK, "trig", "vv")], 0, only=True)[0])
         assert self.end <= fascia.rets, (hex(self.end), hex(fascia.rets))
 
 

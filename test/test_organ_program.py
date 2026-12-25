@@ -38,7 +38,9 @@ def test_the_tables_are_current_and_shipped():
 
 def test_the_layout_fits():
     L = P.layout()
-    assert L.C['k146'] >= L.fl.arrays and L.words_end <= L.fl.scratch_end and L.base5 == L.fl.base5
+    from dnfw.perc import hot                       # (Fresh Eyes 3: the words sit in FASCIA 1's old window, clear of what others use)
+    apart = set(L.fl.pool) | {L.fl.C[w] for w in hot.SHARED}
+    assert len(set(L.C.values())) == len(L.C) and not apart & set(L.C.values()) and L.words_end <= L.fl.scratch_end and L.base5 == L.fl.base5
     assert all(v < L.fl.arrays for k, v in L.fl.C.items() if k.startswith("k"))     # FASCIA's pool untouched
     assert 4 * P.VOICE_WORDS <= P.STRIDE
 

@@ -271,6 +271,9 @@ WIN = 64                                   # words: I5 = scratch + 4 WIN; I4 (a 
 
 def _sc_order() -> list[str]:
     pool = [f"k{i}" for i in range(len(POOL))]
+    from ..perc import hot as _H
+    if _H.HOT_FIRST and not FM.FASCIA_V1:        # Fresh Eyes 3: FASCIA 1's words are not hot any more (perc.hot)
+        return _H.order([w for w in SC_WORDS if w not in pool], pool, WIN)
     hot = [w for w in HOT_WORDS if w in SC_WORDS][:2 * WIN - len(pool)]
     return hot + pool + [w for w in SC_WORDS if w not in hot and w not in pool]
 
@@ -5595,6 +5598,9 @@ def off(g: FP) -> None:
     p.sti(VOICE["FO"] + FORM["wetok"], 2, 0)
 
 
+SANITIZE_MASK = True    # Fresh Eyes 3; False: a compare for each type
+
+
 def sanitize(p, L: "Layout") -> None:
     """RIFT v0.18 (the owner, 2026-11-22: a SMEAR note gave a burst, then the whole unit went silent
     until a reboot): every slot's block, after every RIFT machine and GLASS and before the stock
@@ -5616,11 +5622,6 @@ def sanitize(p, L: "Layout") -> None:
     p.ld(9, L.order_i)
     p.iop(10, 9, "+", 9)
     PP.half(p, 4, _GLP.FILTER_HDR, 10)
-    p.iconst(3, 0)
-    p.iconst(12, 18)
-    p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, lambda: p.iconst(3, 1), kind="i")), kind="i")   # (v0.20: to CONTOUR's 25; v0.25: SPALL's 26; v0.32, the release review's B1: to the walk's last type, CONTACT's 27 then, so the next machine cannot be missed)
-    p.iconst(12, 9)
-    p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     from ..a2filters import design as _A2D
     from ..glass import coldfire as _GLC2
     # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too; v0.46 (the v0.46 review's F-C3): with them out,
@@ -5628,9 +5629,26 @@ def sanitize(p, L: "Layout") -> None:
     # stabilization (the audit's F10, 2026-12-11): the sample machines (ONESHOT 8, STRETCH 10, REPITCH 11, GRID 12,
     # SLICE 13, FLEX 17) and the Monomachine machines write their slots too: sanitized as ours (SMEAR's 9 above;
     # the machine type in R2, as SMEAR's; the loop below is GLASS's filter header in R4)
-    for mt in sorted((set(_dsp.SMP_TYPES) | set(_dsp.MNM_TYPES)) - {9}):
-        p.iconst(12, mt)
-        p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
+    types = set(range(18, max(_dsp.FASCIA_TYPES) + 1)) | {9} | set(_dsp.SMP_TYPES) | set(_dsp.MNM_TYPES)
+    if SANITIZE_MASK:
+        # Fresh Eyes 3: one bit a type, not one compare a type on each of the 16 slots on every block. A type of 31 or more reads
+        # bit 31, which is 0 (a shift's count is 8 bits: it may not be the type itself)
+        assert max(types) < 31 and min(types) >= 0, types
+        p.iconst(12, 31)
+        p.iop(12, 2, "MIN", 12)
+        p.iconst(1, 0)
+        p.iop(1, 1, "-", 12)
+        p.iconst(3, sum(1 << t for t in types))
+        p.e("R3 = LSHIFT R3 BY R1;")
+        p.iconst(12, 1)
+        p.iop(3, 3, "AND", 12)
+    else:
+        p.iconst(3, 0)
+        p.iconst(12, 18)
+        p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, lambda: p.iconst(3, 1), kind="i")), kind="i")
+        for mt in sorted(types - set(range(18, max(_dsp.FASCIA_TYPES) + 1))):
+            p.iconst(12, mt)
+            p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     for ft in (sorted(set(_A2D.TYPES) | {6}) if _GLC2.ON else (6,)):
         p.iconst(12, ft)
         p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")

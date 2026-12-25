@@ -657,8 +657,14 @@ def test_smp_asm_is_the_program_as_it_now_is():
         ln = re.sub(r"(JUMP|CALL) 0x[0-9a-f]+;\s*", r"\1 T; ", ln)
         # (RIFT v0.54: a leaf's return address goes straight into I12)
         return re.sub(r"([RI]12) = 0x[0-9a-f]+;\s*(// return address)", r"\1 = T; \2", ln)
-    want = [norm(ln) for ln in G.build().splitlines()]
-    have = [norm(ln) for ln in (root / "csrc/waverider/sharc/smp.asm").read_text().splitlines()]
+    text, file = G.build(), (root / "csrc/waverider/sharc/smp.asm").read_text()
+    from dnfw.perc import asmopt
+    if asmopt.ON and asmopt.SMP:            # Fresh Eyes 3: the file is the text optimized; its first line says from which text, by which optimizer
+        assert file.splitlines()[0] == asmopt.stamp(text), "run scripts/gen_smp_asm.py, then gen_waverider_sharc.py --assemble"
+        assert asmopt.stamp(text + " ") != asmopt.stamp(text)
+        return
+    want = [norm(ln) for ln in text.splitlines()]
+    have = [norm(ln) for ln in file.splitlines()]
     assert have == want, "run scripts/gen_smp_asm.py, then gen_waverider_sharc.py --assemble"
 
 

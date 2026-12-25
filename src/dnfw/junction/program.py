@@ -188,11 +188,8 @@ class Layout:
         self.t_word = fascia.C["t"]
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
         self.tables = tables
-        at = fascia.arrays
-        self.C = {}
-        for name in WORDS:
-            self.C[name] = at
-            at += 4
+        from ..perc import hot as _H
+        self.C, at = _H.place("junction", fascia, WORDS, fascia.arrays)
         self.A = {}
         for name, n in ARRAYS.items():
             self.A[name] = at

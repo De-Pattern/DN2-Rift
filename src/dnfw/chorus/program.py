@@ -104,11 +104,8 @@ class Layout:
         self.tables = tables
         self.own = own                         # 16 words (DDR): the slot that last struck each track
         self.rooms = rooms                     # DDR: each track's chorus state and line (STATE_STRIDE)
-        at = fascia.arrays
-        self.C = {}
-        for name in WORDS:
-            self.C[name] = at
-            at += 4
+        from ..perc import hot as _H
+        self.C, at = _H.place("chorus", fascia, WORDS, fascia.arrays)
         self.A = {}
         for name, n in ARRAYS.items():
             self.A[name] = at
