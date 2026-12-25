@@ -73,6 +73,7 @@ GROUPS = (("dlall",),             # 2026-12-23: every engine cut at its own dead
           ("fxrest",),            # 0.62-t15: silent send effects rest and wake in the block of an input; stock's own calls the control
           ("metro",),             # 2026-12-23: the metronome's click heard, in no MAIN take, no THRES start; stock's own call the control
           ("lights",),            # 2026-12-24: SILT and FASCIA 2 LIGHT only in a crowded frame, and a line all one way (F130, F131)
+          ("jstrike",),           # 2026-12-24: the guard's table of a JUNCTION strike's cost, neither under nor far over the strikes measured
           ("gcut",),              # 2026-12-23: the auditor's F119 and F120 at the smaller reserve
           ("dstrike",),           # RIFT v0.54 (3E-B1): a strike expected at its last measured strike of the TYPE
           ("grest",),             # RIFT v0.55: the guard's rest (render D): out 32 blocks, back 64, not one block in three

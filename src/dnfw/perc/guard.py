@@ -1870,32 +1870,59 @@ KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike
 
 
 LIGHT_SPARE = 60_000
+LIGHT_ADD, LIGHT_AT = 0x200E2828, 0x200E282C        # in fxrest.asm's state (waverider.fxrest.STATE + 0x28; it loads as zeros): what this frame's notes add;
+#                                 the block (BLOCKS) they were struck on
 END_MARK_TWICE = False           # True: end_mark at the sampler's tail too, as v0.45..0.62-t14 (F130: LIGHT on every note)
 
 
 def if_crowded(p, yes, t_word: int, cost: int, full: int) -> None:
-    """2026-12-24 (the auditor's F130, F131): YES() when a full note struck now would leave less than LIGHT_SPARE before LIMIT: the last frame's end,
-    less what this slot cost in it (its COST word), plus FULL, a full note's block. So a line on one track is LIGHT on every note or on none: the
-    answer does not depend on whether the note it replaces was full. OURS_END is the walk's end of the last frame until this frame's walk ends,
-    MARK0 less PERIOD is where that frame began. Clobbers R8, R9, R12, I1"""
+    """2026-12-24 (the auditor's F130, F131; REVIEW-v0.62-t15 B8): YES() when a full note struck now would leave less than LIGHT_SPARE before LIMIT.
+    The frame it is held against: our voices' end in the last one, less what this slot cost in it (its COST word, only if it ran in it: AT), plus what
+    the notes struck so on this frame add (LIGHT_ADD: each its own, LIGHT ones five eighths, less what they replaced), plus FULL, a full note's block.
+    So a line on one track is all one way, a chord sees its own notes, and a note after a rest gets no credit for the one that died. OURS_END is the
+    walk's end of the last frame until this frame's walk ends; MARK0 less PERIOD is where that frame began. Clobbers R8, R9, R12, I1"""
+    def slot_word(base):
+        p.ld(9, t_word)
+        p.lsh(9, 9, 2)
+        p.iconst(12, base)
+        p.iop(9, 12, "+", 9)
+        p.seti(1, 9)
+        p.ldi(9, 0, 1)
+
+    def add(n):
+        p.ld(8, LIGHT_ADD)
+        p.iconst(12, n)
+        p.iop(8, 8, "+", 12)
+        p.st(LIGHT_ADD, 8)
+    p.ld(8, BLOCKS)
+    p.ld(9, LIGHT_AT)
+    p.iconst(12, 0)
+    p.if_(8, "NE", 9, lambda: p.st(LIGHT_ADD, 12), kind="i")       # (this frame's first)
+    p.ld(8, BLOCKS)
+    p.st(LIGHT_AT, 8)
+    p.iconst(12, 1)
+    p.iop(8, 8, "-", 12)
+    slot_word(AT)
+
+    def ran():
+        slot_word(cost)                        # what it cost there
+        p.iconst(12, COST_MASK)
+        p.iop(9, 9, "AND", 12)
+        p.ld(8, LIGHT_ADD)
+        p.iop(8, 8, "-", 9)
+        p.st(LIGHT_ADD, 8)
+    p.if_(9, "EQ", 8, ran, kind="i")
     p.ld(8, OURS_END)
     p.ld(9, MARK0)
     p.iop(8, 8, "-", 9)
     p.ld(9, PERIOD)
     p.iop(8, 8, "+", 9)
-    p.ld(9, t_word)
-    p.lsh(9, 9, 2)
-    p.iconst(12, cost)
-    p.iop(9, 12, "+", 9)
-    p.seti(1, 9)
-    p.ldi(9, 0, 1, "the slot's last cost")
-    p.iconst(12, COST_MASK)
-    p.iop(9, 9, "AND", 12)
-    p.iop(8, 8, "-", 9)
+    p.ld(9, LIGHT_ADD)
+    p.iop(8, 8, "+", 9)
     p.ld(9, LIMIT)
     p.iop(9, 9, "-", 8)
     p.iconst(12, LIGHT_SPARE + full)
-    p.if_(9, "LT", 12, yes, kind="i")
+    p.if_(9, "LT", 12, lambda: (yes(), add(full * 5 // 8)), lambda: add(full), kind="i")
 
 
 def floor_to_hard(p) -> None:

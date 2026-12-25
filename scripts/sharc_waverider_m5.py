@@ -823,7 +823,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1223,6 +1223,13 @@ def main(argv=None):
             results["3q_lights"] = step_lights(init, sound, machines)
             gc.collect()
             show(results["3q_lights"])
+            gc.collect()
+
+        if "jstrike" in steps:
+            print("step 3r: the guard's table of a JUNCTION strike's cost against the strikes themselves (0.62-t15)", flush=True)
+            results["3r_jstrike"] = step_jstrike(init, sound, machines)
+            gc.collect()
+            show(results["3r_jstrike"])
 
         if "fxrest" in steps:
             print("\nstep 3x: silent send effects rest, and wake in the same block (0.62-t15)")
@@ -4022,6 +4029,72 @@ def park_through_handler(init) -> dict:
     return out
 
 
+def step_jstrike(init, sound, machines) -> dict:
+    """0.62-t15 (REVIEW-v0.62-t15 B9): the guard's table of what a JUNCTION strike costs (junction.program.EXPECT, LAYER_EXPECT), held against the
+    strikes themselves: every type on its heavy panel and on JSTRIKE_N random ones (every knob but TYPE and TUNE), one struck every other block over
+    the last, each strike's whole block timed on the unit's clock (x 1.28, L2 4 and DDR 10 by 0.95), from its admission to its cost read. The table
+    must cover the dearest one, and must not be more than TOO_MUCH over it: CLAP's stood at 91,000 from before the drums were made lighter, and the
+    guard refused claps that would have fitted (0.62-t13 and before; t14's dlall)"""
+    import random
+    from dnfw.junction import bench as DB, program as DPg     # noqa: PLC0415
+    from dnfw.perc import guard as G                          # noqa: PLC0415
+    N, TOO_MUCH, SLACK, P = int(os.environ.get("JSTRIKE_N", 40)), 1.25, 6_000, 666_667
+    sites = set(_after_emuclk("fascia"))
+    counts, undo = _count_memory()
+    counts["on"] = True
+    rnd, checks, out = random.Random(9), {}, {}
+
+    def unit(r):
+        return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
+
+    def costs(panels):
+        now, tm = {"b": 0}, {}
+
+        def clock(r):
+            tm.setdefault(now["b"], []).append(unit(r))
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((now["b"] + 1) * P + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def frame(b):
+            now["b"] = b
+            i = max(0, min(len(panels) - 1, b // 2 - 1))
+            return dd_frame(sound, machines, {0: (panels[i], 40.0 + (7 * i) % 40)}, trig=(0,) if b >= 2 and not b % 2 else ())
+        rr = run_blocks(init, frame, 2 + 2 * len(panels), extra_hooks={dsp.PERC_SW: at_perc, **{a_: clock for a_ in sites}})
+        rr.pop("state", None)
+        return [tm[2 + 2 * i][-2] - tm[2 + 2 * i][0] for i in range(len(panels))] if rr["ok"] else None
+    for ty in DB.LV.TYPES:
+        layer = DPg.LAYER_EXPECT.get(ty)
+        groups = {"": [], " with its layer": []}
+        for k in range(N + 1):
+            kn = DB.panel_knobs(ty, **JN_PANEL) if not k else DB.panel_knobs(ty, **{c: rnd.choice((0, 127, rnd.randrange(128))) for c in DB.DM.CONTROLS[2:]
+                                                                              if c in DB.LV.KNOBS or c in DB.LV.STRUCT})
+            if layer:
+                at = DB.DM.CONTROLS.index(layer[0])
+                for nm, v in (("", rnd.randrange(layer[1] + 1)), (" with its layer", rnd.randrange(layer[1] + 1, 128))):
+                    groups[nm].append([v if i == at else x for i, x in enumerate(kn)])
+            else:
+                groups[""].append(kn)
+        for nm, panels in groups.items():
+            if not panels:
+                continue
+            table = layer[2] if nm else max(DPg.EXPECT[ty], DPg.EXPECT_CAP.get(ty, 0))
+            c = costs(panels)
+            checks[f"{ty}{nm}: every block returns"] = c is not None
+            if c is None:
+                continue
+            c = [round(x) for x in c]
+            out[ty + nm] = {"table": table, "heavy": c[0], "most": max(c), "median": sorted(c)[len(c) // 2]}
+            print(f"    jstrike {ty}{nm}: the table {table}; the heavy panel {c[0]}, the dearest of {len(c)} {max(c)}, the middle one {sorted(c)[len(c) // 2]}", flush=True)
+            checks[f"{ty}{nm}: the table covers the dearest strike"] = max(c) <= table
+            checks[f"{ty}{nm}: and is at most {TOO_MUCH} of it, or {SLACK} over"] = table <= max(TOO_MUCH * max(c), max(c) + SLACK)
+    undo()
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
 def step_lights(init, sound, machines) -> dict:
     """0.62-t15 (the auditor's F130, F131; REVIEW-v0.62-t15 B1): a note is struck LIGHT when the frame is crowded, in full when it is not, and a
     line on one track is all one or all the other. One SILT (default panel) and one FASCIA 2 (COUPLED) track, six notes, each replacing the last,
@@ -4078,7 +4151,36 @@ def step_lights(init, sound, machines) -> dict:
         heard = bool(rr["ok"]) and V.peak(rr["fsc"][hits[-1] + 2][0]["out"]) > 1e-5
         end, limit, own = seen[hits[1]]
         return got, heard, limit - (end - own - entry)       # LIMIT less everything in the frame but ENTRY and this slot's note
+    def chord(entry, n=8):
+        """N SILT tracks struck on one block, nothing before them: -> which are LIGHT, by track, and the room the frame had"""
+        now, seen = {"b": 0}, {}
+        warm = 30
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            b = now["b"]
+            seen[b] = (((m2.word(r.state, G.OURS_END) or 0) - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF, m2.word(r.state, G.LIMIT) or 0)
+            m2.poke(r.state, G.TAIL, TAILP)
+            m2.poke(r.state, G.MARK0, ((b + 1) * P - entry) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int((b + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def frames(b):
+            now["b"] = b
+            return sl_frame(sound, machines, {t: (kn, 45.0 + 3 * t, 110) for t in range(n)}, trig=tuple(range(n)) if b == warm else ())
+        rr = run_blocks(init, frames, warm + 4, extra_hooks={dsp.PERC_SW: at_perc, **{x: clock for x in sites}})
+        end, limit = seen[warm]
+        return [rr["fsc"][warm + 2].get(t, {}).get("silt_light") for t in range(n)], limit - (end - entry)
     checks, numbers = {}, {}
+    # (REVIEW-v0.62-t15 B8) eight SILT notes on one block: room for three full ones and no more: the first three full, the rest LIGHT; with room for all: none
+    room0 = chord(0)[1]
+    for want in (3, 1):
+        entry = room0 - G.LIGHT_SPARE - SLP.FULL_NOTE * want - SLP.FULL_NOTE // 2
+        got, _r = chord(entry)
+        numbers[f"chord, room for {want}"] = (entry, got)
+        print(f"    eight SILT notes at once, room for {want}: ENTRY {entry}: LIGHT {got}", flush=True)
+        checks[f"eight SILT notes at once, room for {want} full: the first {want} full, the rest LIGHT"] = got == [0] * want + [1] * (8 - want)
     for name, (_w, full, _word, _f) in engines.items():
         got, heard, room = line(name, 20_000)
         edge = room - full - G.LIGHT_SPARE                   # the ENTRY where a full note leaves LIGHT_SPARE
@@ -10141,9 +10243,9 @@ def step_dlall(init, sound, machines) -> dict:
     counts["on"] = True
     checks, out = {}, {}
 
-    # what a struck block's load leaves out, for its strike to be let in: CLAP's needs more (70,000 kept it out, t14's gate); more for all makes the jump
-    # so long that the guard books it as the voice's own cost and leaves the note out
-    ease = [70_000]
+    # what a struck block's load leaves out, for its strike to be let in (t14's gate: not enough for CLAP, whose figure in the guard's table was a third
+    # over its cost, REVIEW-v0.62-t15 B9: the table was put right, not this); 110,000 makes the jump so long that the guard books it as the voice's own
+    EASE = 70_000
 
     def unit(r):
         return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
@@ -10159,14 +10261,14 @@ def step_dlall(init, sound, machines) -> dict:
             eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
             if b == at and jump and reads[b] >= jump:
                 seen.setdefault("from", unit(r))
-                eff += far + ease[0] * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD)
+                eff += far + EASE * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
 
         # the frame busy before the walk (its clock at BUSY there, 185,000 before HARD, which is 625,000 with no TAIL set), then JUMP at the check: not a
         # whole frame at the check, which the guard would take for the voice's own cost (DEAD_RAN) and leave it out for good
         def at_walk(r):
             if now["b"] == at:
-                seen["busy"] = max(0, busy - ease[0] * (at == 2) - getattr(r, "steps_n", 0))
+                seen["busy"] = max(0, busy - EASE * (at == 2) - getattr(r, "steps_n", 0))
 
         def at_perc(r):
             base = (now["b"] + 1) * P
@@ -10235,7 +10337,6 @@ def step_dlall(init, sound, machines) -> dict:
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue
         # (SILT 1 sounds about 22 blocks after its trigger: its ringing block, and the next note, later)
-        ease[0] = 110_000 if name == "JUNCTION CLAP" else 70_000
         nb, again, ring = (72, 44, 38) if name.startswith("SILT") else (30, 24, 12)
         ok, kills0, when, w0, _ = run(fb, -1, 0, nb, again)
         checks[f"{name}: control: no jump, no kill"] = ok and kills0 == 0
@@ -10271,7 +10372,8 @@ def step_dlall(init, sound, machines) -> dict:
                         own_step = max(abs(y - x) for x, y in zip(f0, f0[1:]))
                         # (0.62-t15: or the slope of the fade itself, a line over the block's 32 samples: a slow, quiet tone's own steps are smaller
                         # than any fade's. The halving fade t14 failed with, half the level at once, is 16 times over it)
-                        own_step = max(own_step, 0.55 * max(abs(v) for v in f0) / 32)
+                        if name.startswith("F2 "):       # (its alone: the others pass without it)
+                            own_step = max(own_step, 0.55 * max(abs(v) for v in f0) / 32)
                         back = next((b for b in range(at + 1, again) if pk[b] > 1e-5), None)
                         # (F124: and into the cut block)
                         checks[f"{tag}: no step past twice its own into the cut block"] = abs(w[at][0] - w[at - 1][-1]) <= 2 * own_step

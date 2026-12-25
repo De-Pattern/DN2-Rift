@@ -133,6 +133,7 @@ LIGHT = True                    # 2026-12-24 (the owner's two-day order): a note
 #                                 ECO's players in the ensemble modes. L4[7] = QUAL_LIGHT, latched at the strike as QUAL is. A note with room: as before
 QUAL_LIGHT = 3
 FULL_NOTE = 25_000              # a full SOLO note's block in the guard's cycles (the auditor's 24,972): what if_crowded asks room for
+FULL_ENS = 42_000               # and an ensemble mode's (MASS in full, the same report: 41,774)
 
 IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
 
@@ -805,7 +806,8 @@ class SG(OP.OG):
             p.trunc(0, 0)
             self.st(V("L4", j), 0)
         if LIGHT:
-            GD.if_crowded(p, lambda: self.iset(V("L4", 7), QUAL_LIGHT), self.L.t_word, self.L.cost, FULL_NOTE)
+            ask = lambda full: GD.if_crowded(p, lambda: self.iset(V("L4", 7), QUAL_LIGHT), self.L.t_word, self.L.cost, full)      # noqa: E731
+            self.icmp(V("L4", 2), "GE", 1, lambda: ask(FULL_ENS), lambda: ask(FULL_NOTE))           # (L4[2]: MODE, SOLO 0)
         self.set(c("spread"), c("e16"))
         p.iconst(0, LV.NSEC)
         p.st(C["cnt1"], 0)

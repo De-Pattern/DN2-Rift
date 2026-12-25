@@ -1016,6 +1016,16 @@
    "why": "0.62-t15, dnfw.waverider.fxrest: fxrest only reads it, after the plate has written it, to see whether the reverb is silent (the reverb's HEARD)"
   },
   {
+   "lo": "0x200e2828",
+   "hi": "0x200e2830",
+   "name": "the guard's LIGHT_ADD and LIGHT_AT",
+   "owners": [
+    "fxrest",
+    "fascia"
+   ],
+   "why": "0.62-t15, perc.guard.if_crowded: what the notes struck on this frame add to it, and the block they were struck on; words of fxrest's state it never touches itself (it loads as zeros)"
+  },
+  {
    "lo": "0x200e281c",
    "hi": "0x200e2828",
    "name": "fxrest's SPENT, TAILX and SPENT_LAST",

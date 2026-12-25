@@ -7,6 +7,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+# the control: a piece of park.json at 8e91bc22, which halted the emulator (two short adds before a shift): it must be found
+BAD = {"object_parcels_be": "023e00001066c056c016023e00000811c0510f860280c068707f0a3f98080500990802800f860080c068707f0a3f98080300c35a060000bf1004",
+       "instruction_offsets": [0, 6, 8, 10, 16, 18, 22, 24, 28, 32, 36, 40, 42, 46, 50, 52]}
+
+
 def wrong(obj: dict, disasm) -> list:
     b, offs = bytes.fromhex(obj["object_parcels_be"]), obj["instruction_offsets"]
     ends, out = offs[1:] + [len(b)], []
@@ -25,10 +30,14 @@ def main() -> int:
     sys.path.insert(0, str(dk / "tools"))
     import sharc_disasm as D                                 # noqa: PLC0415
     bad = 0
+    if not wrong(BAD, D):
+        print("  the control (two short adds the emulator reads as one) was not found: this check sees nothing")
+        bad = 1
     for p in sorted((ROOT / "csrc/waverider/sharc").glob("*.json")):
         o = json.loads(p.read_text())
         if "object_parcels_be" not in o or "instruction_offsets" not in o:
-            print(f"  {p.name}: no boundaries recorded")
+            print(f"  {p.name}: no boundaries recorded: not checked, so failed")
+            bad += 1
             continue
         w = wrong(o, D)
         bad += len(w)

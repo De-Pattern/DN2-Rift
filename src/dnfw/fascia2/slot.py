@@ -29,6 +29,7 @@ FLOOR = FLOOR_BODY + FLOOR_COUPLED + FLOOR_FED + FLOOR_COLOUR      # the most of
 FLOOR_COLOURS = ("BUZZ", "CLIK", "TREM", "FOLD", "LPG", "DUST", "WATR", "BEND")      # (CHAR, AIR and VARY cost nothing of note)
 LIGHT = True                               # False: every note in full
 FULL_NOTE = 20_000                         # a full note's block in the guard's cycles: what guard.if_crowded asks room for before a note is LIGHT
+#                                           (measured in the runner's dlall, 2026-12-24, a ringing block: TUBE and STRING 12,500, TINE 13,600, BAR 14,600, MODAL 16,200, COUPLED 22,200)
 MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]

@@ -2488,8 +2488,12 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # against the heavy panel's strike: KICK 0.991, SNARE 0.940, HAT 1.027, CLAP 1.062, CYMBAL 0.984, TOM 1.024. Each strike
 # times max(1, that) x 1.05 for panels not drawn, then the seventh over)
 # RIFT v0.53 (REVIEW-v0.53-2 2E-B1): HAT at half rate, its strike 0.70 of v0.52's: 99,000 x 46,475 / 66,304
-EXPECT = {"KICK": 53_000, "SNARE": 76_000, "HAT": 70_000, "CLAP": 91_000, "CYMBAL": 113_000, "TOM": 61_000}
-LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL": ("O4", 96, 122_000)}
+# 0.62-t15 (REVIEW-v0.62-t15 B9): SNARE and CLAP stood at 76,000 (81,000) and 91,000 (98,000) from before the drums were made lighter, and the guard
+# refused claps that would have fitted. Measured in the runner's jstrike (the unit's clock, the heavy panel and 40 random ones a type), the dearest
+# strike: KICK 50,761, SNARE 64,067 (its layer 69,232), HAT 62,446, CLAP 68,243 (72,902), CYMBAL 2 13,902, TOM 56,329. These two at about an eighth
+# over, as HAT; the others stay. The gate's jstrike holds the table to the strikes from now on, both ways
+EXPECT = {"KICK": 53_000, "SNARE": 72_000, "HAT": 70_000, "CLAP": 76_000, "CYMBAL": 113_000, "TOM": 61_000}
+LAYER_EXPECT = {"SNARE": ("O4", 96, 78_000), "CLAP": ("O2", 64, 82_000), "CYMBAL": ("O4", 96, 122_000)}
 if not NM_.CYMBAL_V1:                           # CYMBAL 2: rprof 14,719 at the strike (its plunk is the same code), x 1.28, the unit's clock
     EXPECT["CYMBAL"] = 19_000
     LAYER_EXPECT = {ty: x for ty, x in LAYER_EXPECT.items() if ty != "CYMBAL"}

@@ -117,11 +117,32 @@ def test_light_by_the_last_frames_spare_time(mark0, over, light, own):
     for a, x in ((G.MARK0, mark0), (G.PERIOD, 666_667), (G.LIMIT, 500_000), (G.OURS_END, mark0 - 666_667 + 500_000 - spare)):
         r.mem.put(a, x & 0xFFFFFFFF)
     r.mem.put(r.L.cost + 4 * r.t, own | 5 << G.STAMP_SHIFT)      # (stamped, as the guard keeps it)
+    r.mem.put(G.BLOCKS, 900)
+    r.mem.put(G.AT + 4 * r.t, 899)                               # (it ran in the last frame)
     k = panel(BODY="MODAL")
     r.frame(words(k), True, False, 57, 100)
     a = r.dsp()
     assert r.mem.get(r.L.C["light"]) == light and r.mem.get(r.L.C["nm"]) == (6 if light else 12)
     assert np.array_equal(a, r.ref.block(words(k), True, False, 57, 100, bool(light)))
+
+
+@pytest.mark.parametrize("ran,at,add,light", [(899, 0, 0, 0), (898, 0, 0, 1), (0, 0, 0, 1),                 # a slot that did not run gets no credit
+                                              (899, 900, 25_000, 1), (899, 900, -25_000, 0), (899, 899, 25_000, 0)])  # this frame's notes; the last one's
+def test_light_counts_the_frames_own_notes_and_no_dead_slot(ran, at, add, light):
+    """REVIEW-v0.62-t15 B8: room for a full note only with the slot's own last cost given back (10,000 of it needed)"""
+    from dnfw.perc import guard as G
+    own = 20_000
+    r = Rig()
+    r.L.light = "guard"
+    mark0, spare = 5_000_000, G.LIGHT_SPARE + S.FULL_NOTE - 10_000
+    for a, x in ((G.MARK0, mark0), (G.PERIOD, 666_667), (G.LIMIT, 500_000), (G.OURS_END, mark0 - 666_667 + 500_000 - spare),
+                 (r.L.cost + 4 * r.t, own | 5 << G.STAMP_SHIFT), (G.BLOCKS, 900), (G.AT + 4 * r.t, ran), (G.LIGHT_AT, at), (G.LIGHT_ADD, add)):
+        r.mem.put(a, x & 0xFFFFFFFF)
+    r.frame(words(panel(BODY="MODAL")), True, False, 57, 100)
+    r.dsp()
+    assert r.mem.get(r.L.C["light"]) == light
+    was = (add if at == 900 else 0) - (own if ran == 899 else 0)
+    assert r.mem.get(G.LIGHT_ADD) == (was + (S.FULL_NOTE * 5 // 8 if light else S.FULL_NOTE)) & 0xFFFFFFFF and r.mem.get(G.LIGHT_AT) == 900
 
 
 # (the walk's strikes, rprof NOHOOK, 2026-12-21; the colours: every one up, with FDBK 60)
