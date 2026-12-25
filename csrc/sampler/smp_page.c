@@ -1001,6 +1001,7 @@ static int ln_page __attribute__((section(".data"))) = -1;
  * advanced only when stock redrew the page (a value change, or idle about every 0.4 s), a step or two
  * at most. While the last screen drawn was this page and a word was still moving, smp_wants_redraw asks
  * for the next (wr_poll: 37 a second at most) */
+#define UI_TRACK (*(volatile u8 *)0x42431A6Cu)
 extern u32 wr_draws;
 static int ln_anim __attribute__((section(".data"))) = 0;
 static u32 ln_draw_n __attribute__((section(".data"))) = 0xFFFFFFFFu;
@@ -1161,7 +1162,11 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
         lig_page1(view, c);
         return;
     }
-    int fresh = kind != ln_kind || page != ln_page;
+    /* Fresh Eyes 3: another track, or a page that was not on the last screen drawn (a menu or another page between), is a fresh page
+     * too: until now two tracks of one machine rolled every choice that differs, as if a knob had been turned */
+    static int ln_track __attribute__((section(".data"))) = -1;
+    int fresh = kind != ln_kind || page != ln_page || (int)UI_TRACK != ln_track || wr_draws - ln_draw_n > 1u;
+    ln_track = (int)UI_TRACK;
     ln_kind = kind;
     ln_page = page;
     u32 now = FRAMES_NOW;
@@ -1365,7 +1370,6 @@ static void marker(void *c, int x, int cy, int dotted)
  * is reading (the DSP sends each track's position every block, link.c), cleared either
  * side so it reads over the wave */
 extern int smp_playhead(int t);
-#define UI_TRACK (*(volatile u8 *)0x42431A6Cu)
 
 static int ph_was __attribute__((section(".data"))) = -1;         /* the playhead it drew (-1 none) */
 /* v0.40 (owner: "the slice machine's on-screen indicators are a little slow to catch up"; the

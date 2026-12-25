@@ -94,6 +94,7 @@ def main() -> int:
     files = {pathlib.Path(m.__file__).resolve() for k, m in list(sys.modules.items())
              if k.split(".")[0] == "dnfw" and getattr(m, "__file__", None)}
     files |= {pathlib.Path(p) for p in touched if p.startswith(str(SRC / "dnfw")) and not p.endswith(".pyc")}
+    files.add(SRC / "dnfw/codec/apopt.wasm")     # the browser's build of the packer: no build outside a browser opens it, so the trace misses it
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(files):

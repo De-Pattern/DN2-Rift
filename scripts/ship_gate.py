@@ -167,7 +167,8 @@ MNM_EXC_TREES = {"src/dnfw/mnm": "c27c4179af8142a94794fcafac097b5b99edd267",
 # module); its 366 golden cases are not collected at all (measured on v0.39's tree, 2026-11-05)
 MNM_EXC_REST = 8
 # 2026-12-21: files the unit step had never named (five of their tests had gone stale unseen); test_ungated.py keeps the list whole
-TESTS = ["test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
+TESTS = ["test/test_apopt.py", "test/test_fe3_ui.py",     # Fresh Eyes 3: the packer; the choices under a knob
+         "test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
          "test/test_fascia2_machines.py", "test/test_fascia2_program.py", "test/test_fascia2_slot.py",
          "test/test_ungated.py", "test/test_guard_asserts.py", "test/test_guard_jseed.py", "test/test_guard_words.py",
          "test/test_shared_records.py", "test/test_silt_program.py", "test/test_silt2_model.py", "test/test_silt2_kernels.py", "test/test_silt2_translate.py", "test/test_silt2_slot.py", "test/test_silt_machines.py",
@@ -223,6 +224,7 @@ FIRST = (("preflight", "preflight (never reused)"),
          ("symbols", "every C-keyed check has its symbol in the layout (never reused)"),
          ("coldfire", "ColdFire instruction set, each code chunk and MAIN OS (never reused)"),
          ("overbridge", "Overbridge's code untouched (never reused)"),
+         ("depack", "every section unpacks on the unit's own depacker (never reused)"),
          ("unit", "unit tests, both cores (pytest-xdist)"))
 # the ColdFire emulator steps: (id, the gate's name), quickest first (v0.37's timings), the
 # hour-long dead link last
@@ -683,6 +685,11 @@ def main() -> int:
                               env={"PYTHONPATH": "src"})
                 gate("DSP hardware rules", rc == 0 and "PASS:" in out, out.strip().splitlines()[-1] if out.strip() else
                      "gate_hwrules.py printed nothing")
+            # 2026-12-24 (codec/apopt.c): the file as the unit reads it, not as our own reader does
+            if wanted("depack"):
+                rc, out = run("depack", [sys.executable, "scripts/gate_depack.py", a.stock, a.build, "--venv", a.venv], logs, env={"PYTHONPATH": "src"})
+                gate("every section unpacks on the unit's own depacker", rc == 0 and "PASS: every section" in out,
+                     out.strip().splitlines()[-1] if out.strip() else "gate_depack.py printed nothing")
             # v0.25: beside the ColdFire steps (its own core); v0.38: started after the unit
             # tests, its verdict looked at after each ColdFire step and taken at the end
             # v0.28: the step is scripts/gate_sharc.py's; its reuse record holds what the

@@ -114,7 +114,7 @@ def test_js_packer_emits_the_same_bytes_as_python(node, dn2, tmp_path):
             capture_output=True, text=True, cwd=ROOT)
         assert done.returncode == 0, f"{done.stdout}\n{done.stderr}"
 
-        assert packed.read_bytes() == aplibpack.pack(content), (
+        assert packed.read_bytes() == aplibpack.pack_greedy(content), (
             f"section {section.id}: the JS packer diverged from the Python one")
 
 

@@ -6,6 +6,9 @@ mischa85/elektron-firmware-tool (`compress.c`), MIT, with thanks. So is the
 cost model (`_gamma_cost`, `match_cost`), which is what makes the parse
 decisions here cost-based rather than guesswork.
 
+**`pack` is now the optimal parse of `apopt.c`** (Fresh Eyes 3); what follows is `pack_greedy`, kept as its fallback and as what
+`site/js/aplibpack.js` mirrors.
+
 **The parse strategy is deliberately not the same.** `compress.c` runs a
 cost-optimal forward dynamic program over every position with a 2,048-deep
 match chain. That is the right answer in C and unreachable in Python: the
@@ -183,7 +186,81 @@ def _best(
     return best_offset, best_length, best_cost
 
 
-def pack(
+OPTIMAL = True          # Fresh Eyes 3 (2026-12-23): apopt.c's optimal parse. False: the greedy one below
+OPTIMAL_DEPTH = 256
+_tool = None
+
+
+def _native(data: bytes, max_offset: int) -> bytes | None:
+    """apopt.c built by the host's compiler and run; None without one"""
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+    global _tool
+    if sys.byteorder != "little" or sys.platform == "emscripten":
+        return None
+    if _tool is None:
+        src = pathlib.Path(__file__).with_name("apopt.c")
+        cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+        if not cc or not src.is_file():
+            return None
+        d = pathlib.Path(tempfile.mkdtemp(prefix="apopt_"))         # its own directory: no other program's file is ever run
+        import atexit
+        atexit.register(shutil.rmtree, d, True)
+        subprocess.run([cc, "-O2", "-o", str(d / "apopt"), str(src)], check=True)
+        _tool = d / "apopt"
+    return subprocess.run([str(_tool), str(max_offset), str(MAX_MATCH), str(OPTIMAL_DEPTH)], input=data, capture_output=True, check=True).stdout
+
+
+def _wasm(data: bytes, max_offset: int) -> bytes | None:
+    """apopt.wasm (scripts/gen_apopt_wasm.py) in the browser's patcher, where Python is Pyodide; None anywhere else"""
+    import pathlib
+    import sys
+    if sys.platform != "emscripten":
+        return None
+    from js import Object, Uint8Array, WebAssembly
+    from pyodide.ffi import to_js
+    mod = WebAssembly.Module.new(to_js(pathlib.Path(__file__).with_name("apopt.wasm").read_bytes()))
+    m = WebAssembly.Instance.new(mod, Object.new()).exports
+    n = len(data)
+    base = (m.__heap_base.value + 15) & ~15
+    out = (base + n + 31) & ~15
+    work = (out + 2 * n + 64 + 15) & ~15
+    end = work + (m.apopt_work(n) & 0xFFFFFFFF)
+    have = m.memory.buffer.byteLength
+    if end > have:
+        m.memory.grow((end - have + 65535) // 65536)
+    Uint8Array.new(m.memory.buffer, base, n).assign(data)
+    size = m.apopt_pack(base, n, max_offset, MAX_MATCH, OPTIMAL_DEPTH, out, work) & 0xFFFFFFFF
+    return Uint8Array.new(m.memory.buffer, out, size).to_bytes()
+
+
+def _optimal(data: bytes, max_offset: int) -> bytes | None:
+    """DATA packed by apopt.c, or None where neither build of it can run. The same grammar and limits as pack_greedy, read back by
+    codec.aplib before it is used. 0.62-t14: MAIN OS 1,272,252 -> 1,183,002 bytes stored, the DSP program 661,084 -> 640,424, the content
+    byte for byte the same."""
+    from . import aplib
+    out = _native(data, max_offset)
+    if out is None:
+        out = _wasm(data, max_offset)
+    if out is not None and aplib.depack(out) != data:
+        raise AssertionError("apopt's stream does not read back as the content")
+    return out
+
+
+def pack(data: bytes, chain_depth: int | None = None, max_offset: int = PACK_MAX_OFFSET) -> bytes:
+    """Compress `data` into an aPLib stream (no section header): the optimal parse, or the greedy one where that cannot run or a
+    chain depth is asked for."""
+    if OPTIMAL and data and chain_depth is None:
+        out = _optimal(data, max_offset)
+        if out is not None:
+            return out
+    return pack_greedy(data, DEFAULT_CHAIN_DEPTH if chain_depth is None else chain_depth, max_offset)
+
+
+def pack_greedy(
     data: bytes,
     chain_depth: int = DEFAULT_CHAIN_DEPTH,
     max_offset: int = PACK_MAX_OFFSET,

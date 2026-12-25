@@ -197,6 +197,12 @@ static int fsc_rep(const wr_mach_t *M, int j, int o)    /* the coarse value in t
 int fsc_q_off __attribute__((section(".data"))) = 0;   /* MACHINE SEL's defaults (rec.c): as written */
 
 /* RIFT: FASCIA's and ORGAN's (the machine's descriptor, wr_gen.h wr_mach_t) */
+/* the knob's last turn (rec.c smp_ui_pop) */
+extern int smp_func_held;
+extern int smp_knob_d;
+extern u32 smp_knob_at;
+#define KNOB_FRESH 150u                         /* 100 ms: the turn this write comes from */
+
 static int fsc_quant(const wr_mach_t *M, int slot, int old, int value)
 {
     int j = fsc_j(M, slot);
@@ -218,13 +224,22 @@ static int fsc_quant(const wr_mach_t *M, int slot, int old, int value)
             f_acc = 0;
         f_at = now;
         f_slot = slot;
+        int land = (fsc_kn(M, j, nc) * n) >> 7;     /* Fresh Eyes 3: not a knob's write (MIDI, stock's randomize): a new choice is taken as */
+        if (!fq_click && land != (fsc_kn(M, j, oc) * n) >> 7 && now - smp_knob_at > KNOB_FRESH) {   /* sent, not counted a detent */
+            f_acc = 0;
+            return fsc_rep(M, j, land > n - 1 ? n - 1 : land) << 8;
+        }
         f_acc += dir;
         if (f_acc > -need && f_acc < need)
             return old;                         /* not yet: the choice stays */
         f_acc = 0;
         c = ((fsc_kn(M, j, oc) * n) >> 7) + dir;
-    } else
+    } else {
         c = (fsc_kn(M, j, nc) * n) >> 7;        /* a jump: the choice it lands in */
+        int co = (fsc_kn(M, j, oc) * n) >> 7;   /* Fresh Eyes 3: a fast turn that lands in the choice it left (four choices are 32 wide) */
+        if (c == co && smp_knob_d && *(volatile u32 *)0x4058E8D4u - smp_knob_at <= KNOB_FRESH)     /* still moves one, the knob's way */
+            c += d > 0 ? 1 : -1;
+    }
     if (c < 0) c = 0;
     if (c > n - 1) c = n - 1;
     return fsc_rep(M, j, c) << 8;
@@ -243,10 +258,6 @@ static int fsc_quant(const wr_mach_t *M, int slot, int old, int value)
  *           choice the way the knob turned, one a click;
  *   NONE    anything else: it does not move, as a stock control with no jump.
  * The knob comes from the UI item (rec.c smp_ui_pop: smp_knob_d, smp_knob_at). */
-extern int smp_func_held;
-extern int smp_knob_d;
-extern u32 smp_knob_at;
-#define KNOB_FRESH 150u                         /* 100 ms: the turn this write comes from */
 enum { F_OFF, F_KEEP, F_CHOICE, F_NONE, F_TUNE, F_OCT, F_BIP };
 /* 2026-12-21 (the owner: "make tune on these engines behave like the stock synth machine's tune knob"): a RIFT
  * machine's TUNE on WaveTone's TUNE record (dnfw.fascia.machines.STOCK_TUNE) keeps stock's value type, formatter
@@ -486,6 +497,14 @@ int smp_quant(u8 *s, int slot, int value, u32 id)
         if (nc == oc)
             return value;                       /* a fine move: as it is */
         int zo = zone_of(q, oc), z = zone_of(q, nc);
+        int byknob = smp_knob_d && *(volatile u32 *)0x4058E8D4u - smp_knob_at <= KNOB_FRESH;
+        if (!fq_click && !byknob && z != zo)
+            return q->rep[z] << 8;              /* Fresh Eyes 3: not a knob's write: the choice it names (as fsc_quant) */
+        if (byknob && z == zo && (d < -8 || d > 8)) {       /* a fast turn inside a wide choice still moves one */
+            z = zo + (d > 0 ? 1 : -1);
+            if (z < 0) z = 0;
+            if (z > q->n - 1) z = q->n - 1;
+        }
         if (d >= -8 && d <= 8) {
             /* a few detents a choice: v0.25, WERP's SEG three (owner: one detent each made
              * the middle choice easy to skip, and left the knob most of its turn with
