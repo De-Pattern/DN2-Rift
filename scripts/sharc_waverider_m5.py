@@ -4200,6 +4200,13 @@ def step_lights(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": numbers}
 
 
+def park_sum(raw: bytes, t: int) -> int:
+    """park.asm's sum of what a voice of track T hears: MASTER TUNE, its NOTE word, slots 25..65 (scripts/park_pairs.py)"""
+    from park_pairs import sums                  # noqa: PLC0415
+    h = lambda at: struct.unpack_from("<H", raw, at)[0]                                  # noqa: E731
+    return int(sums(t, [h(218 + 146 * t + 2 * i) for i in range(41)] + [h(0xA58), h(2 + 2 * t)]))
+
+
 def step_park(init, sound, machines) -> dict:
     """2026-12-23 (the owner's conditions for parking silent stock voices): FM TONE, PHASE RESET off (its hardest case: the
     oscillators run free), played, let go, silent until park.asm parks it, then struck again: the next note must be the one an
@@ -4235,13 +4242,16 @@ def step_park(init, sound, machines) -> dict:
         f.sound(0, page if typ == 0 else machines.get(typ, {}))
         f.param(0, 85, 2 << 8)
         if turn is not None and b >= turn:
-            if swap:
+            if swap in ("tune", "note"):
+                pass                             # (DN2 mk2's audit F72: what a voice hears beside its page; put below)
+            elif swap:
                 f.param(0, 26, page[28])
                 f.param(0, 28, page[26])
             else:
                 f.param(0, 26, 0x6000)
-        f.put(0xA58, 4400)
-        f.header(FR.NOTE, 0, (91 if b >= second else 84) << 8)
+        moved_ = turn is not None and b >= turn
+        f.put(0xA58, 4320 if moved_ and swap == "tune" else 4400)
+        f.header(FR.NOTE, 0, (91 if b >= second else 86 if moved_ and swap == "note" else 84) << 8)
         if play and b in (first, second):
             f.trigger(0, masks=(34, 38))
         elif play and b == let_go:
@@ -4306,8 +4316,9 @@ def step_park(init, sound, machines) -> dict:
                 ctl = step(ctl, q, True)
                 rows["ctl"][q] = block(ctl)
         turned = {}
-        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2)):
-            xch = nm == "exchanged"              # (the auditor's F128: a plain sum stands when two settings change places)
+        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2),
+                                         ("MASTER TUNE", new, at + 1, at + 2), ("NOTE word", new, at + 1, at + 2)):
+            xch = {"exchanged": True, "MASTER TUNE": "tune", "NOTE word": "note"}.get(nm, False)              # (the auditor's F128: a plain sum stands when two settings change places)
             u, w, seen, d, d0 = state, start, [], 0.0, 0.0
             if first_b > at:
                 u = step(u, at, False)
@@ -4325,6 +4336,26 @@ def step_park(init, sound, machines) -> dict:
     except RuntimeError as e:
         return {"ok": False, "checks": {"every block ran and the voice parked": False}, "numbers": {"halt": str(e)}}
     through = park_through_handler(init)
+    # the sum itself, on all sixteen tracks (0.62-t15): the scene above plays track 0, and an odd track's page lies half a word off
+    # (until then slots 64 and 65 exchanged stood there). park_sum is what scripts/park_pairs.py tries every pair of settings on
+    import random                                # noqa: PLC0415
+    rnd, sums_ok = random.Random(62), []
+    for _ in range(2):
+        f = base_frame(sound, machines, t0=0, others={t: 0 for t in range(1, 16)})
+        for t in range(16):
+            for sl in range(25, 66):
+                f.param(t, sl, rnd.randrange(65536))
+            f.header(FR.NOTE, t, rnd.randrange(65536))
+        f.put(0xA58, rnd.randrange(4000, 4800))
+        raw = f.to_bytes()
+        was = m4.PARK
+        m4.PARK = True
+        try:
+            rs = m4.unpack_call(init, raw, i7=i7)
+        finally:
+            m4.PARK = was
+        fx.run(rs, 8_000_000, m4.fixups({}))
+        sums_ok.append([(m2.word(rs.state, dsp.PARK_PSUM_L2 + 4 * t) or 0) == park_sum(raw, t) for t in range(16)])
     peak = lambda x: max(map(abs, x))                                                    # noqa: E731
     far = lambda k: max(abs(x - y) for q in range(second, end) for x, y in zip(rows["off"][q], rows[k][q]))   # noqa: E731
     note = [x for q in range(second + 3, end) for x in rows["off"][q]]
@@ -4342,14 +4373,17 @@ def step_park(init, sound, machines) -> dict:
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "two settings exchanged on one block wake it too, and the next note is the unparked voice's (F128)":
             turned["exchanged"]["parked"] == [at + 1] and turned["exchanged"]["far"] <= 1e-7 and turned["exchanged"]["the move itself"] > 1e-3,
+        "MASTER TUNE turned, or the NOTE word moved with no trigger, while it is parked wakes it on that block (DN2 mk2's F72)": all(
+            turned[n_]["parked"] == [at + 1] for n_ in ("MASTER TUNE", "NOTE word")),
+        "the page's sum is the reference's on all sixteen tracks": all(all(x) for x in sums_ok),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
         "a setting moved while it is parked wakes it on that block; one moved just before keeps it from parking (F70)":
             turned["while parked"]["parked"] == [at + 1] and turned["just before"]["parked"] == [],
         "and the next note is the unparked voice's, within 1e-7 (the move itself is heard: over 1e-3)": all(
-            v["far"] <= 1e-7 and v["the move itself"] > 1e-3 for v in turned.values()),
+            v["far"] <= 1e-7 and (v["the move itself"] > 1e-3 or n_ == "NOTE word") for n_, v in turned.items()),
     }
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
+            "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "sums": [sum(x) for x in sums_ok], "peak": round(peak(note), 4), "hz": round(hz, 1)}}
 
 
 def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
@@ -13267,15 +13301,20 @@ def step_guardmark(init, sound, machines) -> dict:
         rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b if isinstance(late_b, tuple) else b == late_b))
         st = rr.get("state")
         kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        if rr["ok"] and st is not None:                                     # (was its note LIGHT: 0.62-t15)
+            light[label] = m2.word(st.state, dsp.FSC_STATE_L2 + 4 * F2_LIGHT_AT)
         drops[label] = m2.word(st.state, G.DROPS) if rr["ok"] and st is not None and hasattr(G, "DROPS") else None
         rr.pop("state", None)
         outs = [rr["fsc"][b][0]["out"] if rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] else None
                 for b in range(nb)]
         return rr["ok"], kept, outs
-    drops = {}
+    drops, light = {}, {}
     ok1, kept1, _ = one("kept after the strike", 1, 1, 2)
     ok2, kept2, late_o = one("kept, started", 1, 1, 3)
-    ok3, kept3, ref_o = one("on time", 2, -1, 3)
+    # the reference is struck on that block after the same late frame (0.62-t15): with room it is a full note, and the kept one, whose last frame
+    # ran out, is rightly LIGHT (guard.if_crowded). "on time, with room" is that full note: the two must differ, or the row says nothing of LIGHT
+    ok3, kept3, ref_o = one("on time", 2, 1, 3)
+    okr, _, room_o = one("on time, with room", 2, -1, 3)
     okc, keptc, _ = one("control", 1, -1, 2)
     # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
     ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
@@ -13306,7 +13345,8 @@ def step_guardmark(init, sound, machines) -> dict:
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
     out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4 and ok5 and ok6, "kept_after_twice": kept4,
                    "kept_max_heard": [o is not None and V.peak(o) > 1e-6 for o in late5], "kept_after_max_plus_one": kept6, "kept_after_strike": kept1, "kept_after_next": kept2,
-                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same, "drops": drops}
+                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same, "drops": drops, "light": light,
+                   "same_as_with_room": bool(okr and room_o[2] is not None and list(late_o[2] or []) == list(room_o[2]))}
     print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
     checks = {
@@ -13322,9 +13362,11 @@ def step_guardmark(init, sound, machines) -> dict:
         "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
             bool(sc["heard_before"] and sc["heard_when_back"]),
         "KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), "
-        "the same sound as the note struck on that block": bool(out["kept"]["kept_after_strike"] == 1
+        "the same sound as the note struck on that block after the same late frame": bool(out["kept"]["kept_after_strike"] == 1
             and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
             and out["kept"]["same_as_on_time"]),
+        "KEPT and LIGHT (0.62-t15): started after a frame that ran out it is LIGHT, as the reference is; with room the note is full": bool(
+            light.get("kept, started") and light.get("on time") and light.get("on time, with room") == 0),
         "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
         "KEPT again (v0.43, G-B1): left out on its struck block and the next, still kept": bool((out["kept"]["kept_after_twice"] or 0) & 1),
         "KEPT up to KEEP_MAX blocks: left out KEEP_MAX times in a row, the note is heard on the block after":
@@ -13471,7 +13513,7 @@ def step_sstress(init, sound, machines) -> dict:
     from dnfw.silt import bench as SB            # noqa: PLC0415
     from dnfw.silt import machines as SIM         # noqa: PLC0415
     late = 1 if SIM.SILT_V1 else 3                # (2026-12-22: SILT 2 sets a note up in a silent block, and its bow's onset is soft)
-    most = 0.70 if SIM.SILT_V1 else 0.745
+    most = 0.73 if SIM.SILT_V1 else 0.745
     # K = 2, not fstress's 3: at 3 clocks an instruction one MASS DEEP voice, its expected cost
     # x 1.5, is past the limit on its own, so even the newest is left out (measured 2026-11-17:
     # newest heard 0.50 at K = 3, 0.89 at K = 2 and at K = 1, with skips at every K)
@@ -13484,8 +13526,12 @@ def step_sstress(init, sound, machines) -> dict:
         base = (b_now["b"] + 1) * P
         r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
+    ends, kills = {}, {}
+
     def at_perc(r):
         base = (b_now["b"] + 1) * P
+        ends[b_now["b"] - 1] = ((m2.word(r.state, G.OURS_END) or 0) - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF      # (the block before's)
+        kills[b_now["b"]] = m2.word(r.state, G.KILLS) or 0
         m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
         m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
     hooks = {dsp.PERC_SW: at_perc}
@@ -13501,6 +13547,10 @@ def step_sstress(init, sound, machines) -> dict:
     skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
     end = m2.word(st.state, G.OURS_END) if rr["ok"] else None
     mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
+    if rr["ok"]:
+        ends[nb - 1] = (end - mark0) & 0xFFFFFFFF
+        kills[nb] = m2.word(st.state, G.KILLS) or 0
+    worst = max((v for b, v in ends.items() if b >= 0), default=None)
     rr.pop("state", None)
     heard = tot = 0
     for b in range(27, nb - late):                # SILT's amp opens over its first block: its block or the next
@@ -13511,7 +13561,7 @@ def step_sstress(init, sound, machines) -> dict:
             heard += 1
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
     out = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
-           if end is not None else None, "newest_heard": heard / max(tot, 1), "finite": fin,
+           if end is not None else None, "worst_end_over_P": round(worst / P, 3) if worst else None, "kills": max(kills.values(), default=None), "newest_heard": heard / max(tot, 1), "finite": fin,
            "instructions_per_block": rr.get("instructions", 0) // nb}
     print(f"    sstress: {out}", flush=True)
     checks = {
@@ -13520,8 +13570,11 @@ def step_sstress(init, sound, machines) -> dict:
         # under the deadline's 0.75 P, so SILT running into its deadline fails here (0.8 let it pass)
         # 2026-12-22: SILT 2 rings on where SILT 1 was cut, so its voices fill the room up to HARD (0.75 P): 0.735 at most over 84
         # blocks, level from block 45; a note struck again within 11 ms waits 4 to 6 blocks for its lines, and every one sounds
-        f"our voices done by {most:.3f} of the frame (the guard's limit holds, under the deadline's 0.75)":
-            out["our_end_over_P"] is not None and out["our_end_over_P"] <= most,
+        # 0.62-t15: every block's end, not the last one's alone, and no voice ended by its deadline: what the figure stood for. The figure rose with
+        # a lighter SILT (0.631 with 138 voices left out, 0.670 with 121, 0.707 with 93: the room is used), 0.717 at most on block 30
+        f"our voices done by {most:.3f} of the frame on every block (the guard's limit holds, under the deadline's 0.75)":
+            out["worst_end_over_P"] is not None and out["worst_end_over_P"] <= most,
+        "no voice runs into its deadline": out["kills"] == 0,
         "with time short, voices are left out and counted": bool(out["skips"]),
         "the newest note heard in most blocks (newest first)": out["newest_heard"] >= 0.8,
         "every buffer finite": out["finite"],

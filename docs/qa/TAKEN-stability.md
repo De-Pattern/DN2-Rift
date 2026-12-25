@@ -587,3 +587,11 @@ next build. **Q1, the owner's order**: B (a released tail goes before any held n
 have to drop, and B leaves a project with all tracks locked, or none, exactly as it is. **The table first**: the DSP's voice-to-track words are to be proven in the coupled scene
 before anything is built on them; nothing assumes them yet. Not in 0.62-t15.
 
+## DN2 mk2's audit F72, through its reply of 2026-12-24 22:15 (0.62-t15)
+
+**Taken.** PARK's sum covered a voice's page alone, so MASTER TUNE turned while an FM TONE voice was parked was met only by its next note. The sum
+now starts from MASTER TUNE and the track's NOTE word. **Found on the way, ours:** on odd tracks frame slots 64 and 65 exchanged always stood (the
+last setting is added on the bits of the one before it); the turned sum turns once more at the end. `scripts/park_pairs.py` tries all 903 pairs of
+the 43 settings, exchanged and moved against each other, on even and odd tracks: 0 of 1,083,600 stand. The `park` scene has MASTER TUNE and the
+NOTE word moved while parked (woken on that block, the next note within 1e-7) and holds the assembled sum to that script's on all sixteen tracks.
+park.asm outgrew its room by 84 bytes: fxrest.asm's code moved up 256 bytes (0x200e2500), its state words where they were.
