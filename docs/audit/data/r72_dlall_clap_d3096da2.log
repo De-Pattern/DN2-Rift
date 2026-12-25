@@ -1,0 +1,51 @@
+
+step 3dlall: every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)
+    dlall JUNCTION CLAP ringing, check 1 of 8: KILLS 1, 10114 cycles to the walk's end, peaks [0.061, 0.05, 0.019, 0.007, 0.003]
+    dlall JUNCTION CLAP ringing, check 5 of 8: KILLS 1, 9228 cycles to the walk's end, peaks [0.061, 0.05, 0.021, 0.008, 0.003]
+    dlall JUNCTION CLAP ringing, check 8 of 8: KILLS 1, 8564 cycles to the walk's end, peaks [0.061, 0.05, 0.036, 0.014, 0.005]
+    dlall JUNCTION CLAP ringing: 13372 cycles after a check just passed (between two checks 3258, from the last to the end 11543); from its admission to its first check 3552
+    dlall JUNCTION CLAP strike, check 1 of 8: KILLS 1, 10128 cycles to the walk's end, peaks [0.0, 0.0, 0.0, 0.0, 0.0]
+    dlall JUNCTION CLAP strike, check 5 of 8: KILLS 1, 9242 cycles to the walk's end, peaks [0.0, 0.005, 0.003, 0.001, 0.0]
+    dlall JUNCTION CLAP strike, check 8 of 8: KILLS 1, 8578 cycles to the walk's end, peaks [0.0, 0.015, 0.013, 0.005, 0.002]
+    dlall JUNCTION CLAP strike: 14148 cycles after a check just passed (between two checks 4020, from the last to the end 12334); from its admission to its first check 27637
+  PASS  JUNCTION CLAP: control: no jump, no kill
+  PASS  JUNCTION CLAP ringing, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 1 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 5 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP ringing, check 8 of 8: the next note heard
+  PASS  JUNCTION CLAP ringing, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP ringing: a check passed just before the deadline: the walk still ends within P/32
+  PASS  JUNCTION CLAP strike, check 1 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP strike, check 1 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 1 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 1 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 1 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP strike, check 5 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP strike, check 5 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 5 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 5 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 5 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP strike, check 8 of 8: returns, finite, the voice cut (SILT counts each player)
+  PASS  JUNCTION CLAP strike, check 8 of 8: the walk ends within P/32
+  PASS  JUNCTION CLAP strike, check 8 of 8: the cut block no louder than the voice
+  PASS  JUNCTION CLAP strike, check 8 of 8: the next note heard
+  PASS  JUNCTION CLAP strike, check 8 of 8: quiet or ringing on after it, never back from silence
+  PASS  JUNCTION CLAP strike: a check passed just before the deadline: the walk still ends within P/32
+
+WAVs:
+
+  PASS  (322 s; report: out/waverider/m5_report.json)
+
+real	5m24.619s
+user	5m21.705s
+sys	0m2.492s

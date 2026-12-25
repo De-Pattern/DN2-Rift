@@ -1,0 +1,19 @@
+step 3q: LIGHT only when the frame is crowded, and a line all one way (0.62-t15)
+    SILT: the edge at ENTRY 116662; LIGHT by ENTRY: {'20000': [0, 0, 0, 0, 0, 0], '146662': [1, 1, 1, 1, 1, 1], '110662': [0, 0, 0, 0, 0, 0], '114162': [0, 0, 0, 0, 0, 0], '119162': [1, 1, 1, 1, 1, 1], '122662': [1, 1, 1, 1, 1, 1]}
+    FASCIA 2: the edge at ENTRY 121617; LIGHT by ENTRY: {'20000': [0, 0, 0, 0, 0, 0], '151617': [1, 1, 1, 1, 1, 1], '115617': [0, 0, 0, 0, 0, 0], '119117': [0, 0, 0, 0, 0, 0], '124117': [1, 1, 1, 1, 1, 1], '127617': [1, 1, 1, 1, 1, 1]}
+  PASS  SILT: with room, six notes in full, heard
+  PASS  SILT: crowded, six notes LIGHT
+  PASS  SILT: across the edge a line is one or the other from its second note on
+  PASS  SILT: in full 6,000 before the edge, LIGHT 6,000 past it
+  PASS  FASCIA 2: with room, six notes in full, heard
+  PASS  FASCIA 2: crowded, six notes LIGHT
+  PASS  FASCIA 2: across the edge a line is one or the other from its second note on
+  PASS  FASCIA 2: in full 6,000 before the edge, LIGHT 6,000 past it
+
+WAVs:
+
+  PASS  (808 s; report: out/waverider/m5_report.json)
+
+real	13m31.139s
+user	13m28.801s
+sys	0m0.795s
