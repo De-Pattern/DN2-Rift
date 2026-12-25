@@ -21,6 +21,10 @@ same day showed that number can be met by making ticks (last row), so the target
 | 0.62-t14 at `e45de346`: the deadline counts all sixteen slots behind it (`HARD_BEHIND`; not shipped) | 0 | 8 | **8** | 17 | 8 | 13 | **21** | 21 |
 | **0.62-t14 as gated** (`cf392116`; measured on `2648d473`, the same engines): only RIFT's slots counted | 0 | 7 | **7** | 18 | 6 | 13 | **19** | 21 |
 | 0.62-t15, first tests: the same with stock's chorus, delay and reverb at rest (nothing sent to them) | 0 | 3 | **3** | 28 | 0 | 9 | **9** | 34 |
+| **0.62-t15** (`8e91bc22`, 2026-12-24: LIGHT put right, F130 and F131; nothing sent to the effects, so they rest) | 0 | 0 | **0** | 34 | 0 | 1 | **1** | 36 |
+
+(0.62-t15's row: no frame past the line after block 0, worst 337,164 and 357,231 of 368,667, no kill. In these patterns the frame is crowded, so SILT and FASCIA 2 notes struck there may be LIGHT, by design. A project
+that uses the effects has up to 170,000 cycles less and will lose more: to be measured. The rows from 0.62-t13 to 0.62-t14 had every FASCIA 2 note LIGHT, F130.)
 
 (12 tracks, last row: the owner's count, any block within 12 of the strike, says 13 never; by blocks played before the slot's next strike it is 12.)
 

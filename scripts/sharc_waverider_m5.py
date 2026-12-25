@@ -10125,7 +10125,7 @@ def step_dlall(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.strata import bench as SB2            # noqa: PLC0415
     from dnfw.silt import bench as SLB              # noqa: PLC0415
-    P, ROOM, BUSY, JUMP, EASE = 666_667, 666_667 // 32, 440_000, 190_000, 110_000        # (alone: P/32 as before; HARD keeps more, hard_margin)
+    P, ROOM, BUSY, JUMP = 666_667, 666_667 // 32, 440_000, 190_000        # (alone: P/32 as before; HARD keeps more, hard_margin)
     sites = set(_after_emuclk("fascia"))
     free = dict(DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127)
     cases = {"CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
@@ -10141,6 +10141,10 @@ def step_dlall(init, sound, machines) -> dict:
     counts["on"] = True
     checks, out = {}, {}
 
+    # what a struck block's load leaves out, for its strike to be let in: CLAP's needs more (70,000 kept it out, t14's gate); more for all makes the jump
+    # so long that the guard books it as the voice's own cost and leaves the note out
+    ease = [70_000]
+
     def unit(r):
         return 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))
 
@@ -10155,14 +10159,14 @@ def step_dlall(init, sound, machines) -> dict:
             eff = getattr(r, "steps_n", 0) + seen.get("busy", 0) * (b == at)
             if b == at and jump and reads[b] >= jump:
                 seen.setdefault("from", unit(r))
-                eff += far + EASE * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD; 70,000 kept CLAP's out, t14's gate)
+                eff += far + ease[0] * (at == 2)      # (a strike is let in only to halfway between LIMIT and HARD)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + eff) & 0xFFFFFFFF)
 
         # the frame busy before the walk (its clock at BUSY there, 185,000 before HARD, which is 625,000 with no TAIL set), then JUMP at the check: not a
         # whole frame at the check, which the guard would take for the voice's own cost (DEAD_RAN) and leave it out for good
         def at_walk(r):
             if now["b"] == at:
-                seen["busy"] = max(0, busy - EASE * (at == 2) - getattr(r, "steps_n", 0))
+                seen["busy"] = max(0, busy - ease[0] * (at == 2) - getattr(r, "steps_n", 0))
 
         def at_perc(r):
             base = (now["b"] + 1) * P
@@ -10231,6 +10235,7 @@ def step_dlall(init, sound, machines) -> dict:
         if only and not any(name.startswith(x) for x in only.split(",")):
             continue
         # (SILT 1 sounds about 22 blocks after its trigger: its ringing block, and the next note, later)
+        ease[0] = 110_000 if name == "JUNCTION CLAP" else 70_000
         nb, again, ring = (72, 44, 38) if name.startswith("SILT") else (30, 24, 12)
         ok, kills0, when, w0, _ = run(fb, -1, 0, nb, again)
         checks[f"{name}: control: no jump, no kill"] = ok and kills0 == 0
