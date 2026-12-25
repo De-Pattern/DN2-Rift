@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T09:22:01+00:00",
+ "updated": "2026-12-25T09:24:15+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it"
    ],
-   "log_written": "04:19"
+   "log_written": "04:24"
   }
  ]
 }
