@@ -291,7 +291,7 @@ METRO_SITE_SW, METRO_PLAYER_SW = 0x1C3093, 0x1CA84E
 # when nothing is sent to them. fxrest.asm stands at the engine's three calls (CJUMP; its two pushes stay) and at mverb.asm's end; its code and state are in
 # park.asm's room, between it and metro.asm. False: stock's calls, the guard's tail as it was
 FXREST = True
-FXR_L2_LOAD = PARK_L2_LOAD + 0x800                       # 0x200e2400 (park.asm is 1,920 bytes since F70)
+FXR_L2_LOAD = PARK_L2_LOAD + 0x900                       # 0x200e2500 (park.asm is 2,068 bytes since F72; 0x200e2400 until then)
 FXR_SW = 0xB80000 + (FXR_L2_LOAD - 0x20000000) // 2
 METRO_SITE_STOCK = sharc_object.load_bytes(bytes.fromhex("1804001ca84e"))      # CJUMP 0x1ca84e (DB)
 METRO_SITE_NEW = sharc_object.load_bytes((0x1804 << 32 | METRO_SW).to_bytes(6, "big"))

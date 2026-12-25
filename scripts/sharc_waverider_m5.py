@@ -4200,6 +4200,13 @@ def step_lights(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": numbers}
 
 
+def park_sum(raw: bytes, t: int) -> int:
+    """park.asm's sum of what a voice of track T hears: MASTER TUNE, its NOTE word, slots 25..65 (scripts/park_pairs.py)"""
+    from park_pairs import sums                  # noqa: PLC0415
+    h = lambda at: struct.unpack_from("<H", raw, at)[0]                                  # noqa: E731
+    return int(sums(t, [h(218 + 146 * t + 2 * i) for i in range(41)] + [h(0xA58), h(2 + 2 * t)]))
+
+
 def step_park(init, sound, machines) -> dict:
     """2026-12-23 (the owner's conditions for parking silent stock voices): FM TONE, PHASE RESET off (its hardest case: the
     oscillators run free), played, let go, silent until park.asm parks it, then struck again: the next note must be the one an
@@ -4235,13 +4242,16 @@ def step_park(init, sound, machines) -> dict:
         f.sound(0, page if typ == 0 else machines.get(typ, {}))
         f.param(0, 85, 2 << 8)
         if turn is not None and b >= turn:
-            if swap:
+            if swap in ("tune", "note"):
+                pass                             # (DN2 mk2's audit F72: what a voice hears beside its page; put below)
+            elif swap:
                 f.param(0, 26, page[28])
                 f.param(0, 28, page[26])
             else:
                 f.param(0, 26, 0x6000)
-        f.put(0xA58, 4400)
-        f.header(FR.NOTE, 0, (91 if b >= second else 84) << 8)
+        moved_ = turn is not None and b >= turn
+        f.put(0xA58, 4320 if moved_ and swap == "tune" else 4400)
+        f.header(FR.NOTE, 0, (91 if b >= second else 86 if moved_ and swap == "note" else 84) << 8)
         if play and b in (first, second):
             f.trigger(0, masks=(34, 38))
         elif play and b == let_go:
@@ -4306,8 +4316,9 @@ def step_park(init, sound, machines) -> dict:
                 ctl = step(ctl, q, True)
                 rows["ctl"][q] = block(ctl)
         turned = {}
-        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2)):
-            xch = nm == "exchanged"              # (the auditor's F128: a plain sum stands when two settings change places)
+        for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2),
+                                         ("MASTER TUNE", new, at + 1, at + 2), ("NOTE word", new, at + 1, at + 2)):
+            xch = {"exchanged": True, "MASTER TUNE": "tune", "NOTE word": "note"}.get(nm, False)              # (the auditor's F128: a plain sum stands when two settings change places)
             u, w, seen, d, d0 = state, start, [], 0.0, 0.0
             if first_b > at:
                 u = step(u, at, False)
@@ -4325,6 +4336,26 @@ def step_park(init, sound, machines) -> dict:
     except RuntimeError as e:
         return {"ok": False, "checks": {"every block ran and the voice parked": False}, "numbers": {"halt": str(e)}}
     through = park_through_handler(init)
+    # the sum itself, on all sixteen tracks (0.62-t15): the scene above plays track 0, and an odd track's page lies half a word off
+    # (until then slots 64 and 65 exchanged stood there). park_sum is what scripts/park_pairs.py tries every pair of settings on
+    import random                                # noqa: PLC0415
+    rnd, sums_ok = random.Random(62), []
+    for _ in range(2):
+        f = base_frame(sound, machines, t0=0, others={t: 0 for t in range(1, 16)})
+        for t in range(16):
+            for sl in range(25, 66):
+                f.param(t, sl, rnd.randrange(65536))
+            f.header(FR.NOTE, t, rnd.randrange(65536))
+        f.put(0xA58, rnd.randrange(4000, 4800))
+        raw = f.to_bytes()
+        was = m4.PARK
+        m4.PARK = True
+        try:
+            rs = m4.unpack_call(init, raw, i7=i7)
+        finally:
+            m4.PARK = was
+        fx.run(rs, 8_000_000, m4.fixups({}))
+        sums_ok.append([(m2.word(rs.state, dsp.PARK_PSUM_L2 + 4 * t) or 0) == park_sum(raw, t) for t in range(16)])
     peak = lambda x: max(map(abs, x))                                                    # noqa: E731
     far = lambda k: max(abs(x - y) for q in range(second, end) for x, y in zip(rows["off"][q], rows[k][q]))   # noqa: E731
     note = [x for q in range(second + 3, end) for x in rows["off"][q]]
@@ -4342,14 +4373,17 @@ def step_park(init, sound, machines) -> dict:
             v == (0x2C29D0 + (k << 12), 1, 1) for k, v in through.items()),
         "two settings exchanged on one block wake it too, and the next note is the unparked voice's (F128)":
             turned["exchanged"]["parked"] == [at + 1] and turned["exchanged"]["far"] <= 1e-7 and turned["exchanged"]["the move itself"] > 1e-3,
+        "MASTER TUNE turned, or the NOTE word moved with no trigger, while it is parked wakes it on that block (DN2 mk2's F72)": all(
+            turned[n_]["parked"] == [at + 1] for n_ in ("MASTER TUNE", "NOTE word")),
+        "the page's sum is the reference's on all sixteen tracks": all(all(x) for x in sums_ok),
         "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
         "a setting moved while it is parked wakes it on that block; one moved just before keeps it from parking (F70)":
             turned["while parked"]["parked"] == [at + 1] and turned["just before"]["parked"] == [],
         "and the next note is the unparked voice's, within 1e-7 (the move itself is heard: over 1e-3)": all(
-            v["far"] <= 1e-7 and v["the move itself"] > 1e-3 for v in turned.values()),
+            v["far"] <= 1e-7 and (v["the move itself"] > 1e-3 or n_ == "NOTE word") for n_, v in turned.items()),
     }
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
+            "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "sums": [sum(x) for x in sums_ok], "peak": round(peak(note), 4), "hz": round(hz, 1)}}
 
 
 def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
