@@ -974,6 +974,8 @@ def main() -> int:
             syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith("smp_")}))
             scen = ("save", "fast", "dead", "high", "lowram") if "smp_ram" in lay else ("save", "fast", "dead")
             scen += ("savemax", "saverace")     # 2026-12-21: a take ending on the area's last byte, saved, normalised (the owner's reboot)
+            if "smp_drop_on" in lay:
+                scen += ("dropload", "dropload0")   # 2026-12-25 (DN2 mk2's): a slot emptied while it loads, a take in its room; and the control
             if "smp_slices_set" in lay:
                 scen += ("slices",)             # v0.23: the slice editor's reading and saving
             if "smp_lib_state" in lay:
@@ -1012,7 +1014,7 @@ def main() -> int:
 
             def l16_body(tdir):
                 rc, out = run("link16", l16_cmd, logs, env=EMU_ENV, trace=tdir)
-                oks = re.findall(r"link16 (save|savemax|saverace|fast|dead|high|lowram|slices|lib|live|nest|recstore|norm): .*\"ok\": (true|false)", out)
+                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|norm): .*\"ok\": (true|false)", out)
                 good = rc == 0 and len(oks) == len(scen) and all(v == "true" for _, v in oks)
                 return good, ("save, fast (a lost packet resent); every byte loaded and saved; the frame's routing words stock's in "
                               "every period; v0.22: the RAM check first, past 128 MB loaded only when it "
@@ -1031,6 +1033,8 @@ def main() -> int:
                               + ("; 2026-12-21: a take ending on the recordings area's last byte saved and normalised whole, "
                                  "nothing written past the area (savemax); the same save begun while the load still walks "
                                  "the slots: the loader leaves the slot being saved (saverace)" if "savemax" in scen else "")
+                              + ("; a slot emptied while its frames load: a take recorded in its room is whole (dropload), and with the old "
+                                 "loader it is not (dropload0)" if "dropload" in scen else "")
                               + ("; v0.41: takes at 4,000, 32,000 and 10 (-70 dBFS) normalised to full scale, every frame "
                                  "exact, none clipped; an all-zero take stays zero (norm)" if "norm" in scen else "")
                               if good else out[-800:])

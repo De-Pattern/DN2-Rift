@@ -1120,6 +1120,28 @@ static int slot_range(u32 k)
     return 1;
 }
 
+/* 2026-12-25 (DN2 mk2's find and fix, b3bfc590): a slot emptied while its frames still load. Its range kept loading to the end, and a
+ * recording may go there at once (smp_rec_place: the room is free), so the old sample's rest went over the new take in the DSP's
+ * RAM. Before each chunk in the recordings' area, some slot must still hold frames in what is left (its own, trimmed, or one
+ * they were moved to; the one being saved does not count): none, and the range ends. smp_drop_on 0: as before (the gate's control) */
+int smp_drop_on __attribute__((section(".data"))) = 1;
+u32 smp_dropped __attribute__((section(".data"))) = 0;             /* the gate reads it */
+static int range_held(void)
+{
+    if (!smp_drop_on || l_kind != K_FRAMES || l_off < REC_OFFSET || l_off >= REC_OFFSET + REC_BYTES)
+        return 1;
+    for (u32 k = 0; dir_ok && k < POOL_SLOTS; k++) {
+        const u8 *e = DIR + 8 + 16 * k;
+        u32 a = le32(e), f = le32(e + 4);
+        if (a < SMP_POOL_DDR + DATA_OFFSET || f == 0 || (sstate_now() && k == s_slot_now()))
+            continue;
+        a -= SMP_POOL_DDR;
+        if (a < l_end && a + f * (e[12] ? 2u : 4u) > l_off)
+            return 1;
+    }
+    return 0;
+}
+
 /* 2026-12-19 (the Stability Auditor's F91, report 41): READY's range is sent as zeros (no magic) before the tables, so a
  * READY word another firmware left in DDR over a restart stops meaning "in" before RIFT's tables are; the DSP's walk then
  * clears its L2 copies' flags (fascia.program.READY_CLEARS) and copies again once the magic below arrives. 0: v0.61's */
@@ -1460,6 +1482,13 @@ static void load_poll(void)
         return;
     }
     if (smp_lstate == L_READ) {
+        if (!range_held()) {                                /* its slot was emptied: not over a new take */
+            smp_dropped++;
+            l_entry = -1;
+            l_off = l_end;
+            smp_lstate = next_range() ? L_READ : L_DONE;
+            return;
+        }
         u32 n = l_end - l_off;
         if (n > CHUNK)
             n = CHUNK;
@@ -1699,9 +1728,20 @@ u32 smp_rec_place(int dest, u32 *room)
      * and nothing starts inside one or runs into one */
     int nres = smp_pl_res_count();
     extern u32 rt_rplace[BUF_HALVES], rt_rbytes[BUF_HALVES], rt_nx_place[BUF_N], rt_nx_need[BUF_N];   /* v0.44: 16 halves, 8 next places */
-    for (int c = -1; c < POOL_SLOTS + nres + BUF_HALVES + BUF_N; c++) {    /* each candidate start: 0, or a recording's end */
+    /* 2026-12-25: the loader's chunk in flight there (range_held stops the ones after it): kept clear, its end a candidate too */
+    u32 fa = 0, fz = 0;
+    if (smp_drop_on && l_kind == K_FRAMES && (smp_lstate == L_SEND || smp_lstate == L_VERIFY)
+        && l_chunk_off >= REC_OFFSET && l_chunk_off < REC_OFFSET + REC_BYTES) {
+        fa = l_chunk_off - REC_OFFSET;
+        fz = fa + l_chunk_bytes;
+    }
+    for (int c = -1; c <= POOL_SLOTS + nres + BUF_HALVES + BUF_N; c++) {    /* each candidate start: 0, or a recording's end */
         u32 s = 0;
-        if (c >= POOL_SLOTS + nres) {           /* v0.41: a buffer take's end, or a next place's */
+        if (c == POOL_SLOTS + nres + BUF_HALVES + BUF_N) {
+            if (!fz)
+                continue;
+            s = (fz + 511u) & ~511u;
+        } else if (c >= POOL_SLOTS + nres) {           /* v0.41: a buffer take's end, or a next place's */
             if (skip_rt)
                 continue;
             int i = c - POOL_SLOTS - nres;
@@ -1737,6 +1777,10 @@ u32 smp_rec_place(int dest, u32 *room)
             if (a >= s && a < next)
                 next = a & ~511u;
         }
+        if (fz && fa <= s && s < fz)
+            inside = 1;
+        if (fz && fa >= s && fa < next)
+            next = fa & ~511u;
         if (!skip_pl && smp_pl_clash(REC_OFFSET + s, REC_OFFSET + s + 1u))
             inside = 1;
         extern int rt_regions(int dest, u32 s, u32 *next);   /* v0.41: the buffers' takes, and their next places */
