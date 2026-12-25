@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T09:53:39+00:00",
+ "updated": "2026-12-25T09:55:52+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source bb227c0).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "CONTACT out of the build: a project's CONTACT track draws, pages and plays without a fault; MACHINE SEL",
     "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire"
    ],
-   "log_written": "04:53"
+   "log_written": "04:55"
   }
  ]
 }
