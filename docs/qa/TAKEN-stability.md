@@ -595,3 +595,13 @@ last setting is added on the bits of the one before it); the turned sum turns on
 the 43 settings, exchanged and moved against each other, on even and odd tracks: 0 of 1,083,600 stand. The `park` scene has MASTER TUNE and the
 NOTE word moved while parked (woken on that block, the next note within 1e-7) and holds the assembled sum to that script's on all sixteen tracks.
 park.asm outgrew its room by 84 bytes: fxrest.asm's code moved up 256 bytes (0x200e2500), its state words where they were.
+
+## 2026-12-25: the owner's report of 2026-12-23 (0.62-t4: FM TONE's ERR, and a note that held by itself)
+
+- **ERR: taken.** RATIO B stood at 1530 of 720 (ALGO 1084) on eleven FM TONE tracks of the exported project's first kit, nothing else in 2,048 sounds out of
+  range. That is what the old CONTROL ALL lookup writes from a RIFT page. The lookup is stock's again (step `ctrlall`), and `csrc/sampler/heal.c` puts ALGO and the
+  RATIOs back in their lists after a load (step `heal`). Declined: a repair of every stock setting past its range. Stock's own factory sounds have such values.
+- **The held note: the cause found, in the runner.** A note-off is one bit in one frame (mask 36). FM TONE with it falls to nothing in about 25 blocks; with that one
+  frame lost it rings on at its level to the end of the run (90 blocks, no fall). A DSP block that runs past its frame can lose the next frame; the project overran
+  on every block with the sequencer stopped (an idle SMEAR track, mended since). So it is the overrun again, not a fault of its own. What is not shown: that the
+  unit loses exactly that frame. Deferred: sending each note-off twice, which would touch stock's own release.
