@@ -1,0 +1,26 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 07e57555..f0b8f498 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -387,6 +387,7 @@ PERIOD_MIN, PERIOD_MAX = (600_000, 733_000) if PERIOD_BAND else (300_000, 3_000_
+ # in the very block with the least room (the soak's 12-track pattern, block 624: 332,625 where the line is 318,667). The frame's length is the sample
+ # clock's: 666,667 at 1 GHz, always. A reading counts as this at most (1% over, for the handler's own jitter); a short one stays: it only lowers them
+ PERIOD_CAP = 673_000                       # None: as before
++TICK_LEFT, P_NOM, TICK_SLACK = True, 666_667, 2_000   # trial BK
+ 
+ 
+ def keep_triggers(p, trig_word: int) -> None:
+@@ -448,7 +449,12 @@ def entry(p) -> None:
+     p.iconst(10, PERIOD_MAX)
+     p.e("COMP(R9, R10);")
+     p.jump("GT", keep)
+-    if PERIOD_CAP:
++    if TICK_LEFT:                              # trial BK (the auditor, report 73): the frame's length as the time left to the next tick
++        p.iconst(10, 2 * P_NOM + TICK_SLACK)
++        p.iop(10, 10, "-", 9)                  # a block that started X late read P + X: P - X is left to it
++        p.iconst(9, P_NOM)
++        p.iop(9, 9, "MIN", 10)                 # one that started on time after it read P - X: all of P is left to it
++    elif PERIOD_CAP:
+         p.iconst(10, PERIOD_CAP)
+         p.iop(9, 9, "MIN", 10)
+     p.st(PERIOD, 9)

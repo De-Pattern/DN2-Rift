@@ -14544,3 +14544,111 @@ The eleven FASCIA 2 ringing rows of `dlall` on the tip (the build session's own 
 `516e4d52`); `dlall` whole; GUARD OFF on any row; BG and BH assembled; F134's and F135's decisions (none posted yet); the ledger
 (standing ask 2) not re-read; directions 3 and 4. Trial BI (the lock class in the sort key) is a long task, not started: it waits for
 the table's proof (section 3, step 1) or a word to assume it.
+
+## 2026-12-25 midday (a firing at about 11:31 ET, half an hour after `wip/t16` reached `f3f1e355`; no message text seen): the seventy-third report: stage 2's first part (`LOCK_ORDER`) and `PERIOD_CAP` read; a block that starts late is given a whole frame and the on-time block after it pays instead: one late block silences a held note for 32 blocks (F138); trial BK assembled and run (8 bytes): one faded block
+
+Tree: **`wip/t16` at `f3f1e355`** (VERSION 0.62-t16; the image 1,013,816 of 1,048,575, 34,759 free, measured). **GUARD SAFE on every row** (the
+step's own, SETS not sent; **OFF not run this pass**). Clock: K 1.28 on instructions, TAIL 348,000, P 666,667, so the line a block must end
+by is 318,667 after its tick. Trials were built in scratch trees only; nothing was built for a unit. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.** None found this pass. Within this pass: a first run was started before the start-up snapshot
+again; four runs were thrown away because their note was struck where a strike is refused (the voice never sounded, and I read "on 0"
+only after they ran); `flock`, `lateguard` and `dlall` were not run (the time went to F138).
+
+### In short
+
+- **(a) `bcc54678` (F137): right as read.** Trial BJ as written (`YL_CLEARED`: `yl` = 0 in the strike, not in the model's run). Not run
+  here; the build's `dlall` now cuts the block a second note arrives on.
+- **(a) `f87e61bb` (stage 2, first part, `LOCK_ORDER`): the walk's order is the owner's order, as read.** The key's classes come out,
+  first walked to last (the last is the first to give way): struck this block (no class added: key under 16); held and locked (+0);
+  held and unlocked (+2^28); released and unlocked (+2^30); released and locked (+2^30 + 2^28); empty slots last. No lock, or all
+  locked, adds the same to every held voice and nothing (or the same) to every released one: the order of v0.62-t15. The age now stops
+  at 2^24 - 1 (about three hours of a held note), so the class bits sit clear of it. `mode_read` masks the mode to
+  its low half; the only other readers of the settings words are the walk (this) and `mclip` (the third word). R14 carries the mask
+  through the loop and nothing in the loop's body writes it. Not run (`flock` and `test_lock_order.py` are the build's; neither run here).
+- **(a) the lock word's source, checked in stock's code (not a finding).** `link.c` reads `0x4059CA34`; the scene's docstring names the
+  pool at `0x4059C96C` (its `POOL` constant is unused). Both exist: stock's `0x4002A5C2` builds a staged table (own masks from
+  `0x4059CA38`, the pool mask at `0x4059CA34`), `0x4002A682` marks it (its one caller is at `0x40025F0A`), and `0x4002A68C`
+  (called at `0x400266B8`; the scene's comment says at the next note) copies 200 bytes from `0x4059CA34` to `0x4059C96C` (`0x4002A414`). So the link reads the staged word, and it differs
+  from the one the allocator uses only between a VOICES change (or a kit's load) and the next note. Harmless. What follows from voices,
+  not tracks, carrying the lock: a note already sounding when the locks change is classed by the new mask until it ends.
+- **(a) `2506d7f9` (`PERIOD_CAP`): right as far as it goes, measured.** A block that starts 60,000 late reads 673,000: LIMIT 240,959,
+  HARD 298,796 (5,541 and 6,086 over the usual 235,418 and 292,710), where the band alone gave up to 58,000 more.
+- **F138 (sound; SAFE; since the guard first read the frame's length, v0.27): the guard measures every limit from the block's own start, and takes the
+  frame's length from the gap between two starts. So a block that starts X late is given the whole frame (X more than is left before
+  its tick), and the next block, started on time with the whole frame ahead of it, reads a short frame and has its limits lowered by
+  0.96 X.** Measured on the DSP, one held FASCIA 2 voice (COUPLED, every colour, 18,500 a block), ENTRY 225,000 (the voice is first
+  left out at 240,000, so it has 15,000 to spare), one block started 60,000 late and each later block started when the one before it
+  and stock's tail ended, if that was past its tick: the late block is let in and ends **18,859 past its line**; the next starts
+  18,859 late, reads 625,526 and leaves the voice out (HARD 253,177); the third starts on time with 59,700 to spare, reads 647,808 and
+  leaves it out again (HARD 274,587); two blocks left out in a row rest the voice, and **the held note is silent for 32 blocks
+  (21 ms) at full level**, back at block 74. With a block 20,000 late (it fits, by 21,141): the on-time block after it reads 646,667
+  and leaves the voice out, **one faded block with 59,728 to spare**.
+- **Trial BK, assembled and run (perc.asm 10,710 to 10,718 bytes: 8 bytes; no new word):** the frame's length read as the time left to
+  the next tick, `min(P, 2P + 2,000 - reading)` in place of the cap's `min(reading, 673,000)`. The same two cases on the assembled
+  object: 60,000 late: the late block itself gives the voice up (PERIOD 608,667, HARD 236,976; it ends 160 past its line, which is
+  the fixed part alone), the next block fades it back in: **one faded block in place of 32 silent ones**; 20,000 late: PERIOD
+  648,667, the voice fits and plays through, **nothing lost**. `a2filters` reads PERIOD and MARK0 for a deadline of its own (read, not run): with BK that sum is the tick.
+- **What BK does not do** (said plainly): it knows a block is late only from the reading, so the first late block is exact and a
+  second late block in a row reads about P and is treated as on time, as today. It needs P to be 666,667 on a unit to within the
+  slack (2,000, 0.3%); if a unit's frame were longer than P + slack by d, every block would give up d: bounded, no word that can
+  climb. A form with a lateness word that adds up is exact over a run of late blocks, but it climbs for good if P is off by a few
+  cycles: I do not propose it.
+- **Is this Q-R-13's fade?** It may be one cause, not shown to be the cause. It needs a block that starts late (an overrun before it,
+  or stock holding the handler off), and then turns that one moment into a 21 ms hole in a held FASCIA or FASCIA 2 note, at any
+  ENTRY within 0.96 X of the voice's edge, on a frame that is otherwise in time.
+
+### 1. The reading, block by block (GUARD SAFE, `f3f1e355`, K 1.28, TAIL 348,000; `scripts/audit_late_start.py`)
+
+One FASCIA 2 track, COUPLED with every colour up, struck at ENTRY 100,000 (the full voice), ENTRY then 5,000 a block higher to 225,000 by
+block 31. Block 40 starts X late (its MARK0 and its clock moved together). "Chained": block b + 1 starts late by as much as block b,
+with TAIL after it, ran past its tick (step `lateguard`'s model of a start). "End" is our part's end from the block's own start; "past"
+is that plus the lateness less 318,667.
+
+| case | block | late | PERIOD | LIMIT | HARD | end | past its line | the voice |
+|---|---|---|---|---|---|---|---|---|
+| as built, X 60,000 | 39 | 0 | 666,667 | 235,418 | 292,710 | 277,495 | -41,172 | plays |
+| | 40 | 60,000 | 673,000 | 240,959 | 298,796 | 277,526 | **+18,859** | plays |
+| | 41 | 18,859 | 625,526 | 199,420 | 253,177 | 258,825 | -40,983 | left out (fades to 0) |
+| | 42 | 0 | 647,808 | 218,916 | 274,587 | 258,960 | -59,707 | left out (0) |
+| | 43 to 73 | 0 | 666,667 | 235,418 | 292,710 | 258,984 | -59,683 | **silent** |
+| | 74 | 0 | 666,667 | 235,418 | 292,710 | 277,821 | -40,846 | back (peak 0.399, then 0.499) |
+| trial BK assembled, X 60,000 | 40 | 60,000 | 608,667 | 184,668 | 236,976 | 258,827 | +160 | left out (fades to 0) |
+| | 41 | 160 | 666,667 | 235,418 | 292,710 | 277,828 | -40,679 | back (fades in) |
+| | 42 on | 0 | 666,667 | 235,418 | 292,710 | 277,433 | -41,234 | plays |
+| as built, X 20,000 | 40 | 20,000 | 673,000 | 240,959 | 298,796 | 277,526 | -21,141 | plays |
+| | 41 | 0 | 646,667 | 217,918 | 273,491 | 258,939 | -59,728 | left out (fades to 0) |
+| | 42 | 0 | 666,667 | 235,418 | 292,710 | 277,730 | -40,937 | back (fades in) |
+| trial BK assembled, X 20,000 | 40 | 20,000 | 648,667 | 219,668 | 275,414 | 277,528 | -21,139 | plays |
+| | 41 on | 0 | 666,667 | 235,418 | 292,710 | 277,433 | -41,234 | plays |
+
+Also run: the same voice struck LIGHT at ENTRY 200,000 (68,900 to spare), X 60,000, not chained: the late block ends 8,786 before its
+line; the on-time block after it (HARD 235,054) is cut by its deadline at 233,939 and the next fades in (peak 0.373). And the harness
+form of the trial (the reading always P, the lateness added to TAIL for its block: `AUD_TRIAL=1`) gives the same outcome as the assembled
+BK (the voice given up on the late block, back on the next; its HARD 232,725 against BK's 236,976: the slack and the 0.96). The edge itself (`AUD_RISE=4000`): the voice plays at ENTRY 236,000 and is left out at 240,000.
+
+**Harness limits.** The runner has no interrupt and no DMA: when a block starts is given, by lateguard's rule. On a unit stock's audio
+task decides it, and the page-slip scenes show it can skip a pass instead of starting late; a skipped pass reads as two frames, outside
+the band, and neither the cap nor BK acts on it. So the table is the guard's arithmetic for a late start, not proof of how often a unit
+makes one. The 32 silent blocks are the rest after two left-out blocks, which this pass did not open (reports 20 and 21: F55).
+
+### 2. Trial BK as code (`docs/audit/data/r73_trial_bk.diff`; four instructions where the cap has two)
+
+    R10 = 2 * 666,667 + 2,000;  R10 = R10 - R9;      (R9 the reading, inside the band)
+    R9 = 666,667;               R9 = MIN(R9, R10);    then PERIOD, LIMIT and tail_limit as now
+
+Assembled with selas at the bench's pin: perc 2,420 instructions, 10,718 bytes (10,710 before). The slack is a choice: the handler's own
+jitter up to 2,000 is ignored; past it a late start lowers the limits by X - 2,000. `PERIOD_CAP`'s case (lateguard's "near") is covered:
+a reading over P can only lower the limits. The scene that would hold it: lateguard's "near" row with a voice in it, asking that the
+voice is given up on the late block, plays on the block after, and that no block ends past the line of its tick by more than the fixed part.
+
+### 3. Not done, and what comes next
+
+- `flock`, `lateguard`, `test_lock_order.py` and `dlall`'s new rows not run here; GUARD OFF not run on F138 (OFF tests a sounding voice
+  against LIMIT, which moves the same way: expected the same, not measured).
+- Stage 2, next part: who gives way is now ordered; **what a late start costs is the part of "the time it really saves" still open**.
+  With BK in, the rest after two left-out blocks (32 blocks here) is the next thing a player hears: measure it against the owner's
+  "a short fade, then stolen" with a second note struck.
+- A kept SILT or JUNCTION strike ranks as struck (`KEPT_FIRST`), ahead of every class: on a locked project a kept hit on an unlocked
+  track outranks held locked voices for its kept blocks. By the rule's words (a new note comes first) that is right; `flock` has no row for it.
+- Direction 3 (the unexplained bugs) and 4 not touched this pass.

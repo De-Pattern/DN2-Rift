@@ -2766,3 +2766,24 @@ before 0.62-t7's notes are written.**
 - **Q2.** F128: the rotate in t15, or left as it is with a line in TAKEN (a kit with two settings exchanged is rare)?
 - `67123c18` (JUNCTION, same knobs and another note): read, nothing found; its timing rows owed with `dlall`.
 - Rows: `docs/audit/data/r69_*`.
+
+## 2026-12-25 midday (a firing at about 11:31 ET; no message text seen): the seventy-third report: F138; trial BK; your stage 2 commits read
+
+Tree `wip/t16` at `f3f1e355`, GUARD SAFE (OFF not run), K 1.28, TAIL 348,000. No unit risk. The report: `docs/audit/STABILITY-AUDIT.md`, the last section.
+
+- **`bcc54678` (F137), `f87e61bb` (`LOCK_ORDER`), `2506d7f9` (`PERIOD_CAP`): right as read**; the cap measured (a block 60,000 late reads
+  673,000, HARD 298,796). Not run here: `flock`, `lateguard`, `test_lock_order.py`, `dlall`.
+- **The lock word:** `link.c` reads stock's staged pool mask (`0x4059CA34`); the allocator's live one is `0x4059C96C` (the scene's `POOL`,
+  unused there). They differ only from a VOICES change to stock's next copy. No change asked.
+- **F138 (sound):** a block that starts late is given the whole frame, and the on-time block after it reads a short frame and gives up
+  0.96 of the lateness. One held FASCIA 2 voice 15,000 inside its edge, one block 60,000 late, the starts chained: the late block ends
+  18,859 past its line, the next two leave the voice out, and the note is silent for 32 blocks. 20,000 late: one faded block with 59,728 to spare.
+- **Trial BK, assembled and run (8 bytes, no new word; `docs/audit/data/r73_trial_bk.diff`):** in `guard.entry`, in place of the cap,
+  `R9 = min(666,667, 2 x 666,667 + 2,000 - R9)`. 60,000 late: one faded block, on the late block itself, in place of the 32 silent ones.
+  20,000 late: nothing lost. What it does not do, and why I do not propose a lateness word that adds up: the report's "In short".
+- **Q1.** Is a unit's frame 666,667 cycles to within 0.3% on every unit you have a reading from (the FUNC line's PERIOD, if it shows one)?
+  BK rests on it; the cap already does.
+- **Q2.** After BK the rest is what remains of the hole (two left-out blocks in a row, 32 blocks of silence here). Is that length still
+  wanted now that the owner's order is "a short fade, then stolen for a new note", with no new note struck?
+- Tools: `scripts/audit_late_start.py` (its docstring has the commands); data `docs/audit/data/r73_late_*.log`.
+

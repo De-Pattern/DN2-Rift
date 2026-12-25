@@ -1,0 +1,18 @@
+    block 0: late 0 ENTRY 100000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 134411 from its start, -184256 past the line of its tick (318667); on 0 light 0 peak 0.0 first 0.0 last 0.0
+    block 1: late 0 ENTRY 100000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 134126 from its start, -184541 past the line of its tick (318667); on 0 light 0 peak 0.0 first 0.0 last 0.0
+    block 2: late 0 ENTRY 100000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 163895 from its start, -154772 past the line of its tick (318667); on 1 light 0 peak 0.49803 first 0.2403 last -0.4809
+    block 3: late 0 ENTRY 100000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 156350 from its start, -162317 past the line of its tick (318667); on 1 light 0 peak 0.49803 first -0.4818 last -0.1037
+    block 4: late 0 ENTRY 100000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 154458 from its start, -164209 past the line of its tick (318667); on 1 light 0 peak 0.39217 first -0.2236 last -0.0068
+    block 37: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277467 from its start, -41200 past the line of its tick (318667); on 1 light 0 peak 0.49117 first 0.4912 last -0.2604
+    block 38: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277437 from its start, -41230 past the line of its tick (318667); on 1 light 0 peak 0.49965 first -0.2301 last -0.4977
+    block 39: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277495 from its start, -41172 past the line of its tick (318667); on 1 light 0 peak 0.49921 first -0.4949 last -0.4807
+    block 40: late 60000 ENTRY 225000 PERIOD 666667 LIMIT 175433 HARD 232725; ended 258825 from its start, 158 past the line of its tick (318667); on 1 light 0 peak 0.4657 first -0.4657 last 0.0
+    block 41: late 158 ENTRY 225000 PERIOD 666667 LIMIT 235260 HARD 292552; ended 277825 from its start, -40684 past the line of its tick (318667); on 1 light 0 peak 0.4865 first -0.0145 last -0.4865
+    block 42: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277431 from its start, -41236 past the line of its tick (318667); on 1 light 0 peak 0.49947 first -0.4795 last 0.3985
+    block 43: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277459 from its start, -41208 past the line of its tick (318667); on 1 light 0 peak 0.49926 first 0.4053 last -0.4951
+    block 44: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277487 from its start, -41180 past the line of its tick (318667); on 1 light 0 peak 0.49938 first -0.4969 last 0.485
+    block 45: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277428 from its start, -41239 past the line of its tick (318667); on 1 light 0 peak 0.49984 first 0.4886 last -0.2483
+    block 46: late 0 ENTRY 225000 PERIOD 666667 LIMIT 235418 HARD 292710; ended 277537 from its start, -41130 past the line of its tick (318667); on 1 light 0 peak 0.49991 first -0.3368 last -0.4906
+    block 47: late 0 ENTRY 225000 PERIOD None LIMIT None HARD None; ended None from its start, None past the line of its tick (318667); on 1 light 0 peak 0.49741 first -0.4845 last 0.3424
+  PASS  measured
+  PASS  (104 s; report: out/waverider/m5_report.json)
