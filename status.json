@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T18:49:19+00:00",
+ "updated": "2026-12-25T18:50:50+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t15, source e3e80ad).",
  "gates": [
   {
@@ -7,15 +7,15 @@
    "done": 73,
    "total": 75,
    "frac": 0.973,
-   "status": "running: tune_knob",
-   "state": "run",
+   "status": "FAILED: FLEX buffers played by a ONESHOT track, on both processors (coupled): corr 0.9848, ",
+   "state": "bad",
    "last": [
     "the firmware's own frames, played on the DSP (ColdFire + SHARC): 7 machines set, struck and held in the",
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine",
     "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set "
    ],
-   "log_written": "13:44"
+   "log_written": "13:50"
   }
  ]
 }
