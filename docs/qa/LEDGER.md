@@ -133,4 +133,12 @@ HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % few
 | 0.62-t16 before STRIKE_TO_HARD | 0 / 5 | 3 / 12 (none never heard) |
 | 0.62-t16 | 0 / 3 | 3 / 13 (none never heard) |
 
+Neither pattern has a sample track. The third (2026-12-26, `replay/pat_mix.json.xz` on the bench: the 8-track one with ONESHOT, GRID and SMEAR on tracks 1, 5, 7),
+effects in use, 48 notes, one run each:
+
+| build | lost (never heard) | ONESHOT and GRID | SMEAR | worst end (line 318,667) |
+|---|---|---|---|---|
+| 0.62-t16 | 15 (12) | 0 of 12 heard | 6 of 6, 7 blocks late | 295,711 |
+| `wip/smp` 81e7f1e6 (SMP_FIT, SMR_FIT) | 3 (0) | 12 of 12 on their block | 6 of 6, 0 or 1 block late | 294,116 |
+
 FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a block in all, about 900 a voice; nothing while it stands still.
