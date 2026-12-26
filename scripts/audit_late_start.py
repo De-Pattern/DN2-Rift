@@ -28,6 +28,7 @@ CHAIN = os.environ.get("AUD_CHAIN") == "1"   # a later block starts when the one
 TRIAL = os.environ.get("AUD_TRIAL") == "1"
 TRIGS = [int(x) for x in os.environ.get("AUD_TRIGS", "").split(",") if x]     # report 74: the note struck again on these blocks (LIGHT's test, if_crowded)
 INTEG = os.environ.get("AUD_INTEG") == "1"   # report 74, a harness lever: PREV set so every block's reading is P plus its own lateness (what a kept lateness would read)
+GMODE = int(os.environ["AUD_GMODE"]) if "AUD_GMODE" in os.environ else None   # report 75
 STRUCK = int(os.environ.get("AUD_STRUCK", 0))   # the ENTRY the note is struck at (the full voice), rising to AUD_E by 5,000 a block from block 6
 
 
@@ -75,6 +76,10 @@ def step(init, sound, machines):
 
     def at_perc(r):
         b = now["b"]
+        if GMODE is not None:                # report 75: the GUARD setting sent (0 SAFE, 2 OFF), as the ColdFire's two words
+            from dnfw.sampler import machines as SMg
+            m2.poke(r.state, dsp.SMP_POOL_DDR + SMg.SETS_AREA, SMg.SETS_MAGIC)
+            m2.poke(r.state, dsp.SMP_POOL_DDR + SMg.SETS_AREA + 4, GMODE)
         if b:
             seen[b - 1]["end"] = ((m2.word(r.state, G.OURS_END) or 0) - seen[b - 1]["mark0"]) & 0xFFFFFFFF
             seen[b - 1].update(limit=m2.word(r.state, G.LIMIT) or 0, hard=m2.word(r.state, G.HARD) or 0, period=m2.word(r.state, G.PERIOD) or 0)

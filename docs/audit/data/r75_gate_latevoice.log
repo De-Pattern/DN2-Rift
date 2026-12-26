@@ -1,0 +1,14 @@
+
+step 4r: a block that starts late gives way itself, not the notes after it (the auditor's F138)
+    latevoice 60,000 late: silent blocks [], the worst end +160 from its tick's line, late {40: 60000, 41: 160}
+    latevoice 20,000 late: silent blocks [], the worst end -21139 from its tick's line, late {40: 20000}
+    latevoice 70,000 late: silent blocks [], the worst end +10160 from its tick's line, late {40: 70000, 41: 10160}
+    latevoice the control, 60,000 late: silent blocks [], the worst end +18861 from its tick's line, late {40: 60000, 41: 18861}
+  PASS  60,000 late: runs return, at most one block silent (0), and no block ends 2,000 past its line (+160)
+  PASS  20,000 late: runs return, at most one block silent (0), and no block ends 2,000 past its line (-21139)
+  PASS  70,000 late: runs return, at most one block silent (0), the voice given up: under 15,000 past its line (+10160)
+  PASS  the control, 60,000 late: the late block ends past its line (+18861)
+
+WAVs:
+
+  PASS  (238 s; report: out/waverider/m5_report.json)

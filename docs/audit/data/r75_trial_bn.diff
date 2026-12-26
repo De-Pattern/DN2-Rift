@@ -1,0 +1,32 @@
+diff --git a/src/dnfw/perc/program.py b/src/dnfw/perc/program.py
+index c769c0e5..00a2f93c 100644
+--- a/src/dnfw/perc/program.py
++++ b/src/dnfw/perc/program.py
+@@ -476,6 +476,7 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
+             p.iconst(12, SMx.SETS_MAGIC)
+             p.if_(0, "NE", 12, lambda: p.iconst(14, 0), kind="i")
+             p.lsh(14, 14, -16)
++            p.ld(15, Gk.LASTBITS)              # trial BN
+ 
+         def fx_first():
+             p.ld(9, L.md.mnm.scratch + RANK_U)
+@@ -515,12 +516,17 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
+                         p.iop(11, 11, "AND", 12)     # 0 where they agree
+                         p.iconst(12, LOCK_BIAS)
+                         p.ifz(11, "EQ", lambda: (p.iop(10, 10, "+", 12), p.sti(0, 1, 10)))
+-                    p.iconst(12, 16)
+-                    p.if_(10, "GE", 12, aged, kind="i")
++                    def not_newest():                # trial BN (report 75): the slots of the last strike block (guard.LASTBITS) take no class: the newest note is no victim
++                        p.iconst(12, 16)
++                        p.if_(10, "GE", 12, aged, kind="i")
++                    p.iconst(12, 1)
++                    p.iop(12, 15, "AND", 12)
++                    p.ifz(12, "EQ", not_newest)
+                 p.if_(10, "LT", 12, ours, kind="i")    # (an empty slot stays last)
+             if lock_order:
+                 p.ifz(12, "EQ", put, lock)
+                 p.lsh(14, 14, -1)
++                p.lsh(15, 15, -1)
+             else:
+                 p.ifz(12, "EQ", put)
+             p.iconst(12, 1)
