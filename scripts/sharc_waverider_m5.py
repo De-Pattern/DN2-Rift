@@ -8639,7 +8639,7 @@ def step_jbusy(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB
     P, K, TAILP, ES = 666_667, float(os.environ.get("J_K", "1")), int(os.environ.get("J_TAIL", 310_000)), 240_000
     s0, s1, nb = 30, 46, 110
-    E_CTL = int(os.environ.get("J_ECTL", 212_000))
+    E_CTL = int(os.environ.get("J_ECTL", 242_000))      # (0.62-t16, STRIKE_TO_HARD: the table fits at 232,000; 212,000 until then)
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     kits = {0: DB.panel_knobs("KICK"), 1: DB.panel_knobs("SNARE")}
@@ -10829,7 +10829,8 @@ def step_dstrike(init, sound, machines) -> dict:
                                       # another tag, so the table, not the light strike's measure: left out
                                       ("control: a heavier panel on the same record", "heavy", room, False)):
             # (0.62-t14, program.HALF_CREDIT: the strike's line is halfway from LIMIT to HARD, so the room is counted from there)
-            line = seen[hit]["limit"] + (max(seen[hit]["hard"] - seen[hit]["limit"], 0) // 2 if getattr(DPg, "HALF_CREDIT", False) else 0)
+            # (0.62-t16, guard.STRIKE_TO_HARD: from HARD)
+            line = max(seen[hit]["hard"], seen[hit]["limit"]) if getattr(G, "STRIKE_TO_HARD", False) else seen[hit]["limit"] + (max(seen[hit]["hard"] - seen[hit]["limit"], 0) // 2 if getattr(DPg, "HALF_CREDIT", False) else 0)
             uu = line - rm - pre.get(hit, 0)
             if uu <= 0:
                 checks[f"{ty} {case}: room to build it"] = False

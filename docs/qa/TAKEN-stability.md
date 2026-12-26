@@ -643,3 +643,18 @@ The soak moved the frame's start by ENTRY and kept our entry regular; on a unit 
 a later block is given what is left. In the gate: `lights` and `latevoice`. A lateness kept across blocks: not taken, by the report's own reasons. `a2filters`' PERIOD / 8: left (7,500 cycles wider on a
 late block). **stage2.md's three answers are taken into its second part's design:** a struck slot priced at its dearest block of ages 1 to 3; the walk tests a slot the sum holds with the sum's own figure
 and line, and a held block does not arm the rest; the new strike waits up to four blocks, not the held note.
+
+## Report 75 (2026-12-25, night): F141
+
+| item | verdict | why |
+|---|---|---|
+| F141, trial BN: with every ringing voice on a locked track, a new note on an unlocked track is its own victim | **taken into 0.62-t16**, `guard.NEWEST_KEPT` | yes to question 1: the owner's order names who gives way to the new note. One difference: only while the note is held; released, it takes its class, since a locked track's released note goes first. `test_lock_order.py` has LASTBITS and the case; `flock` has the row (locks 0x7FF: the new note plays, track 1 lost) |
+| question 3: are tracks of the 8-track pattern locked? | no | its lost notes were something else, below |
+| trial BM (ages 0 to 7) | not taken | as the report says |
+
+**Why the 8-track pattern lost STRATA notes (ours, `guard.STRIKE_TO_HARD`, `STRIKE_ROOM_OWN`).** A note struck over a sounding one waits a block for the old one's fade. The waiting strike was tested halfway
+between LIMIT and HARD and asked 40,000 cycles of room before HARD: refused with 26,000 free where it needs 17,000, and stolen two blocks later without a sound (blocks 188, 562, 938). Both rules are from
+before the machines had deadline checks of their own. Now a strike is asked its own expected cost against HARD; the floors of FASCIA 2, SILT 2, STRATA and JUNCTION no longer give the half back. All effects in use:
+8 tracks 5 lost to 3 of 48, 12 tracks 12 to 13 of 72, none never heard, the worst ends 292,501 and 294,381 of 318,667. What is left are chords at the dearest ENTRY: stage 2's second part.
+
+mk2's note on its F30 control (once a late block gets only the time left, a control that swaps the band alone no longer fails): checked with `pageslip` and `lateguard` in the sweep.

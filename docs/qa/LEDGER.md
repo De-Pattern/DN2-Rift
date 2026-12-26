@@ -130,4 +130,5 @@ HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % few
 | release | 8 tracks, 48 notes: effects at rest / in use | 12 tracks, 72 notes: at rest / in use |
 |---|---|---|
 | 0.62-t15 | 0 / 2 | 8 / 15 (5 never heard) |
-| 0.62-t16 | 0 / 5 | 3 / 12 (none never heard) |
+| 0.62-t16 before STRIKE_TO_HARD | 0 / 5 | 3 / 12 (none never heard) |
+| 0.62-t16 | not run / 3 | not run / 13 (none never heard) |
