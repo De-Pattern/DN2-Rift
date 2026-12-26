@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-26T13:05:45+00:00",
+ "updated": "2026-12-26T18:09:51+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
    "label": "v0.62-t16 \u00b7 full gate (laptop)",
-   "done": 63,
+   "done": 0,
    "total": 75,
-   "frac": 0.84,
-   "status": "running: sharc_memmap",
+   "frac": 0.0,
+   "status": "running: setting up",
    "state": "run",
-   "last": [
-    "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
-    "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
-    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
-   ],
-   "log_written": "08:04"
+   "last": [],
+   "log_written": "13:09"
   }
  ]
 }
