@@ -61,6 +61,42 @@ def isolated_rebuild(zbytes: bytes, version: str) -> str:
         return (r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else "no output"
 
 
+def browser_packer(stock: pathlib.Path) -> str:
+    """'' if the browser's packer (apopt.wasm, under node) gives the host's bytes on every section this build packs, else what is wrong. The browser is
+    the only place it runs, and a file it packs otherwise is refused there: a release nobody can build (the 0.62-t16 review's C2)"""
+    import subprocess
+    import tempfile
+    sys.path[:0] = [str(SRC), str(ROOT / "test")]
+    import test_apopt as T
+    from dnfw.codec import aplibpack as P
+    from dnfw.cli.main import main as dnfw
+    node, seen, real = T.a_node(), [], P._optimal
+    if not node:
+        return "no node to run apopt.wasm with"
+
+    def optimal(data, max_offset):
+        out = real(data, max_offset)
+        seen.append((bytes(data), max_offset, out))
+        return out
+    with tempfile.TemporaryDirectory() as td:
+        td = pathlib.Path(td)
+        P._optimal = optimal
+        try:
+            dnfw(["mods", "apply", str(stock), "--mod", "waverider", "-o", str(td / "b.syx")])
+        finally:
+            P._optimal = real
+        if len(seen) < 2:
+            return f"{len(seen)} sections packed, two expected"
+        for k, (data, max_offset, want) in enumerate(seen):
+            (td / "i").write_bytes(data)
+            r = subprocess.run([node, "-e", T.JS, str(SRC / "dnfw/codec/apopt.wasm"), str(td / "i"), str(td / f"o{k}"), str(max_offset),
+                                str(P.MAX_MATCH), str(P.OPTIMAL_DEPTH)], capture_output=True, text=True)
+            if r.returncode or (td / f"o{k}").read_bytes() != want:
+                return f"section {k} ({len(data)} bytes) is packed otherwise in the browser: {r.stderr[-200:]}"
+    print(f"the browser's packer: {len(seen)} sections, the host's bytes")
+    return ""
+
+
 def main() -> int:
     test = "--test" in sys.argv
     build, version, name, outdir = [a for a in sys.argv[1:] if a != "--test"][:4]
@@ -71,6 +107,10 @@ def main() -> int:
     if gate.get("sha256") != want or not gate.get("gates") or \
             not all(str(v).startswith(("PASS", "n/a")) for v in gate["gates"].values()):   # n/a: a data-only chunk
         print("not a gated build: its .gate.json does not clear this sha256")
+        return 1
+    bad = browser_packer(ROOT.parent / "Digitone_II_OS1.11.syx")
+    if bad:
+        print(bad)
         return 1
     touched: set[str] = set()
 

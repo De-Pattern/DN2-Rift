@@ -4222,8 +4222,8 @@ def step_lights(init, sound, machines) -> dict:
         checks[f"{name}: crowded, six notes LIGHT"] = top == [1] * N
         # (0.62-t16, the auditor's F139, report 74) one block 60,000 late, the frame 30,000 under the edge: the note tested on it has 30,000 too little
         # and is LIGHT; tested on the block after, a whole frame is there again: full. Until trial BL both were the other way round
-        h3 = _w + STEP * 3
-        for where, at, want in (("the late block", h3 + 1, [0, 0, 0, 1, 0, 0]), ("the block after a late one", h3, [0] * N)):
+        h3 = _w + STEP * 3 + (name == "FASCIA 2")            # (the block note 3 is tested on: SILT's own strike block, FASCIA 2's the one after)
+        for where, at, want in (("the late block", h3, [0, 0, 0, 1, 0, 0]), ("the block after a late one", h3 - 1, [0] * N)):
             got, _h, _r = line(name, edge - 30_000, (at, 60_000))
             rows[where] = got
             checks[f"{name}: tested on {where}: {want}"] = got == want

@@ -63,8 +63,14 @@ if(e>h)m.memory.grow(Math.ceil((e-h)/65536));new Uint8Array(m.memory.buffer).set
 const n=m.apopt_pack(b,d.length,+mo,+ml,+dp,u,k)>>>0;fs.writeFileSync(o,new Uint8Array(m.memory.buffer,u,n));"""
 
 
+def a_node() -> str | None:
+    """node on the path, or the one the laptop's Actions runner carries (until 0.62-t16 this test was skipped there: the review's C2)"""
+    own = sorted(pathlib.Path.home().glob("actions-runner/externals/node*[0-9]/bin/node"))
+    return shutil.which("node") or (str(own[-1]) if own else None)
+
+
 def test_the_wasm_gives_the_same_bytes(tmp_path):
-    node = shutil.which("node")
+    node = a_node()
     if not node:
         pytest.skip("no node")
     for name in ("zeros", "words", "far", "random 3"):
