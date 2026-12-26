@@ -68,3 +68,9 @@ steps (JUNCTION) free more.
 - So a steal decided on the sum of the ringing costs, not on two blocks left out during a chord's own strikes, should save the first kind and not the second.
   Not built; the counts are one run each (0.62-t15 lost 2 of 48 in the same pattern).
 - A stolen voice's cost word in the trace is its stored estimate, not time spent: blocks add up (13,000 to 16,000 cycles of fixed work) only without it.
+
+## Trial BM (2026-12-25): more patience, the voice still tested on the clock. Not taken
+
+A held voice left out while notes are struck was stolen after 6 blocks in place of 2, and no rest was armed in those blocks, so the walk went on testing it. The 8-track pattern with
+the effects in use: 5 of 48 lost, as before (the same blocks, to the count). With SILT's and JUNCTION's own count (STEAL_SHORT) at 6 too: 5 of 48. No block past the line (292,993). So these
+five are not ended by that count; what ends them is to be read from the trace first. The change is kept in the bench, `replay/trial_bm.diff`.

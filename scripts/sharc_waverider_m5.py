@@ -2050,12 +2050,15 @@ def step_rstress(init, sound, machines) -> dict:
     # 2026-12-23: with FASCIA 2 sixteen voices fitted and the guard left nothing out (C and G: 0 skips). The unit's clock (x 1.28) and
     # the owner's 14-FM-track project's ENTRY (222,000) make the time short again
     K_UNIT, ENTRY_ = float(os.environ.get("RSTRESS_K", "1.28")), int(os.environ.get("RSTRESS_E", "222000"))
+    # 0.62-t16: G's own. At 222,000 its thirteen voices fit (one was left out until the guard read the frame exactly, F139), up to 270,000; at 300,000
+    # the ONESHOT's own strike no longer fits beside them (0.62-t15 alike)
+    ENTRY_G = ENTRY_ + 63_000
     pats = fsc_audition()
     heavy = pats["29_water_droplet_vibe"][0]
     rnd = _rr.Random(1813)
     ctrls = list(FSM.SLOTS)
 
-    def scenario(blocks, frame_of):
+    def scenario(blocks, frame_of, entry_=ENTRY_):
         b_now = {"b": 0}
 
         def cycles(r):
@@ -2076,7 +2079,7 @@ def step_rstress(init, sound, machines) -> dict:
             if b_now["b"] > 0:                  # RIFT v0.61 (the Stability Auditor's F66): every block's end, not the last only
                 e_, m_ = m2.word(r.state, G.OURS_END), m2.word(r.state, G.MARK0)
                 worst["over"] = max(worst["over"], ((e_ - m_) & 0xFFFFFFFF) / P)
-            m2.poke(r.state, G.MARK0, (base - ENTRY_) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, (base - entry_) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, (base + cycles(r)) & 0xFFFFFFFF)
         hooks = {dsp.PERC_SW: at_perc, m3.DISPATCH: at_dispatch}
         hooks.update({x: clock for x in sites})
@@ -2116,8 +2119,8 @@ def step_rstress(init, sound, machines) -> dict:
     try:
         rc, sc, oc, fc = scenario(20, c_frame)
         re_, se, oe, fe = scenario(16, e_frame)
-        rg, sg, og, fg = scenario(16, g_frame)
-        rg0, _, _, _ = scenario(16, lambda b: g_frame(b, alone=True))
+        rg, sg, og, fg = scenario(16, g_frame, ENTRY_G)
+        rg0, _, _, _ = scenario(16, lambda b: g_frame(b, alone=True), ENTRY_G)
     finally:
         undo_counts()
 
