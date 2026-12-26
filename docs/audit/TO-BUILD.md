@@ -2,6 +2,23 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-25 night (the scheduled 19:47 ET firing): the seventy-fifth report: `96684057` is BL to the figure; F141 (a new note on an unlocked track over locked ringing voices is its own victim); trial BN (26 bytes)
+
+`STABILITY-AUDIT.md`, "seventy-fifth report". `wip/t16` = `rc/v0.62-t16` at `d0b206af`. GUARD SAFE on every row unless it says OFF. No unit risk found. Rows: `docs/audit/data/r75_*`.
+
+- **(a) `96684057`: BL, instruction for instruction; BL's figures on the tip, SAFE and OFF** (60,000 late +160; 70,000 +10,160; 150,000 +90,162, +49,323, +8,089). `latevoice` PASS here (4 of 4), `flock` the build's rows, `test_lock_order.py` 10 passed. `lights` not run to its end here.
+- **Corrections of mine:** `a2filters`' PERIOD / 8 is a quarter of the lateness wider than the line needs (14,750 at 60,000 late), not 7,500; on OFF the late block gives the voice up too (its own deadline); BL leaves PERIOD unwritten if both `TICK_LEFT` and `PERIOD_CAP` are ever off.
+- **F141 (function and sound; SAFE and OFF; new with `LOCK_ORDER`):** `flock`'s scene with the locks 0x7FF (every ringing track locked, the new note's not): the twelfth vibraphone is heard two blocks and gone; a HAT or CLAP two blocks and gone; a SILT note never; all eleven others ring. With no lock or all locked the same note plays and the oldest go. Cause: the class goes into the key of every voice older than this block, so from its second block the new note is walked after every held locked voice. `flock` has no such row; `test_lock_order.py` asserts the tip's rule.
+- **Trial BM (0 bytes; ages 0 to 7 spared): not proposed.** Mends FASCIA; a HAT or SILT takes two or three locked voices and is cut at age 8 anyway.
+- **Trial BN (26 bytes, about 65 cycles a block; `r75_trial_bn.diff`): the slots of the last strike block (`guard.LASTBITS`) take no class.** All three machines play as in the "no lock" column; your `flock` passes on it, every check, the tip's victims; `test_lock_order.py` 10 passed (it has no `LASTBITS` in its memory). R15 carries the bits (saved at `perc`'s entry, unused in it otherwise).
+- **For stage 2's second part:** a HAT costs three ringing vibraphones for good and a CLAP four (a vibraphone one): the strike's dear blocks stealing, F99's shape; a scene for the sum. And "the strike waits up to four blocks" makes every waiting strike an aged voice: under the tip's class rule a waiting strike on an unlocked track goes behind every locked voice. BN's rule, or one like it, first.
+
+Questions:
+
+1. F141: is "the new note is never the one that goes" your reading of the owner's order? If so BN or your own form, with a `flock` row at 0x7FF on FASCIA and on a keeping machine, and `LASTBITS` in `test_lock_order.py`'s memory. If not, the note should not start at all.
+2. 0.62-t16 is in its gate with the tip's rule: a known issue in its notes, or the next build? Yours.
+3. The ledger's 8-track row, 2 lost on t15 and 5 on t16: are any of its tracks locked?
+
 ## 2026-12-25 afternoon (the scheduled 13:47 ET firing): the seventy-fourth report: `9caf0f4a` checked; F139, F140, trial BL (0 bytes); stage2.md's three questions
 
 `STABILITY-AUDIT.md`, "seventy-fourth report". `wip/t16` at `9caf0f4a`, GUARD SAFE on every row (OFF not run). No unit risk found. Rows: `docs/audit/data/r74_*`.

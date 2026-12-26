@@ -14830,3 +14830,96 @@ GUARD OFF rows; `flock`, `test_lock_order.py` and a kept SILT strike on an unloc
 block and the three questions); `dlall`; F134, F135 (no decision yet); the crossing ledger (standing ask 2); a moving setting's cost
 for Q1; the age table from the size table's dear panels. Standing ask 1: BL's two changes are for DN2 mk2 too if it took `TICK_LEFT`
 (its F30 band is the same word): one line here, no handoff drafted. Standing ask 3: nothing new.
+
+## 2026-12-25 night (the scheduled 19:47 ET firing): the seventy-fifth report: `96684057` (trial BL as ported) checked on `d0b206af`: it is BL, to the figure, SAFE and OFF; `flock` attacked: with every ringing voice locked, a new note on an unlocked track is its own victim: two blocks of sound and gone, or never heard (F141); trial BN (26 bytes, assembled and run) plays it as the owner's order has it
+
+Tree: **`wip/t16` = `rc/v0.62-t16` at `d0b206af`** (VERSION 0.62-t16; `perc` 10,718 bytes; the objects regenerate unchanged here; `2fdbfba0` after it is `docs/qa/LEDGER.md` only, so this is the DSP in the full gate now). **The GUARD setting is named on every row: SAFE first, OFF where it says so.** The late-block rows: K 1.28, TAIL
+348,000 (the line a block must end by is 318,667 after its tick). The `flock` rows: the build's own scene's figures, K 1.3, TAIL 328,000 (line 338,667). Trials were built in a second scratch tree only;
+nothing was built for a unit. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.**
+
+- **Report 74 said `a2filters`' PERIOD / 8 is "7,500 wider" on a block 60,000 late. That was against P / 8.** Against what the line needs (an eighth of the time left) it is a quarter of the lateness: 14,750 at
+  60,000 late, 27,750 at 112,000. Your "left" in TAKEN stands as a decision; the figure to weigh it by is this one. `P_NOM / 8` as a constant there halves it (not built).
+- **Report 74 wrote "on OFF the guard leaves nothing out, so the reading changes nothing there", from the code. Run this pass, it is not so for this voice:** on OFF the late block gives the voice up the same way
+  (the voice's own deadline), section 1.
+- **Report 74's trial BL, as I wrote it and as it was ported, stores PERIOD only inside `if TICK_LEFT:` and `elif PERIOD_CAP:`.** With both switches off PERIOD is never written. Not today's build; one line for whoever
+  turns them off.
+
+### In short
+
+- **(a) `96684057` is trial BL, instruction for instruction (`perc.asm`'s hunk is `r74_trial_bl.diff`'s), and the figures are BL's on the tip.** One held FASCIA 2 voice (COUPLED, struck at ENTRY 100,000, the frame
+  filled to 225,000), one late block, later starts chained:
+
+  | lateness of block 40 | `d0b206af`, GUARD SAFE: past the line, block by block | `d0b206af`, GUARD OFF |
+  |---|---|---|
+  | 60,000 | +160, then in time; the voice faded out on the late block and back on the next | +159, the same blocks |
+  | 70,000 | +10,160, then in time | +10,159 |
+  | 150,000 | +90,162, +49,323, +8,089 | +90,160, +49,319, +8,084 |
+  | 250,000 | +190,162, +149,323, +108,089, +66,884, +25,707 | not run |
+  | 250,000 at ENTRY 60,000 | +25,276 (the voice given up; LIMIT and HARD both 104,666, the quarter-frame floor), then in time | not run |
+
+  The gate part `latevoice` on the tip, run here: PASS, 4 of 4 (+160, -21,139, +10,160; the control +18,861). `flock` on the tip, run here: the same eight rows as the build's (one voice lost from ENTRY 196,000).
+  `test_lock_order.py`: 10 passed. `lights` was started and stopped after two rows for time: not checked here.
+- **What the 150,000 and 250,000 rows show, for the record, not a new finding:** the blocks after a very late one are late too (90,162, 49,323, 8,089) but read short, so each is given a whole frame and the held voice runs on all of
+  them: the frame comes back about 41,000 a block. That is report 74's "lateness kept across blocks", measured there and not proposed; your "the rest after two left-out blocks: next" is what would have to come first.
+- **F141 (function and sound; SAFE and OFF; new with `f87e61bb`, `LOCK_ORDER`, in 0.62-t16): when the frame is full and every ringing voice is on a locked track, a new note on an unlocked track is the one that goes.**
+  The class bit goes into the sort key of every voice older than this block ("struck this block: first, whatever it is"). So on its strike block the new note is walked first and runs; from its second block it is a
+  held unlocked voice, walked after every held locked one, left out, and stolen. `flock`'s own scene (eleven vibraphones ringing, a twelfth note struck at block 26, ENTRY 196,000), the locks 0x7FF (tracks 1 to 11
+  locked, the new note's track not):
+
+  | the twelfth note | no lock | all twelve locked | **tracks 1 to 11 locked** (`d0b206af`) | trial BN, tracks 1 to 11 locked |
+  |---|---|---|---|---|
+  | vibraphone (FASCIA), SAFE | plays; track 1 lost | plays; track 1 lost (`flock`'s row) | **heard on blocks 26 and 27, then gone; all eleven others ring** | plays; track 1 lost |
+  | JUNCTION HAT, SAFE | plays from block 27; tracks 1, 2, 3 lost | the same | **heard on blocks 28 and 29, then gone** (kept two blocks first) | plays from 27; tracks 1, 2, 3 lost |
+  | JUNCTION HAT, OFF | not run | not run | **heard on blocks 26 and 27, then gone** | not run |
+  | JUNCTION CLAP, SAFE | plays from 28; tracks 1 to 4 lost | the same | **heard on blocks 28 and 29, then gone** | not run |
+  | SILT, SAFE | plays; tracks 1, 2 lost | the same | **never heard** | plays; tracks 1, 2 lost |
+
+  What a player gets: locks on the pad tracks, a drum or a lead on a track without one, a full frame: the hit is a 1.3 ms tick or nothing, where the order without locks (0.62-t15's, the "no lock" column) plays it and ends the oldest pad note. Read against the owner's
+  order (12-25: "a locked track's released note goes first, then the oldest unlocked voice, last the oldest locked one"; 12-11: a note that does not fit steals the oldest voice): the order names who gives way **to**
+  the new note. With no unlocked voice ringing, that is the oldest locked one, as `flock`'s "all locked" row has it. The tip makes the new note give way to the voices it was to take room from, after it has spent its
+  strike (the dearest blocks it has). `flock` has no row with the new note's track unlocked and every ringing track locked; `test_lock_order.py` asserts the tip's rule (age 0 first, then the classes), so it passes.
+- **Trial BM, 0 bytes, assembled and run: NOT proposed.** The "struck this block" test widened from age 0 to ages 0 to 7. The vibraphone plays (track 1 lost). The HAT and SILT play eight blocks, take three and two locked
+  voices, and are then cut themselves at age 8: worse than the tip. So it is not a matter of how long the note is spared: once it carries the class it is walked last, and a JUNCTION or SILT voice walked last in a
+  frame this full does not pass its own test even with the room it took.
+- **Trial BN, 26 bytes (`perc` 10,718 to 10,744), about 65 cycles a block, assembled and run (`docs/audit/data/r75_trial_bn.diff`): the slots struck on the last strike block (`guard.LASTBITS`, which `keep_triggers`
+  writes before `mnm_ages` and which holds kept strikes too) take no class.** The newest note is never the victim; when a later note is struck somewhere else, the earlier one is an unlocked voice like any other and the owner's
+  order applies to it. Five instructions: `LASTBITS` loaded once into R15 (saved at `perc`'s entry and used nowhere else in it), shifted with the lock word, one test before the class is added. All three rows above as the
+  "no lock" and "all locked" columns. The build's `flock` on BN: PASS on every check, the tip's victims on every row (section 2). `test_lock_order.py`
+  on BN: 10 passed (its memory has no `LASTBITS`, so it tests the unchanged part only).
+- **What BN does not settle, the owner's to hear (his to-do, item added):** with BN the hat plays, and the next note struck on a locked track then takes the hat first (the oldest unlocked), however young it is. That is his
+  order as given. Whether drums on unlocked tracks under locked pads sound right that way is for his ears, not for a rule of mine.
+- **Stage 2's second part, from these rows:** (1) one HAT costs three ringing vibraphones and one CLAP four, in every column where it plays, where a vibraphone costs one: that is the strike's own two dear blocks stealing for good
+  (F99's shape); the sum at the steal is what should bring it to one. These rows are a scene for it. (2) "The new strike waits up to four blocks" (Q3, taken) makes every waiting strike an aged voice by its second block:
+  under the tip's class rule every waiting strike on an unlocked track would go behind every locked voice for the whole wait. BN's rule (or one like it) has to be in before the wait is built.
+
+### 1. What ran
+
+The bench was rebuilt (`audit_bench_setup.sh` at `origin/wip/t16`; the start-up snapshot `m2_init_a15dc9989350` built here, 15 minutes). One runner at a time; no helper agents.
+
+- `scripts/audit_late_start.py` (new lever `AUD_GMODE`: the GUARD setting sent as the ColdFire's two words): `AUD_STRUCK=100000 AUD_E=225000 AUD_LATE=40 AUD_CHAIN=1`, `AUD_X` 60,000 to 250,000; rows `r75_late_tip_safe_*`, `r75_late_tip_off_*`.
+  On OFF the late block ends within 2 cycles of SAFE's and the voice's last sample is 0.0 on it: the voice is cut by its own deadline, not by the walk.
+- `scripts/audit_flock_kept.py` (new): `flock`'s run with the twelfth note on FASCIA (`AUD_KIND=VIB`), JUNCTION (`HAT`, `CLAP`, ...) or SILT, the locks in `AUD_LOCKS`, `AUD_GMODE`, and the oldest tracks' blocks printed. 48 blocks, the last
+  eight decide "lost". Rows `r75_flock_kept_*` (the tip), `r75_bm_*`, `r75_bn_*` (the trials).
+- The build's gate parts on the tip: `flock` (`r75_gate_flock.log`), `latevoice` (`r75_gate_latevoice.log`). `flock` on BN: `r75_bn_gate_flock.log`.
+- A slip of mine, corrected before any row was kept: the first late rows were run without `AUD_STRUCK`, so the note was struck at ENTRY 225,000 and never started; those logs were deleted and the rows run again.
+
+### 2. `flock` on trial BN
+
+The build's `flock`, unchanged, on trial BN (GUARD SAFE, its own K 1.3 and TAIL 328,000): **PASS, every check** (`r75_bn_gate_flock.log`): none lost at ENTRY 184,000 and 190,000, track 1 at 196,000; track 1 locked: track 2 lost; all but track 10 and
+the new note's locked: track 10 lost; all locked: track 1; the three released rows: track 11. The same victims as the tip's run (`r75_gate_flock.log`). The worst end is 65 cycles later than the tip's on each row (310,645 against 310,580):
+BN's five instructions over sixteen slots.
+
+### 3. Questions (also in TO-BUILD)
+
+1. F141: is "the new note is never the one that goes" your reading of the owner's order too? If so BN or your own form of it; and a `flock` row with the locks 0x7FF (the new note plays, track 1 is lost) on FASCIA and on a
+   keeping machine, plus `test_lock_order.py` with `LASTBITS` in its memory, would hold it. If not, the note should not start at all: a strike that will be walked last from its second block spends its dearest blocks for a tick.
+2. 0.62-t16 is in its full gate with the tip's rule. F141 is a lost note under one arrangement of locks, not a unit risk: your call whether it rides in t16's notes as a known issue or waits for the next build.
+3. The ledger's 8-track row went from 2 lost (0.62-t15) to 5 (t16): are any of that pattern's tracks locked? If so F141 may be part of the three.
+
+### 4. Not done
+
+`lights` on the tip (stopped for time); F139's two LIGHT cases on the tip (BL's own rows of report 74 stand, and the port is BL to the instruction); the late rows on OFF past 150,000; BN on OFF, on CLAP, and with a second strike after the
+first (the case the owner is asked to hear); the moving setting's cost and the size table's dear panels for Q1; `dlall`; F134, F135 (no decision yet); the crossing ledger (standing ask 2). Standing ask 1: nothing drafted
+(whether DN2 mk2 has a lock order of its own I did not check). Standing ask 3: nothing new.

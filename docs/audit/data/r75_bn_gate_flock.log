@@ -1,0 +1,30 @@
+
+step 3flock: when a block is full: a locked track's released note first, then the oldest unlocked voice, the oldest locked last (2026-12-25)
+    flock no lock, ENTRY 184000: lost [], worst end 304828
+    flock no lock, ENTRY 190000: lost [], worst end 310828
+    flock no lock, ENTRY 196000: lost [0], worst end 310645
+    flock track 1 locked: the oldest unlocked goes: lost [1], worst end 310622
+    flock all but track 10 and the new note's locked: the one unlocked that rings goes: lost [9], worst end 310597
+    flock all locked: the oldest goes: lost [0], worst end 310617
+    flock track 11 locked and released: it goes: lost [10], worst end 310628
+    flock track 11 locked and released, track 1 released: the locked one goes: lost [10], worst end 311256
+    flock track 11 released, track 1 locked: the released one goes: lost [10], worst end 310623
+  PASS  no lock, ENTRY 196000: the oldest goes, alone
+  PASS  no lock, ENTRY 196000: the frame holds
+  PASS  an ENTRY where one voice is lost, and none at the first
+  PASS  track 1 locked: the oldest unlocked goes
+  PASS  track 1 locked: the oldest unlocked goes: the frame holds
+  PASS  all but track 10 and the new note's locked: the one unlocked that rings goes
+  PASS  all but track 10 and the new note's locked: the one unlocked that rings goes: the frame holds
+  PASS  all locked: the oldest goes
+  PASS  all locked: the oldest goes: the frame holds
+  PASS  track 11 locked and released: it goes
+  PASS  track 11 locked and released: it goes: the frame holds
+  PASS  track 11 locked and released, track 1 released: the locked one goes
+  PASS  track 11 locked and released, track 1 released: the locked one goes: the frame holds
+  PASS  track 11 released, track 1 locked: the released one goes
+  PASS  track 11 released, track 1 locked: the released one goes: the frame holds
+
+WAVs:
+
+  PASS  (629 s; report: out/waverider/m5_report.json)
