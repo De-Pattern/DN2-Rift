@@ -913,7 +913,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
-           stamp: int | None = None, floor_code=None, raise_off: bool = True) -> None:
+           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: bool = False) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -1000,6 +1000,11 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     past_hard(p, skip)                         # RIFT v0.50 (D-B3): past the deadline already: left out, not entered
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
+    if to_hard:
+        # 2026-12-26 (SMP_FIT): a voice is held to max(HARD, LIMIT), as the shared walk's are, not to LIMIT. Where nothing is
+        # expected (GUARD OFF) LIMIT stays: the caller's voice has no deadline check of its own, so it could begin on HARD itself
+        p.ld(11, HARD)
+        p.ifz(9, "GT", lambda: p.iop(10, 10, "MAX", 11))
     p.e("COMP(R8, R10);")
     p.jump("GT", skip)
     voice()
