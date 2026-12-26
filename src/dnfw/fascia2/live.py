@@ -38,6 +38,7 @@ XS = L1.XS
 
 FLOOR = F(1.0e-10)
 SAT = F(1.0e3)
+MORPH_LIVE = True                              # False: MORPH read at the strike alone (to 0.62-t16)
 IDLE = F(1.0e-5)
 GUIDE_MAX = 2048                           # 23.4 Hz at 48 kHz; the DSP's per-voice line
 GUIDE_MIN_HZ = RATE / (GUIDE_MAX - 8)
@@ -265,6 +266,7 @@ class Voice:
         f0 = F(440.0) * exp2((F(note) + semis - F(69.0)) * F(1.0 / 12.0))
         self.f0 = min(max(f0, F(8.0)), F(12000.0))
         self.t = 0
+        self.mo = k["MORPH"]                      # where MORPH stood when the modes were last set
         self.released = False
         self.done = False
         self.quiet = 0
@@ -419,9 +421,24 @@ class Voice:
         """the body feeds nothing back into its exciter: its modes can run one at a time over the block"""
         return self.exct not in ("BOW", "BLOW") and (LATE or not self.k["FDBK"] > F(0.0))
 
+    def _morph_block(self) -> bool:
+        """MORPH live (2026-12-25, the owner: a fix): moved since the last block, each mode goes by its own part of the way from this note's
+        material to the next one, its scatter (VARY) kept; its decay and level stay as struck. True: moved, so the modes are retuned"""
+        m = self.k["MORPH"]
+        if not MORPH_LIVE or self.body not in ("MODAL", "COUPLED") or m == self.mo:
+            return False
+        d, self.mo = m - self.mo, m
+        i = int(self.p["MATL"]) % len(MATERIALS)
+        a, c = MATL_L[MATERIALS[i]], MATL_L[MATERIALS[(i + 1) % len(MATERIALS)]]
+        for ms in (self.modes, self.modes2):
+            if ms is not None:
+                ms.f = [f * exp2(d * (y - x)) for f, x, y in zip(ms.f, a, c)]
+        return True
+
     def _retune_block(self):
         k = self.k
-        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0)
+        moved = self._morph_block()
+        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0) and not moved
                                   and not (self.late and self.tb_lv > F(0.0))):
             return
         t = F(self.t) * F(1.0 / RATE)

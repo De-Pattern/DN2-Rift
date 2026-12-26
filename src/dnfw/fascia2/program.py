@@ -180,6 +180,9 @@ WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "t
 # the late feedback's words in those of a driven voice's (never both): the tube's gain in, half the body's inverse gain, f0 / 110; the body's
 # last peak; the delay: length, place, lap mask; the block's gain into the body and beside it
 SHARED = {"tb_in": "fb", "tb_na": "fb2", "tb_rel": "fbh", "tb_lv": "bvel", "tb_d": "mvel", "tb_i": "bx1", "tb_lap": "bx2", "tb_out": "fb_out", "tb_mix": "fb_in"}
+# MORPH live (live.MORPH_LIVE), in the string's guide words, which a body of modes never has: the note's material, and where MORPH stood when its modes
+# were last set
+SHARED.update({"mt": "gn", "mo": "gi"})
 
 
 def k(x) -> Kc:
@@ -230,7 +233,7 @@ def recip_c(x):
 TUBE_WORDS = MODE_WORDS * LV.LATE_N
 
 
-RETS = 30                                       # the routines' return words (FASCIA 1's 28 until the late feedback)
+RETS = 31                                       # the routines' return words (FASCIA 1's 28 until the late feedback)
 
 
 class Layout:
@@ -446,6 +449,9 @@ class V2(FP_.Gen):
     def sets(self) -> None:
         """the modes of a BAR or MODAL, or COUPLED's two sets"""
         c, q = self.c, self.q
+        self.p.ld(0, self.L.C["matl"])
+        self.p.st(self.L.C["mt"], 0)
+        self.set(c("mo"), q("MORPH"))
         self.set(c("fb0"), c("f0"))
         self.word_is("mb", self.L.modes)
         self.rt("f2_modal", self.modal)
@@ -539,6 +545,54 @@ class V2(FP_.Gen):
     def count(self, full: int, light: int) -> None:
         self.icmp(self.i("light"), "NE", 0, lambda: self.iset(self.i("nm"), light), lambda: self.iset(self.i("nm"), full))
 
+    def materials(self) -> None:
+        """ta, tc: the log2 ratios of the note's material and of the next"""
+        p, C = self.p, self.L.C
+        assert NMODES == 12
+        for word, step in (("ta", 0), ("tc", 1)):
+            p.ld(13, C["mt"])
+            if step:
+                p.iconst(12, 1)
+                p.iop(13, 12, "+", 13)
+                p.iconst(12, NMAT)
+                p.if_(13, "GE", 12, lambda: p.iconst(13, 0), kind="i")
+            p.lsh(12, 13, 5)                                         # x 48 bytes
+            p.lsh(13, 13, 4)
+            p.iop(13, 12, "+", 13)
+            p.iconst(12, self.L.tables + 4 * TAB["MATL"])
+            p.iop(13, 12, "+", 13)
+            p.st(C[word], 13)
+
+    def entry(self, word: str, dst: str) -> None:
+        """DST = the table's word at WORD, WORD on to the next"""
+        p, C = self.p, self.L.C
+        p.ld(12, C[word])
+        p.seti(3, 12)
+        p.ldi(0, 0, 3)
+        p.st(C[dst], 0)
+        p.ld(13, C[word])
+        p.iconst(12, 4)
+        p.iop(13, 12, "+", 13)
+        p.st(C[word], 13)
+
+    def morph(self) -> None:
+        """live._morph_block, MORPH moved: every mode of every set on by its part of the way, then the retune"""
+        c, q, md, L = self.c, self.q, self.md, self.L
+        self.set(c("m"), q("MORPH") - c("mo"))
+        self.set(c("mo"), q("MORPH"))
+
+        def one():
+            self.entry("ta", "x")
+            self.entry("tc", "y")
+            self.set(md(FQ), md(FQ) * exp2(c("m") * (c("y") - c("x"))))
+
+        def run():
+            self.rt("f2_morph1", lambda: (self.materials(), self.each_mode(one)))
+        self.word_is("mb", L.modes)
+        run()
+        self.icmp(self.i("body"), "EQ", COUPLED, lambda: (self.word_is("mb", L.modes + 4 * MODE_WORDS * NCOUP), run()))
+        self.rt("f2_retune", self.retune)
+
     def modal(self) -> None:
         """live._ratios and _mode_set: BAR and MODAL"""
         p, C, L, c, q, md = self.p, self.L.C, self.L, self.c, self.q, self.md
@@ -563,31 +617,10 @@ class V2(FP_.Gen):
         def material():
             self.icmp(self.i("body"), "EQ", COUPLED, lambda: self.count(NCOUP, 4), lambda: self.count(NMODES, 6))
             self.set(c("m"), q("MORPH"))
-            for word, step in (("ta", 0), ("tc", 1)):
-                p.ld(13, C["matl"])
-                if step:
-                    p.iconst(12, 1)
-                    p.iop(13, 12, "+", 13)
-                    p.iconst(12, NMAT)
-                    p.if_(13, "GE", 12, lambda: p.iconst(13, 0), kind="i")
-                p.lsh(12, 13, 5)                                     # x 48 bytes
-                p.lsh(13, 13, 4)
-                p.iop(13, 12, "+", 13)
-                p.iconst(12, T + 4 * TAB["MATL"])
-                p.iop(13, 12, "+", 13)
-                p.st(C[word], 13)
-        assert NMODES == 12
+            self.materials()
         self.icmp(self.i("body"), "EQ", BAR, bar, material)
 
-        def entry(word, dst):
-            p.ld(12, C[word])
-            p.seti(3, 12)
-            p.ldi(0, 0, 3)
-            p.st(C[dst], 0)
-            p.ld(13, C[word])
-            p.iconst(12, 4)
-            p.iop(13, 12, "+", 13)
-            p.st(C[word], 13)
+        entry = self.entry
 
         def freq():
             entry("ta", "x")
@@ -1996,10 +2029,15 @@ class V2(FP_.Gen):
             def up():
                 self.icmp(i("driven"), "EQ", 0, lambda: self.icmp(i("tf"), "EQ", 0, lambda: self.rt("f2_late0", self.late_on)))
             self.cmp(q("FDBK"), "GT", z, up, lambda: self.iset(i("tf"), 0))
-            self.icmp(i("nm"), "NE", 0, lambda: self.icmp(
-                i("tf"), "NE", 0, lambda: self.cmp(c("tb_lv"), "GT", z, retune, moving), moving))
+            still_ = lambda: self.icmp(i("tf"), "NE", 0, lambda: self.cmp(c("tb_lv"), "GT", z, retune, moving), moving)   # noqa: E731
         else:
-            self.icmp(i("nm"), "NE", 0, moving)                         # (a STRING or TUBE has no modes to retune)
+            still_ = moving
+        turned = still_
+        if LV.MORPH_LIVE:
+            assert min(MODAL, COUPLED) == 4 and max(BAR, TINE, STRING, TUBE) == 3
+            turned = lambda: self.icmp(i("body"), "GE", MODAL, lambda: self.cmp(                          # noqa: E731
+                q("MORPH"), "NE", c("mo"), self.morph, still_), still_)
+        self.icmp(i("nm"), "NE", 0, turned)                             # (a STRING or TUBE has no modes to retune)
         self.iset(i("fed"), 0)
         self.icmp(i("driven"), "NE", 0, lambda: self.iset(i("fed"), 1))
         if not LV.LATE:
