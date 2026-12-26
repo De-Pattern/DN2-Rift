@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t16 | 2026-12-26 | FORTY-TWO (TEST build): USB MULTI/MIDI, every track on its own over USB (experimental); CONTROL ALL as on Elektron's OS; FM TONE's ERR repaired; locked voices kept longest; late moments no longer drop the next notes; FASCIA's new feedback; lighter engines | `builds/test/v0.62-t16-FORTYTWO/` | yes |
 | v0.62-t15 | 2026-12-25 | ROOM TO PLAY (TEST build): FASCIA in full again; the stock send effects rest while silent; the metronome stays out of recordings; PARK VOICES; far fewer lost notes; lighter engines | `builds/test/v0.62-t15-ROOMTOPLAY/` | yes |
 | v0.62-t13 | 2026-12-23 | NEW ENGINES (TEST build): FASCIA and JUNCTION's CYMBAL rewritten; lighter STRATA, KICK and TOM; fewer lost notes in a full project (12 of 48, 28 of 72 in our two test patterns); slice 64 can be picked; CONTACT removed | `builds/test/v0.62-t13-NEWENGINES/` | yes |
 | v0.62-t10 | 2026-12-22 | TRUE TUNE (TEST build): TUNE on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION turns as the stock machines' does, [FUNC] included; the +Drive loader leaves a take alone while it is saved; RIFT SETTINGS shows the version | `builds/test/v0.62-t10-TRUETUNE/` | yes |
@@ -91,6 +92,28 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t16 · FORTY-TWO (TEST build)
+
+- **File:** `RIFT_v0.62-t16_FORTYTWO_OS1.11.syx` (`builds/test/v0.62-t16-FORTYTWO/`)
+- **sha256:** `48a5e2f86eb3ca4feca52a4f11cd84242718708d25ad424b74fa46397d89448f`
+- **Gate:** CLEARED TO FLASH, 2026-12-26 17:47 (the owner's laptop, bench run 51987390263)
+- **Source:** `9501124d` (wip/t16), after 0.62-t15
+
+What it adds since 0.62-t15:
+1. USB MULTI/MIDI (`docs/usb-multi.md`): 42 channels class-compliant, off unless chosen; gate: the second boot with it saved, `exsoak`'s run `multi` (USB CONFIG changed while streaming and exporting).
+2. CONTROL ALL as stock: each track's own machine's setting under the knob. Gate step `ctrlwide` compares every turn with untouched stock.
+3. `heal`: FM TONE's ALGO and RATIO settings outside their lists return to their defaults after a load (gate step `heal`); nothing else in the project is written. The playing kit's also in stock's running copy, and again when a kit is reloaded.
+4. The voice budget's stage 2, first part: `guard.LOCK_ORDER`, who gives way (gate part `flock`).
+4b. `guard.TICK_LEFT` (the auditor's F138): the frame's length is the time left to the next tick, for a block up to half a frame late (F139, F140; gate parts `latevoice`, `lateguard`, `lights`).
+5. FASCIA's feedback: a tube tone after the body, three pickups. SMEAR has its deadline check. CHORUS clears its line once on the first note.
+5b. FASCIA's MORPH follows its knob and its modulation during a note (Q-R-43); bit for bit with the model.
+5c. `guard.STRIKE_TO_HARD`, `STRIKE_ROOM_OWN`: a new note is asked its own cost against the deadline. `guard.NEWEST_KEPT` (the auditor's F141): a note just struck and still held is never the one that gives way.
+6. The DSP code's optimizer: about 9% fewer instructions, bit-exact. The DSP image is packed, leaving room for January's machines.
+7. Naming in a box for folders and samples; a take recorded while an old sample loads is kept.
+
+Lost notes (`docs/stability/SCOREBOARD.md`) with all three send effects in use: 8 RIFT tracks 3 of 48 (0.62-t15: 2), 12 tracks 13 of 72 (0.62-t15: 15, 5 of them silent; none silent here). With the effects at rest: 0 of 48 (0) and 3 of 72 (8). One run of each.
+Known issues and tests: as the announcement (releases/v0.62-t16.md).
 
 ## v0.62-t15 · ROOM TO PLAY (TEST build)
 
