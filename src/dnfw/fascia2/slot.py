@@ -157,7 +157,9 @@ def guard_floor(p, t_word: int) -> None:
     def struck():
         strike_floor(p, t_word)
         p.st(G.FPW, 13)                        # (never 0, so never the patch last cut (CUTFP): a strike is asked its own
-        p.ld(11, G.HARD)                       # floor, not the slot's last voice's WHOLE)
+        if G.STRIKE_TO_HARD:                   # floor, not the slot's last voice's WHOLE)
+            return
+        p.ld(11, G.HARD)
         p.ld(12, G.LIMIT)
         p.iop(11, 11, "-", 12)
         p.ash(11, 11, -1)

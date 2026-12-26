@@ -8434,6 +8434,7 @@ def step_flock(init, sound, machines) -> dict:
         for name, locks, off, want in (("track 1 locked: the oldest unlocked goes", 0x001, (), [1]),
                                        ("all but track 10 and the new note's locked: the one unlocked that rings goes", 0x5FF, (), [9]),
                                        ("all locked: the oldest goes", 0xFFF, (), [0]),
+                                       ("all locked but the new note's: the new note plays, the oldest goes (F141)", 0x7FF, (), [0]),
                                        ("track 11 locked and released: it goes", 0x400, (10,), [10]),
                                        ("track 11 locked and released, track 1 released: the locked one goes", 0x400, (0, 10), [10]),
                                        ("track 11 released, track 1 locked: the released one goes", 0x001, (10,), [10])):

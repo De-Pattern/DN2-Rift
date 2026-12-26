@@ -291,6 +291,12 @@ KEPT_FIRST = True                  # 2026-12-22 (SECOND-LOOK item 1: JUNCTION's 
 #                                    day, it turns lost notes into ticks (8 tracks: 15 never + 2 under 5 ms -> 1 + 16; docs/stability/SCOREBOARD.md)
 TYPE_ROOM = True                   # 2026-12-22 (the Stability Auditor's F118): JUNCTION's room is its type's floor where that is under TRIG_ROOM
 #                                    (CYMBAL 2: 19,000), left in JTYPE by its floor_code; its expect writes the type there after. False: 40,000
+# 2026-12-25 (trial BN): a strike is tested against HARD with what it is expected to cost, as a sounding voice is, and TRIG_ROOM asks no more than that.
+# The halfway line and the 40,000 are from when most machines had no deadline check of their own; all of the walk's have one now. The owner's pattern on 8
+# tracks with the effects in use lost three STRATA notes of 48 to them: struck over a sounding note, the new one waits a block for the old one's fade; it was
+# refused with 26,000 cycles free (it costs 17,000) and stolen unheard two blocks later. The machines' floors no longer take half of HARD - LIMIT off
+STRIKE_TO_HARD = True
+STRIKE_ROOM_OWN = True
 TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far before max(HARD, LIMIT) (gbefore, T-B1)
 LATE_FAST = True                  # 2026-12-16 (fascia-lean): gbefore's quick exit when already past the deadline
 TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
@@ -306,6 +312,8 @@ STEAL_HELD = True
 # voice (released before held), last the oldest locked one. The walk's last is the first left out, so it is the walk's order: a class bit in
 # the sort key (perc.program.mnm_ages). The locked voices come with the settings (link.c voice_locks). False: every voice alike, as before
 LOCK_ORDER = True
+NEWEST_KEPT = True                 # 2026-12-25 (the auditor's F141, report 75, its trial BN): a note struck on the last strike block (LASTBITS) and still held takes no class of
+#                                    LOCK_ORDER: with every ringing voice locked a new note on an unlocked track was its own victim, two blocks and gone
 STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HELD on: one held bell, no other note, stolen 2 blocks
 # after its own strike): a HELD voice is stolen only when the last strike block struck another slot (LASTBITS is not this
 # slot's bit alone): a NEW note needs the room (the owner's D1 as asked). A released voice: as before. False: any strike
@@ -1223,7 +1231,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
                     p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):
                     p.iop(13, 13, "-", 11)         # never raised (HARD is not yet set on the first blocks, and the runner's
-                    p.ash(13, 13, -1)              # clock does not move). Halfway (fsingle: a strike against HARD itself ran
+                    if not STRIKE_TO_HARD:
+                        p.ash(13, 13, -1)          # clock does not move). Halfway (fsingle: a strike against HARD itself ran
                                                    # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2
                     p.iop(9, 9, "+", 13)
                 p.ifz(10, "EQ", budget_sounding, budget_strike if BUDGET_STRIKE else None)
@@ -1379,6 +1388,13 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             p.iop(12, 12, "MIN", 4)
                         p.iconst(4, EASE_STAMP)
                         p.if_(13, "EQ", 4, typed, kind="i")
+                    if STRIKE_ROOM_OWN:            # (its expectation: R9 and what budget_strike took off it)
+                        p.ld(13, LIMIT)
+                        p.iop(13, 11, "-", 13)
+                        if not STRIKE_TO_HARD:
+                            p.ash(13, 13, -1)
+                        p.iop(13, 13, "+", 9)
+                        p.iop(12, 12, "MIN", 13)
                     p.iop(11, 11, "-", 12)
                 p.ifz(10, "NE", sooner)
             p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
@@ -1972,7 +1988,7 @@ def if_crowded(p, yes, t_word: int, cost: int, full: int) -> None:
 def floor_to_hard(p) -> None:
     """2026-12-22 (F82's rule for a machine whose floor is its dearest strike measured, x 1.28): R13, the floor, less half of HARD - LIMIT, which
     budget_strike's halfway line adds back: the floor is asked against HARD. HARD under LIMIT (not yet set): no change. Clobbers R11, R12"""
-    if not FLOOR_TO_HARD:
+    if STRIKE_TO_HARD or not FLOOR_TO_HARD:    # (STRIKE_TO_HARD: the test itself is against HARD)
         return
     p.ld(11, HARD)
     p.ld(12, LIMIT)

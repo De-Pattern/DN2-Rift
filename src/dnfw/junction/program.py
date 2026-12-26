@@ -2653,7 +2653,8 @@ def guard_expect(t_word: int):
             p.ld(11, G.LIMIT)
             p.iop(12, 12, "MAX", 11)
             p.iop(12, 12, "-", 11)
-            p.lsh(12, 12, -1)
+            if not G.STRIKE_TO_HARD:
+                p.lsh(12, 12, -1)
             p.iop(10, 10, "-", 12)
         p.iop(9, 9, "MAX", 10)
 
