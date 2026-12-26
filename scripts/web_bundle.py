@@ -44,6 +44,12 @@ def isolated_rebuild(zbytes: bytes, version: str) -> str:
         with zipfile.ZipFile(io.BytesIO(zbytes)) as z:
             z.extractall(run / "code")
         (run / "VERSION").write_text(version + "\n")     # as patcher-worker.js writes it
+        # the packer: the browser runs apopt.wasm, which this Python cannot; its source beside it, compiled here, gives the same bytes on this
+        # build's own sections (browser_packer above). The zip itself in the browser's Python: scripts/patcher_pyodide.mjs
+        packer = "dnfw/codec/apopt.wasm"
+        if not (run / "code" / packer).is_file():
+            return "the zip has no " + packer
+        (run / "code/dnfw/codec/apopt.c").write_bytes((SRC / "dnfw/codec/apopt.c").read_bytes())
         prog = (
             "import sys, pathlib\n"
             "sys.modules['numpy'] = sys.modules['scipy'] = None\n"   # the browser's Python has neither
@@ -108,10 +114,6 @@ def main() -> int:
             not all(str(v).startswith(("PASS", "n/a")) for v in gate["gates"].values()):   # n/a: a data-only chunk
         print("not a gated build: its .gate.json does not clear this sha256")
         return 1
-    bad = browser_packer(ROOT.parent / "Digitone_II_OS1.11.syx")
-    if bad:
-        print(bad)
-        return 1
     touched: set[str] = set()
 
     def hook(ev, args):
@@ -134,6 +136,12 @@ def main() -> int:
     files = {pathlib.Path(m.__file__).resolve() for k, m in list(sys.modules.items())
              if k.split(".")[0] == "dnfw" and getattr(m, "__file__", None)}
     files |= {pathlib.Path(p) for p in touched if p.startswith(str(SRC / "dnfw")) and not p.endswith(".pyc")}
+    # (after the trace, 2026-12-26: this builds too, and what a module reads as it is first imported was then read before the
+    # trace began: 0.62-t16's first bundle lacked arpmodes_code.json, caught by the zip's own rebuild below)
+    bad = browser_packer(ROOT.parent / "Digitone_II_OS1.11.syx")
+    if bad:
+        print(bad)
+        return 1
     files.add(SRC / "dnfw/codec/apopt.wasm")     # the browser's build of the packer: no build outside a browser opens it, so the trace misses it
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
