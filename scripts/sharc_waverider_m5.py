@@ -8982,7 +8982,7 @@ def step_jhatk(init, sound, machines) -> dict:
         checks[f"{kind} {E}: the third and fourth within one block of their trigger ({late[hits[2]]}, {late[hits[3]]})"] = all(late[h] is not None and late[h] <= 1 for h in hits[2:])
         checks[f"{kind} {E}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
     # (0.62-t14, HALF_CREDIT: at 150,000 a repeat's 1.25 x its first fits without the fall; the control and its twin where it does not)
-    E_CTL = int(os.environ.get("JHATK_ECTL", 197_000))
+    E_CTL = int(os.environ.get("JHATK_ECTL", 220_000))      # (0.62-t16, STRIKE_TO_HARD: 218,000 to 223,000; 197,000 until then)
     ok, late, worst = run("HAT", E_CTL)
     n = sum(v is not None for v in late.values())
     checks[f"HAT {E_CTL:,}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)

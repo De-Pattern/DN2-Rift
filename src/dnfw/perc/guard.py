@@ -1397,7 +1397,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         if not STRIKE_TO_HARD:
                             p.ash(13, 13, -1)
                         p.iop(13, 13, "+", 9)
-                        p.iop(12, 12, "MIN", 13)
+                        # (on OFF every expectation is masked to 0, which is not a cost: TRIG_ROOM stays, or a note began 7,000 cycles before the
+                        # deadline and was cut on its strike block in place of waiting one: gfloor (b))
+                        p.ifz(13, "GT", lambda: p.iop(12, 12, "MIN", 13))
                     p.iop(11, 11, "-", 12)
                 p.ifz(10, "NE", sooner)
             p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
