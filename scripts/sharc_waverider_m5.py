@@ -9789,8 +9789,11 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
             "ligature": (LGP.TYPE, LB.knobs_words, OL.RIDES), "junction": (DDP.TYPE, DB.knobs_words, DB.RIDES),
             "contour": (CTP.TYPE, CB.knobs_words, CB.RIDES), "spall": (SPLP.TYPE, SPB.knobs_words, SPB.RIDES),
             "strata": (STRP.TYPE, STB.knobs_words, STB.RIDES)}
+    # 2026-12-26: the sample machines and SMEAR, by a replayed pattern only (LSOAK_KINDS, the seeded runs, stays as it was)
+    smp = {"oneshot": (SM.TYPE_OF["ONESHOT"], smp_words({SM.SAMP_REC: 1})), "grid": (SM.TYPE_OF["GRID"], smp_words({SM.SAMP_REC: 4})),
+           "smear": (SMR, smr_words(dict(BLND=64))), "smeargrn": (SMR, smr_words(dict(BLND=127, DENS=127, OVLP=127)))}
     k0 = tracks.get(0, ("stock",))[0]
-    t0 = FSM.TYPE if k0 == "fascia" else walk[k0][0] if k0 in walk else 5
+    t0 = FSM.TYPE if k0 == "fascia" else walk[k0][0] if k0 in walk else smp[k0][0] if k0 in smp else 5
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kind, kn, note) in tracks.items():
         if kind == "fascia":
@@ -9798,6 +9801,11 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
             fsc_params(f, t, kn)
             f.header(FR.NOTE, t, FB.note_word(note))
             f.header(FSP.VEL_OFFSET, t, FB.vel_word(0.9))
+        elif kind in smp:
+            f.header(FR.MACHINE, t, smp[kind][0])
+            f.header(FR.NOTE, t, 0x3C00)
+            for slot, w in smp[kind][1].items():
+                f.param(t, slot, w)
         elif kind in walk:
             typ, words, rides = walk[kind]
             f.header(FR.MACHINE, t, typ)
@@ -9904,7 +9912,7 @@ def step_lsoak(init, sound, machines) -> dict:
     if os.environ.get("LSOAK_DUMP"):
         pathlib.Path(os.environ["LSOAK_DUMP"]).write_text(json.dumps(
             {"seed": seed, "events": [[tr_, of_, {str(t_): list(v_) for t_, v_ in tk_.items()}] for tr_, of_, tk_ in events]}))
-    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     cur = {"b": 0, "K": K, "E": 0}
     erng = random.Random(seed + 7919)               # (unit) the entries: their own stream, so the events stay the seed's
@@ -9981,7 +9989,10 @@ def step_lsoak(init, sound, machines) -> dict:
                     b_ = cur["b"] - 1
                     trace[b_] = {"entry": entry_of.get(b_, 0), "end": ends[b_], "tail": w_(G.TAIL), "limit": w_(G.LIMIT),
                                  "reserve": w_(G.RESERVE), "skipmask": w_(G.SKIPMASK), "kills": w_(G.KILLS),
-                                 "skips": w_(G.SKIPS), "cost": [w_(FSC_L.cost + 4 * t_) & 0xFFFFF for t_ in range(16)],
+                                 "skips": w_(G.SKIPS),
+                                 "cost": [w_({"oneshot": G.COST_SMP, "grid": G.COST_SMP, "smear": dsp.SMEAR_MBOX + 16 * 128,
+                                              "smeargrn": dsp.SMEAR_MBOX + 16 * 128}.get(events[b_][2].get(t_, ("stock",))[0], FSC_L.cost) + 4 * t_)
+                                          & 0xFFFFF for t_ in range(16)],
                                  "costw": [w_(FSC_L.cost + 4 * t_) for t_ in range(16)],
                                  "strikes": [w_(FSC_L.strikes + 4 * t_) for t_ in range(16)],
                                  "stolen": [w_(FSC_L.stolen + 4 * t_) for t_ in range(16)],
@@ -10037,6 +10048,8 @@ def step_lsoak(init, sound, machines) -> dict:
                 for b in range(sb, min(sb + 3, n_c)):
                     blk = rc["fsc"][b] if b < len(rc.get("fsc", [])) else {}
                     if t in blk and V.peak(blk[t]["out"]) > 1e-6:
+                        heard[t] = True
+                    if tr_last[t][0] in ("oneshot", "grid", "smear", "smeargrn") and max(abs(float(x)) for x in rc["buffers"][b][t]) > 1e-4:
                         heard[t] = True
         coda = {"ok": rc["ok"], "heard": heard}
         print(f"    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {heard}", flush=True)
