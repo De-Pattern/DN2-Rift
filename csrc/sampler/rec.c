@@ -2311,6 +2311,9 @@ int smp_tempo_held(void)
     return ((smp_held_lo >> 9) & 1u) && now - smp_tempo_at < 15000u;
 }
 
+#ifndef SAMP_EDGE
+#define SAMP_EDGE 12                            /* counts from slot 127 to the FLEX buffers; 1: as before 2026-12-26 */
+#endif
 int smp_knob_d __attribute__((section(".data"))) = 0;       /* v0.32: the last knob turn (fmt.c func_turn) */
 u32 smp_knob_at __attribute__((section(".data"))) = 0;
 int smp_knob_code __attribute__((section(".data"))) = 0;     /* v0.48: which knob (1..8: A..H), its value shown */
@@ -2364,8 +2367,17 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
         int t = (int)UI_TRACK_NOW;
         if (code == 4 && smp_knob_d > 0 && !rec_overlay && !smp_fb_open && smp_samp_page()
             && SAMP_MACHINE(SOUND_TYPE(t)) && smp_samp_of(t) == 127) {
-            int r = 127 + smp_knob_d;
-            smp_set_samp(t, (int)rt_buf_code((u32)((r > 135 ? 135 : r) - 128)));
+            /* 2026-12-26: twelve counts to the first buffer, what the DT2's knob needs from rest (fmt.c samp_knob: 8 + 4) */
+            static int e_acc __attribute__((section(".data"))) = 0;
+            static u32 e_at __attribute__((section(".data"))) = 0;
+            if (smp_knob_at - e_at > 3000u)     /* 2 s: the count starts again */
+                e_acc = 0;
+            e_at = smp_knob_at;
+            e_acc += smp_knob_d;
+            if (e_acc >= SAMP_EDGE) {
+                e_acc = 0;
+                smp_set_samp(t, (int)rt_buf_code(0));
+            }
             it[0] = IT_DROP;
             return (u32)it;
         }

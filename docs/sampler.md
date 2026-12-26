@@ -897,3 +897,13 @@ An example, before packing: `00 05 29 03 00 4B 49 43 4B` renames entry 3 to KICK
 The site's patch pool shares sounds over stock's own preset messages (0x6B asks for a track's sound, 0x5B sets it) and tells the firmwares apart by PROTO in
 HELLO's answer: 10 and 11 are DN2 mk2, 12 to 99 RIFT, 100 and up kept for DN2 mk2. So RIFT's PROTO stays below 100, those two messages stay stock's, a stored
 sound's machine type stays at byte 244, and a machine's type number is never given to another machine.
+
+## SAMP's knob as the Digitakt II's (2026-12-26)
+
+DN2 mk2 read the Digitakt II's sample knob in OS 1.17 and built it (its `docs/sampler.md`, v1.20); this is the same. The routine that turns
+encoder counts into steps is the same code in both machines; the DT2's SAMP has a value type of its own: four counts a sample, four samples a
+step with the knob pushed, and a rest after every step. `fmt.c samp_knob` puts that type in SAMP's entry while a sample machine is the active
+track (`SAMP_KNOB_DT2`; 0: as before). From slot 127 the FLEX buffers follow after twelve counts, then one a step.
+
+Measured in the ColdFire emulator (`scripts/emu_samp_knob.py`, gate step `sampknob`): 40 slow counts move 3 samples (before: 8 or 9). Not run
+on a unit. Not taken: the Digitakt's knob stops at the end of a bank; RIFT has one bank and its buffers.
