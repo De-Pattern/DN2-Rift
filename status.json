@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T21:58:04+00:00",
+ "updated": "2026-12-26T22:00:15+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 85,
    "total": 75,
    "frac": 1.0,
-   "status": "running: boot_check",
+   "status": "running: mirror",
    "state": "run",
    "last": [
     "the export link's task (ColdFire): the link's task through stock's USB path: 7 runs alive (plain, late,",
@@ -15,7 +15,7 @@
     "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA",
     "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip"
    ],
-   "log_written": "16:57"
+   "log_written": "16:58"
   }
  ]
 }
