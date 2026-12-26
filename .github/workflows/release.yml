@@ -104,16 +104,33 @@ jobs:
             fi
             if [ "$POST" = "no" ]; then echo "$TAG: not posted (post=no)"; continue; fi
             if [ -z "$WEBHOOK" ]; then echo "::warning::DISCORD_WEBHOOK_URL is not set: $TAG not announced"; continue; fi
-            jq -n --rawfile t title.txt --rawfile b body.md '{
-              username: "De-Pattern",
-              allowed_mentions: {parse: []},
-              embeds: [{
-                title: ($t | rtrimstr("\n")),
-                description: ($b[0:4000] + (if ($b|length) > 4000 then "\n\n…the rest on GitHub" else "" end)),
-                color: 15105570,
-                footer: {text: "RIFT · unofficial, not made or supported by Elektron"}
-              }]
-            }' | curl -fsS -H "Content-Type: application/json" -d @- "$WEBHOOK"
+            # as many messages as it takes, split between paragraphs (0.62-t16's post lost its tests and known issues at 4,000 characters)
+            python3 - > parts.json <<'PY'
+          import json
+          parts, cur = [], ""
+          for para in open("body.md", encoding="utf-8").read().strip().split("\n\n"):
+              for k in range(0, len(para), 3900):
+                  piece = para[k:k + 3900]
+                  if cur and len(cur) + len(piece) + 2 > 3900:
+                      parts.append(cur); cur = piece
+                  else:
+                      cur = cur + "\n\n" + piece if cur else piece
+          print(json.dumps(parts + [cur]))
+          PY
+            N=$(jq length parts.json)
+            for K in $(seq 0 $((N - 1))); do
+              jq -n --rawfile t title.txt --slurpfile p parts.json --argjson k "$K" --argjson n "$N" '{
+                username: "De-Pattern",
+                allowed_mentions: {parse: []},
+                embeds: [{
+                  title: (($t | rtrimstr("\n")) + (if $n > 1 then " (\($k + 1)/\($n))" else "" end)),
+                  description: $p[0][$k],
+                  color: 15105570,
+                  footer: {text: "RIFT · unofficial, not made or supported by Elektron"}
+                }]
+              }' | curl -fsS -H "Content-Type: application/json" -d @- "$WEBHOOK"
+              sleep 1
+            done
           done
 
   # a release published by hand on GitHub (not by the job above)
