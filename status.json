@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T21:04:42+00:00",
+ "updated": "2026-12-26T21:06:51+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 72,
    "total": 75,
    "frac": 0.96,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
@@ -15,7 +15,7 @@
     "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire): [",
     "FM TONE values past their lists put back after a load, nothing else touched (ColdFire): FM TONE's ALGO "
    ],
-   "log_written": "16:04"
+   "log_written": "16:06"
   }
  ]
 }
