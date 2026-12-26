@@ -15011,3 +15011,126 @@ after two rows (it is slower than I allowed for). (3) Two runner jobs overlapped
 
 **Not done, in this order for the next pass:** (1) the decision on F142 and BO; (2) the start-to-first-check distance of STRATA (heavy), SILT 2, JUNCTION's CYMBAL and the sample machines, GUARD OFF, the clock 1,000 before HARD; (3) the same with sixteen tracks
 (what is left after the walk); (4) `lsoak` at the unit's figures on the tip, SAFE then OFF, against report 74's 297,778; (5) a released twelfth note in `flock`'s scene; (6) F134, F135.
+
+## 2026-12-26 afternoon (the scheduled 13:47 ET firing): the seventy-seventh report: `c5dffbb8` (F142, taken another way) checked: OFF is back to 0.62-t15's rows, and is now stricter than SAFE on a light strike (F144, trial BQ, 2 bytes); `SMP_FIT` attacked on the build's own unit cost model: a sample struck over itself costs 34,430 where 30,000 is asked, and the block after it is asked 43,000: one silent block after each such note, and near the edge the note is heard for one block and stopped (F143); trial BP (20 bytes, assembled and run); the sample slots' cost word poked: it falls
+
+Tree: **`wip/smp` at `0cb89f57`** (the newest working branch; `rc/v0.62-t16` at `9501124d` is under it and in its gate: nothing here bears on that gate; `c5dffbb8` is in both). The objects regenerate unchanged here.
+**The GUARD setting is named on every row: SAFE first, then OFF.** K 1.28, TAIL 348,000 (the line a block must end by: 318,667; HARD 292,710, LIMIT 235,418). Each sample row names its **clock**, because the finding
+turns on it. Trials were built in a second scratch tree only; nothing was built for a unit. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.** None found this pass.
+
+### In short
+
+- **(a) `c5dffbb8` (F142 "taken another way": on OFF, where nothing is expected of a strike, `TRIG_ROOM` stays): right as read and as measured.** `p.ifz(13, "GT", MIN)`: on OFF R13 is exactly 0 (the masked expectation
+  and what `budget_strike` took off cancel), so the room stays 40,000; on SAFE and LOOSE R13 is at least the floor and the `MIN` runs as before. Report 76's rows again, one heavy FASCIA 2 track (COUPLED, HAMMER, every colour), K x instructions:
+
+  | ENTRY | `70dd3663`, GUARD OFF (report 76) | `0cb89f57`, GUARD OFF | `0cb89f57`, GUARD SAFE |
+  |---|---|---|---|
+  | 216,000 | not run | not run | plays, worst end -43,969 (report 76: -43,972) |
+  | 231,000 | plays, -28,971 | not struck, no kill, -52,839 | not struck, no kill, -52,839 |
+  | 246,000 | struck and cut, never heard, 2 kills, -18,828 | not struck, no kill, -37,839 | not run |
+  | 259,000 | cut, never heard, 3 kills, -5,571 | not struck, no kill, **-24,839** | not run |
+
+  No strike is begun and cut; the worst end is 0.62-t15's. F142 is closed.
+- **F144 (function, small; GUARD OFF only; new with `STRIKE_ROOM_OWN` on SAFE and `c5dffbb8` on OFF): OFF now refuses a strike that SAFE plays.** SAFE's room before HARD became the strike's own expectation (25,000 for a
+  FASCIA 2 note, its floor); OFF's stayed 40,000. The default FASCIA 2 panel (strike block 10,900), one track, a note every 8 blocks, K x instructions, `0cb89f57`:
+
+  | ENTRY | GUARD SAFE | GUARD OFF | trial BQ, GUARD OFF |
+  |---|---|---|---|
+  | 216,000 | not run | plays 3 of 3, -57,276 | not run |
+  | 225,000 | **plays 3 of 3**, -48,276 | **not struck, 0 of 3**, no kill | plays 3 of 3, -48,275 |
+  | 235,000 | not run | not run | plays 3 of 3, -38,275 |
+  | 240,000 | not struck, 0 of 3 | not run | not run |
+  | 250,000 | not run | not struck, 0 of 3 (on `70dd3663` it played) | not struck, 0 of 3, -33,853 |
+
+  The band is 15,000 cycles of ENTRY (about 221,000 to 236,000 here). Testers turn GUARD OFF to get notes back; in this band it takes one away. It is the guard's old rule (`OFF_NEVER_STRICTER`, F84) from the other side.
+  **Trial BQ (0 instructions, 2 bytes in `fascia`: 126,514 to 126,516; assembled and run; `docs/audit/data/r77_trials_bp_bq.diff`):** in `sooner`, in place of `c5dffbb8`'s test, the own room is never under 25,000
+  (`R13 = MAX(R13, 25,000)` then the `MIN`): on OFF a strike begins until 25,000 before HARD, which is what SAFE gives a FASCIA 2 note. The heavy panel on BQ, GUARD OFF: 231,000 plays (-28,968, no kill), 236,000, 246,000 and
+  259,000 not struck, no kill (-24,837 at 259,000, the tip's figure); GUARD SAFE at 216,000 unchanged (-43,969). So on these rows BQ never begins a strike it cuts, which was the fault in a room of 0 and the reason BO (12,000) was declined.
+  **Not measured:** STRATA, SILT (it has `SILT_TRIG_ROOM`), JUNCTION (its room is the type's) and FASCIA 1 on BQ, where OFF's room would fall from 40,000 to 25,000 as well; one track only.
+- **(a) `993ac225`, `8ccd79d6` (`SMP_FIT`), read:** as the commits say. A sample strike is asked `SMP_FLOOR` 30,000 against `max(HARD, LIMIT)`; on OFF every sample block (the masked expectation is 0 on every block, not only on a strike)
+  may begin until 30,000 before HARD. The voice has no deadline check of its own, so what it costs over 30,000 goes past HARD.
+- **F143 (sound; GUARD SAFE and LOOSE; new with `SMP_FIT`; on the build's unit cost model, NOT on the gate's instruction clock): a sample note struck over the sounding one leaves the next block silent, and near the edge is heard for
+  one block and stopped.** Sections 1 and 2. The voice renders twice on that block (the old note's fade, then the new), so the block costs twice a ringing one and the slot's cost word says so; the block after is then asked
+  1.25 x that, which is more than the 30,000 the strike itself was asked. Where the strike just fitted, the block after does not: left out (a zeroed block in a sounding sample), and where the eased cost still does not fit, left
+  out a second time and stopped until its next note (`STRUCK`'s rule). Measured, one ONESHOT track, notes on blocks 6, 20 and 34 (the second and third over the sounding one):
+
+  | ENTRY | clock | `0cb89f57`, GUARD SAFE | `0cb89f57`, GUARD OFF | trial BP, GUARD SAFE |
+  |---|---|---|---|---|
+  | 150,000 | K x (instructions + memory) | every block heard; worst end -94,289 | not run | every block heard; -94,284 |
+  | 222,000 (`smpfull`'s own) | K x (instructions + memory) | **blocks 21 and 35 silent** (peak 0.046, 0, 0.042), one skip a note; -22,289 | every block heard; -22,285 | every block heard; -22,284 |
+  | 227,500 | K x (instructions + memory) | **the second note is heard on block 20 only, then stopped: blocks 21 to 33 silent**; -16,789 | not run | every block heard; -16,784 |
+  | 222,000 | K x instructions (the gate's) | every block heard; -40,408 | not run | every block heard; -40,403 |
+
+  On the gate's clock the block after is asked 28,379, under the 30,000 by 1,621: that is why `smpfull` passes, and how near it is. Before `SMP_FIT` there was no such band (a strike was asked 64,000, more than any block after it).
+  **Not a unit risk:** the frame is never late in these rows.
+- **The second half of F143, a test gap: `smpfull`'s check "the dearest block under what a strike is asked" holds only on the instruction clock.** On the unit cost model the build's own `smpcost` and `rcost` use
+  (instructions + 0.95 x (4 L2 + 10 DDR), x 1.28) a note over a sounding one costs 34,300 to 34,530 on ONESHOT, GRID, REPITCH and SLICE: 4,300 to 4,530 more than asked. With no deadline in the voice that is how far past HARD
+  the voice of such a strike can end. Our part then ends about 14,900 inside the line in this scene (6,600 follow the voice; 16,789 inside is the measured row at 227,500). The table is in section 1.
+- **Trial BP (4 instructions, 20 bytes in `smp`: 24,034 to 24,054; assembled and run; the same diff file):** after a block that rendered the voice twice (`C["add"]` is set), half the measured cost is kept in the slot's word.
+  The rows above: no silent block, no stop, the worst end 5 cycles later. It does not change what a strike is asked. The image has 34,047 bytes free on this tree (`audit_image_room.py`).
+- **Direction 2, the poke test on the sample slots' cost word (`guard.COST_SMP`): it falls.** Forced to 200,000 on block 12 (a sounding note), unit model clock: GUARD SAFE at ENTRY 150,000 the slot is left out three blocks
+  (150,000, 112,500, 84,375: a quarter off each block it is left out), then runs again; at 222,000 seven blocks (down to 26,698). The next note (block 20) plays in both. **Its cost:** the sounding note is stopped at the second
+  left-out block and stays off until the next note. GUARD OFF at 222,000: no effect at all (nothing is expected). No deadlock. One thing I did not explain: on the left-out blocks of these rows the track's buffer is not 0
+  (peak 0.0207, 0.0080, then about 5 % less a block), where after F143's stop it is 0.0000; for the next pass.
+- **Read only, right as read:** `a8811700` (`a2filters`' margin an eighth of what is left on a late block: the t16 review's B8, and report 74's note on that line), `e703d021` (`SMR_FIT`; SMEAR has its own deadline, so
+  F143's second half does not apply; its cost word after a note over a sounding one was not measured), `81e7f1e6`, `73f3e4c8`, `8a5a06bd`, `992f0ff6`, `9501124d`. Not read: `0cb89f57` and `c6b3dbf7` beyond their titles (pools, the ledger).
+
+### 1. What a sample voice costs, on both clocks
+
+`scripts/audit_smp_cost.py` (new): `smpfull`'s scene, one sample track, the slot's cost word (what the guard itself measured with the clock it was given) by block. GUARD SAFE, ENTRY 150,000. "Memory" is `_count_memory`'s L2 and DDR
+accesses with the runner's own hooks' reads left out, weighted as `rprof` weighs them.
+
+| machine | clock | a strike on a silent slot | a ringing block | a note over the sounding one | asked on a strike |
+|---|---|---|---|---|---|
+| ONESHOT | K x instructions (at ENTRY 222,000) | 11,554 | 11,183 to 11,347 | 22,703 | 30,000 |
+| ONESHOT | K x (instructions + memory) | 17,284 | 16,840 to 17,004 | **34,430** | 30,000 |
+| GRID (SAMP 4) | K x (instructions + memory) | 17,408 | 16,740 to 16,904 | **34,401** | 30,000 |
+| REPITCH (BARS 13) | K x (instructions + memory) | 17,440 | 16,780 to 17,476 | **34,526** | 30,000 |
+| SLICE | K x (instructions + memory) | 17,299 | 16,746 to 16,910 | **34,299** | 30,000 |
+| STRETCH | K x (instructions + memory) | 10,313 | 9,898 to 9,900 | 20,518 | 30,000 |
+| ONESHOT, TUNE +60 | K x (instructions + memory) | 17,013 | 16,568 to 16,824 while it sounds | not reached (the note has ended before the next) | 30,000 |
+| ONESHOT, LOOP on | K x (instructions + memory) | 17,284 | 16,840 to 17,004 | 34,430 | 30,000 |
+
+The commit's "the pitch makes no difference" holds here (TUNE +60 costs 270 less). FLEX and BOUNCE were not run; WERP is SMEAR's.
+
+**The harness limit, plainly.** Which clock is the unit's I cannot say from here. K 1.28 was fitted to the walk machines, which read little slow memory; a sample voice reads the pool in DDR on every sample, and the build's own
+cost model for it adds half again (16,840 against 11,183). The band in F143 exists wherever a note over a sounding one costs more than 24,000 (30,000 / 1.25): 22,703 on one clock, 34,430 on the other. A unit can settle it:
+item 38 in the owner's to-do.
+
+### 2. F143's arithmetic
+
+`guard.around` for a sample slot: asked = `max(1.25 x last cost, floor)`, the floor 30,000 on a trigger block and 12,000 otherwise; run if `now + asked <= max(HARD, LIMIT)`. With C the cost of a ringing block and 2C of a note over it:
+
+- the strike block is asked `max(1.25 C, 30,000)` = 30,000 and costs 2C = 34,430;
+- the block after is asked `1.25 x 2C` = 43,037 and costs C = 16,840.
+
+So with the voice beginning between 43,037 and 30,000 before HARD (13,000 cycles of ENTRY: about 216,000 to 228,700 in this scene, where the sample voice begins about 33,300 after ENTRY) the strike runs and the block after is left out:
+its buffer zeroed, its cost eased to 25,823. The block after that is asked 32,278: with the voice beginning less than that before HARD (the last 2,300 cycles of the band) it is left out again, which is "twice in one note", and
+`stop()` ends the voice until its next note. Both measured: ENTRY 222,000 (block 21 left out, cost word 25,823, back on block 22) and 227,500 (blocks 21 and 22 left out, cost words 25,823 and 19,368, the voice off to block 33).
+On GUARD OFF nothing is asked of any block, so there is no band (measured at 222,000).
+
+What a player hears in the band: every retriggered sample note (a hat or a break played faster than its length, the commonest use of a one-shot) has a 1.3 ms hole right after its attack, or, in the last part of the band, is a click and nothing.
+
+**Fixes, smallest first.**
+
+1. **Trial BP (20 bytes, built and run):** keep half the cost after a block that rendered twice. The block after is then asked 1.25 x 17,215 = 21,519 and fits wherever the strike did. `C["add"]` is the voice's own scratch word,
+   set on exactly that block; a SMEAR slot's glue (never rendered here) reads a stale one, which does not matter because its ask is `SMEAR_GLUE` whatever the word says. One consequence to carry into `smpfull`: with BP the cost word
+   no longer shows a double render's cost, so "the dearest block under what is asked" has to double the word on a note over a sounding one, or it passes for the wrong reason.
+2. **Not built: ask a note over a sounding voice what it costs.** On the unit model 34,430 against 30,000. `SMP_FLOOR` 36,000 would cover the four dear machines (it costs every sample strike 6,000 cycles of reach), or the trigger
+   block could be asked 2.5 x the last cost when the voice is on (a few instructions in `expect`). With BP alone the voice of such a strike still ends up to 4,530 past HARD, our part about 14,900 inside the line. Yours.
+
+**The scene that would hold it:** `smpfull` on the memory clock (`_count_memory`, as `smpcost`), ONESHOT at 222,000 and at 227,500: every block from the second note's to the third's heard, the skips counted (0 a note).
+
+### 3. What ran
+
+The bench was rebuilt (`audit_bench_setup.sh` at `0cb89f57`, the stock files from the project; the start-up snapshot about 8 minutes). Rows: `docs/audit/data/r77_*` (`smp_*` the tip; `bp_*` trial BP; `f2_*_tip_*` the tip, `f2_*_bq_*`
+trial BQ; `*_mem` the unit model clock, `*_instr` the gate's; `*_poke12` the poke test). Each `audit_smp_cost.py` run is 44 blocks, about 85 s; each `audit_post.py` cell about 20 s. One heavy job at a time (queued); no helper agents.
+
+**My slips this pass.** (1) The light panel's OFF rows were lost once to a doubled `--nb` and run again. (2) The tool prints `guard.START`, which is the last voice begun in the block by any walk, not the sample slot's own start: the
+"about 33,300 after ENTRY" above is from the ends and costs, good to a few hundred cycles; the measured rows do not depend on it.
+
+**Not done, in this order for the next pass:** (1) the decisions on F143, BP, F144, BQ; (2) the buffer that is not 0 on a left-out sample block (the poke rows); (3) BQ on STRATA, SILT, JUNCTION and FASCIA 1, GUARD OFF, before anyone takes
+it; (4) SMEAR's cost word after a note over a sounding one, on the memory clock (`SMR_FIT`); (5) FLEX and BOUNCE in section 1's table; (6) `lsoak` at the unit's figures on the tip with its new sample replays, SAFE then OFF; (7) report 76's
+list from its item 2 (the start-to-first-check distance of STRATA, SILT 2, CYMBAL on OFF; sixteen tracks; a released twelfth note in `flock`); (8) F134, F135.

@@ -1,0 +1,49 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index e48f4e4a..9652e1c3 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -913,7 +913,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
+            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
+            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
+            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
+-           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0) -> None:
++           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0, twice: int | None = None) -> None:
+     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
+     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
+     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
+@@ -1017,6 +1017,11 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
+     p.e("R8 = EMUCLK;")
+     p.ld(9, START)
+     p.e("R8 = R8 - R9;", "what the voice cost")
++    if twice is not None:
++        # TRIAL BP (the auditor's F143): a block that rendered the voice twice (a note over the sounding one: the old note's fade,
++        # then the new) says nothing of the block after it: half is kept, which is what one render cost
++        p.ld(10, twice)
++        p.ifz(10, "NE", lambda: p.lsh(8, 8, -1))
+     if stamp is not None:
+         p.iconst(10, 0)
+         p.iop(8, 8, "MAX", 10)
+@@ -1410,7 +1415,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                         p.iop(13, 13, "+", 9)
+                         # (on OFF every expectation is masked to 0, which is not a cost: TRIG_ROOM stays, or a note began 7,000 cycles before the
+                         # deadline and was cut on its strike block in place of waiting one: gfloor (b))
+-                        p.ifz(13, "GT", lambda: p.iop(12, 12, "MIN", 13))
++                        p.iconst(4, 25_000)            # TRIAL BQ (the auditor's F144): on OFF (R13 0) the room FASCIA 2's floor gives on SAFE
++                        p.iop(13, 13, "MAX", 4)
++                        p.iop(12, 12, "MIN", 13)
+                     p.iop(11, 11, "-", 12)
+                 p.ifz(10, "NE", sooner)
+             p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
+diff --git a/src/dnfw/sampler/program.py b/src/dnfw/sampler/program.py
+index da30657f..16f0cce0 100644
+--- a/src/dnfw/sampler/program.py
++++ b/src/dnfw/sampler/program.py
+@@ -3640,7 +3640,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
+     # RIFT v0.28 (QA, qa/v0.27-smear-guard, taken by hand): a SMEAR slot's glue is expected to cost SMEAR_GLUE
+     # (expect) and is never stopped
+     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
+-             struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0)
++             struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0, twice=L.C["add"])
+     p.jump("", nxt)
+     if FASCIA_MUTE:
+         p.place(fmute)

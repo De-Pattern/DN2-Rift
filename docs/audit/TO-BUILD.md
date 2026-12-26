@@ -2,6 +2,26 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-26 afternoon (the scheduled 13:47 ET firing): the seventy-seventh report: `c5dffbb8` right (F142 closed); OFF stricter than SAFE on a light strike (F144, trial BQ, 2 bytes); `SMP_FIT` on the unit cost model: a hole or a stop after a sample note over the sounding one (F143, trial BP, 20 bytes); `COST_SMP` poked: it falls
+
+`STABILITY-AUDIT.md`, "seventy-seventh report". `wip/smp` at `0cb89f57`. GUARD SAFE first on every table, then OFF; every sample row names its clock. No unit risk found. Rows: `docs/audit/data/r77_*`; tool `scripts/audit_smp_cost.py`.
+
+- **(a) `c5dffbb8`: right.** Report 76's heavy FASCIA 2 rows on GUARD OFF are 0.62-t15's again (nothing begun and cut; 24,839 inside the line at ENTRY 259,000); SAFE at 216,000 unchanged. F142 closed.
+- **F144 (function, small; GUARD OFF; in `rc/v0.62-t16` too, since `c5dffbb8` is):** SAFE's strike room is now the strike's own expectation (25,000 for FASCIA 2), OFF's is still 40,000. The default FASCIA 2 panel at ENTRY 225,000: SAFE plays 3 of 3, OFF 0 of 3 (no kill). A band of about 15,000 of ENTRY where turning the GUARD OFF loses the note.
+- **Trial BQ (0 instructions, 2 bytes in `fascia`; `r77_trials_bp_bq.diff`):** `R13 = MAX(R13, 25,000)` before the `MIN`, in place of the `GT` test. OFF then plays the light panel at 225,000 and 235,000 and the heavy one at 231,000 (-28,968, no kill); from 236,000 the heavy one is not struck; no strike begun and cut on any row; 259,000 as the tip (-24,837); SAFE unchanged. **Not measured on STRATA, SILT, JUNCTION, FASCIA 1** (their OFF room would fall to 25,000 too).
+- **F143 (sound; SAFE and LOOSE; new with `SMP_FIT`; on `smpcost`'s and `rcost`'s memory clock, not on K x instructions):** a sample note over the sounding one renders twice: 34,430 on that clock (ONESHOT; GRID 34,401, REPITCH 34,526, SLICE 34,299, STRETCH 20,518), where 30,000 is asked; the block after is asked 1.25 x 34,430 = 43,037 and costs 16,840. One ONESHOT track, notes on blocks 6, 20, 34: at ENTRY 222,000 (`smpfull`'s own) blocks 21 and 35 are left out (a zeroed block after each attack); at 227,500 the second note is heard on block 20 only and stopped (blocks 21 to 33 silent). GUARD OFF at 222,000: every block heard. On K x instructions at 222,000: every block heard (the block after is asked 28,379, 1,621 under the 30,000).
+- **The test gap in it:** `smpfull`'s "the dearest block under what a strike is asked" holds on the instruction clock only (22,703); on the memory clock it is 34,430. With no deadline in the voice, its strike can end 4,530 past HARD (our part about 14,900 inside the line in this scene).
+- **Trial BP (4 instructions, 20 bytes in `smp`; the same diff):** in `around`, after a block where `C["add"]` is set (rendered twice), half the cost is kept. 222,000 and 227,500 on the memory clock: every block heard, no skip, the worst end 5 cycles later; 150,000, OFF and the instruction clock unchanged. With it `smpfull`'s dearest-block check must double the word on such a block.
+- **Direction 2, `COST_SMP` forced to 200,000 on a sounding block:** a quarter off on every block it is left out: back after 3 blocks at ENTRY 150,000 and 7 at 222,000 (SAFE, memory clock); the next note plays. The sounding note is stopped at the second left-out block. OFF: no effect. No deadlock.
+- **Not explained:** on the poke rows' left-out blocks the track's buffer is not 0 (0.0207, 0.0080, then 5 % less a block); after F143's stop it is 0.0000. Next pass.
+
+Questions:
+
+1. F143: which clock do you hold a sample voice to? If the memory clock is the unit's (it is what `SMPCOST_EST` and `SMR_FLOOR`'s 28,600 were set from), BP or your own form, and `smpfull` on that clock at 222,000 and 227,500. If K x instructions is, the margin is 1,621 cycles: a line in `smpfull` that says so.
+2. The strike's ask for a note over a sounding voice: 30,000 against 34,300 to 34,530 on the memory clock. `SMP_FLOOR` 36,000, or 2.5 x the last cost when the voice is on, or left as it is with the 14,900 named?
+3. F144: is OFF meant to refuse what SAFE plays in that band? If not, BQ or your own number; either way a `gfloor` row with the light panel at 225,000 on both settings. And a known issue for 0.62-t16, or nothing? Yours.
+4. `SMR_FIT`: is SMEAR's cost word after a note over a sounding one (asked 1.5 x) open to the same shape? Not measured here.
+
 ## 2026-12-26 night (a firing at about 00:20 ET, after `70dd3663`): the seventy-sixth report: `NEWEST_KEPT` right; `STRIKE_TO_HARD` right on SAFE; on OFF the strike's room is 0 (F142); trial BO (10 bytes)
 
 `STABILITY-AUDIT.md`, "seventy-sixth report". `rc/v0.62-t16` at `70dd3663`. GUARD SAFE first on every table, then OFF. No unit risk found. Rows: `docs/audit/data/r76_*`.
