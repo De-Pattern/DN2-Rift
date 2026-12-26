@@ -1,6 +1,6 @@
 # The voice budget's stage 2: the sum at the steal (design, 2026-12-20; not built)
 
-Status: a proposal for the Stability Auditor to attack before anything is built. Stage 1 and v0.59's count-based
+Status (2026-12-26): the auditor's answers are in (last section); the second part is next, for the build after 0.62-t16. Stage 1 and v0.59's count-based
 steal are on (`guard.BUDGET`, `STEAL_RELEASED` 2, `STEAL_HELD` + `STEAL_HELD_OTHER`, the owner's D1). What is
 deferred to here: F24 (two passes: steal only if it makes the strike fit, and only as many as needed), F97 (a
 stolen slot refused every block), F99 (a held note ended although the frame has room 2-4 blocks later), F78, F79,
@@ -74,3 +74,16 @@ steps (JUNCTION) free more.
 A held voice left out while notes are struck was stolen after 6 blocks in place of 2, and no rest was armed in those blocks, so the walk went on testing it. The 8-track pattern with
 the effects in use: 5 of 48 lost, as before (the same blocks, to the count). With SILT's and JUNCTION's own count (STEAL_SHORT) at 6 too: 5 of 48. No block past the line (292,993). So these
 five are not ended by that count; what ends them is to be read from the trace first. The change is kept in the bench, `replay/trial_bm.diff`.
+
+## The auditor's answers (report 74, 75), taken into the second part (2026-12-26; not built)
+
+1. **A struck slot is priced at its dearest block of ages 1 to 3**, not at its ringing cost: JUNCTION 30,600, FASCIA 21,800, SILT 19,100, STRATA 12,500, ORGAN 12,000, CONTOUR 11,200, SPALL 8,600
+   (cycles at K 1.28), or its own cost word from before the strike where it was sounding. The sum then never says "fits" when the next block does not.
+2. **A slot the sum holds is tested by the walk with the sum's own figure and line**, and a held block does not arm the rest (REST_HOLD), or the walk would refuse for 32 blocks what the sum kept. A held slot
+   that goes on "fitting" for about 8 blocks without running ends as a steal.
+3. **The new strike waits, up to 4 blocks**, not the held note with a hole in it. NEWEST_KEPT had to be in first (F141): a waiting strike on an unlocked track would else go behind every locked voice.
+4. From F141's rows: one HAT ends three ringing vibraphones and one CLAP four, where a vibraphone ends one: a strike's two dear blocks steal for good. With the sum it should be one; those rows are a scene for it.
+
+**What is left to gain (0.62-t16 with STRIKE_TO_HARD, 8 tracks, block 938, ENTRY 185,000):** eight tracks struck at once, three notes lost, FASCIA and two JUNCTION. All three are this first kind: from block 942
+the blocks end near 277,600, 15,000 under HARD, and a ringing FASCIA costs 4,900. They were stolen two blocks after the strike, at 940 and 941, on what their strikes cost. (The STRATA notes of the section above were
+something else: refused with room, `STRIKE_TO_HARD`, TAKEN-stability report 75.)
