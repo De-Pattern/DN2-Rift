@@ -14923,3 +14923,91 @@ BN's five instructions over sixteen slots.
 `lights` on the tip (stopped for time); F139's two LIGHT cases on the tip (BL's own rows of report 74 stand, and the port is BL to the instruction); the late rows on OFF past 150,000; BN on OFF, on CLAP, and with a second strike after the
 first (the case the owner is asked to hear); the moving setting's cost and the size table's dear panels for Q1; `dlall`; F134, F135 (no decision yet); the crossing ledger (standing ask 2). Standing ask 1: nothing drafted
 (whether DN2 mk2 has a lock order of its own I did not check). Standing ask 3: nothing new.
+
+## 2026-12-26 night (a firing at about 00:20 ET, after `rc/v0.62-t16` reached `70dd3663`; no message text seen): the seventy-sixth report: `6c065d65` checked: `NEWEST_KEPT` is trial BN with a released note left to its class, and report 75's cases play on it, SAFE and OFF; `STRIKE_TO_HARD` and `STRIKE_ROOM_OWN` read and measured against the rule before them: right on SAFE; on OFF the strike's room is now 0 (F142): more notes play, and a strike begun in the last 18,000 cycles before HARD is cut unheard and ends within 5,571 of the line; trial BO (10 bytes, assembled and run)
+
+Tree: **`rc/v0.62-t16` at `70dd3663`** (the objects regenerate unchanged here). **The GUARD setting is named on every row: SAFE first, then OFF.** K 1.28, TAIL 348,000 (the line a block must end by: 318,667; HARD
+292,710, LIMIT 235,418 on these rows) unless a row says otherwise. Trials were built in a second scratch tree only; nothing was built for a unit. **Nothing here is a unit risk.**
+
+**Corrections to my own earlier reports.** None found this pass. One thing report 75 left unsaid about its own trial BN is in (a) below (a released note).
+
+### In short
+
+- **(a) `6c065d65`, `guard.NEWEST_KEPT` (F141): right.** It is BN with one difference the build session names: a note of the last strike block that has been released takes its class again. `test_lock_order.py`: 11 passed here.
+  Report 75's own cases, run again on the tip (`flock`'s scene, K 1.3, TAIL 328,000, the line 338,667; ENTRY 196,000; locks 0x7FF: every ringing track locked, the new note's not):
+
+  | the twelfth note | `d0b206af` (report 75) | trial BN (report 75) | `70dd3663`, GUARD SAFE | `70dd3663`, GUARD OFF |
+  |---|---|---|---|---|
+  | HAT | struck 26, heard blocks 28 and 29 only | heard from 27, tracks 1 to 3 give way | heard from 26 to the end, tracks 1 to 3 give way, worst end 312,717 | the same, 312,719 |
+  | SILT | never heard | heard from 27, tracks 1 and 2 give way | heard from 27 to the end, tracks 1 and 2 give way, worst end 310,929 | not run |
+
+  The HAT is a block sooner than under BN: that is `STRIKE_TO_HARD` (its strike is no longer kept a block). The whole `flock` step was started here and stopped after two rows for time (both as the build's): not checked whole.
+  **What the difference from BN means, for the record:** once its note-off has come, a new note on an unlocked track is again walked after every held voice. That is the owner's order (released before held), not a fault. It
+  is what a one-shot with a short step length will meet in a full frame: heard until its note-off, then the first to go. `flock` has no row for it (the twelfth note released a few blocks after its strike, locks 0x7FF).
+- **(a) `6c065d65`, `STRIKE_TO_HARD` and `STRIKE_ROOM_OWN` (the build session's own change, not a port of mine): read, and measured against the same tree with both switches off** (its `fascia` object is 11 lines of
+  source longer; `perc` is the same). The arithmetic as built: a strike of expectation X begins while `now + X <= max(HARD, LIMIT)`; the room asked before HARD is `min(the old room, X)`. Before: `now + X <= LIMIT + (HARD - LIMIT) / 2`
+  and `now <= HARD - 40,000` (SILT 30,000, JUNCTION its type's). One FASCIA 2 track, a note every 8 blocks, the heaviest panel (COUPLED, HAMMER, every colour: its strike block costs about 29,500, its ringing block 18,400;
+  its floor is 44,000), ENTRY steady; "begins" is where the voice's block starts on the clock (ENTRY + 31,700):
+
+  | ENTRY (the voice begins) | before, GUARD SAFE | `70dd3663`, GUARD SAFE | before, GUARD OFF | `70dd3663`, GUARD OFF |
+  |---|---|---|---|---|
+  | 201,000 (232,700) | plays, worst end -58,967 | not run | not run | not run |
+  | 216,000 (247,700) | plays, -43,967 | plays, -43,972 | not run | not run |
+  | 231,000 (262,700) | not struck, no kill | not struck, no kill | not struck, no kill, -52,835 | **plays, -28,971** |
+  | 246,000 (277,700) | not run | not struck, no kill | not struck, no kill, -37,835 | **struck and cut on its strike block, never heard, 2 kills, -18,828** |
+  | 256,000 (287,700) | not run | not run | not struck, no kill, -27,835 | **cut, never heard, 3 kills, -8,571** |
+  | 259,000 (290,700) | not run | not run | not struck, no kill, -24,835 | **cut, never heard, 3 kills, -5,571** |
+
+  ("-5,571" is 5,571 cycles inside the line.) **On SAFE the new rule is right on this panel:** it plays to the same edge as before and never begins a strike it then cuts. Your STRATA case (a strike of 17,000 refused with 26,000 free) is
+  the other end of it and I did not run it again. `dstrike`, `jbusy` and the 8- and 12-track pattern were not run here.
+- **F142 (sound and a test gap; GUARD OFF only; new with `STRIKE_ROOM_OWN`): on OFF a strike's room before HARD is 0.** Section 1. On OFF the expectation is masked to 0 before `budget_strike`, so "its own
+  expectation" is 0 and `min(the old room, 0)` is 0: a strike begins at any clock up to HARD. Until this commit OFF kept the 40,000. What it buys is the 231,000 row: notes play on OFF that never did. What it costs is the last
+  rows: a FASCIA 2 voice has one deadline check a block, about 18,000 cycles into a strike block of this panel, so a strike begun less than 18,000 before HARD is cut at that check, is not heard, and the block ends about 21,500
+  past where it began: 5,571 inside the line at ENTRY 259,000, about 3,600 by the same figures for a strike that begins on HARD itself. Before, the worst of these rows was 24,835 inside. One track, one machine: what is
+  left after the walk on a full project, and the other machines' distance from their start to their first check, were not measured, so I do not say the line is passed anywhere. **Not a unit risk.**
+- **One busy block, the other side of the same change (GUARD OFF; ENTRY 100,000, 256,000 on block 10 alone, where the note is struck again over itself):** before: the strike is kept, block 11 is silent, the note sounds from block 12
+  (worst end -28,443). `70dd3663`: block 10 is struck and cut (-14,333), and the track is heard on every block from 10 on. `70dd3663` on SAFE: as "before" (kept, block 11 silent, from 12; -28,449). So on OFF the tip
+  has no silent block here. I did not read the levels on block 10 (F137's shape, your `bcc54678` is in the tree).
+- **Trial BO (10 bytes in `fascia`, assembled and run; `docs/audit/data/r76_trial_bo.diff`): the strike's own room is never under `IDLE_FLOOR` (12,000).** Two instructions in `sooner` (R4, which `typed()` already uses there).
+  SAFE and LOOSE never see it (their expectation is at least the floor). On OFF: the 231,000 row still plays (-28,968); 246,000 as the tip (struck and cut, -18,826); 259,000 is kept, no kill, **-24,837** (the tip -5,571); SAFE at
+  216,000 unchanged (-43,969). **Its cost, measured:** a light panel (the default MALLET and BAR, strike block 10,900) at ENTRY 250,000 begins 10,900 before HARD and plays on the tip (3 of 3); with BO it is not struck (0 of 2, no kill). A room of
+  6,000 would keep that note and leave about 9,500 to the line by the same arithmetic; not built. The number is yours: it is the distance from a strike's start to its first check, less what you will let a block run past HARD.
+- **A question from the SAFE rows, not a finding:** the default FASCIA 2 panel's strike block costs 10,864 here and SAFE refuses it at ENTRY 240,000 with 18,700 before HARD (0 of 3; at 225,000 3 of 3), because its floor is `FLOOR_BODY`
+  25,000. With the strike now asked against HARD "at its own cost", is the floor meant to stay the dearest of its body, or to follow the slot's last measured strike where one is on record (the words my tool reads show STRIKE 0 for a FASCIA 2 slot;
+  that may be my tool reading FASCIA 1's word)?
+- **Read only:** `70dd3663` (the two controls' room from HARD: as the rule now is), `a85ab027` (stress scene G), `03859604` (MORPH; not a port of mine, not checked). One line on `03859604`: it carries no objects (its `fascia.asm` is `a85ab027`'s);
+  they arrive with `6c065d65`. Nothing at the tip; a gate started exactly at `03859604` would have found them stale.
+- **The crossing ledger (the owner's standing ask 2), read this pass for the first time in several:** every RIFT row QA marks "no answer found" has a status in the bench's `handoffs/inbox/INDEX.md`: the runner's four voices (taken, 0.62-t15),
+  the ColdFire emulator's halved parameters (done, 0.62-t15), loop counts in registers (tried, nothing to take), two faults in what RIFT took (taken, t14 and t15), the gate's parts run twice (taken, t15), the outside builder's ports (items 1 and 2 taken for t13),
+  floored products and the load over a new take (read 12-25, the second reproduced and fixed in `wip/t16`). The L2 tables row (12-05) is named in the bench's `TAKEN-2026-12-18.md`. Nothing open that I can see; QA's ledger could read that index.
+
+### 1. F142: where the 0 comes from, and what holds the line now
+
+`guard._floor_after_mode` leaves `R9 = max(R9 & GMASK, floor & GMASK)`: 0 on OFF. `budget_strike` then makes it `LIMIT - max(HARD, LIMIT)`. `sooner` (with `STRIKE_ROOM_OWN`) takes `max(HARD, LIMIT) - LIMIT + R9`, which is the
+expectation again on SAFE and 0 on OFF, and `MIN`s the room with it. So on OFF the only test left on a trigger block is "already past `max(HARD, LIMIT)`". `_mask_only` comes after and does not touch the room.
+
+What then holds the frame is the voice's own deadline check. On these rows (one FASCIA 2 voice, `audit_post.py`'s reads of every `R8 = EMUCLK`): one check a block; on the strike block of the heavy panel it sits 17,900 to 18,000 after the
+voice begins; from the check to the end of our part is about 3,500. So a strike that begins B before HARD ends about 21,500 - B past HARD, and the line is 25,957 past HARD at these figures:
+
+| the strike begins before HARD | the check | our part ends | inside the line |
+|---|---|---|---|
+| 30,000 (ENTRY 231,000) | 12,055 before HARD: not fired | 289,113 | 29,554 |
+| 15,000 (246,000) | 2,945 past: fired | 299,137 | 19,530 |
+| 5,000 (256,000) | 12,945 past: fired | 309,137 (310,096 on the block after) | 8,571 |
+| 2,000 (259,000) | 16,000 past: fired | 313,096 | 5,571 |
+| 0 (not run; by the rows above) | 18,000 past | about 315,100 | about 3,600 |
+
+The harness: one track; the runner's clock is the instruction count times K, with no memory wait and no DMA, so it cannot say what 3,600 cycles are worth on a unit. The scene that would hold it: `fsingle`'s or `dstrike`'s shape on GUARD OFF, each walk
+machine's dearest panel struck with the clock 1,000 before HARD, asserting the end against the line and printing the distance from the voice's start to its first check. (`fsingle`'s old note, "a strike against HARD itself ran our part 9,000 cycles past
+P - TAIL at K 3", was this measurement on FASCIA 1.)
+
+### 2. What ran
+
+The bench was rebuilt (`audit_bench_setup.sh` at `origin/rc/v0.62-t16`, the stock files from the project; the start-up snapshot 18 minutes). Rows: `docs/audit/data/r76_*` (`f2_heavy_*`, `f2_cheap_*`, `f2_spike_*` the tables above: `tip` is `70dd3663`, `old` the
+same tree with `STRIKE_TO_HARD` and `STRIKE_ROOM_OWN` False, `bo` trial BO; `fk_tip_*` report 75's cases). Each `audit_post.py` cell is 13 blocks, about 20 s. One heavy job at a time, with one slip below; no helper agents.
+
+**My slips this pass.** (1) Twenty minutes on a sweep with `audit_strikecut.py --kind`, which is out of date with the tree (its asks are not printed, its `silt` kind is silent on SILT 2): thrown away, no row kept. (2) `flock` whole started and stopped
+after two rows (it is slower than I allowed for). (3) Two runner jobs overlapped for about a minute (a queued script I had not stopped). (4) The long soak at the unit's figures was not run on the tip: the A/B above took its time.
+
+**Not done, in this order for the next pass:** (1) the decision on F142 and BO; (2) the start-to-first-check distance of STRATA (heavy), SILT 2, JUNCTION's CYMBAL and the sample machines, GUARD OFF, the clock 1,000 before HARD; (3) the same with sixteen tracks
+(what is left after the walk); (4) `lsoak` at the unit's figures on the tip, SAFE then OFF, against report 74's 297,778; (5) a released twelfth note in `flock`'s scene; (6) F134, F135.

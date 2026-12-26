@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-26 night (a firing at about 00:20 ET, after `70dd3663`): the seventy-sixth report: `NEWEST_KEPT` right; `STRIKE_TO_HARD` right on SAFE; on OFF the strike's room is 0 (F142); trial BO (10 bytes)
+
+`STABILITY-AUDIT.md`, "seventy-sixth report". `rc/v0.62-t16` at `70dd3663`. GUARD SAFE first on every table, then OFF. No unit risk found. Rows: `docs/audit/data/r76_*`.
+
+- **(a) `NEWEST_KEPT` (F141): right.** `test_lock_order.py` 11 passed; report 75's cases on the tip, locks 0x7FF: a HAT is heard from its strike block to the end on SAFE and on OFF, a SILT note from the block after on SAFE; the oldest locked give way. `flock` whole not run to its end here (two rows, as yours).
+- **For the record, not a fault:** with "released: its class", a new note on an unlocked track is the first to go again once its note-off has come (the owner's released-before-held). A one-shot with a short step length in a full frame is heard until its note-off. `flock` has no row for it.
+- **(a) `STRIKE_TO_HARD`, `STRIKE_ROOM_OWN`: on SAFE, right on the heaviest FASCIA 2 panel** (plays to the same ENTRY as the rule before, never begins a strike it cuts). `dstrike`, `jbusy` and the patterns not run here.
+- **F142 (sound and a test gap; GUARD OFF only; new with `STRIKE_ROOM_OWN`):** on OFF the expectation is masked to 0 before `budget_strike`, so the strike's "own" room is 0 where OFF had 40,000. Measured, one heavy FASCIA 2 track: at ENTRY 231,000 the note now plays on OFF (never before); from 246,000 the strike is begun, cut at its one deadline check (18,000 into the block) and never heard, and our part ends 18,828, 8,571 and 5,571 inside the line at 246,000, 256,000 and 259,000 (before: 37,835, 27,835, 24,835, nothing begun). About 3,600 for a strike that begins on HARD. One track; the other machines' start-to-first-check distance and a full project's post-walk part not measured: I do not say the line is passed.
+- **Trial BO (10 bytes in `fascia`, assembled and run; `r76_trial_bo.diff`):** the strike's own room never under `IDLE_FLOOR`. SAFE unchanged; OFF at 259,000 kept, 24,837 inside; 231,000 still plays. Its cost: the default light panel at ENTRY 250,000 (begins 10,900 before HARD) plays on the tip and is not struck with BO. A room of 6,000 keeps it (not built).
+- **One busy block on OFF** (the strike's block alone at ENTRY 256,000): before, kept and block 11 silent; the tip, struck and cut on block 10 and heard on every block after. Better continuity, 14,000 less to the line.
+- **The crossing ledger's "no answer found" rows to RIFT all have a status in the bench's `handoffs/inbox/INDEX.md`**; nothing open that I can see.
+
+Questions:
+
+1. F142: is a room of 0 on OFF meant? If the line is to be held by the voices' own checks alone, a scene should say so: each walk machine's dearest panel struck on OFF with the clock 1,000 before HARD, the end against the line. If not, BO or your own number.
+2. FASCIA 2's floor: the default panel's strike costs 10,864 and SAFE refuses it with 18,700 before HARD (floor `FLOOR_BODY` 25,000). Is the floor to stay the body's dearest, or follow the slot's measured strike where there is one?
+3. `03859604` has no objects of its own (they come with `6c065d65`): nothing at the tip; say if a gate ever starts between such commits.
+
 ## 2026-12-25 night (the scheduled 19:47 ET firing): the seventy-fifth report: `96684057` is BL to the figure; F141 (a new note on an unlocked track over locked ringing voices is its own victim); trial BN (26 bytes)
 
 `STABILITY-AUDIT.md`, "seventy-fifth report". `wip/t16` = `rc/v0.62-t16` at `d0b206af`. GUARD SAFE on every row unless it says OFF. No unit risk found. Rows: `docs/audit/data/r75_*`.

@@ -1,0 +1,11 @@
+
+step 3jhatk: v0.62 (the auditor's F86): a JUNCTION HAT at ENTRY 150,000 and a CYMBAL at 130,000, K 1.28, TAIL 348,000, SAFE: every hit starts, the third and fourth on time; control: v0.61's record, the first hit only
+      track  1 ..hhhhhhhhhhhhhhhhhhhhhhhhh.................................
+      track  2 ....hhhhhhhhhhhhhhhhhhhhhhh.................................
+      track  3 ......hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      track 11 ......................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    SILT gmode 0 ENTRY 196000 locks 7ff: track 12 ...........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  first heard 27 (struck 26); kept on blocks []; silent at the end [0, 1]; worst end 310929 (line 338667) ok True
+
+WAVs:
+
+  PASS  (102 s; report: out/waverider/m5_report.json)
