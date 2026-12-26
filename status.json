@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-26T09:43:03+00:00",
+ "updated": "2026-12-26T09:45:20+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
    "label": "v0.62-t16 \u00b7 full gate (laptop)",
-   "done": 34,
+   "done": 35,
    "total": 75,
-   "frac": 0.453,
+   "frac": 0.467,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire): SILT, GEST BOW, MODE SOLO: ag",
     "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):",
     "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC",
-    "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): STRATA (on FASCIA's records): M"
+    "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): STRATA (on FASCIA's records): M",
+    "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records"
    ],
-   "log_written": "04:40"
+   "log_written": "04:45"
   }
  ]
 }
