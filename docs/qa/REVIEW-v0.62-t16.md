@@ -352,6 +352,10 @@ rc moved nine commits past the one reviewed (`8faca300..70dd3663`, the last at 0
 were read. **By reading only: no step, scene or test was run here, and no figure below is measured here.** Figures
 are quoted from the tree with their place, or are arithmetic on the tree's own formulas and say so.
 
+The build session's message reached this run after this part was pushed. It names the same rc and commit and asks for
+`2fdbfba0..70dd3663` (MORPH live, STRIKE_TO_HARD and STRIKE_ROOM_OWN, NEWEST_KEPT). That range is inside the one read
+here: B7, B9 and C8 are its three subjects; B8, B10 and C7 are on the commits before it, which no report had covered.
+
 Read: the diffs of `guard.py`, `perc/program.py` (`mnm_ages`), `junction/program.py`, `fascia2/live.py`,
 `fascia2/program.py`, `fascia2/slot.py`, `heal.c`, `link.c`, `pages.py`, `sharc_waverider_m5.py`, `emu_mirror.py`,
 `test_lock_order.py`, `test_fascia2_morph.py`, `TAKEN-v0.62-t16.md`, `TAKEN-stability.md`, `LEDGER.md`,
