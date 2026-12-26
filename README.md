@@ -46,6 +46,8 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 - **RIFT SETTINGS**: A menu of its own: how strictly the DSP guard works, the master drive, and live DSP timing when you hold [FUNC].
 - **PARK VOICES** *(TEST build)*: A stock FM TONE voice that has been silent for a second rests until its next note, which leaves more time for the other tracks. On or off in RIFT SETTINGS.
 - **The metronome stays out of recordings** *(TEST build)*: You hear the click, but it is not recorded into a take and does not start a threshold recording.
+- **USB MULTI/MIDI** *(TEST build)*: Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Experimental, and off unless you choose it: turn your speakers down first.
+- **Locked voices go last** *(TEST build)*: When a moment is too full for every note, the notes of tracks with locked voices are the last to give way.
 
 **Sampling**
 
