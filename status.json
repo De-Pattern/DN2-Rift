@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T10:52:35+00:00",
+ "updated": "2026-12-26T10:54:46+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 48,
    "total": 75,
    "frac": 0.64,
-   "status": "running: sharc_memmap",
+   "status": "running: machine_sweep",
    "state": "run",
    "last": [
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move",
@@ -15,7 +15,7 @@
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN "
    ],
-   "log_written": "05:52"
+   "log_written": "05:54"
   }
  ]
 }
