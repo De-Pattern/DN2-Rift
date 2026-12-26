@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-26T21:44:56+00:00",
+ "updated": "2026-12-26T21:47:08+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
    "label": "v0.62-t16 \u00b7 full gate (laptop)",
-   "done": 81,
+   "done": 82,
    "total": 75,
    "frac": 1.0,
-   "status": "running: export_soak",
+   "status": "running: settings",
    "state": "run",
    "last": [
-    "RIFT machines' TUNE against a stock track's TUNE (ColdFire): 30/30 turns: FASCIA, CONTOUR, JUNCTION, SP",
     "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
     "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
-    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p"
+    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
+    "the export link's task (ColdFire): the link's task through stock's USB path: 7 runs alive (plain, late,"
    ],
-   "log_written": "16:42"
+   "log_written": "16:45"
   }
  ]
 }
