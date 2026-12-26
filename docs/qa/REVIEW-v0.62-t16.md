@@ -393,7 +393,7 @@ contact with stock's code; it is the call stock's own setter makes and the scena
   HARD - LIMIT in this commit**: FASCIA 1, SILT 1, ORGAN, LIGATURE, CONTOUR, SPALL, CONTACT, CHORUS, SMEAR, the
   sample machines, the MD machines. The commit names no scene for them. The reason given ("all of the walk's have
   a deadline check now") says what happens when the expectation is too low: the strike's own deadline ends it on
-  its strike block. That is the click report 73's F137 describes, where until now the note waited one block
+  its strike block. That is the click the auditor's F137 describes, where until now the note waited one block
   (TRIG_KEPT: "a hit 0.7 ms late in place of none"). **Asked: for each machine in that list, where its strike's
   expectation comes from (a measured floor, or the last cost grown), and one scene at the unit's K with a short
   frame that strikes it; or the switch on for the four machines alone.**
@@ -476,7 +476,7 @@ keeps it for all its notes. Both follow from the owner's order; neither is writt
 
 Not measured here. `LEDGER.md` gained three tables from the build session's runs (quoted there as such). Missing
 from it for this rc: FASCIA 2 with MORPH moving (B9); the notes lost with the effects at rest after STRIKE_TO_HARD
-(B7); the DSP bytes MORPH's routine and RETS 31 took (the image had 1,381 bytes to spare when last stated).
+(B7); the DSP bytes MORPH's routine and RETS 31 took.
 
 ## What nobody asked
 
