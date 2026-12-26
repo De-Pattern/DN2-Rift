@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T12:14:30+00:00",
+ "updated": "2026-12-26T12:16:39+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 60,
    "total": 75,
    "frac": 0.8,
-   "status": "running: coupled_rstrt",
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
     "the arp on MIDI tracks (ColdFire): the arp on a MIDI track: menu-free routing checked on the key forks ",
@@ -15,7 +15,7 @@
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
     "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune"
    ],
-   "log_written": "07:14"
+   "log_written": "07:16"
   }
  ]
 }
