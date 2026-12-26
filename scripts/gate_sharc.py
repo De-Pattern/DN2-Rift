@@ -60,6 +60,7 @@ GROUPS = (("dlall",),             # 2026-12-23: every engine cut at its own dead
           ("dstress",),           # RIFT: sixteen JUNCTION voices under the guard
           ("dcrush",),            # RIFT v0.48: seven JUNCTION tracks struck together: whole hits, no flicker
           ("dhold",),             # RIFT v0.48 (its review's G-B1): a held SILT note survives three late blocks far apart
+          ("smpfull",),           # 2026-12-26: a sample struck in a full frame plays (SMP_FIT)
           ("smpcost",),           # RIFT v0.49 (DN2 mk2 v0.86 LEAN): a sample voice's DDR accesses and cost, the table from L2
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("qr12",),              # RIFT v0.52 (Discord Q-R-12): FASCIA and STRATA held under another track, then fresh notes heard

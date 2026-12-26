@@ -1081,6 +1081,8 @@ def main(argv=None):
                                 lambda: step_jorgan(warm(), sound, machines)),
                                ("dhold", "a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)",
                                 lambda: step_dhold(warm(), sound, machines)),
+                               ("smpfull", "a sample struck in a full frame plays on its block; its dearest strike under what the guard asks (SMP_FIT)",
+                                lambda: step_smpfull(warm(), sound, machines)),
                                ("smpcost", "a ringing sample voice's DDR accesses and cost a block, the DT2 reader's table from L2 (RIFT v0.49)",
                                 lambda: step_smpcost(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
@@ -9394,6 +9396,63 @@ def step_dcrush(init, sound, machines) -> dict:
 
 
 SMPCOST_DDR, SMPCOST_EST = 300, 17_000     # RIFT v0.49: a ringing ONESHOT/GRID voice a block, less the same slot with no note
+
+
+def step_smpfull(init, sound, machines) -> dict:
+    """2026-12-26 (SMP_FIT): ENTRY 185,000 and 222,000, K 1.28, TAIL 348,000, SAFE, one sample track, three notes (the second over the
+    sounding first): each is heard from its own block or the next, our part ends by P - TAIL, and the dearest block costs less than
+    SMP_FLOOR asks. Until then 64,000 was asked against LIMIT and all three were silent from ENTRY 150,000 on. Control: ENTRY
+    270,000, where nothing can fit: silent, and still inside the line"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg, program as SPg        # noqa: PLC0415
+    P, K, TAILP, nb, hits = 666_667, 1.28, 348_000, 48, (6, 20, 34)
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+
+    def run(name, w, E):
+        b_now, ends, costs = {"b": 0}, [], []
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b_now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            if b_now["b"]:
+                ends.append((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF)
+                costs.append(m2.word(r.state, G.COST_SMP) or 0)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.TAIL, TAILP)
+            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            f = base_frame(sound, machines, t0=SMg.TYPE_OF[name], overrides=smp_words(w), trigger=b in hits)
+            f.put(SP.TEMPO_OFFSET, 120 * 120)
+            return f.to_bytes()
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        pk = [max(abs(float(v)) for v in blk[0]) for blk in rr["buffers"]]
+        on = [v > 3e-3 for v in pk]
+        print(f"    smpfull {name} ENTRY {E}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
+              f"(line {P - TAILP})", flush=True)
+        return rr["ok"], on, max(costs), max(ends)
+    checks = {}
+    cases = {"ONESHOT": {SMg.SAMP_REC: 1}, "GRID": {SMg.SAMP_REC: 4}, "REPITCH": {SMg.SAMP_REC: 1, SMg.BARS_REC: 13}}
+    for name, w in cases.items():
+        for E in ((185_000, 222_000) if name == "ONESHOT" else (185_000,)):
+            ok, on, dear, end = run(name, w, E)
+            checks[f"{name} at {E:,}: each of three notes heard within two blocks"] = ok and len(on) == nb and \
+                all(any(on[h:h + 3]) for h in hits)
+            checks[f"{name} at {E:,}: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
+            checks[f"{name} at {E:,}: the dearest block under what a strike is asked ({dear} of {SPg.SMP_FLOOR})"] = 0 < dear < SPg.SMP_FLOOR
+    ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 270_000)
+    checks["control (270,000, no room): silent"] = ok and not any(on)
+    checks[f"control: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
+    print(f"    smpfull checks: {checks}", flush=True)
+    return {"ok": bool(checks) and all(checks.values()), "checks": checks}
 
 
 def step_smpcost(init, sound, machines) -> dict:
