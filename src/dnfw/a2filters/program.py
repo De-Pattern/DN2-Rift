@@ -409,6 +409,12 @@ def _admit(p: Prog, run, refused=None) -> None:
     p.jump("EQ", go)
     # RIFT v0.45 (the release review's F-B1): the deadline is what stock's tail leaves, LIMIT + P/8 (LIMIT is
     # min(0.6 P, P - TAIL - P/8)), not the fork's 7/8 of the frame, which ran past it by the tail
+    if G.TICK_LEFT:
+        # 2026-12-26 (the t16 review's B8): PERIOD is the length as read, longer on a late block, which has less left, not more. The
+        # eighth is of what guard.entry made LIMIT from: min(the length, what is left to the next tick)
+        p.iconst(9, 2 * G.P_NOM + G.TICK_SLACK)
+        p.iop(9, 9, "-", 10)
+        p.iop(10, 10, "MIN", 9)
     p.e("R9 = LSHIFT R10 BY -3;")
     p.ld(10, G.LIMIT)
     p.e("R10 = R10 + R9;", "LIMIT + P/8")
