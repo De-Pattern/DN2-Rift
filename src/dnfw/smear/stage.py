@@ -269,6 +269,9 @@ def _track(p: Prog, S: SLayout) -> None:
                 p.ifz(10, "GT", lane_held, kind="f")
             p.iop(8, 8, "+", 9)
             p.ld(10, G.LIMIT)
+            if SMR_FIT and P.DEADLINE:
+                p.ld(11, G.HARD)                # held to max(HARD, LIMIT), as RIFT's other voices: its own deadline ends it there
+                p.iop(10, 10, "MAX", 11)
             p.e("COMP(R8, R10);")
             p.jump("GT", skip)
             P.emit_voice(p, V)
@@ -391,7 +394,12 @@ def _track(p: Prog, S: SLayout) -> None:
 
 # RIFT v0.18: a VOC lane's worst block on the unit, cycles: instructions + 0.95 x (4 L2 + 10 DDR)
 # accesses, measured in the runner over a hop (scripts/sharc_waverider_m5.py step smrcost holds it)
-SMR_FLOOR = 74_000                 # RIFT v0.28: a SMEAR voice's least cost on its trigger block: GRN at DENS and OVLP 127, 70,438 (rcost), and 5 % (QA's review, C3)
+# 2026-12-26: at 74,000 against LIMIT a struck note was refused for its six kept blocks once ENTRY passed about 125,000 (measured at
+# 130,000 to 185,000, K 1.28: heard 4 ms late, and 4 ms of silence at each note over a sounding one). A fresh strike costs 7,300 (PLAY)
+# and 9,400 (GRN, dense: it climbs to 33,000 as the grains fill), 28,600 for PLAY with the slow memory counted (rcost); a note over
+# a sounding one is asked that voice's last cost x 1.5 whatever this says; and since 0.62-t16 the voice's own deadline cuts what does not fit
+SMR_FIT = True                     # False: as before
+SMR_FLOOR = 32_000 if SMR_FIT else 74_000   # RIFT v0.28 (74,000): a SMEAR voice's least cost on its trigger block: GRN at DENS and OVLP 127, 70,438 (rcost), and 5 % (QA's review, C3)
 VOC_PEAK = 270_000
 
 
