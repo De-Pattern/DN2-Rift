@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-26T18:44:43+00:00",
+ "updated": "2026-12-26T18:47:06+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t16, source 9501124).",
  "gates": [
   {
    "label": "v0.62-t16 \u00b7 full gate (laptop)",
-   "done": 17,
+   "done": 63,
    "total": 75,
-   "frac": 0.227,
-   "status": "running: unit tests",
+   "frac": 0.84,
+   "status": "running: coupled_flexlag",
    "state": "run",
    "last": [
-    "ColdFire: MAIN OS: 180 hit(s), all in appended data that never executes",
-    "Overbridge's code untouched: 1907 instructions of Overbridge's path, 0 touched by the build; 38 indirec",
-    "stock start-up: the intro routine is stock's and no animation chunk is in the image",
-    "unit tests: 2274 passed, 13 skipped, 16 warnings in 1688.43s (0:28:08)"
+    "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
+    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
+    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
+    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
    ],
-   "log_written": "13:44"
+   "log_written": "13:45"
   }
  ]
 }
