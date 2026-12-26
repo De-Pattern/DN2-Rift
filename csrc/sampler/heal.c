@@ -8,7 +8,7 @@
  * A few kits a pass of the UI loop. heal_on 0: off (the gate's control)
  * 2026-12-25 (the t16 review's B2): the playing kit's settings also stand in stock's own copy, which the frames are built from; a value put
  * back in the kit alone showed right and went on sounding wrong until the kit was loaded again. So it goes there too, by the call stock's
- * setter makes after its own write (0x40037C3E). And the playing kit is read again every AGAIN passes: a kit or a sound saved with such a
+ * setter (0x40037C3E) makes after its own write (0x4002585A, STOCK_PLAY below). And the playing kit is read again every AGAIN passes: a kit or a sound saved with such a
  * value and loaded later (reload kit, a sound from the +Drive) is put back as well */
 typedef unsigned int u32;
 typedef unsigned short u16;

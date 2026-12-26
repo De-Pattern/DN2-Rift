@@ -131,4 +131,6 @@ HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % few
 |---|---|---|
 | 0.62-t15 | 0 / 2 | 8 / 15 (5 never heard) |
 | 0.62-t16 before STRIKE_TO_HARD | 0 / 5 | 3 / 12 (none never heard) |
-| 0.62-t16 | not run / 3 | not run / 13 (none never heard) |
+| 0.62-t16 | (running) / 3 | 3 / 13 (none never heard) |
+
+FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a block in all, about 900 a voice; nothing while it stands still.

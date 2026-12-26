@@ -470,6 +470,8 @@ def entry(p) -> None:
         p.iconst(10, PERIOD_CAP)
         p.iop(9, 9, "MIN", 10)
         p.st(PERIOD, 9)
+    else:                                      # (the review's C7: both switches off is the guard as it was, PERIOD kept)
+        p.st(PERIOD, 9)
     p.lsh(8, 9, -1)                            # 1/2 + 1/16 + 1/32 + 1/128 = 0.6016
     p.lsh(10, 9, -4)
     p.iop(8, 8, "+", 10)
@@ -1226,6 +1228,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.ld(13, HARD)
                         p.iop(9, 9, "-", 13)
                     p.if_(11, "EQ", 13, same, kind="i")
+                # (STRIKE_TO_HARD, 0.62-t16: the whole of HARD - LIMIT comes off, no halfway line: each machine's own deadline check cuts what does not fit)
                 def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
                     p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
                     p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
