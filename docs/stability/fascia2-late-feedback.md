@@ -21,3 +21,20 @@ The owner chose three tube tones (`LATE_N = 3`, 1 / 2.9 / 1.2) on 2026-12-25; fi
 - Bit for bit with the model: `fascia2` in the runner; the DSL tests on six bodies, FDBK turned in a note. FDBK is live: up from 0 the tube is built, silent.
 - With three tones the approved note (MODAL, note 45, FDBK 110) settles a little differently from five; the owner heard both and chose three.
 - The guard's floors are as they were (all above these figures). The model's old loop stays behind `live.LATE = False`.
+
+## From which FDBK a held note no longer dies away (2026-12-25, the 0.62-t16 review's B6; the model, HAMMER, DEC 64)
+
+The lowest FDBK tried (2, 4, 6, 8, 10, 12, 16, 24, 32) from which the note is as loud at 3.8 s as at 1.8 s:
+
+| body | note 33 | note 45 | note 69 |
+|---|---|---|---|
+| BAR | 10 | 2 | 2 |
+| TINE | 6 | 2 | 2 |
+| STRING | 32 | 6 | 4 |
+| TUBE | 24 | 6 | 4 |
+| MODAL | 10 | 6 | 2 |
+| COUPLED | 8 | 4 | 2 |
+
+- Below it the note dies more slowly than with FDBK 0; above it, it holds until it is let go. Let go, it ends (more than 200 dB down two seconds later), at every FDBK tried up to 127.
+- So Q-R-43 (a), "FDBK above about 14 sustains for ever", is still so while a note is held, and from lower on. It follows from the loop the owner approved; the knob's lower
+  end is asked of the owner. `out/fdbk2.py` of the session is the measurement: `live.Voice`, level over 0.1 s.

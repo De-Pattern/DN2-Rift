@@ -8376,7 +8376,8 @@ def step_flock(init, sound, machines) -> dict:
     """The voice budget's stage 2 (the owner, 2026-12-25): when a block is full a locked track's released note goes first, then the oldest
     unlocked voice, last the oldest locked one (perc.guard.LOCK_ORDER; the locks as the ColdFire sends them, the settings' second word).
     Eleven vibraphones ring on tracks 0 (the oldest) to 10, struck two blocks apart; at block 26 a twelfth is struck on track 11 and the frame
-    is short from then on (E, the first ENTRY where, with no lock, one voice is lost; low enough that a strike's own 77,000 cycles fit,
+    is short from the block before (0.62-t16: from that very block until the guard read the last frame's start exactly, F139: a strike after a roomy
+    frame is a full one, and with ten tracks locked it has no room; E is the first ENTRY where, with no lock, one voice is lost; low enough that a strike's own 77,000 cycles fit,
     fsteal's note). Who is lost, by lock and release; every block ends by P - TAIL."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
@@ -8398,7 +8399,7 @@ def step_flock(init, sound, machines) -> dict:
                 ends.append((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF)
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
-            m2.poke(r.state, G.MARK0, (base - (60_000 if b_now["b"] < 26 else E)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, (base - (60_000 if b_now["b"] < 25 else E)) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, locks << 16)
@@ -8416,7 +8417,8 @@ def step_flock(init, sound, machines) -> dict:
                                                and V.peak(rr["fsc"][b][t]["out"]) > 1e-5 for b in last)]
         return gone, bool(rr["ok"]) and max(ends) <= P - TAILP, max(ends)
     full = None
-    for E in range(148_000, 212_000, 6_000):
+    first = 184_000                                   # (nothing is lost here or below: from 148,000 until 0.62-t16)
+    for E in range(first, 212_000, 6_000):
         gone, ok, worst = run(E, 0, ())
         print(f"    flock no lock, ENTRY {E}: lost {gone}, worst end {worst}", flush=True)
         if gone:
@@ -8424,7 +8426,7 @@ def step_flock(init, sound, machines) -> dict:
             checks[f"no lock, ENTRY {E}: the oldest goes, alone"] = gone == [0]
             checks[f"no lock, ENTRY {E}: the frame holds"] = ok
             break
-    checks["an ENTRY where one voice is lost"] = full is not None
+    checks["an ENTRY where one voice is lost, and none at the first"] = full is not None and full > first
     if full is not None:
         for name, locks, off, want in (("track 1 locked: the oldest unlocked goes", 0x001, (), [1]),
                                        ("all but track 10 and the new note's locked: the one unlocked that rings goes", 0x5FF, (), [9]),
