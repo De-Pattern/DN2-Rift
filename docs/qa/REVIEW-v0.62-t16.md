@@ -342,3 +342,158 @@ None made: no bench here to measure one. Proposed: nothing new beyond "a simpler
 - The sound of anything: no render was made.
 - The bench's `feedback/LATEST.md` itself: the bench was not given to this run; QA's assessments of 12-24 and 12-25
   were read from the owner's project.
+
+---
+
+# Second part: the rc as it stands now (`70dd3663`), 2026-12-26
+
+The task fired again on 2026-12-26 and no message had reached this run when it started. Every rc has a report; this
+rc moved nine commits past the one reviewed (`8faca300..70dd3663`, the last at 00:02 New York time), so those nine
+were read. **By reading only: no step, scene or test was run here, and no figure below is measured here.** Figures
+are quoted from the tree with their place, or are arithmetic on the tree's own formulas and say so.
+
+Read: the diffs of `guard.py`, `perc/program.py` (`mnm_ages`), `junction/program.py`, `fascia2/live.py`,
+`fascia2/program.py`, `fascia2/slot.py`, `heal.c`, `link.c`, `pages.py`, `sharc_waverider_m5.py`, `emu_mirror.py`,
+`test_lock_order.py`, `test_fascia2_morph.py`, `TAKEN-v0.62-t16.md`, `TAKEN-stability.md`, `LEDGER.md`,
+`fascia2-late-feedback.md`, `stage2.md`; around them `guard.entry`, `budget_strike`, `sooner`, `if_crowded`,
+`a2filters._admit`, `live.mode_coefs` and `Modes.retune`. Not read: `web_bundle.py`'s change, `test_apopt.py`'s,
+the regenerated objects (`fascia.asm`, `perc.asm`, the two json files).
+
+## Headline
+
+**Nothing in the nine commits could damage a unit.** One new call into stock from `heal.c` (B10) is the only new
+contact with stock's code; it is the call stock's own setter makes and the scenario fails without it.
+
+**What a player would meet, most important first:**
+
+1. **The strike rule of every machine changed an hour before the rc, on one run each of two patterns (B7).** The
+   halfway line and the 40,000 cycles of room are gone for all machines. The 8-track pattern lost 3 notes where it
+   lost 5; the 12-track pattern lost 13 where it lost 12; the columns with the effects at rest were not run.
+2. **MORPH now moves during a note, and its cost under load is in no scene and no ledger row (B9).**
+3. **The effects' filter slot is given up to 41,667 cycles more on a late block, not the 7,500 the ledger of
+   decisions records (B8).** The band was widened in the same commit that wrote the 7,500.
+4. **`heal` now looks at the playing kit for as long as the unit is on (B10).** Still nothing on the screen.
+
+## Findings
+
+### B7. `STRIKE_TO_HARD`, `STRIKE_ROOM_OWN`: two measured protections removed for every machine, on thin evidence
+
+`guard.py:294-299`, `:1229-1238` (`budget_strike`), `:1391-1398` (`sooner`); `fascia2/slot.py:160`;
+`junction/program.py:2656`; `LEDGER.md:128-134`; `TAKEN-stability.md:655`.
+
+- **What the evidence is.** `LEDGER.md`: one run each, 1,000 blocks. 8 tracks with the effects in use, 5 lost to 3
+  of 48. 12 tracks, 12 to 13 of 72. With the effects at rest: "not run", where the rows before it are 0 and 3. So
+  the change is shown to help one pattern by two notes and to cost the other one note, and the common case (effects
+  at rest) is not shown at all. `lsoak` is not a gate part (`gate_sharc.py` has no such name), so the gate will not
+  show it either. **Asked: the two at-rest figures before the gate, and each pattern on more than one seed.**
+- **What was removed, and for whom.** The halfway line carries its own measurement in the comment still there
+  (`:1234`: "a strike against HARD itself ran our part 9,000 cycles past P - TAIL at K 3", `fsingle`). FASCIA 2,
+  SILT 2, STRATA and JUNCTION already took the half back in their floors (`floor_to_hard`, JUNCTION's `guard_expect`),
+  so for those four nothing moves but TRIG_ROOM. **For every other machine the strike's line moves out by half of
+  HARD - LIMIT in this commit**: FASCIA 1, SILT 1, ORGAN, LIGATURE, CONTOUR, SPALL, CONTACT, CHORUS, SMEAR, the
+  sample machines, the MD machines. The commit names no scene for them. The reason given ("all of the walk's have
+  a deadline check now") says what happens when the expectation is too low: the strike's own deadline ends it on
+  its strike block. That is the click report 73's F137 describes, where until now the note waited one block
+  (TRIG_KEPT: "a hit 0.7 ms late in place of none"). **Asked: for each machine in that list, where its strike's
+  expectation comes from (a measured floor, or the last cost grown), and one scene at the unit's K with a short
+  frame that strikes it; or the switch on for the four machines alone.**
+- **Read and right:** `STRIKE_ROOM_OWN`'s arithmetic. After `budget_strike` R9 is the expectation plus LIMIT less
+  max(HARD, LIMIT); `sooner` adds max(HARD, LIMIT) - LIMIT back, so R12 is min(the room, the expectation). With the
+  switch off the halving is kept on both sides.
+- **Simpler (the charter's question):** with both switches on, `sooner` leaves a strike out when now is past
+  HARD less min(40,000, its expectation), and the walk's own test leaves it out when now plus its expectation is
+  past HARD. Below 40,000 these are one line, tested twice; above it `sooner` is the weaker. TRIG_ROOM now decides
+  nothing the walk's test does not. One mechanism would do, and gives instructions back on every trigger block.
+- The scenes moved with the rule: `jbusy`'s control from 212,000 to 242,000, `dstrike`'s line from HARD. Both say
+  why. `fsingle`'s own lines were not touched; it is a gate part and holds "our part ends by P - TAIL" at K 1.3,
+  for FASCIA alone.
+
+### B8. `a2filters`: the margin on a late block is the lateness / 8, and the band is now half a frame
+
+`a2filters/program.py:407-411`, `guard.py:393`, `:464`; `TAKEN-stability.md` (report 74: "left (7,500 cycles wider
+on a late block)").
+
+By reading. `_admit` holds a filter slot to LIMIT + PERIOD / 8. Since `96684057` PERIOD is the length as read, and
+the same commit widened the band from 0.9..1.1 of a frame to 0.5..1.5. On a block that starts x late PERIOD reads
+666,667 + x, so the slot is given x / 8 more than on time, in the block that has x less. The 7,500 is 60,000 / 8,
+the old band's edge. At the new edge it is 41,667; at 100,000 late, 12,500. LIMIT on that block is built from what
+is left of the frame (`:466-469`), so the quantity that belongs here is the same one, not PERIOD as read and not
+P_NOM. **Asked: `_admit` reads what `entry` built LIMIT from (one more word, or P_NOM / 8 as the lesser fix), or
+the decision is recorded with the right figure.** The block after a late one reads short and is safe.
+
+### B9. FASCIA 2's live MORPH: the model is sound; its cost under load is nowhere
+
+`fascia2/live.py:424-437`, `fascia2/program.py:577-594`, `:2032-2040`, `test/test_fascia2_morph.py`.
+
+- **Read and right.** The mode's frequency is clamped at 0.45 of the rate inside `mode_coefs`, so a mode morphed
+  upward cannot leave the stable range. The note's material is kept at the strike (`mt`), and the test spoils the
+  shared work word to prove it. `mo` and `mt` are written only for bodies with modes, in words a body of modes does
+  not use. LIGHT notes and the wrap from the last material to the first are in the bit-for-bit test. The drift of
+  3,000 moves is measured by the test (a third of a cent).
+- **The cost.** The commit: "1,200 to 1,600 instructions on a block it moves". An LFO on MORPH moves it on every
+  block, for every voice of the track, and each of those blocks also runs the retune of every mode, which a patch
+  with BEND 0 and WATR 0 never ran before. Sixteen voices: 19,200 to 25,600 instructions a block before the retune.
+  The ledger's FASCIA 2 row is `8faca300`'s, before this commit. No runner scene moves MORPH (the only test is the
+  unit test, one voice). **Asked: one `rprof` row, MODAL and COUPLED with MORPH moving on every block, and the
+  12-track pattern once with an LFO on MORPH.** A knob turned by hand raises every voice of the track in the same
+  block; whether the guard's growth margin covers that step is the thing to see.
+- **For the post:** decay and level stay as struck, so a note moved to MORPH 127 is not the note struck at 127.
+  MORPH is live on MODAL and COUPLED only.
+
+### B10. `heal`: B2.1 and B2.2 taken; what the fix adds
+
+`csrc/sampler/heal.c:8-12`, `:30-31`, `:64-65`, `:83-87`; `scripts/emu_mirror.py:372-398`.
+
+- The call is narrow: only for the playing kit, only on a value already judged out of range, and the scenario
+  checks all sixteen voices and fails without it. Right.
+- **The playing kit is now read every 128 passes of the UI loop for as long as the unit is on.** Until now a value
+  was changed only after power-on or a project load. Two questions the tree does not answer: how long 128 passes are
+  (a loaded sound plays the spoiled value until then; no figure in the file), and **whether any sound that is not
+  the old fault's holds one of these four out of range**. The file's ground is one clean stock project ("no factory
+  sound has one of these four"). A sound from the +Drive that does would be changed every time it is loaded, with
+  no sign. **Asked: the same scan over the factory +Drive sounds, or the line on the screen that was declined.**
+- The scenario spoils the kit and the running copy by hand "as a reload does it". No reload ([FUNC] + [NO], a sound
+  from the +Drive) is run.
+- Small: the comment gives 0x40037C3E and the define 0x4002585A; one sentence should say which is the setter and
+  which the call.
+
+### C7. The roll-back of `TICK_LEFT` no longer stores PERIOD
+
+`guard.py:463-472`. The store moved inside `elif PERIOD_CAP:`. With TICK_LEFT off and PERIOD_CAP None ("as before",
+`:397`) PERIOD is never written: `a2filters._admit` reads 0 as "length not known" and runs every slot, and
+`if_crowded` places the last frame at MARK0. The owner's rule is that the switch puts the old behaviour back.
+One `else: p.st(PERIOD, 9)`.
+
+### C8. `NEWEST_KEPT`: read and right, one thing to say
+
+`perc/program.py:479-535`, `test_lock_order.py`. R15 carries LASTBITS and is shifted with R14; nothing else in the
+loop uses it, and the DSL's scratch is saved around its use. The class is the held locked voices', by age, and the
+unit test's `place` says the same. To say in `TAKEN-stability.md`: LASTBITS stands until the next strike block of
+any machine, so a held note keeps that class for as long as nothing else is struck, and a chord struck in one block
+keeps it for all its notes. Both follow from the owner's order; neither is written down.
+
+## Time and memory
+
+Not measured here. `LEDGER.md` gained three tables from the build session's runs (quoted there as such). Missing
+from it for this rc: FASCIA 2 with MORPH moving (B9); the notes lost with the effects at rest after STRIKE_TO_HARD
+(B7); the DSP bytes MORPH's routine and RETS 31 took (the image had 1,381 bytes to spare when last stated).
+
+## What nobody asked
+
+The first part took its subsystem and the users' reports on 2026-12-25; this part did not take another. The bench
+repository was not given to this run. Next in turn stays as the first part says.
+
+## For the build session
+
+1. B7: the two at-rest figures; the list of machines whose strike line moved, each with its scene.
+2. B8: `_admit`'s margin from what is left of the frame, or the figure in `TAKEN-stability.md` put right.
+3. B9: the `rprof` row and one pattern with an LFO on MORPH.
+4. C7: the `else` in `guard.entry`.
+5. B10: the scan of the +Drive's factory sounds; the comment's two addresses.
+6. `guard.py:1234`: the halfway line's comment now sits under a switch that turns it off; say there what replaced it.
+
+## Not checked
+
+Every scene and step (none run). The regenerated objects against their generators. `web_bundle.py`'s new check.
+Whether `fsingle`, `jbusy`, `dstrike`, `flock`, `lights`, `latevoice` and `heal` pass on `70dd3663`: the tree says
+so, this run did not see it. How any of it sounds.
