@@ -106,7 +106,19 @@ _Static_assert(0xD4000u + WIRE_LBYTES <= 0xD8000u, "the wirings' staging fits be
 _Static_assert(0x93000u + 0x200u + DIR_BYTES + META_ROOM + SLAREA_BYTES <= 0xB0000u, "the staging fits");
 _Static_assert(0xB0000u + RES_MAX * 4u <= 0xC1000u && 0xC1000u + RES_MAX * 4u <= 0xD2000u, "the reserved extents fit");
 _Static_assert(0x140000u + 0xD8000u <= 0x220000u, "below link.c's resident spans (lig.c's table above)");
-_Static_assert(RES_MAX >= (u32)PL_N * (POOL_SLOTS + 1u), "every list's extents fit");
+/* 2026-12-26 (DN2 mk2 confirmed it): mk2 keeps each project's banks B, C and D in a second list, which RIFT never read, so a load or a
+ * take here could land on their samples. mk2 does not run while RIFT does, so its lists stand still: read once, at power-on, into
+ * these extents (sorted, merged; the free RAM between the sums and the staging). Full: the two with the least room between them
+ * become one, so more is kept from use, never less. Reads only. 0: as before */
+#ifndef PL_FOREIGN_BANKS
+#define PL_FOREIGN_BANKS 1
+#endif
+#define FXLO ((u32 *)(PLR + 0x92200u))
+#define FXHI ((u32 *)(PLR + 0x92900u))
+#define FX_MAX 448u
+_Static_assert(0x82000u + 0x200u * (u32)PL_N <= 0x92200u && 0x92200u + 4u * FX_MAX <= 0x92900u && 0x92900u + 4u * FX_MAX <= 0x93000u,
+               "mk2's banks' extents fit between the sums and the staging");
+_Static_assert(RES_MAX >= (u32)PL_N * (POOL_SLOTS + 1u) + FX_MAX, "every list's extents fit, and mk2's banks'");
 
 struct linfo { u8 valid, copy, flags, pad; u32 seq; u32 spare[2]; };   /* 16 B: no 8-byte index (ColdFire) */
 
@@ -522,6 +534,114 @@ static void res_add(u32 lo, u32 hi)
     }
 }
 
+/* -- DN2 mk2's banks B..D (its csrc/sampler/pools.c, v0.65: BL_*) ---------------------------- */
+#define BL_SPAN 464u
+#define BL_LISTS 0x6E0600u                      /* projects 0..63, two copies each */
+#define BL_LISTS2 0x6F0800u                     /* 64..127 */
+#define BL_END2 (BL_LISTS2 + 2u * 64u * BL_SPAN)
+#define BL_MAGIC 0x444E3242u                    /* 'DN2B' */
+#define BL_BANK 25u                             /* a bank's sectors in the body: its directory page, 0x2000 of meta, its sums */
+_Static_assert(BL_BANK == DIR_BYTES / 512u + 0x2000u / 512u + 1u, "mk2's bank page");
+static u32 fx_n D_ = 0;
+u32 smp_pl_fx_lists D_ = 0;                     /* mk2's bank lists found (the gate reads it) */
+u32 smp_pl_fx_n D_ = 0;                         /* .. their extents */
+
+static void fx_add(u32 lo, u32 hi)
+{
+    u32 i = 0;
+    while (i < fx_n && FXHI[i] < lo)
+        i++;
+    if (i < fx_n && FXLO[i] <= hi) {            /* meets the i-th (and maybe the ones after it) */
+        if (lo < FXLO[i])
+            FXLO[i] = lo;
+        if (hi > FXHI[i])
+            FXHI[i] = hi;
+        u32 j = i + 1;
+        while (j < fx_n && FXLO[j] <= FXHI[i]) {
+            if (FXHI[j] > FXHI[i])
+                FXHI[i] = FXHI[j];
+            j++;
+        }
+        u32 d = j - i - 1u;
+        if (d)
+            for (u32 k = j; k < fx_n; k++) {
+                FXLO[(k - d)] = FXLO[k];
+                FXHI[(k - d)] = FXHI[k];
+            }
+        fx_n -= d;
+        return;
+    }
+    if (fx_n == FX_MAX) {                       /* full: the least gap closed, then again (one fewer) */
+        u32 b = 1, bg = 0xFFFFFFFFu;
+        for (u32 k = 1; k < fx_n; k++) {
+            u32 g = FXLO[k] - FXHI[(k - 1)];
+            if (g < bg) {
+                bg = g;
+                b = k;
+            }
+        }
+        FXHI[(b - 1)] = FXHI[b];
+        for (u32 k = b + 1; k < fx_n; k++) {
+            FXLO[(k - 1)] = FXLO[k];
+            FXHI[(k - 1)] = FXHI[k];
+        }
+        fx_n--;
+        fx_add(lo, hi);
+        return;
+    }
+    for (u32 k = fx_n; k > i; k--) {
+        FXLO[k] = FXLO[(k - 1)];
+        FXHI[k] = FXHI[(k - 1)];
+    }
+    FXLO[i] = lo;
+    FXHI[i] = hi;
+    fx_n++;
+}
+
+static int fx_hok(const u32 *h, int p)
+{
+    return h[0] == BL_MAGIC && h[1] == PL_VERSION && h[2] == (u32)p && h[4] == smp_pl_gen
+           && h[11] == (csum((const u8 *)h, 44) ^ 0x424C4B31u);
+}
+
+/* at power-on, the superblock read: each project's newest bank list with a whole header (written last, after its body) */
+static void fx_scan(void)
+{
+    fx_n = smp_pl_fx_lists = smp_pl_fx_n = 0;
+    if (!PL_FOREIGN_BANKS || !BLK_READY || BLK_SECTORS < BL_END2)
+        return;
+    for (int p = 0; p < 128; p++) {
+        u32 at = p < 64 ? BL_LISTS + 2u * BL_SPAN * (u32)p : BL_LISTS2 + 2u * BL_SPAN * (u32)(p - 64);
+        int best = -1;
+        u32 seq = 0;
+        for (int c = 0; c < 2; c++)
+            if (BLK_READ(at + BL_SPAN * (u32)c, 512u, HBUF) == 0 && fx_hok(HBUF, p) && (best < 0 || HBUF[3] > seq)) {
+                best = c;
+                seq = HBUF[3];
+            }
+        if (best < 0)
+            continue;
+        smp_pl_fx_lists++;
+        for (u32 b = 0; b < 3u; b++) {
+            if (BLK_READ(at + BL_SPAN * (u32)best + 1u + BL_BANK * b, DIR_BYTES, W_DIR) != 0)
+                continue;
+            for (u32 k = 0; k < 127u; k++) {
+                const u8 *e = W_DIR + 8 + 16 * k;
+                u32 addr = le32(e), fr = le32(e + 4);
+                if (addr < SMP_POOL_DDR + DATA_OFFSET || !fr || addr - SMP_POOL_DDR >= POOL_BYTES || fr > POOL_BYTES / 4u)
+                    continue;
+                u32 lo = addr - SMP_POOL_DDR, n = fr * (e[12] == 1 ? 2u : 4u), ns = e[13] > 64 ? 64u : e[13];
+                if (ns && !(e[14] & 1))
+                    n = (((lo + n + 3u) & ~3u) - lo) + 12u * ns;
+                if (n > POOL_BYTES - lo)
+                    continue;
+                fx_add(lo & ~511u, (lo + n + 511u) & ~511u);
+            }
+        }
+    }
+    smp_pl_fx_n = fx_n;
+}
+
 /* every frame extent and meta block a list other than the owner's names (the owner's pool is
  * the image's directory, which link.c's own checks already keep), sorted and merged */
 u32 smp_pl_res_bad D_ = 0;              /* RIFT v0.51: list entries out of the pool, reserving nothing (H5) */
@@ -567,6 +687,8 @@ static void res_build(void)
                 res_add(mo & ~511u, (mo + mn + 511u) & ~511u);
         }
     }
+    for (u32 k = 0; k < fx_n; k++)              /* DN2 mk2's banks B..D */
+        res_add(FXLO[k], FXHI[k]);
     /* shell sort by lo, then merge */
     for (u32 gap = res_n / 2u; gap > 0; gap /= 2u)
         for (u32 i = gap; i < res_n; i++) {
@@ -909,6 +1031,7 @@ static int pl_boot(void)
         seen_loads = seen_news = 0;
         return 0;
     }
+    fx_scan();
     for (int p = 0; p < PL_N; p++)
         if (list_read(p) == -2) {
             /* RIFT v0.36 (K-A1): a list the device refused to read is not known to be gone: the pools are

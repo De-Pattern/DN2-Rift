@@ -1240,6 +1240,52 @@ def run(cx):
         and "SAMPLES COMING BACK" in r15.get("words", []))
     settle()
 
+    # 16. 2026-12-26: DN2 mk2's banks B..D (its own second list a project, 0x6E0600 and 0x6F0800): RIFT never read them, so a load could
+    # land on their samples. Written here as mk2's pools.c writes them: project 40 (two copies, the newer counts), project 100 (the
+    # second range), and project 41 of another generation (the control: void, as mk2 itself reads it)
+    watch["where"] = "16"
+    gen16, room0 = i32("smp_pl_gen"), {}
+    MB = 1 << 20
+
+    def bank_list(p_, c, seq, gen, banks):
+        body = bytearray(463 * 512)
+        for b_, ents in banks.items():
+            at = (b_ - 1) * 25 * 512
+            struct.pack_into("<I", body, at, 0x4C4F4F50)
+            for k, (off, frames, fmt) in ents.items():
+                struct.pack_into("<IIIBBBB", body, at + 8 + 16 * k, base + off, frames, 0x3F800000, fmt, 0, 0, 0)
+        s_ = (0x6E0600 + 464 * (2 * p_ + c)) if p_ < 64 else (0x6F0800 + 464 * (2 * (p_ - 64) + c))
+        h = struct.pack(">11I", 0x444E3242, 1, p_, seq, gen, csum(bytes(body)), 0, 0, 0, 0, 0)
+        disk[s_] = (h + struct.pack(">I", csum(h) ^ 0x424C4B31)).ljust(512, b"\0")
+        for k in range(463):
+            blk = bytes(body[512 * k:512 * k + 512])
+            if any(blk):
+                disk[s_ + 1 + k] = blk
+
+    def clash(lo, hi):
+        call("smp_pl_clash", lo, hi)
+        return guest_call.returned["d0"] & 0xFFFFFFFF
+    top = 40 * MB
+    spots = {"mono": (top, top + 20000), "stereo_end": (top + MB + 30000, top + MB + 40000), "range2": (top + 2 * MB, top + 2 * MB + 1000),
+             "older": (top + 3 * MB, top + 3 * MB + 1000), "other_gen": (top + 4 * MB, top + 4 * MB + 1000)}
+    for n_, (lo_, hi_) in spots.items():
+        room0[n_] = clash(lo_, hi_)
+    bank_list(40, 0, 7, gen16, {1: {0: (top, 10000, 1)}, 3: {126: (top + MB, 10000, 2)}})
+    bank_list(40, 1, 6, gen16, {2: {5: (top + 3 * MB, 500, 1)}})
+    bank_list(100, 1, 1, gen16, {2: {9: (top + 2 * MB, 500, 1)}})
+    bank_list(41, 0, 1, gen16 + 1, {1: {0: (top + 4 * MB, 500, 1)}})
+    w16 = len(wlog)
+    power_cycle(i32("smp_pl_owner"))
+    room1 = {n_: clash(lo_, hi_) for n_, (lo_, hi_) in spots.items()}
+    mk2_writes = [hex(x[0]) for x in wlog[w16:] if 0x6E0600 <= x[0] < 0x6F0000 or 0x6F0800 <= x[0] < 0x6FF000]
+    notes["16"] = {"before": room0, "after": room1, "lists": i32("smp_pl_fx_lists"), "extents": i32("smp_pl_fx_n"), "on": i32("smp_pl_on"),
+                   "writes": mk2_writes[:4]}
+    facts["16 mk2's bank B, C, D samples are kept from use after a power-on (mono, a stereo one's second half, both ranges); an older copy and another generation's list hold nothing; its lists are never written"] = (
+        not any(room0.values()) and i32("smp_pl_on") == 1 and i32("smp_pl_fx_lists") == 2 and i32("smp_pl_fx_n") == 3
+        and room1["mono"] == top + 20480 and room1["stereo_end"] == top + MB + 40448 and room1["range2"] == top + 2 * MB + 1024
+        and room1["older"] == 0 and room1["other_gen"] == 0 and not mk2_writes)
+    settle()
+
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0
     notes["dsp_watch"] = {"checked": watch["checked"], "bad": watch["bad"], "edit_lag": watch.get("edit_lag", 0)}
     io.pop("log", None)
