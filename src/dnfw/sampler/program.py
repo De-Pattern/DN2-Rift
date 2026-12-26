@@ -3640,7 +3640,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     # RIFT v0.28 (QA, qa/v0.27-smear-guard, taken by hand): a SMEAR slot's glue is expected to cost SMEAR_GLUE
     # (expect) and is never stopped
     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
-             struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FIT)
+             struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0)
     p.jump("", nxt)
     if FASCIA_MUTE:
         p.place(fmute)

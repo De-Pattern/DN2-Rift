@@ -9409,7 +9409,7 @@ def step_smpfull(init, sound, machines) -> dict:
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
 
-    def run(name, w, E):
+    def run(name, w, E, mode=0):
         b_now, ends, costs = {"b": 0}, [], []
 
         def clock(r):
@@ -9424,7 +9424,7 @@ def step_smpfull(init, sound, machines) -> dict:
             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
-            m2.poke(r.state, sets + 4, 0)          # SAFE
+            m2.poke(r.state, sets + 4, mode)       # SAFE 0, OFF 2
         hooks = {dsp.PERC_SW: at_perc}
         hooks.update({s_: clock for s_ in sites})
 
@@ -9436,7 +9436,7 @@ def step_smpfull(init, sound, machines) -> dict:
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         pk = [max(abs(float(v)) for v in blk[0]) for blk in rr["buffers"]]
         on = [v > 3e-3 for v in pk]
-        print(f"    smpfull {name} ENTRY {E}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
+        print(f"    smpfull {name} ENTRY {E} mode {mode}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
               f"(line {P - TAILP})", flush=True)
         return rr["ok"], on, max(costs), max(ends)
     checks = {}
@@ -9448,6 +9448,9 @@ def step_smpfull(init, sound, machines) -> dict:
                 all(any(on[h:h + 3]) for h in hits)
             checks[f"{name} at {E:,}: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
             checks[f"{name} at {E:,}: the dearest block under what a strike is asked ({dear} of {SPg.SMP_FLOOR})"] = 0 < dear < SPg.SMP_FLOOR
+    ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 222_000, mode=2)
+    checks["ONESHOT at 222,000 on GUARD OFF: each of three notes heard within two blocks"] = ok and all(any(on[h:h + 3]) for h in hits)
+    checks[f"ONESHOT at 222,000 on GUARD OFF: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
     ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 270_000)
     checks["control (270,000, no room): silent"] = ok and not any(on)
     checks[f"control: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
