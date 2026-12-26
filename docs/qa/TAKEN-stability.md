@@ -658,3 +658,12 @@ before the machines had deadline checks of their own. Now a strike is asked its 
 8 tracks 5 lost to 3 of 48, 12 tracks 12 to 13 of 72, none never heard, the worst ends 292,501 and 294,381 of 318,667. What is left are chords at the dearest ENTRY: stage 2's second part.
 
 mk2's note on its F30 control (once a late block gets only the time left, a control that swaps the band alone no longer fails): checked with `pageslip` and `lateguard` in the sweep.
+
+## Report 76 (2026-12-26, on `70dd3663`)
+
+| item | decision | why, and where |
+|---|---|---|
+| NEWEST_KEPT and STRIKE_TO_HARD read right on SAFE | noted | |
+| F142 on GUARD OFF a strike's room before HARD is 0 | **taken, another way** | `gfloor` (b) found it here too. `c5dffbb8`: where the expectation is 0 (OFF) the old room, TRIG_ROOM, stays, so OFF asks the room it asked in 0.62-t15. Trial BO (never under IDLE_FLOOR) lets more notes start on OFF at 9,500 or less to the line: not taken now |
+| `flock` has no row for the twelfth note released a few blocks after its strike | **deferred** | next build |
+| the SAFE rows: a floor of 25,000 for a strike of 10,864 | **deferred** | with stage 2's second part, where a strike's cost is asked per patch |
