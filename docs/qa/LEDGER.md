@@ -110,3 +110,24 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+## FASCIA 2, one voice with FDBK 60 and every colour, cycles a block less an idle frame (from 0.62-t16)
+
+| release | BAR ring / strike | TINE | STRING | TUBE | COUPLED | MODAL, no colour | STRING, no colour | source |
+|---|---|---|---|---|---|---|---|---|
+| 0.62-t15 | 19,544 / 27,668 | 17,181 / 23,001 | 18,643 / 23,918 | 16,020 / 21,206 | 24,570 / 35,921 | 9,022 / 20,630 | 6,169 / 13,246 | the build session's `rprof` (`docs/stability/fascia2-late-feedback.md`, 2026-12-25); not re-measured by the review |
+| 0.62-t16 (rc, `8faca300`), three tube tones | 17,507 / 26,344 | 15,298 / 21,807 | 17,528 / 23,428 | 15,501 / 21,285 | 20,684 / 32,702 | 8,188 / 19,407 | 6,243 / 13,314 | the same |
+
+## SMEAR, one voice, `rcost`'s worst block less an idle frame, cycles
+
+| release | VOC, PLAY | GRN | |
+|---|---|---|---|
+| 0.62-t15 (`1f3bfcb4`) | 27,838 | 56,941 | no deadline inside its block |
+| 0.62-t16 | 28,637 | 58,581 | the deadline read every four samples: 2.9 % |
+
+## Notes lost in the two test patterns, 1,000 blocks each, one run each, the corrected `lsoak` (0.62-t16: trial BL in)
+
+| release | 8 tracks, 48 notes: effects at rest / in use | 12 tracks, 72 notes: at rest / in use |
+|---|---|---|
+| 0.62-t15 | 0 / 2 | 8 / 15 (5 never heard) |
+| 0.62-t16 | 0 / 5 | 3 / 12 (none never heard) |
