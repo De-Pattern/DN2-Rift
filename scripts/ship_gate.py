@@ -2389,7 +2389,7 @@ def main() -> int:
         # SAMP on a sample machine goes on past 127 to the eight FLEX buffers (their codes,
         # BUF_SAMP0 + 2 b). The knob (the setter's own call of smp_quant, the knob's last turn
         # poked fresh): 127 -> B1, B1 -> B2, B1 -> 127, B8 held, 5 -> 6 and 122 -> 123 as before, a
-        # stale knob as before. Knob D at 127 turned right by the panel's encoder (the stock knob
+        # stale knob as before. Knob D at 127 turned right by the panel's encoder, twelve counts (the stock knob
         # stops at the record's 127: smp_ui_pop takes it on): B1, the list up on it, naming the
         # buffer; DOWN B2, UP B1, UP 127 (smp_set_samp's write past the record, through smp_quant)
         if "rt_buf_code" in lay:
@@ -2423,7 +2423,9 @@ def main() -> int:
             ps += [f"poke:{lay['smp_dir_ok']:#x}:00000001", "wait:4", f"poke:{lay['rt_play']:#x}:" + "00" * 8,
                    f"poke:{lay['rt_rbytes']:#x}:00001000" + "00000000" * 15,
                    f"poke:{snd0 + 0xDE:#x}:08", f"poke:{samp0:#x}:7f00", f"poke:{lay['smp_knob_at']:#x}:80000000",
-                   "wait:6", "tap:2", "wait:10", "spin:3:1", "wait:10", "png:list_b1",
+                   "wait:6", "tap:2", "wait:10",
+                   # (0.62-t17: the Digitakt II's knob, rec.c SAMP_EDGE: eleven counts at 127 stay there, the twelfth is B1. One until t16)
+                   *["spin:3:1"] * 11, "wait:10", f"mem:{samp0:#x}:2", "spin:3:1", "wait:10", "png:list_b1",
                    f"mem:{samp0:#x}:2", f"mem:{lay['smp_lst_open']:#x}:4",
                    "down", "wait:8", "png:list_b2", f"mem:{samp0:#x}:2",
                    "up", "wait:8", f"mem:{samp0:#x}:2", "up", "wait:8", f"mem:{samp0:#x}:2",
@@ -2454,9 +2456,10 @@ def main() -> int:
                     lo, sp = hex(lay["smp_lst_open"]), hex(samp0)
                     sh = {n: pathlib.Path(r["screens"][n]).read_bytes() if n in r["screens"] else b""
                           for n in ("list_b1", "list_b2", "page1_b1", "page2_b1", "page2_b2", "wave_b1")}
-                    facts["knob D at 127, a detent right (the panel's encoder): B1, the list up on it"] = \
-                        m.get(sp) == f"{b1:02x}00" and int(m.get(lo, "0"), 16) == 1
-                    facts["DOWN: B2, UP: B1, UP: 127"] = [m.get(f"{sp}@2"), m.get(f"{sp}@3"), m.get(f"{sp}@4")] == \
+                    facts["knob D at 127, eleven counts right (the panel's encoder): 127 still"] = m.get(sp) == "7f00"
+                    facts["the twelfth: B1, the list up on it"] = \
+                        m.get(f"{sp}@1") == f"{b1:02x}00" and int(m.get(lo, "0"), 16) == 1
+                    facts["DOWN: B2, UP: B1, UP: 127"] = [m.get(f"{sp}@3"), m.get(f"{sp}@4"), m.get(f"{sp}@5")] == \
                         [f"{b2:02x}00", f"{b1:02x}00", "7f00"]
                     facts["each view drawn, B1 and B2 told apart (FLEX BUF 1 holding its take, FLEX EMPTY 2)"] = \
                         all(sh.values()) and len(set(sh.values())) == 6 and \

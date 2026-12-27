@@ -41,3 +41,5 @@
   (`on_code`); the gate's `memmap` step fails on one. Control: a record with one store on `ping.asm` fails. **This release's 83 records have none.** The coupled ColdFire and DSP steps do not run under that tool.
 - The stability auditor's reports 79 and 80 (13057fb6, `wip/t18`): F145 and F146 hold. **F147** (a SILT track's first note can start up to 25 blocks, 17 ms, late when the frame is full; older than this release): deferred to
   the next build, with its trial BS to try. **F148** (`wr_od` leaves -0 where stock leaves +0): next build, `wip/t18` only.
+- **The first full gate (run 52075667085, 297c6ad8) failed at step 20 of 75, `flexpool`: a stale check, not the build.** It turned SAMP's knob one count at 127 and expected FLEX B1; since the Digitakt II's
+  knob (`SAMP_EDGE`) that takes twelve. The step had not been run on its own before the gate. It now holds eleven counts at 127 and B1 on the twelfth, and passes on the same file.
