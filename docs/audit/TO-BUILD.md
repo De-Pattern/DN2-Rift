@@ -2,6 +2,26 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 afternoon (the scheduled 13:47 ET firing; no message reached me): the eighty-second report: `CHANGE_LINE` holds on `rc/v0.62-t18` `3cf235f6` and its sample half on `wip/t19` `2c45f1c5`, SAFE and OFF; both new words poked; F151 (to a stock machine: the last block is played again under the line)
+
+`STABILITY-AUDIT.md`, "eighty-second report". The GUARD setting on every row, SAFE first. Each tree's committed objects; K 1.28, TAIL 348,000, ENTRY 150,000. No unit risk: the worst end at 150,000 is 42,000 inside the line. Rows `docs/audit/data/r82_*`; tool `scripts/audit_change_line.py` (scenes "A>B", "A>B+", "kit", "kit2", "hold:A"; `AUD_TAILS`, `AUD_POKE`, `AUD_AMP_OUT` for a scratch runner).
+
+- **(a) `change_take`, `change_line`:** right for every old machine (FASCIA 2, ORGAN, SILT, JUNCTION, CONTOUR, SPALL, STRATA): the change's block is the block at our entry plus the line, to the sample; to another of our machines or to a sample machine it is the line alone and the next block the new machine's. OFF: the same samples. Eight tracks at once: a line each.
+- **(a) `sample_keep`, `sample_hand` (`2c45f1c5`):** right: ONESHOT to FASCIA, to STRATA struck, to a stock type; SMEAR to a stock type (from its own LASTS); ONESHOT to GRID has no step.
+- **A full frame:** the old voice left out on the block before: its fade, then no line. The new machine left out on the change's block: the line alone, the note from the next block. SAFE and OFF.
+- **Direction 2:** `CHANGE_FROM` forced to 1.5, NaN, +inf with no change: 0 again at our end of that block; 1.5 is one line on the first slot visited; a non-finite value is wiped by the sanitizer with that slot's note (BLOWN_COUNT). `CHANGE_SMP[0]` forced under a running FASCIA track: handed once, 0 at our end, LASTS and AT the voice's own again, nothing heard.
+- **F151 (sound, small, SAFE and OFF, older than the line):** on a change to a stock machine nobody writes the track's buffer on the change's block or on the next. It holds the last block as the stock chain left it in place (0.04 to 0.13 of ours in the runner), which is played again under the line; on an FM TONE track the block after is the change's block again at that gain; stock's own voice writes from the second block after. Edge left at the change's block: 0.007 of 0.197 (STRATA), 0.039 of 0.524 (JUNCTION), 0.034 of 0.140 (ONESHOT), 0.031 of 0.060 (CONTOUR). `mswitch` takes the block at our entry for "stock's own voice", so it passes with this in.
+- **A fix, not built (about 25 instructions by my count, not assembled; the image's room not checked):** for a slot whose new type is none of ours the line is stored over a cleared block, and the block cleared once more on the next block (one word of sixteen bits). Clearing the change's block alone only moves the edge to the next block.
+- **Read, not run:** `sample_hand` writes AT, which `if_crowded` reads as "ran in the last frame": one block's crowding test after a sample machine becomes SILT or FASCIA 2 can take a stale synth COST off the frame.
+
+Questions:
+
+1. Do you know the loop's gain on a unit (our buffer, through the track's chain, back to the same buffer at our next entry)? F151's size is that figure. In the runner it is 0.04 to 0.13 with `base_frame`'s track settings.
+2. Is F151 worth its bytes before 0.62-t18's gate, or a known issue for the notes ("a faint tick may remain when a loud track changes to a stock machine")? I would not hold the build for it.
+3. `mswitch`'s check "over stock's own output": would you take the stricter form (the change's block less the line is zeros) once a fix is in? Until then it would fail by design.
+
+Backlog: F134, F135, F151.
+
 ## 2026-12-27 morning (a firing at about 04:40 ET; no message reached me): the eighty-first report: `CLEAR_WAIT` and `chain_expect` hold on `wip/t18` `3ef4605a`; your answer 2 confirmed by a run; F149, F150 (both small); SILT's ring by material
 
 `STABILITY-AUDIT.md`, "eighty-first report". The GUARD setting on every row, SAFE first. `wip/t18` `3ef4605a`, its committed objects; K 1.28, TAIL 348,000. No unit risk: the worst end is 21,449 inside the line. Rows `docs/audit/data/r81_*`.

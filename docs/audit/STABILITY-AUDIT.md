@@ -15411,3 +15411,102 @@ A frame's setting is seen by our part and by stock's chain one block after the f
 
 1. I queued six runs behind the snapshot and then read files for several minutes: nothing moved, because the container stands still between my commands. About ten minutes of the pass, and the same slip as report 78's.
 2. I edited the scratch runner (the poke) while a queue that loads it was waiting: the later rows loaded the edited file. Harmless here (the poke needs its variable), but the rows after the first are on a harness one edit newer than the first; the diff in `data/` is the final one.
+
+## 2026-12-27 afternoon (the scheduled 13:47 ET firing; no message): the eighty-second report: `guard.CHANGE_LINE` (F11, the click when switching machines) checked on `rc/v0.62-t18` (`3cf235f6`) and its sample half on `wip/t19` (`2c45f1c5`): the line is there and exact for every old machine, SAFE and OFF, with room and on a full frame; `CHANGE_FROM` and `CHANGE_SMP` recover in one block from any forced value; F151 (a change to a stock machine: the track's last block, as the stock chain left it, is still in its buffer and is played again under the line, and once more on the next block; the step that is left is 3 to 25 % of the old one in the runner)
+
+Trees: **`rc/v0.62-t18` at `3cf235f6`** and **`wip/t19` at `2c45f1c5`**, each tree's committed DSP objects (the runner loads them; nothing regenerated). **The GUARD setting is named on every row; SAFE first.** K 1.28, TAIL 348,000 (the line 318,667), ENTRY 150,000 on every block unless a row says otherwise. Runner, `lsoak` with a replay of my own (`scripts/audit_change_line.py`, new: scenes, the harness patch, the summary). One note struck on block 8 and held; the track's machine changes on block 18 with no new note unless the row says "struck". Read: the track's own 32 samples at our entry (`dsp.PERC_SW`) and at our end (`dsp.PING_SW`) on every block. Nothing was built for a unit. **Nothing here is a unit risk: no block ended past the line in any row at 150,000** (worst 276,184, eight tracks struck together on block 8; the two rows with an ENTRY of 300,000 forced on one block end past it by my forcing, not by the firmware).
+
+**Corrections to my own earlier reports.** None found this pass.
+
+### In short
+
+- **(a) `62c0360c`, `7354c0b5`, `b4554f64` (`change_take`, `change_line`): hold.** For every old machine I ran (FASCIA 2, ORGAN, SILT, JUNCTION, CONTOUR, SPALL, STRATA) the change's block is the block at our entry plus a straight line from the old machine's last sample to 0, to the sample (the block less the line equals the block at our entry in every row). A change to another of our machines or to a sample machine: the block is the line alone and the next block is the new machine's alone. GUARD OFF: the same samples.
+- **(a) `2c45f1c5` (`sample_keep`, `sample_hand`), on `wip/t19`: holds.** ONESHOT to FASCIA (not struck): the line alone. ONESHOT to STRATA struck on the change's block: the line, then STRATA from the next block. SMEAR to a stock type: the line from SMEAR's own LASTS. ONESHOT to GRID (two sample machines): no step at the change (the sample walk carries on; edge 0.015 where the block's own steps are 0.015). GUARD OFF: the same samples.
+- **On a full frame (SAFE and OFF):** the old voice left out on the block before the change (ENTRY 300,000 on block 17): it fades on 17 (`fade_lasts`), and the change's block has no line, rightly. The new machine struck on the change's block and left out (ENTRY 300,000 on block 18, STRATA to FASCIA): the block is the line alone, and the FASCIA note plays from block 19. SAFE and OFF the same.
+- **Direction 2, the new words poked.** `CHANGE_FROM` forced at our entry on a block with no change: 1.5: a line from 1.5 goes onto the first slot the walk visits (track 0's block starts at 1.48), the word is 0 at our end, the next block is clean. NaN (`0x7fc00000`) and +inf: the word is 0 at our end; the sanitizer wipes that slot's block (BLOWN_COUNT 1 each) and the held FASCIA note on it is ended (the sanitizer's rule, not new). `change_take` itself can only store a finite sample under 2 (`last_sample`'s test), so only a stray write reaches this. `CHANGE_SMP[0]` forced (1.5, NaN) under a running FASCIA track on `wip/t19`: handed to LASTS once, the word 0 at our end, LASTS and AT the voice's own again at our end (the voice's `mark` writes them after), nothing heard, BLOWN_COUNT 0. **Both words recover within one block; neither can stay high.**
+- **F151 (sound, small; SAFE and OFF; before this fix too): on a change to a stock machine the track's buffer is not written by anyone on the change's block, nor on the next.** It still holds the last block as the track's stock chain left it in place (filter, amp: in the runner 0.04 to 0.13 of our output, sample for sample). So the change's block is "that block again, plus the line", and on a true FM TONE track the block after it is "the change's block again, scaled the same way"; stock's own voice writes the buffer from the second block after the change. What is left of the click is the start of that replayed block: **edge at the change's block 0.007 (STRATA, old sample 0.197), 0.039 (JUNCTION, 0.524), 0.031 (CONTOUR, 0.060), and 0.034 for a ONESHOT (0.140): 3 to 25 % of the step the line removes, 50 % for the CONTOUR row**. The scene `mswitch` reads the block at our entry as "stock's own voice" and checks the line over it, so it passes with this in. Section 2; a fix in section 3, **not built**.
+- **Read, not run:** `sample_hand` writes AT (the block before) for a slot that has just stopped being a sample machine's. `if_crowded` reads AT as "this slot ran in the last frame" and takes the slot's COST word off the frame: for one block after a change from a sample machine to SILT or FASCIA 2 the crowding test can read a stale synth cost for that slot. One note's LIGHT or full choice at most. No finding number.
+- **The line's price (counted from the source, not timed):** about 150 instructions for a changed slot (16 passes of 8, and the set-up), about 190 cycles at K 1.28, after the slot's machine has run to its limit; sixteen tracks changing at once (a kit or pattern load) about 3,100 cycles outside the guard's count. The worst end in any row here is 42,000 inside the line. A slot that has not changed pays 3 instructions a block.
+- **Backlog:** F134, F135 (no decision), F151 (new): 3. F149 and F150 are deferred (`TAKEN-v0.62-t18.md`).
+
+### 1. The rows (track 0; the change on block 18; "less the line" is the block minus a straight line from the last block's last sample to 0)
+
+| tree | GUARD | scene | old last sample | block 18 less the line | block 18's edge (first sample against the old last) | largest step inside 18 | block 19 |
+|---|---|---|---|---|---|---|---|
+| t18 `3cf235f6` | SAFE | FASCIA to stock | +0.0879 | = the block at our entry (peak 0.0041) | 0.0013 | 0.0028 | zeros; edge 0.0030 |
+| t18 | SAFE | ORGAN to stock | -0.0176 | = entry (0.0013) | 0.0003 | 0.0006 | zeros; 0.0013 |
+| t18 | SAFE | SILT to stock | +0.00007 (the note is quiet there) | = entry | 0.000002 | 0.000002 | zeros |
+| t18 | SAFE | JUNCTION (KICK) to stock | -0.2220 | = entry (0.0281) | 0.0036 | 0.0065 | zeros; **0.0281** |
+| t18 | SAFE | CONTOUR to stock | +0.0595 | = entry (0.0287) | **0.0306** | 0.0011 | zeros; 0.0061 |
+| t18 | SAFE | SPALL to stock | -0.0376 | = entry (0.0064) | 0.0043 | 0.0020 | zeros; 0.0028 |
+| t18 | SAFE | STRATA to stock | -0.1966 | = entry (0.0134) | 0.0072 | 0.0064 | zeros; **0.0124** |
+| t18 | OFF | STRATA to stock | -0.1966 | the same samples | 0.0072 | 0.0064 | 0.0124 |
+| t18 | SAFE | STRATA to ORGAN | -0.1966 | zeros (the line alone) | 0.0061 (the line's own step) | 0.0061 | zeros, no edge |
+| t18 | OFF | STRATA to ORGAN | -0.1966 | zeros | 0.0061 | 0.0061 | zeros |
+| t18 | SAFE | STRATA to FASCIA, struck on 18 | -0.1966 | FASCIA's own block | 0.0061 | 0.0117 | FASCIA |
+| t18 | SAFE | FASCIA to ONESHOT | +0.0879 | zeros | 0.0027 | 0.0027 | zeros |
+| t18 | SAFE | FASCIA to stock, back to FASCIA on 19 | +0.0879 | = entry (0.0041) | 0.0013 | 0.0028 | zeros; 0.0030 |
+| t18 | SAFE | STRATA to stock, ENTRY 300,000 on block 17 | 0 (faded on 17: 0.194 to 0) | = entry (0.0132), no line | **0.0132** (from 0) | 0.0005 | zeros; 0.0014 |
+| t18 | SAFE | STRATA to FASCIA struck, ENTRY 300,000 on block 18 | -0.1966 | zeros (FASCIA left out) | 0.0061 | 0.0061 | FASCIA from 19 |
+| t18 | OFF | the same | -0.1966 | zeros | 0.0061 | 0.0061 | FASCIA from 19 |
+| t19 `2c45f1c5` | SAFE | ONESHOT to stock | -0.1397 | = entry (0.0388) | **0.0344** | 0.0055 | zeros; 0.0066 |
+| t19 | OFF | ONESHOT to stock | -0.1397 | the same samples | 0.0344 | 0.0055 | 0.0066 |
+| t19 | SAFE | SMEAR to stock | -0.1252 | = entry (0.0334) | 0.0295 | 0.0049 | zeros; 0.0061 |
+| t19 | SAFE | ONESHOT to FASCIA | -0.1397 | zeros | 0.0044 | 0.0044 | zeros |
+| t19 | SAFE | ONESHOT to STRATA, struck on 18 | -0.1397 | zeros | 0.0044 | 0.0044 | STRATA's attack |
+| t19 | SAFE | ONESHOT to GRID | -0.1397 | (GRID plays on) | 0.0149 | 0.0151 | GRID |
+| t19 | SAFE | STRATA to stock | -0.1966 | = entry (0.0134) | 0.0072 | 0.0064 | 0.0124 (as t18) |
+
+Eight tracks at once (`kit`: FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR, all struck on 8, all to stock on 18; `kit2`: each to another of our machines): every track has its line; `kit2`'s blocks are the lines alone and block 19 is zeros on all eight. Model equality: 0 mismatches in every single-track row; 4 track-blocks excused in `kit`, `kit2` (left out on the strike's block, block 8).
+
+**Harness limit:** "stock" on track 0 is this step's type 5 (as `lsoak_frame` leaves track 0); on tracks 1 to 15 it is FM TONE. Track 0's block 19 is zeros; a true FM TONE track's is not (section 2). The runner cannot play me what a unit's stock voice or its chain does with these blocks beyond the amp stage's input and output on track 0.
+
+### 2. F151: the last block again under the line (SAFE and OFF; `3cf235f6`, `2c45f1c5`; in every release before them too)
+
+What the buffer holds at our entry, against our own output of the block before (the same sample numbers):
+
+| track, old machine | block 17 (our machine still on) | block 18 (the change) | block 19 | block 20 on |
+|---|---|---|---|---|
+| 0, STRATA (to type 5) | 0.070 of block 16, flat across the block | 0.065 of block 17 | zeros | zeros |
+| 0, FASCIA (to type 5) | 0.033 to 0.041 of block 16 | 0.035 to 0.041 of block 17 | zeros | zeros |
+| 2, JUNCTION (to FM TONE, `kit`) | 0.08 to 0.09 of block 16 | 0.07 to 0.09 of block 17 | **0.06 to 0.08 of block 18 (our end)** | stock's own: 0.006, then 0.002 falling 5 % a block |
+| 6, STRATA (to FM TONE, `kit`) | 0.06 to 0.07 | 0.05 to 0.07 | **0.02 to 0.06 of block 18** | stock's own: 0.003 |
+| 7, CONTOUR (to FM TONE, `kit`) | 0.07 to 0.08 | 0.07 to 0.11 | **0.05 to 0.08 of block 18** | stock's own: 0.001 |
+
+So between our end and our next entry the stock chain works on the slot's buffer in place, and on the change's block and the one after it nothing writes the buffer afresh: our walk takes the `other` path (it turns the voice off and leaves the block alone, rightly for a stock track), and stock's own voice for the new type first writes two blocks after the change. Before `CHANGE_LINE` the change's block was that replay alone; now it is the replay plus the line.
+
+What is heard (track 0 at the stock amp stage, `AUD_AMP_OUT`, STRATA to stock, SAFE): blocks 15 to 17 about -0.017; block 18 runs -0.0172 to +0.0017; block 19 +0.0028 falling slowly. No step at the amp in this row: the track's filter smooths what is left. JUNCTION: -0.038, block 18 -0.0384 to -0.0176, block 19 -0.0155: a step of 0.002.
+
+How large it is on a unit depends on one figure the runner does not give me: the gain round the loop from our buffer back to our buffer (0.04 to 0.13 here, with this step's frame: its filter, amp and level as `base_frame` leaves them). The replay is that gain times the last block; on the block after, the gain squared. A loud track with the filter open and the overdrive up has a larger one. At 0.3 the edge at the change's block would be about a third of the old step for a fast-moving sound.
+
+- **Severity:** sound, small. The fix's own claim ("the old machine stops in 0.67 ms") is true of our part; what the stock chain left in the buffer is not ours and not covered.
+- **Smallest reproduction:** `audit_change_line.py gen "oneshot>stock"` on `2c45f1c5`, or `"junction>stock"` on `3cf235f6`, GUARD SAFE, ENTRY 150,000: the change's block at our entry is not zeros.
+- **Measured:** the table above and section 1's "= entry" column. Before the line (the same blocks without it, by subtraction): a step of the whole old sample at the change (0.197 STRATA, 0.140 ONESHOT). With it: 0.007 and 0.034.
+- **Scene that would hold a fix:** `mswitch`, with one more check on the switch to the stock machine: the block at our end less the line is zeros, and the block after it is zeros or stock's own (not the change's block scaled). Today it compares against the block at our entry and passes.
+
+### 3. A fix for F151, not built, and what I would not do
+
+- **Not this:** clearing the buffer on the change's block alone (in `change_take`, when the old voice ran the block before). The change's block would then be the line alone, and on an FM TONE track the next block would be the line again at the loop's gain: a step up of gain times the old sample at its start, where today that block starts from where the last one ended. It moves the edge from the change's block to the next; it does not remove it.
+- **This:** for a slot whose new type is none of ours, the line is stored, not added, on the change's block (the buffer cleared under it), and the slot's block is cleared once more on the next block. One word of sixteen bits ("clear this slot's block once more"), set in `change_take`'s path when the new type falls to `other`, tested and cleared in `other`. The clearing loop is already there before `other` (the "tables not in" path: 32 stores). My count: about 25 instructions, roughly 130 to 150 bytes with the loop shared; **not assembled, and I did not check the image's free room on `2c45f1c5` this pass**, so no free word or address is named here.
+- **Its risk:** if stock's voice for the new type ever writes its first block on the block after the change (a stock note struck right on the change), that block would be cleared: 0.67 ms off a stock note's attack. In the eight-track row stock's first written block is two blocks after the change on all seven FM TONE tracks; with a stock note struck on the change's block I ran track 0 only (type 5, which stock does not play), so that case is **not measured**.
+- If the room is not there, leaving F151 as a known small residue is defensible: the line already takes the step down by 12 to 29 dB in these rows.
+
+### 4. What ran, and what did not
+
+About 32 runs of about a minute (29 kept in `data/`), one at a time, each batch under a foreground wait; no helper agents. The bench was rebuilt (`audit_bench_setup.sh` at `3cf235f6`; a second scratch tree `rift19` at `2c45f1c5` with its own start-up snapshot). Both scratch trees carry the harness patches only (`data/r82_harness.diff`); nothing of them is committed but the diff.
+
+**Not run:** the build session's own `mswitch` step whole (I started it before the snapshot existed and did not go back to it); a stock machine to one of ours (the stock voice is silent in this replay, so there is no last sample to see); a stock note struck on the change's block on a true FM TONE track; two changes of one track on consecutive blocks with a line each; the coupled scene (MACHINE SEL on the ColdFire with the DSP), which is where a real pick's frames come from; the line's price on the build's memory clock; `chrest_proof.py`; F149's fix as a trial; F147 after a deadline rest; the chord at 12 tracks; `lsoak` whole; F134, F135.
+
+### 5. My slips this pass
+
+1. The first harness patch read two word names that had no slot number and stopped the first run; a minute lost.
+2. The scene files' names were first made with `tr` and a range I did not mean; regenerated.
+3. I printed whole word dumps for three tracks where one line would do: the poke table above is read from them, and the logs are in `data/` for anyone who wants the rest.
+
+### 6. Standing asks
+
+1. Carry proven fixes across: nothing drafted. `CHANGE_LINE` is not gated or heard on a unit yet. DN2 mk2 has machine changes too; whether its walk cuts the old voice the same way I did not check. When 0.62-t18 has cleared and the owner has listened, the line and F151's residue are worth a handoff.
+2. The crossing ledger: not reread this pass (read this morning: nothing open).
+3. S1, S2: nothing new.
+
+Data: `docs/audit/data/r82_*` (the scenes, each run's log and the blocks read, `r82_harness.diff`, `r82_sum_kit_safe.json`). Tool: `scripts/audit_change_line.py`.
