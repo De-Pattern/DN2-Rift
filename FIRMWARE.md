@@ -112,6 +112,8 @@ What it adds since 0.62-t15:
 6. The DSP code's optimizer: about 9% fewer instructions, bit-exact. The DSP image is packed, leaving room for January's machines.
 7. Naming in a box for folders and samples; a take recorded while an old sample loads is kept.
 
+**Correction, 2026-12-26: the lost-note figures in the next paragraph are too low (our counter took a stopped note as still playing). Counted again: with all three send effects in use 10 of 48 and 31 of 72 (0.62-t15: 14 and 40); with the effects at rest 0 of 48 and 10 of 72 (0.62-t15: 0 and 17).**
+
 Lost notes (`docs/stability/SCOREBOARD.md`) with all three send effects in use: 8 RIFT tracks 3 of 48 (0.62-t15: 2), 12 tracks 13 of 72 (0.62-t15: 15, 5 of them silent; none silent here). With the effects at rest: 0 of 48 (0) and 3 of 72 (8). One run of each.
 Known issues and tests: as the announcement (releases/v0.62-t16.md).
 
@@ -133,6 +135,8 @@ What it adds since 0.62-t13:
 8. JUNCTION KICK and TOM on PICK BUS; FASCIA's WATR; the settings page's row counter.
 9. The sample link answers in its own task with a bounded send; RENAME (41, 42), PROTO 14.
 
+**Correction, 2026-12-26: the figures in the next paragraph are too low. Counted again: effects at rest 0 of 48 and 17 of 72; all three in use 14 of 48 and 40 of 72.**
+
 Lost notes (`docs/stability/SCOREBOARD.md`), send effects at rest: 8 RIFT tracks 0 of 48, 12 tracks 8 of 72 (cut short, none silent; the corrected harness of 2026-12-25, so not to be set beside 0.62-t13's 12 and 28); with all three in use: 2 of 48, 15 of 72 (5 of them silent).
 Known issues and tests: as the announcement (releases/v0.62-t15.md).
 
@@ -149,6 +153,8 @@ What it adds since 0.62-t10:
 3. STRATA slim, bit for bit the same sound (`strata.program.BY_PARTIAL`), and its own deadline on the COHE, RING, BED path (`DEADLINE`): the gate's f23 found a block 8,325 cycles past the frame's line without it.
 4. CONTACT out of the build (`contact.machines.ON_DSP` False). SILT stays SILT 1 (`silt.machines.SILT_V1` True): with SILT 2 the busy patterns lost more notes.
 5. SLCE reaches slice 64.
+
+**Correction, 2026-12-26: the figures in the next paragraph are too low, by how much is not known (the runs were not kept).**
 
 Lost notes (`docs/stability/SCOREBOARD.md`), in the runner at the unit's clock: 8 RIFT tracks 12 of 48 (0.62-t9's engines 29), 12 tracks 28 of 72 (46). On 12 tracks one block of 1,000 ends past the line (the first).
 
