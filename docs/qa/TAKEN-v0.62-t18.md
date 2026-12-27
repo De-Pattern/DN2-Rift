@@ -21,7 +21,7 @@
   begins, with the kit's sample tracks first. A track given its sample after that waited for the slot's old turn, behind the rest of the pool (about 0.7 MB/s), and a note on a sample not yet in is silent. Now the
   tracks are asked again before each slot. Gate step `pools`, 7b: of four samples the one asked for mid-load comes second; with the switch off, last.
   A sample already being sent is still finished first.
-- **"Click when switching" (F11): deferred to the build after this one; the design is settled.** On a machine change inside the walk the old voice stops from one sample to the next. `FADE_ON_CHANGE` skipped the
-  new machine's first block and broke the models. Instead: at the change take the slot's last sample (LASTS, if it ran the block before) into a word of its own; once the slot's new machine has run, or been left
-  out, add a straight line from that sample to 0 over the block. The runner's scenes with a machine switch then expect that line on the change's block. Between a stock machine and one of RIFT's the walk sees no
-  LASTS: to be looked at with it.
+- **"Click when switching" (F11): built on `wip/click`, not in this build yet.** The old machine's last sample is kept at the change (`guard.change_take`) and a straight line from it to 0 is added to the block
+  after the new machine has run or been left out (`change_line`; `CHANGE_LINE`; 198 bytes). Scene `mswitch`: FASCIA to a stock machine under a held note, the line exact over stock's own output, the next block
+  stock's alone (short run, 25 blocks, two clocks). **Left:** every scene that switches between two of RIFT's machines compares the change's block with the new machine's model and must expect the line; the sample
+  machines, which run in a walk of their own; a stock machine to one of RIFT's.

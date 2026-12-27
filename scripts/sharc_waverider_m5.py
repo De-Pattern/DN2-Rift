@@ -10235,6 +10235,11 @@ def step_lsoak(init, sound, machines) -> dict:
             "numbers": {"K": K, "seed": seed, **tot, "blown": blown, "kills": kills, "skips": skips}}
 
 
+def flt_bits(w: int) -> float:
+    import struct                                 # noqa: PLC0415
+    return struct.unpack("<f", struct.pack("<I", w & 0xFFFFFFFF))[0]
+
+
 def step_mswitch(init, sound, machines) -> dict:
     """Stabilization (after a tester's video on v0.48, 2026-12-10; NOT a reproduction of it: v0.51's tree passes this too,
     so the video's cause lies outside a DSP-only scene, likely MACHINE SEL on the ColdFire; kept as a regression scene):
@@ -10273,7 +10278,17 @@ def step_mswitch(init, sound, machines) -> dict:
             m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, 0)
-        hooks = {dsp.PERC_SW: at_perc}
+            heads[b_now["b"]] = slot4(r)
+        heads, tails = {}, {}                     # 2026-12-27 (F11): track 4's block as our part starts (stock's own voice) and ends
+
+        def slot4(r):
+            from dnfw.perc import program as PPt  # noqa: PLC0415
+            at = m2.word(r.state, PPt.BUFFERS + 16)
+            return [flt_bits(m2.word(r.state, at + 4 * k) or 0) for k in range(32)]
+
+        def at_tail(r):
+            tails[b_now["b"]] = slot4(r)
+        hooks = {dsp.PERC_SW: at_perc, dsp.PING_SW: at_tail}
         hooks.update({s_: clock for s_ in sites})
 
         def fb(b):
@@ -10293,6 +10308,13 @@ def step_mswitch(init, sound, machines) -> dict:
             heard = row[a + 4:a + seg].count("x")
             checks[f"{case}: FASCIA turn {k // 2 + 1} (blocks {a}..{a + seg - 1}) heard from its first note to the switch"] = \
                 heard >= seg - 5
+        if G.CHANGE_LINE:
+            for b in range(seg, nb, 2 * seg):     # FASCIA to the stock machine, no note on that block
+                x0, y = tails[b - 1][31], [v - u for v, u in zip(tails[b], heads[b])]
+                far = max(abs(v - x0 * (1 - (k + 1) / 32)) for k, v in enumerate(y))
+                print(f"    mswitch {case}: block {b}: from {x0:.6f}: {y[0]:.6f} .. {y[31]:.6f} over stock's, at most {far:.2e} from the line", flush=True)
+                checks[f"{case}: the switch at block {b}: a straight line from FASCIA's last sample to 0, over the stock machine; the next block stock's alone"] = \
+                    abs(x0) > 1e-5 and far < 1e-4 * abs(x0) and tails[b + 1] == heads[b + 1]
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
