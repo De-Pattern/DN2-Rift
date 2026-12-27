@@ -15512,3 +15512,97 @@ About 32 runs of about a minute (29 kept in `data/`), one at a time, each batch 
 3. S1, S2: nothing new.
 
 Data: `docs/audit/data/r82_*` (the scenes, each run's log and the blocks read, `r82_harness.diff`, `r82_sum_kit_safe.json`). Tool: `scripts/audit_change_line.py`.
+
+## 2026-12-27 evening (a firing at about 17:59 ET; no message): the eighty-third report: SILT's "one clearing step on the note's own block" (`94693113`) is right to the bit, and the 22,574-cycle block it was made to remove is still there on the ten blocks after the note's (F152); my own fix for F149 loses a note that fits (trial BT, withdrawn); JUNCTION's `BACK_LEAN` holds with the knobs moving
+
+Tree: **`rc/v0.62-t18` at `94693113`** (the same commit as `wip/t20`), its committed DSP objects (the runner loads them; regenerated only for trial BT, and the generator gives the committed `fascia.asm` back byte for byte). **The GUARD setting is named on every row; SAFE first.** K 1.28, TAIL 348,000: the line 318,667, HARD 292,710, an unstruck slot's LIMIT 235,418. Runner, `lsoak` with a replay of my own and every block's ENTRY given (`scripts/audit_chord_wait.py`); the build session's own part `dlall` for SILT, its control run only, with one print added (the harness only, `data/r83_harness.diff`); the run mode for SILT and JUNCTION against their models (two new tools). Nothing was built for a unit. **Nothing here is a unit risk: no block ended past the line; the worst was 20,142 inside it** (298,525, SAFE, the chord at 185,000).
+
+**Corrections to my own earlier reports.**
+
+- **Report 81, F149's fix ("SILT sets `pending` while `wait` is up, two stores") is wrong and I withdraw it.** Built this pass as trial BT (4 instructions, 16 bytes; `data/r83_trial_bt.diff`) and run: it removes F149's tick, and it also **loses a note that fits**: a first FIBER note on a never-run slot at ENTRY 222,000 on SAFE, which the tip strikes on block 54 and plays whole, is never struck with BT (one clearing block, then left out, stolen at +7). The waiting blocks are asked the strike's floor, which no SILT note passes at 222,000 (F144's refusal, moved from OFF to SAFE). The build session's deferral of F149 was right. F149 itself stands as measured; section 3.
+- Report 81 gave F149's strike block as ending 1,992 past HARD. On this tree it is 2,218 past (294,928), the strike one block later (95).
+
+### In short
+
+- **(a) `94693113` (one clearing step on the note's own block, two after): the program is the model to the bit, and the timing is as TAKEN says.** Run mode, 18 cases with notes, releases and material changes inside the wait (a second and third note, a note on every block, an off before the strike, a third material, a change on the clear's last block, six random sessions of 120 blocks): no mismatch (`scripts/audit_silt_wait.py`, `data/r83_silt_wait.log`). GUARD SAFE in the runner, a never-run slot at ENTRY 222,000, the note on block 40: left out on 40, one step on 41, two on 42 to 52, one on 53, **strikes on block 54** (53 on `3ef4605a`), first block over 0.001 on 58. GUARD OFF: never struck (F144 on SILT, unchanged).
+- **F152 (test gap, and the reason given for the change does not hold; no unit risk): the 22,574-cycle block is still there, on the ten blocks after the note's own, and `dlall` does not clock them.** `dlall`'s own unit clock (1.28 x (instructions + 0.95 x (4 L2 + 10 DDR))), its SILT control run, every block's time from its admission to the walk's end and its number of clock reads: **block 2 (the note's own) 14,382 with no check of its own; blocks 3 to 12 each 22,574, no check of their own; block 13 14,361; the strike on 14.** The part tests blocks 2 and 38 only, so it passes. 22,574 is 1,741 over the part's P/32 (20,833) and 3,467 inside what the firmware keeps there (`hard_margin`, 26,041 by TAKEN's own line). So the commit paid one block of latency on every first note and bought nothing against the rule it names. Section 1 has the choice as I see it; **my recommendation is the first: two steps on the note's own block again (53, the note a block sooner, a few instructions fewer), the part's limit for a block with no check of its own named as `hard_margin`, and the part clocking a waiting block.**
+- **The same rule on a material change costs a block that is not the note's own.** The note arrives on the fade's block; the first clearing block is the one after, and it clears one step because `wait` is still 1. SAFE, 150,000 then 222,000: fade on 81, one step on 82, two on 83 to 93, one on 94, strike on 95 (94 before). With room: strike on 94 (93 before). If the rule stays, `wait` set to 2 in the fade's block gives the block back (one store, not built).
+- **A note on every block while a slot clears resets `wait` to 1 each time**: one step a block, the strike on the 24th block as in 0.62-t17, never later. A second note inside the wait costs half a block. Bounded; no finding.
+- **(a) JUNCTION `BACK_LEAN` and `COPY_TWO` (`09417f7e`, `75224d8e`): hold where I could attack them.** The build's `test_back_lean` keeps the knobs still between hits. Run mode, all six types, the knobs moving on every block with no hit (every knob but TYPE at random; TYPE too; a new panel every 7 blocks), 110 blocks with four hits: the program is `live.Voice` to the bit with `BACK_LEAN` on and off, and the two outputs are the same samples (`scripts/audit_junction_back.py`, `data/r83_junction_back.log`). By reading: `fresh` writes all of L2 itself, the hit's block copies every word back, `stolen_check` touches `on` only, METAL's words have their own count; a CYMBAL 2's count overrides the lean one. In the runner's walk on K x instructions a ringing JUNCTION voice is 12,040 where it was 12,606 and its strike 19,886 where it was 20,179 (the memory clock's share is not in this figure; fprof's 1,136 is the build's own).
+- **(c) The 8-track chord again (direction 1), `94693113`:** GUARD SAFE, 185,000, held: **the same two lost as on `3ef4605a`** (JUNCTION track 2 and SILT, stolen at +7); worst end 298,525 (1,307 more; 20,142 inside the line). GUARD OFF, 185,000, held: SILT stolen at +6; FASCIA 1 is heard on +0 to +2 and +5 to +12, then left out for the rest of the row without being stolen (report 79's row with eight blocks where it had six; F150's family, deferred). The 566 cycles a JUNCTION voice saves do not change who is lost here: the shortage is about 15,000.
+- **The image's room, measured (`audit_image_room.py size`):** this tree's section 7 is 1,016,136 of 1,048,575: **32,439 bytes free.** The "under 200 bytes" in my standing brief is from before LIGATURE came out.
+- Backlog: F134, F135 (no decision), F152 (new): 3. F149, F150, F151 are deferred (`TAKEN-v0.62-t18.md`).
+
+### 1. F152: SILT's waiting blocks on `dlall`'s clock (`94693113`; no GUARD setting applies to the control run: the part holds the frame's clock itself)
+
+`AUD_DLALL_CTL=1 DLALL_ONLY=SILT ... --steps dlall` in the scratch tree: after the control run ("no jump, no kill": PASS) the patch prints, for each block, the unit time from the slot's admission to the walk's end and the number of clock reads, and skips the rest of the part. SILT alone on track 0, the default panel (FIBER), struck on block 2, a slot never run.
+
+| block | what the slot does | cycles, admission to the walk's end | clock reads |
+|---|---|---|---|
+| 0 | the fresh voice, one clearing step | 17,360 | 3 |
+| 1 | one step (no note waits) | 14,346 | 3 |
+| 2 | the note's own block: one step | **14,382** (the commit's figure) | 3 |
+| 3 to 12 | the note waits: two steps | **22,574 each** | 3 |
+| 13 | the last step | 14,361 | 3 |
+| 14 | the strike | 37,381 | 7 |
+| 15 on | ringing | 35,700 to 36,100 | 7 |
+
+Three reads are the guard's own (admission, the cost, the walk's end): the voice reads the clock nowhere in a clearing block. A step is 8,192 cycles on this clock (almost all of it the DDR writes; 996 instructions), the rest of a waiting block 6,190.
+
+- **What the part checks:** `("ringing", 38)` and `("strike", 2)`. For block 2 it finds no check of the voice's own and asks the whole block within P/32. Blocks 3 to 12 are never asked.
+- **What the commit says:** "its strike block 14,382 cycles, not 22,592 (dlall allows 20,833)". The 22,592 moved one block on, ten times over.
+- **Is 22,574 a risk?** Not by what the firmware keeps: TAKEN gives 26,041 for that place (`hard_margin`), so a waiting block that begins just under HARD ends 3,467 inside the line. I did not check the fifteen-behind case for waiting blocks (sixteen SILT tracks struck together on never-run slots): each is admitted on its own WHOLE, which on a unit is the clock's own measure.
+- **The choice, as I see it (the build session's):**
+  1. *Two steps on the note's own block again, and the part's limit named for what it is.* The firmware's limit for a block with no check is `hard_margin`, not P/32; 22,592 fits it by 3,449. The first note is back on block 53 (12 blocks after it is seen, 13 on a material change). The `wait == 2` test and its store come out (a few instructions fewer; not built this pass: `3ef4605a` is that code, measured in report 81). The part gains a third SILT row, "waiting", on block 3.
+  2. *P/32 kept as the rule for every block with no check.* Then no block may clear two steps, which is `CLEAR_WAIT` 1 and F147 again (24 blocks), or the second step needs a clock test of its own (not built, no byte figure of mine; the room is there: 32,439 bytes).
+  3. *As it is,* with the part clocking block 3 against `hard_margin` so that it says what is true.
+- **The scene that would hold it:** in `step_dlall`'s SILT case, `("waiting", 3)` beside `("strike", 2)`: no check of its own, the whole block within the limit chosen. With today's P/32 it fails by 1,741.
+
+`data/r83_dlall_silt_blocks.log`.
+
+### 2. The SILT rows in the walk (track 4, nothing else of ours; `94693113`)
+
+| GUARD | ENTRY | scene | clearing | strike on block | what is heard | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|---|
+| SAFE | 222,000 throughout | first note on 40, slot never run | left out on 40; 41 one step (3,663); 42 to 52 two (4,753); 53 one (2,775) | **54** (18,234) | from 58 on, whole | 287,829 (-30,838) | 0 |
+| OFF | 222,000 throughout | the same | none | never | nothing (F144 on SILT) | 270,399 | 0 |
+| SAFE | 150,000 to 39, then 222,000 | FIBER on 40, MAT SILT on 80 | fade 81; 82 one step; 83 to 93 two; 94 one | 41; **95** (25,440) | the second note: block 95 (peak 0.017) and a faded 96, stolen at 98 (F149) | 294,928 (-23,739) | 0 |
+
+The cost column is the walk's K x instructions; section 1's clock counts the memory time too. `data/r83_silt_*`, `r83_siltmat_*`.
+
+### 3. Trial BT (F149's fix as I wrote it in report 81), built and run: do not take it
+
+`silt.program`: `pending` set with `wait` in `wait()`, cleared with it in `apply_wait()`. 27,298 instructions where the tip has 27,294; `fascia` 127,416 bytes where it has 127,400 (**16 bytes**). GUARD SAFE on every row.
+
+| ENTRY | scene | the tip (`94693113`) | trial BT |
+|---|---|---|---|
+| 150,000 to 39, then 222,000 | FIBER on 40, MAT SILT on 80 (F149's row) | the second note heard on block 95 and a faded 96, stolen; end 294,928 | **not begun: nothing heard, stolen at +7; worst end 288,320** |
+| 150,000 throughout | the same | both notes whole (strike 94) | both notes whole (strike 94) |
+| 222,000 throughout | a first FIBER note on a never-run slot | **strikes on 54, whole** | **never struck: one clearing block on 41, left out, stolen at +7** |
+| 185,000 | the 8-track chord, held | JUNCTION 2 and SILT lost | the same blocks to the figure |
+
+- With `pending` up the walk asks the slot as a struck one, at the strike's floor, from the first waiting block. At 222,000 no SILT note passes that floor on SAFE, though FIBER's real strike (18,234) fits by 4,900. So the clearing never runs and the note is never begun.
+- **What F149 needs is narrower than `pending`:** the strike's own expectation asked only on the block the strike would run (the last clearing step done), at this material's record and not the machine's floor. I have no built form of it. F149 is a tick 35 dB under full scale on a note that is lost either way; it can stay deferred.
+
+`data/r83_bt_*`.
+
+### 4. The chord rows (tracks 0 to 7 = FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR, struck on block 40; `94693113`)
+
+Row marks from the strike's block: `X` heard (over 0.001), `x` over 0.0001, `o` run and silent, `.` left out, `S` stolen.
+
+| GUARD | ENTRY | who is lost | rows of the lost | ringing cost, JUNCTION (was) | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|
+| SAFE | 185,000, held | JUNCTION (2), SILT (4) | `.X.....S`; `o......S` | 12,040 (12,606) | 298,525 (-20,142) | 0 |
+| OFF | 185,000, held | SILT (4); FASCIA (1) after +12 | `o.....S`; `XXX..XXXXXXXX..........` (not stolen in the row's 23 blocks) | 12,040; 11,789 on track 2 | 293,416 (-25,251) | 0 |
+
+**Harness limits, plainly:** the walk's cost and end here are K x instructions; the DDR time of SILT's clearing and of JUNCTION's copies is not in them (section 1's clock has it, for SILT alone). The `lsoak` step at K 1.28 does not compare a voice with its model, so `BACK_LEAN` in the walk under pressure is checked here by its cost and by who is heard, not to the bit; to the bit only in the run mode and in the build's own `junction` scene.
+
+### Not run, not checked
+
+STRATA's EROD slew (`857bf604`, B5): not looked at. `mswitch` whole, the `junction` scene whole, `dlall` beyond SILT's control run. `COPY_TWO` with an odd CYMBAL 2 count in the walk. The waiting block with fifteen SILT slots behind it. `wait` forced to other values (by reading: any value but 0 and 2 is 2 after one clearing block; 2 with no note is a strike of whatever `wnote` holds, as 1 was before this commit). The chord at 12 tracks; the released chord on this tree; a stock note on an FM TONE track's change block (report 82's "next"); F134, F135.
+
+### Standing asks
+
+1. Carry proven fixes across: nothing drafted. Nothing new is gated and held; DN2 mk2 has no SILT or JUNCTION.
+2. The crossing ledger: not reread this pass (read this morning, nothing open).
+3. S1/S2: nothing new.

@@ -1,0 +1,31 @@
+diff --git a/src/dnfw/silt/program.py b/src/dnfw/silt/program.py
+index dcd28454..ba66b51b 100644
+--- a/src/dnfw/silt/program.py
++++ b/src/dnfw/silt/program.py
+@@ -41,6 +41,8 @@ OFF_WORD = 0x25C4B0                          # the frame's mask 36: the note-off
+ MAGIC = 0x53494C54                           # 'SILT': the state was written by this program
+ 
+ # -- the voice's words (in the slot's FASCIA state: the life words are FASCIA's first three) -------
++import os as _os
++F149_TRIAL = bool(_os.environ.get("AUD_F149"))
+ VOICE = St().w("on", "pending", "fading")
+ assert [VOICE[k] for k in ("on", "pending", "fading")] == [FP_.VOICE[k] for k in ("on", "pending", "fading")]
+ VOICE.w("magic", "rs1", "rs2", "rest", "fadef", "clear_at", "wait", "wnote", "wvel", "woff", "gate",
+@@ -758,6 +760,8 @@ class SG(OP.OG):
+             self.set(V("wvel"), c("tvel"))
+             self.iset(V("wait"), 1)
+             self.iset(V("woff"), 0)
++            if F149_TRIAL:
++                self.iset(V("pending"), 1)       # (the auditor's trial BT: the walk asks the waiting note as a strike, guard.WAIT_STRUCK)
+ 
+         def maybe():
+             def other_mat():
+@@ -919,6 +923,8 @@ class SG(OP.OG):
+ 
+                 def apply_wait():
+                     self.iset(V("wait"), 0)
++                    if F149_TRIAL:
++                        self.iset(V("pending"), 0)
+                     self.strike_waiting()
+                     self.icmp(V("woff"), "NE", 0, lambda: self.iset(V("gate"), 0))
+                 self.icmp(V("wait"), "NE", 0, apply_wait)

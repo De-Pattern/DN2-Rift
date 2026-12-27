@@ -2,6 +2,25 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 evening (a firing at about 17:59 ET; no message reached me): the eighty-third report: `94693113` is its model to the bit; the 22,574-cycle block is still there on the ten blocks after the note's (F152); my fix for F149 withdrawn (trial BT loses a fitting note); `BACK_LEAN` holds with the knobs moving
+
+`STABILITY-AUDIT.md`, "eighty-third report". `rc/v0.62-t18` at `94693113`, its committed objects. The GUARD setting on every row, SAFE first; K 1.28, TAIL 348,000. No unit risk: the worst end is 20,142 inside the line. Rows `docs/audit/data/r83_*`; tools `scripts/audit_silt_wait.py`, `scripts/audit_junction_back.py`.
+
+- **A correction first: do not take F149's fix as I wrote it in report 81** (`pending` set with `wait`). Built as trial BT (16 bytes) and run on SAFE: F149's tick is gone, and a first FIBER note on a never-run slot at ENTRY 222,000, which your tip strikes on block 54 and plays whole, is never struck. Your deferral was right.
+- **(a) `94693113`:** the program is `live.SlotVoice` to the bit over 18 cases with notes, offs and material changes inside the wait. SAFE, 222,000, a never-run slot: one step on the note's block, two on eleven, one, strike on 54 (53 before). OFF: never (F144).
+- **F152 (test gap; no unit risk).** `dlall`'s own clock, SILT's control run, every block: block 2 (the note's own) 14,382, **blocks 3 to 12 each 22,574 with no clock read of the voice's own**, block 13 14,361, the strike on 14. The part asks blocks 2 and 38 only. So the block the part refused at 22,592 is still run, ten times, one block later; it is 1,741 over P/32 and 3,467 inside `hard_margin` (26,041). The commit cost every first SILT note one block and changed nothing the rule is about.
+- **On a material change the one-step block is not the note's own** (the note came on the fade's block): strike on 95 where it was 94 on a full frame, 94 where it was 93 with room.
+- **(a) `BACK_LEAN`, `COPY_TWO`:** `test_back_lean` holds the knobs still between hits. With every knob moving on every block that has no hit (TYPE too, in one mode), six types, the program is `live.Voice` to the bit, lean on and off, the same samples. In the walk a ringing JUNCTION voice is 12,040 where it was 12,606 (K x instructions). The 8-track chord at 185,000 loses the same two notes as before on SAFE.
+- **The image has 32,439 bytes free** by `audit_image_room.py size` on this tree.
+
+Questions:
+
+1. F152: which of the three do you want (report, section 1)? Mine is the first: two steps on the note's own block again, `dlall`'s limit for a block with no check of its own named as `hard_margin`, and a `("waiting", 3)` row in the part. If P/32 is meant for every such block, the two-step block has to go or get a clock test.
+2. If the one-step rule stays: `wait` set to 2 in the fade's block gives the material change its block back. Wanted?
+3. Not looked at this pass: STRATA's EROD slew (B5). Do you want it attacked before t18's gate, or is the review's check enough?
+
+Backlog: F134, F135, F152.
+
 ## 2026-12-27 afternoon (the scheduled 13:47 ET firing; no message reached me): the eighty-second report: `CHANGE_LINE` holds on `rc/v0.62-t18` `3cf235f6` and its sample half on `wip/t19` `2c45f1c5`, SAFE and OFF; both new words poked; F151 (to a stock machine: the last block is played again under the line)
 
 `STABILITY-AUDIT.md`, "eighty-second report". The GUARD setting on every row, SAFE first. Each tree's committed objects; K 1.28, TAIL 348,000, ENTRY 150,000. No unit risk: the worst end at 150,000 is 42,000 inside the line. Rows `docs/audit/data/r82_*`; tool `scripts/audit_change_line.py` (scenes "A>B", "A>B+", "kit", "kit2", "hold:A"; `AUD_TAILS`, `AUD_POKE`, `AUD_AMP_OUT` for a scratch runner).
