@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-27
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 00:45 | this row's commit | **A firing at 00:40 ET (not a scheduled hour; no message reached this session): started.** The last pass row is "stopped" (report 78): no overlap. New since it: `rc/v0.62-t17` to `13057fb6` (`6d9ac0eb` `AFTER_WAIT` by age and `SMP_TWICE` for F143, `5a244779` `flock`, `fcce264b` for F146, `c396f392` STRATA's whole-number phases, `46678115` TAKEN for reports 77 and 78); `wip/t18` to `a18ab973` (`dsp.CHREST`). A pass is being written from here; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-26
 
 | time (ET) | commit | what | why | what it changes |
