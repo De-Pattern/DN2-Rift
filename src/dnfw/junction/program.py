@@ -47,6 +47,7 @@ RENOTE = True                           # 0.62-t15 (2026-12-24, the owner's two-
 assert not RENOTE or (HIT_CACHE and LV.TUNE_LAST)
 BACK_LEAN = True                         # 2026-12-27: on a block with no hit only the words before VOICE["ea"] go back to L2: the rest are the hit's (which edges, their
 #                                         rates and thresholds), the same words the block copied in. test_back_lean holds it. False: all of them, every block
+COPY_TWO = True                          # 2026-12-27: the copies to and from L1 two words a turn (5 instructions for 6), as SILT's and ORGAN's. False: one
 DEAD_TAIL = True                        # RIFT v0.53 (YT-1, "errors and clicks"): a voice the deadline met is not ended
 TAIL_K = 0.97                           # in its block: its last sample decays by TAIL_K a sample (-40 dB in about 150
 TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, nothing else computed, and it ends under TAIL_END.
@@ -547,6 +548,14 @@ class JG(OP.OG):
         a word, not 5 (I1 and I4: FASCIA's walk keeps I0, I3, I5)"""
         p, L = self.p, self.L
         lw = p.LW_COPY
+        two_ = COPY_TWO and not lw
+
+        def two():
+            p.ldpost(0, 4)
+            p.ldpost(13, 4)
+            p.stpost(1, 0)
+        if two_:                                # (an even count of words, or one odd word before the turns)
+            assert VOICE_WORDS % 2 == 0 and BACK_WORDS % 2 == 0
         if fewer is not None:                   # (FEWER may lower the count, R10, before the pointers are set)
             p.iconst(10, VOICE_WORDS // 8 if lw else VOICE_WORDS)     # (LW_COPY: turns of 8 words; the odd words after them always)
             fewer()
@@ -562,6 +571,12 @@ class JG(OP.OG):
             p.seti(1, 12)
         if lw:
             p.copy_lw(VOICE_WORDS, turns=None if fewer is None else -1)
+        elif two_:
+            if fewer is not None:               # (CYMBAL 2's count may be odd: one word more, still the voice's own)
+                p.iconst(13, 1)
+                p.iop(10, 10, "+", 13)
+                p.lsh(10, 10, -1)
+            p.loop_par(10, VOICE_WORDS // 2 if fewer is None else None, two, one=11, tail=("st", 1, 13))
         else:
             p.loop_par(10, VOICE_WORDS if fewer is None else None, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
         # RIFT v0.44: METAL's words, after the voice's in L2, at their fixed L1 place (the L2 side's register
@@ -575,6 +590,11 @@ class JG(OP.OG):
         p.seti(1 if src_word is not None else 4, 12)
         if lw:
             p.copy_lw(MET_COPY)                 # (v0.52: not the cache's words)
+        elif two_:
+            if MET_COPY % 2:
+                p.ldpost(0, 4)
+                p.stpost(1, 0)
+            p.loop_par(10, MET_COPY // 2, two, one=11, tail=("st", 1, 13))
         else:
             p.loop_par(10, MET_COPY, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
 

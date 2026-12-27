@@ -37,3 +37,5 @@ Check after each: test_junction_program (bit for bit), rprof, the two busy patte
 1g. **A ringing drum writes back only the words that change: built**, bit for bit (`program.BACK_LEAN`, 2026-12-27; False: as before). Of a voice's 230 words, 132 are the hit's constants (edges, rates, thresholds), copied back to L2 unchanged on
    every block. fprof, held: KICK 11,895 -> 11,001 cycles a block, HAT 19,129 -> 18,235 (894 each: 392 instructions, 132 L2 writes). The shared walk around a voice was 4,160 of KICK's cycles, most of it these copies.
    The 64-bit copy (`dsl.LW_COPY`) stays off: Analog's manual was asked for again and its server did not answer.
+1h. **The copies two words a turn: built** (`program.COPY_TWO`, 2026-12-27; False: one). fprof, held: KICK 11,001 -> 10,759, HAT 18,235 -> 17,993, CYMBAL 2 6,263. Bit for bit in run mode (143 tests); the runner's `junction` scene had no
+   mismatch up to HAT's page 3 when its time ran out, to be run whole.
