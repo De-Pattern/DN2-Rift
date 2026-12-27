@@ -74,3 +74,9 @@ A better road than resting a silent track: it helps a sounding one as much, need
 
 The line moves with the tail (318,667 -> 340,667 before the margins), so nothing passed it. It holds on a unit only if the guard's own measure of the tail falls as much; the FUNC line's `T` shows that: note it on 0.62-t17
 and on the next build with the same project.
+
+## The filter (sw 0xb82342), read 2026-12-27: left as it is
+
+The largest routine left (about 8,200 instructions a block). Unlike the one-pole it already runs its whole block in one loop with its instructions overlapped and its coefficients ramped, so standing in for it saves
+nothing worth the risk. Only leaving it out for a silent track would (step 2's test of its input and its states), and then a track that starts to sound needs its price set aside, as `chain_expect` does. Not for
+0.62-t18: step 1 and 2a stay its whole share.
