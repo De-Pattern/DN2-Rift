@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T08:08:02+00:00",
+ "updated": "2026-12-27T08:10:36+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t17, source 297c6ad).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 20,
    "total": 75,
    "frac": 0.267,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "unit tests: 2296 passed, 13 skipped, 16 warnings in 1312.50s (0:21:52)",
@@ -15,7 +15,7 @@
     "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
     "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps "
    ],
-   "log_written": "03:07"
+   "log_written": "03:10"
   }
  ]
 }
