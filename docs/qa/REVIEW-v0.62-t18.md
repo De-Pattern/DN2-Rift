@@ -12,6 +12,14 @@ beside the repo). **No gate step, no runner scene, no unit test ran. Every figur
 with its place, except the byte counts under "Time and memory" (counted here from `sharc_code.json`) and B5's
 table (`docs/qa/data/t18_ero_slew_rise.py`, a sketch of the model's rule on one partial, not the model).**
 
+**The build session's message reached this run after both parts were pushed.** It names the same rc and commit, and
+as the last release's source `b25b5fe9`, which is 15 commits after `rc/v0.62-t17`. So the diff read holds all of
+this release (29 commits) and 15 that 0.62-t17 already shipped. Nothing of t18 is outside what was read. **Already
+on testers' units since 0.62-t17, not new here: B3 (`fx_scan`), C1 (`new_note`), STRATA's whole-number phases,
+`SMP_TWICE`, `rectrig.c`'s one-shot, the memory map's code check.** Their findings stand as findings on the
+released build. New in t18: `chrest.asm`, `chain_expect`, `CLEAR_WAIT`, `CHANGE_LINE`, `ERO_SLEW`, `order_live`,
+the reset figure (B1, B2, B4, B5, C2 to C4).
+
 **Corrected in the second part:** the first push said nothing on the screen shows a sample still loading. That was
 wrong: the SRC page says `LOADING n%` in the wave's place (`smp_page.c:1310-1350`). B4 is rewritten and is grade C.
 
@@ -232,7 +240,8 @@ proved by reading alone. **Asked: the count of distinct callers of `0xb80c39` in
 
 Counted here, from `sharc_code.json`'s objects, `3062d49b` to `3cf235f6`: `chrest` new, 396 bytes; `fascia`
 126,782 to 127,282 (+500); `perc` 10,868 to 10,932 (+64); `smp` 24,034 to 24,054 (+20); the others unchanged;
-+980 in all. The image's room under 1 MiB was not counted (no stock file here).
++980 in all. Against the released source `b25b5fe9`: `chrest` +396, `fascia` 126,932 to 127,282 (+350), `perc`
+10,810 to 10,932 (+122), the others unchanged; +868 in all. The image's room under 1 MiB was not counted (no stock file here).
 
 Quoted, not measured: `chrest` 11,100 to 14,500 instructions a block fewer (step 1) and 17,200 to 20,500 (the
 one-pole in one loop), `2a3260f0`, `471a2e62`; STRATA's default panel 9,313 to 7,481 (`c396f392`); the worst end
