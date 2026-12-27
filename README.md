@@ -48,6 +48,8 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 - **The metronome stays out of recordings** *(TEST build)*: You hear the click, but it is not recorded into a take and does not start a threshold recording.
 - **USB MULTI/MIDI** *(TEST build)*: Every track, the main mix, the send effects and the inputs as 42 USB audio channels, with no driver and no Overbridge. Experimental, and off unless you choose it: turn your speakers down first.
 - **Locked voices go last** *(TEST build)*: When a moment is too full for every note, the notes of tracks with locked voices are the last to give way.
+- **The sample knob turns like a Digitakt II's** *(TEST build)*: A slow turn moves one sample at a time, with a small stop before the FLEX buffers.
+- **Works beside DN2 mk2's samples** *(TEST build)*: RIFT finds the samples in DN2 mk2's banks B, C and D at power-on and never loads or records over them.
 
 **Sampling**
 

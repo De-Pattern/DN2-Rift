@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t17 | 2026-12-27 | ROLL CALL (TEST build): sample tracks play in busy projects; fewer notes lost when many tracks start together; STRATA about 20% lighter; DN2 mk2's sample banks left alone; the sample knob as a Digitakt II's | `builds/test/v0.62-t17-ROLLCALL/` | yes |
 | v0.62-t16 | 2026-12-26 | FORTY-TWO (TEST build): USB MULTI/MIDI, every track on its own over USB (experimental); CONTROL ALL as on Elektron's OS; FM TONE's ERR repaired; locked voices kept longest; late moments no longer drop the next notes; FASCIA's new feedback; lighter engines | `builds/test/v0.62-t16-FORTYTWO/` | yes |
 | v0.62-t15 | 2026-12-25 | ROOM TO PLAY (TEST build): FASCIA in full again; the stock send effects rest while silent; the metronome stays out of recordings; PARK VOICES; far fewer lost notes; lighter engines | `builds/test/v0.62-t15-ROOMTOPLAY/` | yes |
 | v0.62-t13 | 2026-12-23 | NEW ENGINES (TEST build): FASCIA and JUNCTION's CYMBAL rewritten; lighter STRATA, KICK and TOM; fewer lost notes in a full project (12 of 48, 28 of 72 in our two test patterns); slice 64 can be picked; CONTACT removed | `builds/test/v0.62-t13-NEWENGINES/` | yes |
@@ -92,6 +93,25 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t17 · ROLL CALL (TEST build)
+
+- **File:** `RIFT_v0.62-t17_ROLLCALL_OS1.11.syx` (`builds/test/v0.62-t17-ROLLCALL/`)
+- **sha256:** `9a5daaf99c6657ff9dde564cac176d209fc931e88c9894fb6614ae03cb83a018`
+- **Gate:** CLEARED TO FLASH, 2026-12-27 11:55 ET (the owner's laptop, bench run 52080457026)
+- **Source:** `b25b5fe9` (wip/t17), after 0.62-t16
+
+What it adds since 0.62-t16:
+1. Sample voices: a struck sample is asked its own cost, against the voices' deadline, where it was asked for 64,000 free cycles (`SMP_FIT`, `SMP_TWICE`; gate parts `smpfull`, `smpcost`). SMEAR's strike on its own block.
+2. `guard.AFTER_WAIT`: a note struck up to 8 blocks ago waits up to 6 blocks before it is given up; a lone held note is not given up for it (the auditor's F145, F146).
+3. STRATA about 20% lighter (`INT_PHASE`).
+4. DN2 mk2's banks B, C and D are found at power-on and kept from use (`PL_FOREIGN_BANKS`; gate step `pools`, scenarios 16 and 16b).
+5. SAMP's knob as the Digitakt II's (`SAMP_KNOB_DT2`; gate steps `sampknob`, `flexpool`).
+6. A recorder one-shot taken off in its last tick does not come back on its step.
+7. The gate: a store over RIFT's own DSP code fails the memory map (`on_code`); none in this build's parts.
+
+Lost notes (a note heard for fewer than 8 blocks; the counter corrected on 2026-12-26), all three send effects in use, one run of each in the emulator: 8 busy tracks 7 of 48 (0.62-t16: 10), 12 tracks 29 of 72 (31), 8 with two sample tracks 6 of 48 (15).
+Known issues and tests: as the announcement (releases/v0.62-t17.md).
 
 ## v0.62-t16 · FORTY-TWO (TEST build)
 
