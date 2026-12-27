@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..organ.live import F, DT, recip, exp2f, sin_turns, note_hz, xs_bi, xs32
+from ..organ.live import F, DT, recip, exp2f, sin_turns, _sin_r, note_hz, xs_bi, xs32
 from ..digidrum.live import t60, sat, wrap1
 
 FS = 48000
@@ -71,6 +71,9 @@ INV63 = F(F(1.0) / F(63.0))
 HALF = F(0.5)
 BDT = F(F(BLOCK) * DT)                                       # a block in seconds
 INC_MAX = F(0.45)
+# 2026-12-26 (cheaper partials): with COHE, RING and BED off, a block's phases are whole numbers of 2^-32 turn: they wrap by themselves and fold in half the
+# instructions. The phase kept from block to block stays a float (its 24 bits taken down, never a whole turn). False: a float phase all through
+INT_PHASE = True
 LIGHT_N = 5.0                                               # program.LIGHT: a LIGHT note's partials at most
 WALK_K = F(0.995)
 WALK_STEP = F(0.02)
@@ -329,10 +332,20 @@ class Voice:
         gdr = F(F(1.0) + F(F(8.0) * drv))
         dnorm = F(F(0.8) * recip(sat(gdr)))
         # -- the samples ------------------------------------------------------------------------
+        whole = INT_PHASE and not (cohe > F(0.0) or ring > F(0.0) or bed > F(0.0))
+        if whole:
+            ip = [int(F(x * F(2147483648.0))) << 1 for x in self.ph]
+            step = [int(F(x * F(2147483648.0))) << 1 for x in inc]
         for i in range(n):
             y = F(0.0)
             new = [F(0.0)] * N
             for j in range(N):
+                if whole:
+                    ip[j] = (ip[j] + step[j]) & 0xFFFFFFFF
+                    self.amp[j] = F(self.amp[j] + da[j])
+                    new[j] = s = _sin_r(F((ip[j] - ((ip[j] >> 31) << 32)) * 2.0 ** -32))
+                    y = F(y + F(s * self.amp[j]))
+                    continue
                 self.ph[j] = wrap1(F(self.ph[j] + inc[j]))
                 self.amp[j] = F(self.amp[j] + da[j])
                 if cohe > F(0.0):
@@ -359,6 +372,8 @@ class Voice:
             if drv > F(0.0):
                 y = F(sat(F(y * gdr)) * dnorm)
             out[i] = F(sat(F(y * F(1.1))) * OUT_GAIN)
+        if whole:
+            self.ph = [F((x >> 8) * 2.0 ** -24) for x in ip]
         # -- the clocks --------------------------------------------------------------------------
         self.t = F(self.t + BDT)
         if setl != F(0.0):

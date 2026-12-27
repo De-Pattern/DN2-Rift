@@ -1070,6 +1070,44 @@ class TG(OP.OG):
             p.fop(15, 13, "-", 15)
             p.fop(15, 15, "*", 7)
 
+        def whole_in():                              # INT_PHASE: R8 the phase and R9 the step, in 2^-32 turn. F0, F3 theirs
+            p.fconst(14, 2147483648.0)
+            for d, x in ((8, 3), (9, 0)):
+                p.fop(13, x, "*", 14)
+                p.trunc(d, 13)
+                p.lsh(d, d, 1)
+            p.iconst(6, -32)
+
+        def whole_out():
+            p.lsh(12, 8, -8)
+            p.iconst(13, -24)
+            p.float_(3, 12, 13)
+            p.sti(PR["ph"], 3, 3)
+
+        def whole_args():                            # each sample's sine argument (F3) and level (F10) into XA, the ones before them stored beside
+            whole_in()
+            p.fpass(10, 2)
+            p.fpass(12, 1)
+
+            def one_(first: bool):
+                p.iop(8, 8, "+", 9)
+                p.float_(15, 8, 6)
+                p.fclip(13, 15, 5)
+                if first:
+                    p.fop(13, 13, "+", 13)
+                    p.fop(2, 13, "-", 15)
+                else:
+                    p.par(("+", 13, 13, 13), ("st", 1, 3))
+                    p.par(("-", 2, 13, 15), ("st", 1, 10))
+                p.par(("*", 3, 2, 7), ("+", 10, 10, 12))
+            one_(True)
+            one_(False)
+            p.loop_par(11, BLOCK // 2 - 1, lambda: (one_(False), one_(False)), one=14)
+            p.stpost(1, 3)
+            p.stpost(1, 10)
+            whole_out()
+            p.sti(PR["amp"], 3, 10)
+
         def sounds():
             at(1, XA)
 
@@ -1077,9 +1115,12 @@ class TG(OP.OG):
                 phase()
                 fold()
                 p.par(("+", 2, 2, 1), ("st", 1, 15))
-            p.loop_par(10, BLOCK, args, one=11, tail=("st", 1, 2))
-            p.sti(PR["ph"], 3, 3)
-            p.sti(PR["amp"], 3, 2)
+            if LV.INT_PHASE:
+                whole_args()
+            else:
+                p.loop_par(10, BLOCK, args, one=11, tail=("st", 1, 2))
+                p.sti(PR["ph"], 3, 3)
+                p.sti(PR["amp"], 3, 2)
             at(1, XA)
             at(2, SUM)
             at(4, SUM)
@@ -1113,9 +1154,20 @@ class TG(OP.OG):
                 p.sti(PR[w], 3, 5)
 
         def silent():                                # level and ramp +0: its phase's steps, and its last sample's sine
-            p.loop_par(10, BLOCK, phase, one=11)
-            p.sti(PR["ph"], 3, 3)
-            fold()
+            if LV.INT_PHASE:
+                whole_in()
+                p.lsh(9, 9, 5)                       # (a block's steps at once)
+                p.iop(8, 8, "+", 9)
+                whole_out()
+                p.float_(15, 8, 6)
+                p.fclip(13, 15, 5)
+                p.fop(13, 13, "+", 13)
+                p.fop(15, 13, "-", 15)
+                p.fop(15, 15, "*", 7)
+            else:
+                p.loop_par(10, BLOCK, phase, one=11)
+                p.sti(PR["ph"], 3, 3)
+                fold()
             p.fop(14, 15, "*", 15)
             OP._horner(p, 13, 14, OP.SIN_C)
             p.fop(14, 15, "*", 14)
