@@ -2421,7 +2421,7 @@ static int set_draw(void *c)
      * (bit 5, 0x20: it reset itself, as stock does after a dip of the supply; docs/restart-reason.md). A read, nothing written */
     extern int smp_func_held;
     if (smp_func_held)
-        LABEL(c, 121, 57, "R%02x", (unsigned)*(volatile u8 *)0xEC090001u);
+        LABEL(c, 119, 57, "R%02x", (unsigned)*(volatile u8 *)0xEC090001u);
     else
         LABEL(c, 121, 57, "%d/3", row + 1);     /* REVIEW-v0.62-t14 C5: two rows in view, there is a third */
     hline(c, 0, 127, 55, 0);
