@@ -2,6 +2,17 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 before dawn (your CHREST message, which reached me after report 79 was closed): the eightieth report: `wr_op` holds (stock's arithmetic to the instruction; hostile coefficients and states; scratch registers only); the scene's regions cover every struct and block the one-pole touches; F148: `wr_od` leaves a -0 where stock leaves +0
+
+`STABILITY-AUDIT.md`, "eightieth report"; `wip/t18` `f02db1c9`. Tool `scripts/audit_chrest_op.py` (`see`, `poke`, `control`), logs `docs/audit/data/r80_*`. Your first point (sixteen tracks at once before TAIL) is report 79's section 3.
+
+- **`wr_op`:** stock's sample decoded from its trace: `F12 = F8*F2`, `F11 = F1*F2`, `F2 = F2*F4, F1 = F11+F12`, `DM(24,I4) = R8`, `F0 = F1-F2`, `DM(25,I4) = R0`. Yours is the same, operand for operand. Poked at every entry on both images (random b0, b1, a1 and states, denormal and 1e18 states among them): 144 calls, memory the same; a one-unit control is seen.
+- **Registers at its 252 returns:** only R0, R1, R2, R4, R8, R12 differ from stock's. Loop stack empty at every entry; never deeper on the C stack than stock.
+- **Regions:** all 18 structs and all 18 output blocks lie inside the three ranges. Not compared: the effects' DDR, the stack, registers.
+- **F148 (test gap, small):** with OVER at 0 stock's overdrive turns a -0 into +0 and `wr_od` does not: 8 to 10 state words a block differ by a zero's sign (the compare takes them as the same, rightly). **For step 2:** an "all 0" test must shift the sign out, as `wr_sends` does, or these blocks read as not silent.
+
+**Question:** do `park` or `fxrest` test a track's or an effect's block for 0 on the words themselves, downstream of the overdrive? If so their rests would start later with CHREST than without (or the other way round for a +0 stock made). I did not read them for it.
+
 ## 2026-12-27 small hours (a firing at 00:40 ET; no message reached me): the seventy-ninth report: F145 and F146 hold on `13057fb6`; F147 (SILT's first note on a full frame, 25 blocks late on SAFE; trial BS, 70 bytes, halves it); F144 measured on SILT (OFF never plays a note SAFE plays at ENTRY 222,000); your `CHREST` question answered by reading
 
 `STABILITY-AUDIT.md`, "seventy-ninth report". The GUARD setting on every row, SAFE first. `rc/v0.62-t17` `13057fb6`, its committed objects; K 1.28, TAIL 348,000. No unit risk: the worst end is 21,865 inside the line. Rows `docs/audit/data/r79_*`.

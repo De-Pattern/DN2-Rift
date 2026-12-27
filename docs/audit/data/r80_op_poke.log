@@ -1,0 +1,21 @@
+block 0: 18/18 calls (the same pointers and counts: True); memory the same
+block 1: 18/18 calls (the same pointers and counts: True); memory the same
+    call 0: struct 0x24f320 in 0x804acf90 out 0x804acf90 count 32 b0 b1 a1 x1 y1 = 0.821885 0.305686 -0.761635 0 -2.99544e-05 return to sw 0x1c9503
+    call 1: struct 0x24f390 in 0x804ad010 out 0x804ad010 count 32 b0 b1 a1 x1 y1 = 0.627747 0.860956 -0.702401 0 1.82699e-06 return to sw 0x1c9503
+    call 16: struct 0x8045a4b8 in 0x25b568 out 0x8045a38c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 -1.5114e+11 return to sw 0xb84d98
+    call 17: struct 0x8045a528 in 0x25b5e8 out 0x8045a40c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 -4.48416e-44 return to sw 0xb84daf
+    returns seen: 18/18
+block 2: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+block 3: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+block 4: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+block 5: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+block 6: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+block 7: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+PASS 0 of 8 blocks differ in memory; return sites hooked ['0x1c9503', '0x1c9504', '0xb84d98', '0xb84d99', '0xb84daf', '0xb84db0']
+registers that differ at a return, and on how many returns: {'R0': 118, 'R1': 82, 'R2': 126, 'R4': 126, 'R8': 68, 'R12': 120}

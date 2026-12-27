@@ -1,0 +1,13 @@
+block 0: 18/18 calls (the same pointers and counts: True); memory the same
+block 1: 18/18 calls (the same pointers and counts: True); memory the same
+    call 0: struct 0x24f320 in 0x804acf90 out 0x804acf90 count 32 b0 b1 a1 x1 y1 = 0.821885 0.305686 -0.761635 0 -2.99544e-05 return to sw 0x1c9503
+    call 1: struct 0x24f390 in 0x804ad010 out 0x804ad010 count 32 b0 b1 a1 x1 y1 = 0.627747 0.860956 -0.702401 0 1.82699e-06 return to sw 0x1c9503
+    call 16: struct 0x8045a4b8 in 0x25b568 out 0x8045a38c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 -1.5114e+11 return to sw 0xb84d98
+    call 17: struct 0x8045a528 in 0x25b5e8 out 0x8045a40c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 -4.48416e-44 return to sw 0xb84daf
+    returns seen: 18/18
+block 2: 18/18 calls (the same pointers and counts: True); memory DIFFERS at 9 words: 0x24f76c 0.642431/0.642431 0x24f774 -4.66336e-07/-4.66335e-07 0x250cd8 -0.000208934/-0.000208934 0x250cdc -0.000157108/-0.000157116 0x250d8c -0.000378949/-0.000378956 0x250d90 4.7569e-05/4.75688e-05
+    returns seen: 18/18
+block 3: 18/18 calls (the same pointers and counts: True); memory DIFFERS at 6 words: 0x250cd8 -3.19641e-06/-3.19638e-06 0x250cdc -0.00039011/-0.000390118 0x250d8c -0.000393972/-0.00039398 0x250d90 8.28144e-07/8.28158e-07 0x250d94 -8.62978e-07/-8.62975e-07 0x25351c -0.000393179/-0.000393186
+    returns seen: 18/18
+FAIL 2 of 4 blocks differ in memory; return sites hooked ['0x1c9503', '0x1c9504', '0xb84d98', '0xb84d99', '0xb84daf', '0xb84db0']
+registers that differ at a return, and on how many returns: {'R0': 48, 'R1': 35, 'R2': 54, 'R4': 54, 'R8': 27, 'R12': 50}

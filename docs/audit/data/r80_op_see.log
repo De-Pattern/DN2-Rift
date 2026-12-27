@@ -1,0 +1,35 @@
+block 0: 18/18 calls (the same pointers and counts: True); memory the same
+    call 0: struct 0x24f320 in 0x804acf90 out 0x804acf90 count 32 b0 b1 a1 x1 y1 = 0.0624591 -0.0624591 -0.998692 0 0 return to sw 0x1c9503
+    call 1: struct 0x24f390 in 0x804ad010 out 0x804ad010 count 32 b0 b1 a1 x1 y1 = 0.0624591 -0.0624591 -0.998692 0 0 return to sw 0x1c9503
+    call 16: struct 0x8045a4b8 in 0x25b568 out 0x8045a38c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 0 return to sw 0xb84d98
+    call 17: struct 0x8045a528 in 0x25b5e8 out 0x8045a40c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 0 return to sw 0xb84daf
+    zeros of the other sign: 10 words (ours/stock at the first: 0x80000000/0x0) in 0x24f620..0x24f620 0x24f690..0x24f690 0x24f700..0x24f700 0x24f770..0x24f770 0x24f7e0..0x24f7e0 0x24f850..0x24f850 0x24f8c0..0x24f8c0 0x24f930..0x24f930 0x24f9a0..0x24f9a0 0x24fa10..0x24fa10
+block 1: 18/18 calls (the same pointers and counts: True); memory the same
+    call 0: struct 0x24f320 in 0x804acf90 out 0x804acf90 count 32 b0 b1 a1 x1 y1 = 0.0624591 -0.0624591 -0.998692 0 0 return to sw 0x1c9503
+    call 1: struct 0x24f390 in 0x804ad010 out 0x804ad010 count 32 b0 b1 a1 x1 y1 = 0.0624591 -0.0624591 -0.998692 0 0 return to sw 0x1c9503
+    call 16: struct 0x8045a4b8 in 0x25b568 out 0x8045a38c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 0 return to sw 0xb84d98
+    call 17: struct 0x8045a528 in 0x25b5e8 out 0x8045a40c count 32 b0 b1 a1 x1 y1 = 0.997389 -0.997389 -0.994778 0 0 return to sw 0xb84daf
+    returns seen: 18/18
+    return 16: R3 0x0 (ours) / 0x80000000 (stock)
+    return 17: R3 0x0 (ours) / 0x80000000 (stock)
+    zeros of the other sign: 10 words (ours/stock at the first: 0x80000000/0x0) in 0x24f620..0x24f620 0x24f690..0x24f690 0x24f700..0x24f700 0x24f770..0x24f770 0x24f7e0..0x24f7e0 0x24f850..0x24f850 0x24f8c0..0x24f8c0 0x24f930..0x24f930 0x24f9a0..0x24f9a0 0x24fa10..0x24fa10
+block 2: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+    return 16: R3 0x0 (ours) / 0x80000000 (stock)
+    return 17: R3 0x0 (ours) / 0x80000000 (stock)
+    zeros of the other sign: 8 words (ours/stock at the first: 0x80000000/0x0) in 0x24f620..0x24f620 0x24f700..0x24f700 0x24f770..0x24f770 0x24f7e0..0x24f7e0 0x24f850..0x24f850 0x24f930..0x24f930 0x24f9a0..0x24f9a0 0x24fa10..0x24fa10
+block 3: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+    return 16: R3 0x0 (ours) / 0x80000000 (stock)
+    return 17: R3 0x0 (ours) / 0x80000000 (stock)
+    zeros of the other sign: 8 words (ours/stock at the first: 0x80000000/0x0) in 0x24f620..0x24f620 0x24f700..0x24f700 0x24f770..0x24f770 0x24f7e0..0x24f7e0 0x24f850..0x24f850 0x24f930..0x24f930 0x24f9a0..0x24f9a0 0x24fa10..0x24fa10
+block 4: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+    zeros of the other sign: 8 words (ours/stock at the first: 0x80000000/0x0) in 0x24f620..0x24f620 0x24f700..0x24f700 0x24f770..0x24f770 0x24f7e0..0x24f7e0 0x24f850..0x24f850 0x24f930..0x24f930 0x24f9a0..0x24f9a0 0x24fa10..0x24fa10
+block 5: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+    zeros of the other sign: 8 words (ours/stock at the first: 0x80000000/0x0) in 0x24f620..0x24f620 0x24f700..0x24f700 0x24f770..0x24f770 0x24f7e0..0x24f7e0 0x24f850..0x24f850 0x24f930..0x24f930 0x24f9a0..0x24f9a0 0x24fa10..0x24fa10
+block 6: 18/18 calls (the same pointers and counts: True); memory the same
+    returns seen: 18/18
+PASS 0 of 7 blocks differ in memory; return sites hooked ['0x1c9503', '0x1c9504', '0xb84d98', '0xb84d99', '0xb84daf', '0xb84db0']
+registers that differ at a return, and on how many returns: {'R0': 96, 'R1': 96, 'R2': 108, 'R4': 108, 'R8': 44, 'R12': 106, 'R3': 6}
