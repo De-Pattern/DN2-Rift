@@ -87,3 +87,15 @@ five are not ended by that count; what ends them is to be read from the trace fi
 **What is left to gain (0.62-t16 with STRIKE_TO_HARD, 8 tracks, block 938, ENTRY 185,000):** eight tracks struck at once, three notes lost, FASCIA and two JUNCTION. All three are this first kind: from block 942
 the blocks end near 277,600, 15,000 under HARD, and a ringing FASCIA costs 4,900. They were stolen two blocks after the strike, at 940 and 941, on what their strikes cost. (The STRATA notes of the section above were
 something else: refused with room, `STRIKE_TO_HARD`, TAKEN-stability report 75.)
+
+## The second part as built (2026-12-26, `guard.AFTER_WAIT` 6, for 0.62-t17)
+
+Not the sum at the steal, but what a trace of 0.62-t16 asked for. In a chord's first blocks a voice left out was stolen after two blocks (SILT and
+JUNCTION three), although the frame had room from the fourth on, and patience alone (trial BM) changed nothing: the walk tests a voice on WHOLE, which
+only a block it runs measures, so it stayed priced at its strike. Now, for a voice struck within STRIKE_QUIET (8) blocks, by its own age:
+
+- it is stolen after six blocks left out at the soonest, and never sooner than before (a lone held note: not at all);
+- its WHOLE is eased with its cost word, a quarter on each of its first two blocks out;
+- it starts no rest in those blocks, and asks no RETURN_MARGIN when it comes back.
+
+What is left after it is a true shortage (SCOREBOARD): only cheaper voices make room.

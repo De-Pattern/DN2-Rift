@@ -1,0 +1,21 @@
+# The release review of 0.62-t17 (`qa/v0.62-t17`, 2026-12-26) and the auditor's report 77: what was done with each item
+
+| item | decision | why, and where |
+|---|---|---|
+| B1, report 77's F143 (a sample struck over itself: the next block silent, or the note a click) | **taken: a real fault, new with SMP_FIT** | the auditor's trial BP as `sampler.program.SMP_TWICE`: a block that rendered twice keeps one render's cost. `smpfull` now counts the memory too, at 222,000 and 227,500; on the old objects it fails as the report's rows say (blocks 21 and 35; 21 to 33) |
+| B1, F144, trial BQ (GUARD OFF stricter than SAFE on a light strike) | **deferred** | 25,000 is FASCIA 2's figure; on STRATA, SILT, JUNCTION and FASCIA 1 it is not measured, and OFF's room would fall for them too. Next build, with those rows |
+| B1, "trial BP" named twice | **taken** | ours is AFTER_WAIT everywhere |
+| B2 AFTER_WAIT steals a lone held note | **taken: a real fault** | found by `guardmark` in the same hour. The wait is a MAX: never sooner than without it. Test: a lone note that ran 0, 1 and 3 blocks |
+| B3 "the last chord" grows without end | **taken, another way** | no list: the voice's own age (its key, `mnm_ages`), struck within 8 blocks. LASTBITS is as in 0.62-t16. Test: strikes 2, 5 and 8 blocks apart |
+| B4 the whole 12-track pattern on t17 | **taken** | SCOREBOARD |
+| B4 BM, BN, `light`, `opt` on the new count | **taken** | BM: 8 of 48 with it and without: declined stays. BN (NEWEST_KEPT): 8 -> 10 of 48 and 34 -> 31 of 72: one note either way; it stands on the owner's order, not on the count. SILT's LIGHT (effects at rest, 12 tracks): 19 -> 17. `opt` (the engines' 9 %), 12 tracks: 15 -> 9 at rest, 36 -> 33 in use |
+| B4 three ENTRY figures; a test of the counter with a hand-made trace | **the test taken** (`test_pattern_heard.py`); more ENTRY figures next build | an hour a pattern |
+| B5 a refused read of mk2's lists | **taken** | K-A1's rule: the pools off for that power-on; scenario 16b |
+| B5 an entry past the pool | **taken** | kept to the pool's end; scenario 16 |
+| B5 a word on the screen; gaps closed counted; an overlap that already happened; a +Drive image from mk2's own emulator; power-on time | **deferred**; the post says that RIFT's room is smaller where mk2 has banks | next build |
+| C1 the SAMP knob | noted | record 256 under CONTROL ALL from a sample track: next build, with `ctrlwide` |
+| C2 GRN's strike with the memory counted | **deferred** | SMEAR has its own deadline: a strike priced low is cut, not late |
+| C3 AFTER_WAIT in stage2.md, the ledger's row | **taken** | |
+| P5 the spent mark on a step whose one-shot was taken off | **taken** | `rectrig.c`: only where the step still holds it |
+| P1's manual line | **taken** | `rectrig.md` |
+| P1 a refusal shown on any page, P2 a word before takes are lost, P3 a cut take's steps, P4, P6 | **deferred** | with the sample machines' work (the owner's next focus) |
