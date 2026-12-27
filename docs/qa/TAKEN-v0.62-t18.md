@@ -34,3 +34,8 @@
 - **F150** (GUARD OFF only: one audible block before a steal): **deferred**, small, and not on the default setting.
 - **SILT's ring by material** (FIBER 17,158; SILT, SKIN, FLUID about 24,300 to 25,300 a block): taken as the figure for the voice caps.
 - **Question 1** (a frame unpacked between our entry and stock's chain): **open**, not read. If it can happen the allowance comes one frame late, as it was before `chain_expect`.
+
+## Lost notes, the forecast (2026-12-27, `7c5f30f7`: with `chain_expect` and `CLEAR_WAIT`; seed 1, 998 blocks, the three effects in use, stock's tail set 22,000 less)
+
+8 busy tracks 0 of 48 (0.62-t17: 7), 8 with two sample tracks 3 of 48 (6), 12 busy tracks 15 of 72 (29); worst end 317,508 of the line's 340,667. The emulator only: a unit gets it if its own measure of stock's
+tail falls as much (the FUNC line's `T`).
