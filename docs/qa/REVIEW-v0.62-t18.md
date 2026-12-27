@@ -38,6 +38,11 @@ rc has a review, but of `3cf235f6`, and nine commits came after it (what the fir
 half of F11, SILT's clearing, two JUNCTION optimizations). **This section reviews those nine and nothing else. The
 first pass below stands as it was, with the build session's decisions in `TAKEN-v0.62-t18.md`.**
 
+**The build session's message reached this run after both commits of this pass were pushed.** It names the same rc and
+commit, the last released tag `v0.62-t17`, and asks for the difference only: the first pass's items as taken, SILT's
+clearing step, JUNCTION's `BACK_LEAN` and `COPY_TWO`, the sample tracks' half of `CHANGE_LINE`. That is what was read
+(D1 to D5); P1, the loader, is beyond what it asked and is the charter's second part.
+
 **How: by reading, and one measurement on STRATA's model (D1), run here.** As before: no stock file, no emulator, no
 selas, no bench repository; the unit tests do not collect (they want files kept beside the repo), so
 `test_back_lean` and SILT's changed tests were read, not run. Every cycle figure is quoted from the tree.
