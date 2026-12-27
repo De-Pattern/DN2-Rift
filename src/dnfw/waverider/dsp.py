@@ -299,6 +299,7 @@ CHREST = True
 CHREST_L2_LOAD, CHREST_ROOM = PARK_L2_LOAD + 0xD00, 0x200   # 0x200e2900
 CHREST_SW = 0xB80000 + (CHREST_L2_LOAD - 0x20000000) // 2
 OD_SW, OD_SITES = 0x1CDB56, (0x1C95C9, 0x1C9935)
+OD_STATE, OD_STRIDE = 0x24FA20, 96               # the 16 tracks' overdrives' states: + 8 this block's OVER, + 48 the last one's (dnfw.perc.guard.chain_expect)
 OP_SW, OP_STOCK = 0xB80C39, "1587fffffffc"        # stock's one-pole over a block: its first instruction, `MODIFY(I7, -4) (NW)`
 SENDS_SITE_SW, SENDS_AFTER_SW, SENDS_STOCK = 0x1C187E, 0x1C18AC, "0f130025b568"        # `I3 = 0x25b568;` before the loop at 0x1c1881; the first instruction after it
 METRO_SITE_STOCK = sharc_object.load_bytes(bytes.fromhex("1804001ca84e"))      # CJUMP 0x1ca84e (DB)
@@ -375,7 +376,7 @@ assert SMEAR_LANE0_L2 + 0x4000 <= FSC_L2_LOAD
 SMEAR_CODE_ROOM = 0x2000                       # 8 KB (RIFT v0.26: the stretch's helpers are leaf subroutines, so smear.asm fits it)
 MVERB_L2_LOAD = SMEAR_L2_LOAD + SMEAR_CODE_ROOM
 MVERB_SW = 0xB80000 + (MVERB_L2_LOAD - 0x20000000) // 2
-MVERB_SAVE_DM = SMEAR_LANE0_L2 - 0x100          # 29 words
+MVERB_SAVE_DM = SMEAR_LANE0_L2 - 0x80           # 29 words (2026-12-27: 0x80 higher, room for perc.asm; 0x100 below until then)
 MVERB_DDR = 0x82690000                          # 0x100 + 67,584 words, to 0x826d2100 (SMEAR's DDR at 0x82700000)
 MVERB_SITE_SW = 0xB8370C
 # RIFT v0.44, track routing (dnfw.route.program, docs/routing.md; after kittito's fork): route.asm (wr_rz) in

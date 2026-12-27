@@ -4489,7 +4489,35 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
             seen = differ(ctl)
         heard = max(heard, V.peak([V.bits_f32(m2.word(c.state, at) or 0) for at in range(0x257EE8, 0x258EE8, 4)]))
     print(f"    chrest: {NB} blocks, {len(bad)} differ {bad[:6]}; saved {min(saved)} to {max(saved)} instructions a block; the control differs at {seen} words; peak {heard:.4f}", flush=True)
-    checks = {"every word of the fast memory as with stock's own code, every block": not bad, "at least 15,000 instructions fewer a block": min(saved) >= 15_000,
+    # the guard's side (the Stability Auditor's report 79, section 3; guard.chain_expect): sixteen overdrives, then sixteen tracks' sends, up in one frame: that
+    # frame's TAIL is their price more, the frames after it not (TAIL held at 300,000 here: on the unit it has measured them by then); going down costs nothing
+    from dnfw.perc import guard as G          # noqa: PLC0415
+    from dnfw.waverider import fxrest as FX   # noqa: PLC0415
+    P, now, w, tailx = 666_667, {"b": 0}, init_on(snap, m2mach, Image(dk, dsp.section7(m1.dn2_section7(m4.IMAGE))), warm=True), []
+
+    def clock(r):
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((now["b"] + 1) * P + 1.28 * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        m2.poke(r.state, G.MARK0, (now["b"] + 1) * P)
+        m2.poke(r.state, G.MARK, (now["b"] + 1) * P + 200_000)
+        m2.poke(r.state, G.TAIL, 300_000)
+    hooks = {dsp.PERC_SW: at_perc, **{x: clock for n in ("perc", "smp", "fascia") for x in _after_emuclk(n)}}
+    for b in range(14):
+        now["b"] = b
+        f = FR.Frame(bytearray(fsc_frame(sound, machines, {0: (vib, 50.0, 1.0)}, trig=(0,) if b == 1 else ())))
+        for t in range(16):
+            f.param(t, OVER, 0x5000 if 4 <= b < 9 or (b >= 11 and t < 3) else 0)
+            f.param(t, 86, 0x4000 if 6 <= b < 9 else 0)
+        w = m4.unpack_call(w, f.to_bytes(), i7=i7)
+        fx.run(w, 3_000_000, fixups(hooks))
+        tailx.append(m2.word(w.state, FX.TAILX) or 0)
+    base, W = tailx[3], G.CHAIN_WAKE
+    more = [x - base for x in tailx[2:]]
+    print(f"    chrest: the tail asked for, blocks 2 to 13, over {base}: {more}", flush=True)
+    checks = {"sixteen overdrives waking: their price set aside in that very frame, once (blocks 5, 7), three at 12, nothing on the way down":
+              base > 299_000 and more == [0, 0, 0, 16 * W, 0, 16 * W, 0, 0, 0, 0, 3 * W, 0],
+              "every word of the fast memory as with stock's own code, every block": not bad, "at least 15,000 instructions fewer a block": min(saved) >= 15_000,
               "the scene sounds": heard > 1e-4, "control: sends cut wrongly are seen": bool(seen)}
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"saved": saved, "control": seen}}
 

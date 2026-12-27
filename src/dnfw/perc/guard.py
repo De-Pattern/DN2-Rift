@@ -621,6 +621,11 @@ def _fx():
     return fxrest if dsp.FXREST else None
 
 
+def _chrest() -> bool:
+    from ..waverider import dsp                 # noqa: PLC0415
+    return dsp.CHREST
+
+
 def fx_spent(p) -> None:
     """0.62-t15 (DN2 mk2 v1.17): what the send effects took in the last frame (fxrest.asm's count), read once a frame whatever its length."""
     FX = _fx()
@@ -677,6 +682,49 @@ def fx_expect(p) -> None:
         p.ifz(10, "NE", may_run)
 
 
+CHAIN_WAKE = 1000                  # cycles: a track's overdrive (482 instructions in stock) or its sends (420), at K 1.28 about 620 and 540, and the memory's time
+
+
+def chain_expect(p) -> None:
+    """2026-12-27 (the Stability Auditor's report 79, section 3; docs/stability/idle-chain.md): chrest.asm leaves a track's overdrive and sends out while they do
+    nothing, so TAIL does not know their price in the one frame that wakes them (a new pattern can wake all sixteen). Counted here for this very frame (stock
+    works them out before our voices run): CHAIN_WAKE for each overdrive whose OVER is up now or was in the last frame, and for each track with a send. R8 +=
+    what that is more than in the last frame, whose cost TAIL has. Emit only. Clobbers R2, R3, R10-R12, I4"""
+    from ..waverider import dsp as D, fxrest as FX
+    p.comment("2026-12-27: the tracks' overdrives and sends that wake in this frame")
+    ch, de, re = (e.sends for e in FX.EFFECTS)
+    assert ch - de == de - re == 0x4C and D.OD_STRIDE % 4 == 0
+    p.iconst(3, CHAIN_WAKE)
+    p.iconst(10, D.OD_STATE)
+    p.seti(4, 10)
+    p.iconst(10, 0)
+
+    def od():
+        p.ldi(12, 2, 4)
+        p.ldi(2, 12, 4)
+        p.e(f"MODIFY(I4, {D.OD_STRIDE // 4}) (NW);")
+        p.iop(12, 12, "OR", 2)
+        p.ifz(12, "NE", lambda: p.iop(10, 10, "+", 3))
+    p.loop_r(11, 16, od)
+    p.iconst(12, re)
+    p.seti(4, 12)
+
+    def sends():
+        p.ldi(12, 19, 4)
+        p.ldi(2, 38, 4)
+        p.iop(12, 12, "OR", 2)
+        p.ldpost(2, 4)
+        p.iop(12, 12, "OR", 2)
+        p.ifz(12, "NE", lambda: p.iop(10, 10, "+", 3))
+    p.loop_r(11, 16, sends)
+    p.ld(12, FX.CHAIN_WAS)
+    p.st(FX.CHAIN_WAS, 10)
+    p.e("R10 = R10 - R12;")
+    p.iconst(12, 0)
+    p.iop(10, 10, "MAX", 12)
+    p.iop(8, 8, "+", 10)
+
+
 def tail_limit(p) -> None:
     """v0.32: LIMIT = min(0.6 P, max(P - TAIL - P/8, P/4)), P the frame's length (R9 on entry).
     TAIL: the last frame's busy stretch after our entry (idle_load's AFTER moved on: the idle
@@ -726,6 +774,8 @@ def tail_limit(p) -> None:
     p.st(TAIL, 8)
     if _fx():
         fx_expect(p)                           # R8 += the send effects that may run
+        if _chrest():
+            chain_expect(p)                    # .. and the tracks' overdrives and sends that wake
         p.st(_fx().TAILX, 8)
     p.ld(10, MARK)
     p.st(PREV_MARK, 10)

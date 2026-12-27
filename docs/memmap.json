@@ -162,9 +162,10 @@
     "fascia",
     "smp",
     "smear",
-    "park"
+    "park",
+    "chrest"
    ],
-   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs; park.asm (Fresh Eyes 2, DN2 mk2's F48) reads a quiet stock voice's block there before it parks the voice"
+   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs; park.asm (Fresh Eyes 2, DN2 mk2's F48) reads a quiet stock voice's block there before it parks the voice; chrest (2026-12-27): stock's one-pole and overdrive over a track's block, in place, at stock's own calls"
   },
   {
    "lo": "0x84000000",
@@ -1075,6 +1076,27 @@
     "smear"
    ],
    "why": "0.62-t16, smear.stage._edges: a block SMEAR leaves out or cuts fades from the voice's last sample, as the walk's machines do (guard.fade_lasts, cut_ramp). Both index them by the voice's own number, which one machine plays in a block, and a sample is used only when AT says the voice ran the block before (runner scenes smrdl, mstress)"
+  },
+  {
+   "lo": "0x24f374",
+   "hi": "0x24fff8",
+   "name": "the tracks' one-pole filters and overdrives: stock's states",
+   "owners": [
+    "stock",
+    "chrest",
+    "perc"
+   ],
+   "why": "2026-12-27: chrest.asm stands in for stock's one-pole over a block and for an overdrive at 0, at stock's own calls, and leaves their states as stock would (scene chrest, word for word); perc reads an overdrive's OVER (guard.chain_expect), before both"
+  },
+  {
+   "lo": "0x8045a38c",
+   "hi": "0x8045a590",
+   "name": "the send effects' two one-pole filters: stock's states and outputs",
+   "owners": [
+    "stock",
+    "chrest"
+   ],
+   "why": "2026-12-27: chrest.asm's one-pole at stock's own two calls in the effects (0xb84d95, 0xb84dac)"
   }
  ]
 }

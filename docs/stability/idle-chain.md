@@ -47,8 +47,10 @@ Two stages that do nothing at their usual settings, for a sounding track as for 
 `scripts/chrest_proof.py`, 48 blocks, six FASCIA notes and ten silent tracks, OVER and the sends moved up, down and on every other block, both routings, a retrigger: **every word of the fast memory outside
 the stack the same as stock's after every block; 11,106 to 14,456 instructions a block fewer** (about 9 % of stock's 160,000). The memory's own time is not counted.
 
-What the guard sees: TAIL is measured on the unit (`guard.tail_limit`), so the time comes back to the voices by itself in about 3 s of easing. **Open, for the auditor:** the other way round, all sixteen
-tracks' OVER and sends turned up in one frame cost up to those 14,500 instructions in the frame before TAIL has seen them.
+What the guard sees: TAIL is measured on the unit (`guard.tail_limit`), so the time comes back to the voices by itself in about 3 s of easing. The other way round, a pattern that turns many tracks'
+OVER and sends up in one frame costs up to 14,500 instructions before TAIL has measured them (the Stability Auditor's report 79, section 3: 1,540 cycles left for its worst row, the memory's time not
+counted). **Closed 2026-12-27, `guard.chain_expect`:** both are known when our part starts, so 1,000 cycles are set aside for each overdrive and each track's sends that run in this frame and did not in the
+last (about 620 and 540 at K 1.28). Scene `chrest`: sixteen overdrives waking take 16,000 off that one frame's line, nothing off the next.
 
 selas writes `R0 = DM(M6, I6)` as the post-modify form (it moves the pointer): a plain offset, `DM(1, I6)`.
 
