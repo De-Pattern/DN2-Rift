@@ -2,21 +2,25 @@
 
 Reviewer's pass of 2026-12-27, before the gate. Advisory: the build session decides every item.
 
-**How it was done: by reading only. Nothing was run.** No message from the build session reached this run, so the
+**How it was done: by reading, with one small sum. In two parts: the diff first (`b5292866`), then STRATA's diff, the loader and the corrections below.** No message from the build session reached this run, so the
 rc was taken by the task's rule: the newest `rc/*` with no review (`rc/v0.62-t18`, `3cf235f6`). The last released
 tag `v0.62-t17` is a release commit on `main`; the diff read is `rc/v0.62-t17` (`3062d49b`) `..` `3cf235f6`,
 44 commits, 45 files outside the generated objects and the site. This session has no stock firmware, no emulator,
 no selas, and not the bench repository (the users' reports were read from QA's assessment of 2026-12-27, by id).
 The three new unit test files were started and do not collect here (`test_guard_chord_wait.py` wants a file kept
 beside the repo). **No gate step, no runner scene, no unit test ran. Every figure below is quoted from the tree
-with its place, except the byte counts under "Time and memory", which were counted here from `sharc_code.json`.**
+with its place, except the byte counts under "Time and memory" (counted here from `sharc_code.json`) and B5's
+table (`docs/qa/data/t18_ero_slew_rise.py`, a sketch of the model's rule on one partial, not the model).**
+
+**Corrected in the second part:** the first push said nothing on the screen shows a sample still loading. That was
+wrong: the SRC page says `LOADING n%` in the wave's place (`smp_page.c:1310-1350`). B4 is rewritten and is grade C.
 
 Read whole: the diffs of `guard.py`, `fascia/program.py`, `sampler/program.py`, `silt/live.py`, `silt/program.py`,
 `dsp.py`, `fxrest.py`, `link.c`, `pools.c`, `rectrig.c`, `smp_page.c`, `ship_gate.py`, `gate_sharc.py`,
 `gate_hwrules.py`, `sharc_memmap.py`, `gen_waverider_sharc.py`; `gen_chrest_asm.py` whole; `guard.last_sample`,
 `keep_last` and its caller; `perc.program.mnm_ages` (the keys); `link.c`'s `load_order`; `step_chrest` and
-`mswitch`'s new check in the runner; `TAKEN-v0.62-t18.md`. Not read: `strata/program.py` and `strata/live.py`
-(EROD's slew, the whole-number phases, 90 lines), `stock_prof.py`, `chrest_proof.py`, `emu_pools.py`'s 7b,
+`mswitch`'s new check in the runner; `TAKEN-v0.62-t18.md`; in the second part `strata/live.py` and `strata/program.py`'s diffs, `link.c`'s
+`next_range`, `range_held` and `smp_load`, and `smp_page.c`'s wave label. Not read: `stock_prof.py`, `chrest_proof.py`, `emu_pools.py`'s 7b,
 `emu_settings.py`, the generated objects, the unit tests' bodies.
 
 ## Headline
@@ -37,10 +41,14 @@ removed: a new note is told by its own key's age (`guard.new_note`).
    or testers will report the other half as "still clicks".
 2. **"0 of 48 notes lost" is a forecast with a condition (B2).** It holds if a unit's own tail falls by the
    22,000 cycles the emulator was given. One seed, one run. Twelve busy tracks still lose 15 of 72.
-3. **One refused read in DN2 mk2's lists now turns RIFT's samples off for that power-on (B3).** Right for the
-   data; but there is no second try, and the screen says RESTART, which does not cure a sector that stays bad.
-4. **A sample not yet loaded is still a silent note with nothing on the screen (B4).** The new order shortens the
-   wait; it does not tell the player there is one.
+3. **One refused read in DN2 mk2's lists now turns the project pools off for that power-on (B3).** Right for
+   the data; but there is no second try, and the screen says RESTART, which does not cure a sector that stays bad.
+4. **With EROD above 0, every STRATA partial's level now moves a quarter of the way a block, the note's own
+   attack included (B5).** At the shortest attack a partial reaches 90 % in about 6.7 ms where it took 2.0. That
+   is a softer onset from EROD 1 up, and a step between EROD 0 and 1. It may be liked; it was not what the change
+   was for, and it needs the owner's ear.
+5. **The fix for "a sample does not trigger for a while" only acts while the pool is loading (B4).** If the
+   tester's pool was already in, the cause is somewhere else and the bug is as open as before.
 
 ## Findings
 
@@ -61,9 +69,10 @@ removed: a new note is told by its own key's age (`guard.new_note`).
   block *before* the line goes on (`run_blocks`, `line_at`), so they prove the new machine's model and say nothing
   of the sum. **Asked: on one of them, the block after the line = the model's block + the line, bit for bit.**
 - **One word for sixteen slots.** `CHANGE_FROM` is taken at the change and given back at the walk's `nxt`, in the
-  same slot's turn, and cleared only there. Every machine's branch read here ends in a jump to `nxt`. A branch
-  added later that leaves the turn another way would put one track's line on the next track's block, with no scene
-  to see it. **Asked: `change_take` clears the word when it stores 0, and a unit test that every path from
+  same slot's turn, and cleared only there. Every jump between the two (`fascia/program.py:5918-6133`, listed
+  here) goes to `nxt`, to a machine's label that ends in one, or to `other`, which falls into it: right today. A
+  branch added later that leaves the turn another way would put one track's line on the next track's block, with
+  no scene to see it. **Asked: `change_take` clears the word when it stores 0, and a unit test that every path from
   `changed` reaches `nxt`** (or the word kept per slot).
 - **Its time is not asked of the guard.** The line is 128 instructions in its loop, on the block where the new
   machine starts. One change: nothing. A pattern change that changes all sixteen machines: sixteen lines on one
@@ -91,7 +100,7 @@ removed: a new note is told by its own key's age (`guard.new_note`).
 - The auditor's question 1 (a frame unpacked between our entry and stock's chain) is open in `TAKEN`. If it can
   happen, the allowance is a frame late, as before `chain_expect`. It stays open here: not read.
 
-### B3. DN2 mk2's lists: one refused read, and the pools are off until the next power-on
+### B3. DN2 mk2's lists: one refused read, and the project pools are off until the next power-on
 
 `csrc/sampler/pools.c:608-648` (`fx_scan`), `:1036-1041`, `:1134` ("LIST UNREAD: RESTART").
 
@@ -100,34 +109,67 @@ is not known is not free. What follows from it:
 
 - `fx_scan` reads two headers for each of 128 projects, and three bank lists for each project found. **Any one
   `BLK_READ` that fails returns -1 at once: no second try.** The pools are then off for that power-on.
-- The player sees "LIST UNREAD: RESTART". A read that failed once will pass after the restart. A sector that stays
-  bad will not: every power-on ends the same, and RIFT's own samples, which are not in doubt, are off with them.
+- The player sees "LIST UNREAD: RESTART" (`smp_pl_on` stays 0; what still works with the pools off, loading and
+  playing the pool as it is or less, was not read). A read that failed once will pass after the restart. A sector
+  that stays bad will not: every power-on ends the same, and it is mk2's list that is unreadable, not RIFT's own.
   The message names no cause and no other way out.
-- **Asked:** one more try of a refused read before giving up (stock's own driver's habit is not known here); and
-  whether a refused read of a *header* of a project with no valid list need stop anything, since a list that
-  cannot be read whole was not counted before either. If the device can refuse for being busy at power-on, that
-  is the common case and the try again cures it.
+- **Asked:** one more try of a refused read before giving up (stock's own driver's habit is not known here). If
+  the device can refuse for being busy at power-on, that is the common case and the second try cures it.
 - Not measured: how long 256 reads add to every power-on on a +Drive with no mk2 lists at all.
 
-### B4. `smp_order_live`: what the player still does not see
+### B4. `smp_order_live`: it acts only during a load (grade C but for its first point)
 
-`csrc/sampler/link.c:956-978` (`order_live`), `:1287`; `load_order` (`:938-953`).
+`csrc/sampler/link.c:956-978` (`order_live`), `:1287`; `load_order` (`:938-953`); `smp_load` (`:1451-1486`);
+`smp_page.c:1310-1350`.
 
 Read and found right: the move keeps every slot once; a sample two tracks share is moved once; `at` cannot pass
-the pool's end; with the switch at 0 the order is `load_order`'s. `TAKEN` is honest that the report itself was not
-reproduced, so this is a likely cause fixed and the bug stays open until a tester says so.
+the pool's end, and a call with the load over (`l_slot` at `POOL_SLOTS + 1`) does nothing; with the switch at 0
+the order is `load_order`'s. A slot not yet in shows `LOADING n%` on its SRC page, so the player can see it.
 
-- **Nothing on the screen says a track's sample is still coming.** The load runs at about 0.7 MB/s (the
-  comment's figure). A sample already being sent is finished first, so a long one ahead is still seconds of a
-  silent track. The player's report was "does not trigger for a while": the order makes the while shorter, and he
-  still cannot tell a loading sample from a fault. This is the charter's "what can never be seen". **Asked: a
-  mark on the SRC page or the track while its sample is not in** (the loader knows: the slot's span).
-- **Only the track's own SAMP is asked.** A sample a step locks (a sample lock on a trig) is not "what the
-  tracks ask for" and waits its old turn. So does anything on a track whose machine type is outside 8 to 13:
-  `mnm_ages` names the sample types as "8..13 and BOUNCE's 17". Whether BOUNCE or SMEAR reads a pool slot that
-  should go first was not read. **Asked: say which, in the comment.**
+- **B: the cause holds only if a load was under way.** `order_live` is reached from `next_range`, which has slots
+  to send only between `smp_load` and the end of the pool. A pool is in after its bytes over about 0.7 MB/s
+  (`docs/drive-library-plan.md:13`): seconds for a small one, minutes for a large one. A track cleared and given
+  its sample back after that never meets the loader, and this change does nothing for it. `TAKEN` says the report
+  was not reproduced; it does not say this. **Asked: the tester is asked one thing, whether the SRC page showed
+  `LOADING` when the note was silent. If not, the report is unexplained and stays in the open list.**
+- **Only the track's own SAMP is asked.** A sample a step locks is not "what the tracks ask for" and waits its
+  old turn. So does anything on a track whose type is outside 8 to 13: `perc/program.py:314` names the sample
+  types as "8..13 and BOUNCE's 17". Whether BOUNCE or SMEAR reads a pool slot that should go first was not read.
+  **Asked: say which, in the comment.**
+- `LOADING n%` is the whole pool's figure. With the new order the sample on the page comes next whatever n is;
+  the figure no longer says how long this one will be. Small.
 - The gate's 7b has four samples and one asked for mid-load. Not in it: the sample asked for while its own slot
   is being sent, and two tracks asking in turn.
+
+### B5. STRATA's `ERO_SLEW` slows every level change while EROD is up, the attack too
+
+`src/dnfw/strata/live.py:80-81`, `:323-324`; `src/dnfw/strata/program.py:763-767`.
+
+The change is for EROD's fragments (Q-R-47 c): a partial switched on or off in one block clicked. The rule as
+written is wider. `da` is the step toward `target[j]`, and `target[j]` is the partial's whole level: MASS, DENS,
+FLOW's bump, the birth and attack (`rise = te * iatk`), the decay, and then the erosion. With EROD above 0, any
+step larger than 0.002 / 32 a sample is quartered, for every partial, the first included, which is never eroded.
+
+A sketch of that rule on one partial of level 1 (run here, `docs/qa/data/t18_ero_slew_rise.py`; not the model):
+
+| attack (`0.002 + 3 BRTH^2` s) | blocks to 90 %, EROD 0 | EROD 1 or more |
+|---|---|---|
+| 2 ms (BRTH 0) | 3 (2.0 ms) | 10 (6.7 ms) |
+| 10 ms | 14 (9.3 ms) | 18 (12.0 ms) |
+| 50 ms | 68 (45.3 ms) | 71 (47.3 ms) |
+
+For a player: a short STRATA note has a softer front as soon as EROD leaves 0, and FLOW or DENS moved by an LFO
+lags by a few blocks. The commit's own measure is the click (10 dB lower at EROD 110) and steady levels (within
+0.1 dB); the attack is not in it. The model and the DSP agree with each other (read: `abs(d) > LIM` against the two
+compares); that is not the question.
+
+**Asked: the slew only where the erosion changed the target** (a partial whose `u <= thr` differs from the block
+before, or simply `j > 0` and past its attack), **or a render of a BRTH 0 note at EROD 0 and EROD 1 for the
+owner's ear before the post.** Either is small. Not committed as a change: its likeness cannot be measured here.
+
+Also read, STRATA's whole-number phases (`INT_PHASE`): the model and the DSP take the same truncations (the
+phase kept as 24 bits a block, the step as 31 bits); a silent partial's 32 steps are one shift; a block with COHE,
+RING or BED up goes back to the float path from a phase in 0 to 1, which `wrap1` takes. Found right, by reading.
 
 ### C1. `new_note`: the last chord is now "any slot struck within eight blocks"
 
@@ -198,24 +240,42 @@ one-pole in one loop), `2a3260f0`, `471a2e62`; STRATA's default panel 9,313 to 7
 
 ## What nobody asked
 
-**Subsystem: the link's loader, begun** (the next in turn after FLEX and the recorder, and where this release
-changed it). Read so far: `load_order`, `order_live`, `next_range`'s head. The findings are B4 above. **Still to
-come in a second commit if time allows:** the rest of `link.c`'s load (what a note on a slot not yet in does on
-the DSP, what the page shows during a load, what a power-on with a full pool costs in seconds), and the rest of
-FLEX's `rec.c` that the last review left. **Next after that: saved data and project changes.**
+**Subsystem taken: the link's loader, the next in turn, in part** (QA's assessment of 2026-12-27 has two STRATA
+items, taken under B5 and below; the loader is where this release changed and where the owner's focus is).
+**Read: `load_order`, `order_live`, `next_range` whole, `range_held`, `smp_load`, the SRC page's label.** Not
+read: the chunk sender and its sums, the retries, the preview's path, the DSP's side of a slot not yet in.
+**Next: the rest of the loader, then saved data and project changes.**
+
+From the player's seat:
+
+- **The power-on load.** The whole pool is sent at every power-on at about 0.7 MB/s, and the pool can be 400 MB
+  (`sampler/machines.py:143`). By those two figures a full pool is some nine minutes before its last sample
+  plays (a sum, not a measurement). The kit's samples go first, and now
+  the ones asked for mid-load. `docs/link-research.md:278` puts another route at about 1.15 MB/s. Not a feature:
+  a limit that is known, measured, and felt at every power-on. **Proposal, not started: the faster route sized
+  (hours) for after the freeze.**
+- **Does stock have this?** The Digitone II has no sample pool to compare. The Digitakt II, whose machines
+  these are, is not read in this tree for how it brings a project's samples in. Ours play while loading, which
+  suits a 400 MB pool and is why the order and the `LOADING` label matter.
+- **What can never be seen.** On the SRC page a loading slot is seen. On any other page a silent sample track
+  during a load looks like a fault. A pattern played from the grid in the first minute after power-on is the case.
+- **The order's two rules are one.** `load_order` and `order_live` do the same thing at two moments; with
+  `order_live` run before every slot, `load_order`'s first loop is only its first call. One routine would do
+  (`load_order` filling in order, `order_live` moving the kit's up). A cleanup, after t18.
+- **`range_held`** (a slot emptied while its frames load): read, right; it reads the directory in the loop for
+  every chunk of the recordings' area only, so its cost is nothing.
 
 ### The questions, for the diff
 
-- **Does stock already have this?** The click on a machine change: stock changes machines without a click by
-  its own means, which is why stock-to-RIFT and the sample machines are the open half; nobody has written down
-  what stock does at a change. The loader's order: stock loads a project's samples before it plays; ours plays
-  while loading, which is the better idea and the reason a mark on the screen is owed.
+- **Does stock already have this?** The click on a machine change: what does stock do with a sounding voice
+  when its machine changes, and is that why the change from a stock machine is the open half? Nobody has written
+  it down; `mswitch` has stock's output on those blocks and could say.
 - **Measured or assumed?** `CHAIN_WAKE` (B2): part measured, part allowed for. `CLEAR_WAIT` 2: chosen by the
   auditor's trial, measured (12 to 13 blocks for 24). `AFTER_WAIT` 6 and `STRIKE_QUIET` 8: as before.
   `CODE_PAD` 64 bytes in the memory map ("the core fetches ahead"): assumed, in the safe direction.
 - **The first five minutes:** unchanged, except that a machine picked on MACHINE SEL under a ringing RIFT note
   no longer clicks, and one picked under a stock or sample note still does.
-- **What can never be seen:** a sample still loading (B4); the pools off with a word that names no cause (B3);
+- **What can never be seen:** a sample still loading, from any page but SRC; the project pools off with a word that names no cause (B3);
   a note waiting for SILT's lines (12 blocks, 8 ms, now short enough not to need a sign).
 - **Never tested because the builder wrote the test:** the line between two of RIFT's machines (B1); `wr_op`'s
   other callers (C3); the forecast's 22,000 (B2).
@@ -227,10 +287,11 @@ FLEX's `rec.c` that the last review left. **Next after that: saved data and proj
   (the frame ends late; the take is tapped before the outputs). This release makes STRATA's default panel lighter
   and sets time aside for waking overdrives; neither is shown to cure it. **Unconfirmed until a FUNC photo.**
 - **Q-R-47 (c)** (EROD's small clicks): `strata.live.ERO_SLEW`, "10 dB lower at EROD 110" by the commit. Lower,
-  not gone; not read here. **(a)** the two names that differ between list and knob: text only, not in this diff.
+  not gone, and wider than the click (B5). **(a)** the two names that differ between list and knob: text only, not in this diff.
   **(b)** TURB, SETL, MRPH weak, with Q-R-34 and Q-R-35: **unexplained**, the knob check at 0, 64 and 127 not done.
 - **Q-R-13** (fades on a full project): the budget's subject; B2's forecast is its measure.
-- **"A sample after CLEAR and reload does not trigger for a while":** a likely cause fixed, not reproduced (B4).
+- **"A sample after CLEAR and reload does not trigger for a while":** a cause fixed that holds only during a
+  load; otherwise **unexplained** (B4).
 - **"Click when switching":** half cured (B1).
 - **The v0.48 video** (FASCIA silent on alternate MACHINE SEL picks): **unexplained**, still. `b4554f64` found that
   a changed slot could be read as another machine for a block in the first version of this very change; that is
@@ -240,7 +301,8 @@ FLEX's `rec.c` that the last review left. **Next after that: saved data and proj
 
 ## Optimizations
 
-None done: nothing could be measured here. None proposed beyond `CHAIN_WAKE`'s measurement (B2).
+None done: nothing could be measured here. Proposed: `CHAIN_WAKE`'s measurement (B2); the loader's faster
+route, sized, for after the freeze (above).
 
 ## For the build session
 
@@ -248,16 +310,18 @@ None done: nothing could be measured here. None proposed beyond `CHAIN_WAKE`'s m
 2. `CHANGE_FROM`: a test that every path from `changed` reaches `nxt`, or one word a slot (B1).
 3. One RIFT-to-RIFT switch scene checked after the line, not only before (B1).
 4. `fx_scan`: a second try of a refused read (B3).
-5. A sign for a sample still loading (B4); the comment on which machine types `order_live` asks (B4).
+5. The tester asked whether `LOADING` showed (B4); the comment on which machine types `order_live` asks (B4).
 6. Asserts beside `MVERB_SAVE_DM` (C2).
 7. `wr_op`'s callers counted against the scene's (C3).
 8. A note beside `new_note` that it takes I4 (C1).
+9. `ERO_SLEW` narrowed to the erosion, or a render for the owner's ear (B5).
+10. After t18: `load_order` and `order_live` as one routine.
 
 ## Not checked
 
 - Anything by running: no gate step, scene or unit test (see the top).
-- `strata/program.py`, `strata/live.py`: the whole-number phases and EROD's slew, and their likeness figures.
+- STRATA's likeness figures (61 dB, 0.25 dB, 0.1 dB): quoted from the commits, not measured.
 - `emu_pools.py` 7b and 16b, `emu_settings.py`, `chrest_proof.py`, `stock_prof.py`, the tests' bodies.
 - The site, the manual's generated text, `waverider_code.json`, every `.asm` object.
-- Whether the walk's every branch reaches `nxt`: the branches read did; the whole of `program()` was not.
+- The sample walk's side of a machine change, and what it does to a block that holds a line.
 - The bench's `RESUME.md` and `feedback/TAKEN-*`: the bench is not in this session's reach.
