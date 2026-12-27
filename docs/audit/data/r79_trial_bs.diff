@@ -1,0 +1,35 @@
+diff --git a/src/dnfw/silt/live.py b/src/dnfw/silt/live.py
+index 09073fd2..67214757 100644
+--- a/src/dnfw/silt/live.py
++++ b/src/dnfw/silt/live.py
+@@ -327,6 +327,10 @@ class Voice:
+             return out
+         if s.clear_at < LINE_WORDS:
+             s._clear_step()
++            import os as _os                   # (the auditor's trial BS: faster while a note waits)
++            for _ in range(int(_os.environ.get("AUD_SILT_FAST", "1")) - 1):
++                if s.waiting is not None and s.clear_at < LINE_WORDS:
++                    s._clear_step()
+             out[:] = F(0.0)
+             return out
+         c = getattr(s, "clean", None)
+diff --git a/src/dnfw/silt/program.py b/src/dnfw/silt/program.py
+index 980031b0..5a962f71 100644
+--- a/src/dnfw/silt/program.py
++++ b/src/dnfw/silt/program.py
+@@ -900,6 +900,15 @@ class SG(OP.OG):
+         def not_fading():
+             def clearing():
+                 self.clear_step()
++                import os as _os               # (the auditor's trial BS: faster while a note waits)
++
++                def more():
++                    for _ in range(int(_os.environ.get("AUD_SILT_FAST", "1")) - 1):
++                        self.ld(0, V("clear_at"))
++                        p.iconst(1, LV.LINE_WORDS)
++                        p.if_(0, "LT", 1, self.clear_step, kind="i")
++                if int(_os.environ.get("AUD_SILT_FAST", "1")) > 1:
++                    self.icmp(V("wait"), "NE", 0, more)
+                 self.zeros()
+ 
+             def ready():

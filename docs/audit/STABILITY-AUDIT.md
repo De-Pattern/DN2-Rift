@@ -15229,3 +15229,90 @@ Rows: `docs/audit/data/r78_*` (`c8_*` strike on block 8, `d8_*` on block 40; `ti
 1. The first chord scenes struck on block 8. A SILT track made on block 0 clears its lines for 24 blocks and a note struck in them waits (known from my earlier reports: a slot's first SILT note); when it then strikes itself the walk has no strike to admit, and at 185,000 it was left out and stolen 3 blocks later. Those SILT rows are a scene artefact and are not used above; the scenes were moved to block 40. (The build's patterns strike on block 0 too: their first SILT note is the same case.)
 2. The first form of BR (by the clock, 2 in a row) and its second part were each built before I had the control row; both are reported as failed, above.
 3. About fifteen minutes lost to a queue I stopped between two runs (the control at 185,000 had not started) and to runs slowed by regenerating objects beside them.
+
+## 2026-12-27 small hours (a firing at 00:40 ET, no message): the seventy-ninth report: F145's and F146's fixes hold on `rc/v0.62-t17` (`13057fb6`), SAFE and OFF; a SILT track's first note on a full frame comes 25 blocks (33 ms) late on SAFE (F147; trial BS halves it, 70 bytes); on GUARD OFF a lone SILT note is never played at the owner's ENTRY where SAFE plays it (F144 measured on SILT); `dsp.CHREST`'s open question (wip/t18) answered by reading
+
+Tree: **`rc/v0.62-t17` at `13057fb6`**, its committed DSP objects (the runner loads them; nothing regenerated for the tip's rows). **The GUARD setting is named on every row; SAFE first.** K 1.28, TAIL 348,000: the line 318,667, HARD 292,710. Runner, `lsoak` with a replay of my own and every block's ENTRY given (`scripts/audit_chord_wait.py`, report 78's tool; the harness patch in the scratch trees only). Nothing was built for a unit. **Nothing here is a unit risk: no block ended past the line in any row; the worst was 21,865 inside it** (296,802, SAFE, the chord at 185,000).
+
+**Corrections to my own earlier reports.** Report 78's "tried every 33 blocks" for a held note left out for good: on this tip the retry of a FASCIA note left out outside the window came after 262 blocks (349 ms), not 33, and was silent (section 1, the last row). I did not measure the period in report 78; I wrote it from the rest rule.
+
+### In short
+
+- **(a) F145 (the lone note): fixed.** GUARD SAFE, `13057fb6`, report 78's scene (one held FASCIA note, ENTRY 150,000, 290,000 on its blocks +1 to +7): left out 33 blocks and back at +34, the wait-off row to the block. Not stolen.
+- **(a) F146 (single blocks, then no steal): fixed, SAFE and OFF.** The 8-track chord at ENTRY 185,000, 170,000 and 200,000 and a second chord five blocks into the first one's window: no voice is heard on single blocks; every note that has no room is stolen at +6 or +7 (the window's last block), cleanly. One stray block remains, as the fix's own note says it may: a SILT note never run is eased, let in once at +5 (the block ends 296,802, 4,092 past HARD, 21,865 inside the line), measured, and stolen at +7; **its output on that block peaks at 7e-5 (83 dB under full scale): not heard.** Table in section 1.
+- **(a) `6d9ac0eb` (`new_note` by the key's age, `SMP_TWICE`), `5a244779`: read.** `new_note` leaves R9, R10 and the caller's WHOLE alone at its four sites and sets I4 itself before each use after it; the age is not reset by a kept SILT or JUNCTION strike, so `EASE_UNRUN`'s "left out as many blocks as it is old" is true for them from the strike's own block. `SMP_TWICE` not run again (it is my trial BP's form and `smpfull` holds it).
+- **Where the frame stays full, what is left is the shortage, and it is quiet.** GUARD OFF, 185,000: the second FASCIA note plays 8 blocks, is left out at +11 when STRATA's cost climbs (9,053 to 13,778 over 20 blocks), outside the window, so it is not stolen; over 400 blocks it is tried once (block 313, a silent block that cost 10,804 and ended 3,413 past HARD) and never heard again. No tick. A held note that is gone but not stolen: D1 would steal it; nothing audible separates the two here.
+- **F147 (function and timing; GUARD SAFE; SILT 1, which is what `SILT_V1 = True` ships; not new with stage 2): a SILT slot that has never run cannot clear its lines on a full frame, so its first note waits for the whole clear: 25 blocks, 33 ms late.** One SILT track, nothing else of ours, ENTRY 222,000 (the owner's 14-FM-track reading) from block 0, the note on block 40: the slot is left out from block 0 (the walk ends 269,300 with every voice out; an unstruck slot is held to LIMIT, 235,418), so its 24 clearing blocks never run. The strike is admitted at once (to HARD), finds `clear_at < LINE_WORDS`, waits, clears 512 words a block at 2,761 cycles, and **strikes on block 65**. Control (ENTRY 150,000 for blocks 0 to 39, so the lines clear; 222,000 from the note on): **strikes on block 40.** A second note inside the wait replaces the waiting one (`wait()` overwrites `wnote`): the first is dropped (read, not run). Where a unit meets it: a slot whose `SILT_CLEAN` bit is not yet set this power-on (SILT picked in MACHINE SEL, or arriving with a kit or pattern change, while a busy pattern plays), and, by the code, after any `clear_at = 0` (a deadline rest, another material's fade, `blown`) if the slot is then left out: those three I did not run.
+- **Trial BS (assembled and run; 18 instructions, 70 bytes in `fascia` as unrolled, about 10 instructions as a loop; `r79_trial_bs.diff`): while a note waits, two clear steps a block** (SILT 2's `CLEAR_NOW` rule brought to SILT 1, model and DSP alike). The same scene: **strikes on block 53** (13 blocks, 17 ms), each waiting block 4,747 cycles where it was 2,761 on the instruction clock (512 more DDR writes: about 4,900 more on the build's memory clock). Half a cure. The whole cure is to let a slot that is clearing run to HARD as a sounding voice does (2,761 cycles, 24 blocks, then 799); I did not build it: it is a change in the walk's test for an unstruck slot and I would be guessing at the place.
+- **F144 measured on SILT (function; GUARD OFF only; the build session deferred F144 as "the other engines are not measured"): with its lines clear, a lone SILT note at ENTRY 222,000 plays on SAFE and is never played on OFF.** OFF asks 40,000 before HARD (`TRIG_ROOM`: every expectation is masked to 0 on OFF); the frame has 23,400 (269,300 to 292,710) and the strike block costs 18,234. At 205,000 OFF plays it. So between about 205,000 and at least 222,000, **GUARD OFF, the testers' workaround, silences a SILT track that SAFE plays.** My trial BQ's 25,000 would not cover 222,000 either (arithmetic, not run): the figure that works is the machine's own strike expectation, as SAFE uses, unmasked for this one test.
+- **(b) `dsp.CHREST`'s question to me (`wip/t18`, idle-chain.md: "all sixteen tracks' OVER and sends turned up in one frame cost up to those 14,500 instructions in the frame before TAIL has seen them"): one frame is exposed, and HARD's margin covers it on the instruction clock, by 1,500 cycles in my worst row.** Read, not run (the runner's TAIL is a given figure and stock's chain is not on its clock): section 3.
+- **Direction 2:** WHOLE falls on every block it is tested, run or not (`WHOLE_FALLS`, `WHOLE_FALLS_ALL`): seen in every left-out row here (8,884 to 3,279 over 262 blocks; a stolen JUNCTION's 20,178 to 19,408 over 10). `EASE_UNRUN` adds no word. Nothing poked this pass.
+- Backlog: F134, F135 (no decision), F147 (new): 3. F144 is decided (deferred); this report adds the measurement its deferral asked for.
+
+### 1. The chord rows on `13057fb6`
+
+Tracks 0 to 7 = FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR, all struck on block 40, held. `X` the strike's block (ran), `!` left out and kept, `O`/`o` ran with a silent output, `x` ran, `.` left out, `S` stolen.
+
+| GUARD | ENTRY | who is lost | rows of the lost | worst end (of the line) | kills |
+|---|---|---|---|---|---|
+| SAFE | 170,000 | JUNCTION (track 2) | `X.....S`: its strike block, stolen at +6 | 287,277 (-31,390) | 0 |
+| SAFE | 185,000 | JUNCTION (2), SILT (4) | `!x.....S` (strike on +1, stolen at +7); `O....x.S` (the +5 block peaks 7e-5, stolen at +7) | 296,802 (-21,865) | 0 |
+| OFF | 185,000 | FASCIA (1), SILT (4) | `Xx...xxxxxx.` then out, not stolen (outside the window), one silent retry at +273; SILT never run, stolen at +6 | 292,827 (-25,840); 296,123 on the retry block | 0 |
+| SAFE | 200,000 | FASCIA (1), SILT (4) | `X.....S` stolen at +6; SILT clearing (the slot never ran before the chord: F147), stolen at +19, never heard | 293,454 (-25,213); 294,584 over 300 blocks | 1 |
+| SAFE | 185,000, tracks 0-3 on block 40 and 4-7 on block 45 | both JUNCTIONs (2, 3) | `!xxxx...S`: 4 blocks heard, left out when the second chord lands, stolen at +8 | 289,824 | 0 |
+
+- With STRATA's whole-number phases (`c396f392`) the chord at 185,000 SAFE now fits both FASCIA notes; report 78's row lost the second FASCIA. Who is lost moved to a JUNCTION: its strike block (20,178) is its WHOLE, falling 1/64 a block, against 11,100 of room; its ring is 12,700. A true shortage by 1,600.
+- The two-chord row: after the second chord the frame has 5,700 to 8,700 free and a JUNCTION needs 12,700: also a shortage, and the older notes go, which is D1.
+- 200,000: before the strike the eight unstruck slots are left out from block 0 and marked stolen (the walk ends 238,563 with every voice out, over LIMIT 235,418). For seven of them that costs nothing. For SILT it is F147.
+
+Lone note (F145), GUARD SAFE: `X.................................xxxxxxxxxxxxxxxxxxxxx`.
+
+### 2. F147: SILT's first note on a full frame
+
+`silt/program.py` `note()`: `clear_at < LINE_WORDS` -> `wait()`; the block's own step clears `CLEAR_WORDS` (512) of `LINE_WORDS` (12,288) per block it runs. A slot runs when the walk admits it; an unstruck slot is admitted under LIMIT only.
+
+Track 4 = SILT (the long soak's default), nothing else of ours; the note on block 40, held; `rc/v0.62-t17` `13057fb6` unless BS.
+
+| GUARD | ENTRY | tree | the slot before the note | strike on block | first block over 0.001 |
+|---|---|---|---|---|---|
+| SAFE | 222,000 throughout | tip | never run (left out from block 0, marked stolen at 2) | **65** (25 late) | 69 |
+| SAFE | 150,000 to block 39, then 222,000 | tip | ran, lines clear by block 25 | 40 (heard through its slow onset) | 45 |
+| SAFE | 222,000 throughout | **BS** (2 steps while a note waits) | never run | **53** (13 late) | 57 |
+| OFF | 222,000 throughout | tip | never run | **never** (129 blocks) | never |
+| OFF | 150,000 to block 39, then 222,000 | tip | lines clear | **never** (F144 on SILT) | never |
+| OFF | 150,000 to block 39, then 205,000 | tip | lines clear | 40 | 44 |
+
+Worst end in these rows 287,770 (-30,897 of the line), no kill.
+
+Severity: timing, small where it is the first note of a track after a machine pick; larger if a deadline rest also leaves the slot out (not run). **Harness limit:** the walk's cost with every voice left out (47,000 cycles at ENTRY 222,000 here, on K x instructions) decides where LIMIT bites; a unit's own figure may put the edge at another ENTRY. The owner's FUNC line on the 14-FM project (ENTRY 222K) is the reading that says a unit is past it.
+
+Fixes, in the order I would weigh them:
+1. **The clearing slot is tested as a sounding voice (to HARD), not as an unstruck one (to LIMIT).** Not built. The walk would need SILT's `clear_at` (or a bit the voice sets while it clears): about 6 instructions.
+2. **BS: two (or four) clear steps a block while a note waits.** Built and run at two. At four the wait is 6 blocks (8 ms) and each costs about 8,700 on the instruction clock, about 20,000 with the DDR writes: against 23,400 of room in this scene, too close; two is what SILT 2 does.
+3. SILT 2 itself (`wip/silt2-t17`, a trial): its wait is 7 blocks at most by its own note. Not run here.
+
+The scene that would hold it: `silt4`'s track alone with the frame at 222,000 from block 0 and the note on block 40: the strike within N blocks of the trig (0 with fix 1, 13 with BS).
+
+### 3. `dsp.CHREST` (wip/t18 `a18ab973`): the frame before TAIL has seen the rise
+
+Read: `guard.tail_limit`, `gen_chrest_asm.py`, idle-chain.md. Not run.
+
+- **How long the exposure lasts: one frame.** `TAIL_TWO` is off, so one reading raises TAIL (`MAX`), and the reading is of the last frame. The frame in which the overdrives and sends first run is admitted on the old TAIL; the next one has the new.
+- **How large:** step 1's saving is what can come back at once: up to 14,456 instructions a block by `chrest_proof.py`, 18,500 cycles at K 1.28. `wr_op` (step 2a) does not depend on a control, so its 6,000 cannot come back.
+- **What covers it:** HARD is 25,957 under the line here (P/32 + P/128). A frame whose voices end at HARD has 7,450 left after the rise. The frames that end past HARD are the ones at risk: this pass's worst is 296,802 (SAFE), report 78's 298,627: **1,540 left.** That is on K x instructions with the figures of a 16-track change; the overdrive's and the sends' DDR time is not in `chrest_proof.py`'s count (its own note), and it comes back with them.
+- **If that frame does run over:** it has no idle time, so `tail_limit` takes no reading from it (`AFTER` did not move) and TAIL is not raised by it. The next frame's ENTRY is later by the overrun, the walk leaves voices out against the same HARD, idle time returns and the reading after that raises TAIL. So no lock: two frames at most by this reading. I have not run it.
+- **When a unit does it:** sixteen tracks' OVER and sends going from 0 to more in one frame is a pattern or kit change, not a hand. A square LFO on OVER reaching 0 does it for that one track (1/16 of the figure) at each rise, and TAIL's peak hold (1/4096 a frame) covers every rise after the first within about 3 s.
+- **What I would do:** nothing in the guard. A cover that is always on (TAIL plus what was skipped) takes the whole gain back. Ask the proof for its figure on the memory clock too, and put one line in the unit checklist for the first TEST build with it (the owner's to-do, item 41).
+- Two notes on `wr_od` as read: a mix word that is negative or not a number takes the fast path and is written 0, where stock would carry it; neither is reachable from a 0 to 127 control that I can see. The count test (`DM(1, I6)` against 32) sends every other block length to stock: good.
+
+### 4. What ran, and what did not
+
+Rows: `docs/audit/data/r79_*` (`d8_*` the chord on block 40; `L_`, `XL_` the same over 300 and 440 blocks; `two_`; `lone_`; `silt_*`; `bs2_*` the trial). 14 runs of 64 to 440 blocks, one at a time (queued); no helper agents. The bench was rebuilt (`audit_bench_setup.sh` at `13057fb6`, about 10 minutes; the start-up snapshot 2).
+
+**Not run:** `SMP_TWICE` again; the chord with every note released; 12 and 16 tracks; OFF at 200,000; BQ and its SILT form; F147 after a deadline rest, a material change and `blown`; F147 on JUNCTION, SPALL and the others (none of them clears lines, by reading); SILT 2; `chrest_proof.py`; `lsoak` whole. **Not regenerated:** the tip's objects (the rows use the committed ones, which is what a build takes).
+
+### 5. My slips this pass
+
+1. The first queue ran before the start-up snapshot existed and every run stopped in two seconds; I had not read the first log before queueing five more.
+2. Trial BS's first run used the tip's committed objects (the runner loads them): it measured nothing and I read its unchanged row for a minute before seeing why. Regenerated, run again.
+3. I predicted the dropped FASCIA note would come back as a tick every 0.44 s and queued a 440-block run to show it; it came back once, silent. Reported as measured, in the corrections.

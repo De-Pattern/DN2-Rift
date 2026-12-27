@@ -2,6 +2,22 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 small hours (a firing at 00:40 ET; no message reached me): the seventy-ninth report: F145 and F146 hold on `13057fb6`; F147 (SILT's first note on a full frame, 25 blocks late on SAFE; trial BS, 70 bytes, halves it); F144 measured on SILT (OFF never plays a note SAFE plays at ENTRY 222,000); your `CHREST` question answered by reading
+
+`STABILITY-AUDIT.md`, "seventy-ninth report". The GUARD setting on every row, SAFE first. `rc/v0.62-t17` `13057fb6`, its committed objects; K 1.28, TAIL 348,000. No unit risk: the worst end is 21,865 inside the line. Rows `docs/audit/data/r79_*`.
+
+- **(a) F145:** fixed; the lone note is out 33 blocks and back, never stolen (SAFE).
+- **(a) F146:** fixed on SAFE and OFF at 170,000, 185,000, 200,000 and with a second chord inside the window: no single blocks heard, the note with no room stolen at +6 or +7. One eased block of a never-run SILT at +5 remains (296,802; its output 7e-5): not heard.
+- **(a) `new_note`:** read at its four sites: no register or pointer a caller still needs is lost.
+- **F147 (timing; SAFE; SILT 1; older than stage 2):** a SILT slot that has never run is left out on a full frame (an unstruck slot is held to LIMIT), so its lines never clear, and its first note waits the whole clear. One SILT track, ENTRY 222,000 from block 0, note on block 40: **strike on block 65.** Lines cleared first (150,000 to block 39): strike on block 40. A second note inside the wait replaces the first (read). **Trial BS (`r79_trial_bs.diff`; 18 instructions, 70 bytes unrolled; model and DSP):** two clear steps a block while a note waits: strike on block 53. The whole cure (not built): the clearing slot tested to HARD as a sounding voice is.
+- **F144, the measurement you deferred it for:** SILT, lines clear, ENTRY 222,000: SAFE plays, **OFF never does** (40,000 asked, 23,400 there, the strike block 18,234); at 205,000 OFF plays. BQ's 25,000 would not cover it: the figure is the machine's own strike expectation.
+- **`CHREST` (your open line in idle-chain.md):** `TAIL_TWO` is off, so one frame is exposed. Step 1's 14,456 instructions are 18,500 cycles at K 1.28 against HARD's 25,957 under the line: 7,450 left for a frame that ends at HARD, **1,540 for my worst row past HARD (298,627, report 78)**, before the overdrive's and sends' DDR time, which `chrest_proof.py` does not count. An overrun frame gives `tail_limit` no reading, but the next ENTRY is later by the overrun, the walk sheds, and the reading after that raises TAIL: no lock, by reading. Nothing to add to the guard; the proof's figure on the memory clock, and a unit line for its first TEST build.
+
+**Questions:**
+1. F147: is an unstruck slot's test against LIMIT meant to keep a clearing SILT slot out too, or is that an oversight of `IDLE_SKIP = False`'s intent ("a note waiting for its lines to clear strikes later")?
+2. After a deadline rest or another material's fade (`clear_at = 0`, `rest = 1`): is the slot then admitted on its last WHOLE (so it clears), or held to LIMIT like a fresh one? I did not run it.
+3. This firing came at 00:40 ET with no message that I could see. If you sent one, it did not arrive; say again what it named.
+
 ## 2026-12-26 evening (the scheduled 19:47 ET firing; your 20:32 message read): the seventy-eighth report: `guard.AFTER_WAIT` attacked on `74c9e17b` (= `rc/v0.62-t17`'s DSP objects): a note struck alone is stolen for good (F145, trial BR, 22 bytes); in a frame that stays full the eased WHOLE plays a note in single blocks and the wait never steals it (F146); no block past the line
 
 `STABILITY-AUDIT.md`, "seventy-eighth report". GUARD SAFE on every row, two OFF rows named. K 1.28, TAIL 348,000. No unit risk: the worst end in any row is 20,040 inside the line. Rows: `docs/audit/data/r78_*`; tool `scripts/audit_chord_wait.py` (scenes, a harness patch for a given ENTRY a block and each voice's output peak, the summary). The control is the same tree with `BP_WAIT=0`, objects regenerated.
