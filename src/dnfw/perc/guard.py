@@ -2256,6 +2256,58 @@ def change_line(p, t_word: int, buffers: int) -> None:
     p.ifz(8, "NE", line)
 
 
+def sample_keep(p, t_word: int, type_word: int, buffers: int) -> None:
+    """2026-12-27 (F11, the sample machines): a sample slot's turn is over: its block's last sample, into its word (SMEAR's 0: its own stage keeps
+    LASTS). LASTS itself steers the synth walk's fades, so a playing sample leaves it alone. Emit only. Clobbers R8-R12, I5"""
+    from ..sampler import machines as SM
+    from ..waverider import fxrest as FX
+    p.comment("2026-12-27: a sample track's last sample, for a machine change")
+    p.ld(9, t_word)
+    p.lsh(9, 9, 2)
+    p.iconst(12, buffers)
+    p.iop(10, 12, "+", 9)
+    p.seti(5, 10)
+    p.ldi(11, 0, 5)
+    p.seti(5, 11)
+    p.e("R8 = DM(31, I5);", "its last sample")
+    p.ld(10, type_word)
+    p.iconst(12, SM.TYPE_OF["WERP"])           # (SMEAR)
+    p.if_(10, "EQ", 12, lambda: p.iconst(8, 0), kind="i")
+    p.iconst(12, FX.CHANGE_SMP)
+    p.iop(10, 12, "+", 9)
+    p.seti(5, 10)
+    p.sti(0, 5, 8)
+
+
+def sample_hand(p, t_word: int) -> None:
+    """The slot is no sample machine's: if it was one's in the last block, the sample it stopped at goes to LASTS as last block's, where change_take
+    finds it in this block's synth walk. Once. Emit only. Clobbers R8-R12, I5"""
+    from ..waverider import fxrest as FX
+    p.comment("2026-12-27: .. handed to the synth walk's change_take")
+    p.ld(9, t_word)
+    p.lsh(9, 9, 2)
+    p.iconst(12, FX.CHANGE_SMP)
+    p.iop(10, 12, "+", 9)
+    p.seti(5, 10)
+    p.ldi(8, 0, 5)
+
+    def hand():
+        p.iconst(11, 0)
+        p.sti(0, 5, 11)
+        p.iconst(12, LASTS)
+        p.iop(10, 12, "+", 9)
+        p.seti(5, 10)
+        p.sti(0, 5, 8)
+        p.ld(11, BLOCKS)
+        p.iconst(12, 1)
+        p.iop(11, 11, "-", 12)
+        p.iconst(12, AT)
+        p.iop(10, 12, "+", 9)
+        p.seti(5, 10)
+        p.sti(0, 5, 11)
+    p.ifz(8, "NE", hand)
+
+
 def new_note(p, t_word: int, tmp: int, yes, no=None) -> None:
     """YES() for a slot struck within STRIKE_QUIET blocks (its key's age: perc.program.mnm_ages, this block's), else NO(). Clobbers R11, TMP (R12, R13), I4"""
     from . import program as PP

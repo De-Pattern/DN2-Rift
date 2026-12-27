@@ -1073,9 +1073,10 @@
    "name": "the guard's LASTS and AT: each voice's last sample, and the block it is from",
    "owners": [
     "fascia",
-    "smear"
+    "smear",
+    "smp"
    ],
-   "why": "0.62-t16, smear.stage._edges: a block SMEAR leaves out or cuts fades from the voice's last sample, as the walk's machines do (guard.fade_lasts, cut_ramp). Both index them by the voice's own number, which one machine plays in a block, and a sample is used only when AT says the voice ran the block before (runner scenes smrdl, mstress)"
+   "why": "0.62-t16, smear.stage._edges: a block SMEAR leaves out or cuts fades from the voice's last sample, as the walk's machines do (guard.fade_lasts, cut_ramp). Both index them by the voice's own number, which one machine plays in a block, and a sample is used only when AT says the voice ran the block before (runner scenes smrdl, mstress). 2026-12-27: the sample walk writes both once for a slot whose machine has just stopped being a sample machine, before the synth walk's change_take reads them (guard.sample_hand; scene mswitch)"
   },
   {
    "lo": "0x24f374",

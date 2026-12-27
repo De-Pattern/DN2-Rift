@@ -916,7 +916,7 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
             if METRO_L2_LOAD - PARK_L2_LOAD - len(pk) < 0 or len(obj["metro"]) > 192:
                 raise DspError(f"park.asm ({len(pk)} bytes) or metro.asm ({len(obj['metro'])}) outgrows its L2 room")
             if CHREST:
-                if CHREST_ROOM - len(obj["chrest"]) < 32 or len(pk) > CHREST_L2_LOAD - PARK_L2_LOAD:
+                if FX.CHANGE_SMP + 64 != METRO_L2_LOAD or CHREST_ROOM - 64 - len(obj["chrest"]) < 32 or len(pk) > CHREST_L2_LOAD - PARK_L2_LOAD:
                     raise DspError(f"chrest.asm ({len(obj['chrest'])} bytes) outgrows its L2 room")
                 pk = pk + bytes(CHREST_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["chrest"]
             pk = pk + bytes(METRO_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["metro"]

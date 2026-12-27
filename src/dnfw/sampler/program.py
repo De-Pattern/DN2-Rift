@@ -3643,6 +3643,8 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
              struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0,
              twice=L.C["add"] if SMP_TWICE else None)
+    if G.CHANGE_LINE:
+        G.sample_keep(p, L.C["t"], L.C["type"], PP.BUFFERS)
     p.jump("", nxt)
     if FASCIA_MUTE:
         p.place(fmute)
@@ -3666,6 +3668,8 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     p.seti(2, 12)
     p.iconst(0, 0)
     vs(p, "on", 0)
+    if G.CHANGE_LINE:
+        G.sample_hand(p, L.C["t"])
     p.place(nxt)
     p.ld(0, PP.MNM_SCRATCH + PP.SMP_I)
     p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12

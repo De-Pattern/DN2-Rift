@@ -10339,6 +10339,41 @@ def step_mswitch(init, sound, machines) -> dict:
                 print(f"    mswitch {case}: block {b}: from {x0:.6f}: {y[0]:.6f} .. {y[31]:.6f} over stock's, at most {far:.2e} from the line", flush=True)
                 checks[f"{case}: the switch at block {b}: a straight line from FASCIA's last sample to 0, over the stock machine; the next block stock's alone"] = \
                     abs(x0) > 1e-5 and far < 1e-4 * abs(x0) and tails[b + 1] == heads[b + 1]
+    if G.CHANGE_LINE:                          # 2026-12-27 (F11): from a sample track: its walk is its own, its last sample handed over
+        from dnfw.waverider import fxrest as FXc     # noqa: PLC0415
+        for to, name in ((FSM.TYPE, "FASCIA"), (0, "a stock machine")):
+            for ctl in ((False, True) if to else (False,)):      # (control: the word emptied before the walk, so nothing is handed over)
+                heads, tails, b_now, at_b = {}, {}, {"b": 0}, 14
+
+                def slot0(r):
+                    from dnfw.perc import program as PPt  # noqa: PLC0415
+                    at = m2.word(r.state, PPt.BUFFERS)
+                    return [flt_bits(m2.word(r.state, at + 4 * k) or 0) for k in range(32)]
+
+                def head(r):
+                    heads[b_now["b"]] = slot0(r)
+                    if ctl:
+                        m2.poke(r.state, FXc.CHANGE_SMP, 0)
+
+                def tail(r):
+                    tails[b_now["b"]] = slot0(r)
+
+                def fb2(b):
+                    b_now["b"] = b
+                    f = base_frame(sound, machines, t0=SMg.TYPE_OF["ONESHOT"] if b < at_b else to, overrides=smp_words({SMg.SAMP_REC: 1}) if b < at_b else {},
+                                   trigger=b == 3)
+                    f.put(SP.TEMPO_OFFSET, 120 * 120)
+                    return f.to_bytes()
+                rr = run_blocks(init, fb2, at_b + 4, extra_hooks={dsp.PERC_SW: head, dsp.PING_SW: tail})
+                under = {b: [0.0] * 32 if to else heads[b] for b in (at_b, at_b + 1)}      # (FASCIA, not struck: its walk clears the slot first)
+                x0, y = tails[at_b - 1][31], [v - u for v, u in zip(tails[at_b], under[at_b])]
+                far = max(abs(v - x0 * (1 - (k + 1) / 32)) for k, v in enumerate(y))
+                print(f"    mswitch ONESHOT to {name}{' (control)' if ctl else ''}: ok {rr['ok']} from {x0:.6f}: {y[0]:.6f} .. {y[31]:.6f}, at most {far:.2e} from the line", flush=True)
+                if ctl:
+                    checks[f"control: ONESHOT to {name}, nothing handed over: no line"] = rr["ok"] and abs(x0) > 1e-4 and far > 0.5 * abs(x0)
+                else:
+                    checks[f"ONESHOT to {name}: a straight line from the sample track's last sample to 0; the next block the new machine's alone"] = \
+                        rr["ok"] and abs(x0) > 1e-4 and far < 1e-4 * abs(x0) and tails[at_b + 1] == under[at_b + 1]
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
