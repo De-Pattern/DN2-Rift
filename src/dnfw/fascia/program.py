@@ -146,7 +146,7 @@ DEAD_GATES = True                # RIFT v0.58 (the Stability Auditor's F30): the
                                  # before body B and before the post stage, and body B and the post stage skipped on a met block
                                  # (five audition patches ran 24,000 to 50,000 instructions with no check). False: v0.57's checks
 POST_CHECKED = ("shift", "fold")   # the effects the deadline is checked before ; WATR also inside
-FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught (kept: F11 is open work, not a retired path)
+FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); redone 2026-12-27 as a line added after the new machine has run: perc.guard.CHANGE_LINE
 LIGHT_FLOOR = 30_000
 # fresh-eyes (2026-12-18): SKIP_ZERO. run_body leaves out a mode that cannot make a sound this block: its y and d are
 # both +0 (the bits), the body has no input this block and MORPH's weights are off (the test sits in that loop's own
@@ -5915,6 +5915,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
             _Gf.fade_lasts(p, L.C["t"])
             p.jump("", nxt)
         p.ifz(0, "EQ", fade_and_wait)
+    elif _Gb.CHANGE_LINE:
+        _Gb.change_take(p, L.C["t"])
     p.place(changed)
     PP.raw_type(p, 2)
     p.ipass(0, 2)
@@ -6128,6 +6130,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.place(other)
     off(g)
     p.place(nxt)
+    if _Gb.CHANGE_LINE and not FADE_ON_CHANGE:
+        _Gb.change_line(p, L.C["t"], BUFFERS)
     p.ld(0, L.order_i)
     p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(L.order_i, 0)

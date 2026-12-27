@@ -289,7 +289,7 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
     track 0 at the amp's input and output; each type-5 track's inputs as the DSP holds
     them at PERC's entry, PERC's output and state against the model's (dnfw.perc.program
     run on the DSP's memory at that entry); loop entries."""
-    state = init
+    state, line_at = init, _change_line_site()
     out = {"machine": [], "amp_in": [], "amp_out": [], "buffers": [], "buffer_bits": [], "t5_inputs": [],
            "perc": [], "smp": [], "fsc": [], "smr": [], "glass": [], "loop_entries": 0, "smp_entries": 0, "fsc_entries": 0,
            "setup": []}
@@ -529,10 +529,15 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
             if "glass_in" in tap:                    # RIFT v0.18: what GLASS left in its slots
                 tap["glass_dsp"] = {t: [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)]
                                     for t in tap["glass_in"]}
-            tap["fsc_dsp"] = {t: {"out": [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)],
+            # (F11: a slot whose machine changed on this block: its new machine's own output, before the old one's line went on top; scene mswitch has the line)
+            tap["fsc_dsp"] = {t: {"out": tap.get("before_line", {}).get(t) or [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)],
                                   "state": [m2.word(r.state, fsc_base(t) + 4 * k) or 0
                                             for k in range(m_["nw"])]}
                               for t, m_ in tap.get("fsc_model", {}).items()}
+
+        def before_line(r):
+            t = m2.word(r.state, line_at[1])
+            tap.setdefault("before_line", {})[t] = [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)]
 
         def at_resume(r):
             tap["machine"] = [m2.floats(r.state, tap["bufs"][t], BLOCK) for t in range(16)]
@@ -559,6 +564,8 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                  LOOP_RESUME: at_resume,
                  m3.AMP_STAGE: amp, AMP_RETURN: amp_ret, SETUP_GUARD: guard,
                  SETUP_TABLE_READ: table_read, SETUP_NONE: none_arm}
+        if line_at:
+            hooks[line_at[0]] = before_line
         for k, fn in (extra_hooks or {}).items():
             if k in hooks:                      # both: ours first, then the step's
                 hooks[k] = (lambda f0, f1: lambda r: (f0(r), f1(r)))(hooks[k], fn)
@@ -1661,6 +1668,21 @@ def step_perc(init, sound, machines, blocks, cold=None) -> dict:
 
 
 # -- step 3g: the frame-time guard (v0.27, dnfw.perc.guard) ---------------------------------------
+
+def _change_line_site() -> tuple[int, int] | None:
+    """2026-12-27 (F11): where guard.change_line is about to add an old machine's line to a slot's block (sw), and the word that holds the slot; None: no line"""
+    from dnfw.waverider import fxrest as FX       # noqa: PLC0415
+    spec = json.loads((SHARC / "fascia.json").read_text(encoding="utf-8"))
+    src = [ln.split("//", 1)[0].strip() for ln in (SHARC / "fascia.asm").read_text().splitlines()]
+    src = [c for c in src if c and not c.startswith(".") and not c.endswith(":")]
+    at = [k for k, c in enumerate(src) if c == f"R8 = DM({FX.CHANGE_FROM:#x});"]
+    if not at:
+        return None
+    assert len(at) == 1 and src[at[0] + 2].startswith("IF EQ JUMP"), src[at[0]:at[0] + 4]
+    slot = next(int(c.split("DM(")[1].split(")")[0], 0) for c in src[at[0] + 3:at[0] + 8] if re.match(r"R\d+ = DM\(0x", c))
+    base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
+    return base + spec["instruction_offsets"][at[0] + 3] // 2, slot
+
 
 def _after_emuclk(name: str) -> list[int]:
     """sw addresses of the instructions after each `R8 = EMUCLK;` in NAME.asm (its object's offsets)."""
@@ -10235,6 +10257,11 @@ def step_lsoak(init, sound, machines) -> dict:
             "numbers": {"K": K, "seed": seed, **tot, "blown": blown, "kills": kills, "skips": skips}}
 
 
+def flt_bits(w: int) -> float:
+    import struct                                 # noqa: PLC0415
+    return struct.unpack("<f", struct.pack("<I", w & 0xFFFFFFFF))[0]
+
+
 def step_mswitch(init, sound, machines) -> dict:
     """Stabilization (after a tester's video on v0.48, 2026-12-10; NOT a reproduction of it: v0.51's tree passes this too,
     so the video's cause lies outside a DSP-only scene, likely MACHINE SEL on the ColdFire; kept as a regression scene):
@@ -10273,7 +10300,17 @@ def step_mswitch(init, sound, machines) -> dict:
             m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, 0)
-        hooks = {dsp.PERC_SW: at_perc}
+            heads[b_now["b"]] = slot4(r)
+        heads, tails = {}, {}                     # 2026-12-27 (F11): track 4's block as our part starts (stock's own voice) and ends
+
+        def slot4(r):
+            from dnfw.perc import program as PPt  # noqa: PLC0415
+            at = m2.word(r.state, PPt.BUFFERS + 16)
+            return [flt_bits(m2.word(r.state, at + 4 * k) or 0) for k in range(32)]
+
+        def at_tail(r):
+            tails[b_now["b"]] = slot4(r)
+        hooks = {dsp.PERC_SW: at_perc, dsp.PING_SW: at_tail}
         hooks.update({s_: clock for s_ in sites})
 
         def fb(b):
@@ -10293,6 +10330,13 @@ def step_mswitch(init, sound, machines) -> dict:
             heard = row[a + 4:a + seg].count("x")
             checks[f"{case}: FASCIA turn {k // 2 + 1} (blocks {a}..{a + seg - 1}) heard from its first note to the switch"] = \
                 heard >= seg - 5
+        if G.CHANGE_LINE:
+            for b in range(seg, nb, 2 * seg):     # FASCIA to the stock machine, no note on that block
+                x0, y = tails[b - 1][31], [v - u for v, u in zip(tails[b], heads[b])]
+                far = max(abs(v - x0 * (1 - (k + 1) / 32)) for k, v in enumerate(y))
+                print(f"    mswitch {case}: block {b}: from {x0:.6f}: {y[0]:.6f} .. {y[31]:.6f} over stock's, at most {far:.2e} from the line", flush=True)
+                checks[f"{case}: the switch at block {b}: a straight line from FASCIA's last sample to 0, over the stock machine; the next block stock's alone"] = \
+                    abs(x0) > 1e-5 and far < 1e-4 * abs(x0) and tails[b + 1] == heads[b + 1]
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}

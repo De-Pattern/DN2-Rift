@@ -2181,6 +2181,17 @@ def fade_lasts(p, t_word: int) -> None:
     # once, then 0) to 0 over the block, instead of a step to 0. A last sample not finite or 2 or more
     # in size (its bits' magnitude, so a NaN or an inf counts) starts the ramp from 0: silence, as before
     p.comment("v0.48: a fade from the voice's last sample to 0 over this block")
+    last_sample(p, t_word)
+    p.fconst(12, 1.0 / 32.0)
+    p.e("F9 = F8 * F12;", "a 32nd a sample")
+    if LATE_FAST:                      # 2026-12-16 (fascia-lean): the count in R10, four a pass (the same samples)
+        p.loop_r(10, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)], one=11)
+    else:
+        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
+
+
+def last_sample(p, t_word: int) -> None:
+    """R8 = the slot's last sample if it ran the block before (LASTS; taken once), else 0. Clobbers R9-R12, I5"""
     p.ld(9, t_word)
     p.lsh(9, 9, 2)
     p.iconst(12, LASTS)
@@ -2202,12 +2213,47 @@ def fade_lasts(p, t_word: int) -> None:
     p.iconst(12, 0x40000000)
     p.e("COMP(R9, R12);", "|x| >= 2, inf or NaN: from 0")
     p.e("IF GE R8 = R8 XOR R8;")
-    p.fconst(12, 1.0 / 32.0)
-    p.e("F9 = F8 * F12;", "a 32nd a sample")
-    if LATE_FAST:                      # 2026-12-16 (fascia-lean): the count in R10, four a pass (the same samples)
-        p.loop_r(10, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)], one=11)
-    else:
-        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
+
+
+CHANGE_LINE = True               # 2026-12-27 (the auditor's F11, "a click when switching"): change_take, change_line. False: the old machine cut dead
+
+
+def change_take(p, t_word: int) -> None:
+    """The slot's machine has changed: the sample its old one stopped at is kept for change_line. Emit only. Leaves the slot in R9; clobbers R8, R10-R12, I5"""
+    from ..waverider import fxrest as FX
+    p.comment("2026-12-27: a machine change: the old machine's last sample")
+    last_sample(p, t_word)
+    p.st(FX.CHANGE_FROM, 8)
+    p.ld(9, t_word)                            # (the walk's raw_type wants the slot in R9)
+
+
+def change_line(p, t_word: int, buffers: int) -> None:
+    """The slot's turn is over (its new machine has run, or was left out): a straight line from the kept sample to 0 is added to its block, so the old
+    machine stops in 0.67 ms and the new one is as its model has it. Emit only. Clobbers R8-R12, I4, I5"""
+    from ..waverider import fxrest as FX
+    p.comment("2026-12-27: .. a line from it to 0 over the block, under the new machine")
+    p.ld(8, FX.CHANGE_FROM)
+
+    def line():
+        p.iconst(9, 0)
+        p.st(FX.CHANGE_FROM, 9)
+        p.ld(9, t_word)
+        p.lsh(9, 9, 2)
+        p.iconst(12, buffers)
+        p.iop(9, 12, "+", 9)
+        p.seti(5, 9)
+        p.ldi(9, 0, 5)
+        p.seti(4, 9, "the slot's buffer")
+        p.fconst(12, 1.0 / 32.0)
+        p.e("F9 = F8 * F12;", "a 32nd a sample")
+
+        def one():
+            p.e("F8 = F8 - F9;")
+            p.ldi(11, 0, 4)
+            p.e("F11 = F8 + F11;")
+            p.stpost(4, 11)
+        p.loop_r(10, 16, lambda: [one() for _ in range(2)])
+    p.ifz(8, "NE", line)
 
 
 def new_note(p, t_word: int, tmp: int, yes, no=None) -> None:

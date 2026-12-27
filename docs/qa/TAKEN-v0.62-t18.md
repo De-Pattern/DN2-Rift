@@ -21,10 +21,11 @@
   begins, with the kit's sample tracks first. A track given its sample after that waited for the slot's old turn, behind the rest of the pool (about 0.7 MB/s), and a note on a sample not yet in is silent. Now the
   tracks are asked again before each slot. Gate step `pools`, 7b: of four samples the one asked for mid-load comes second; with the switch off, last.
   A sample already being sent is still finished first.
-- **"Click when switching" (F11): deferred to the build after this one; the design is settled.** On a machine change inside the walk the old voice stops from one sample to the next. `FADE_ON_CHANGE` skipped the
-  new machine's first block and broke the models. Instead: at the change take the slot's last sample (LASTS, if it ran the block before) into a word of its own; once the slot's new machine has run, or been left
-  out, add a straight line from that sample to 0 over the block. The runner's scenes with a machine switch then expect that line on the change's block. Between a stock machine and one of RIFT's the walk sees no
-  LASTS: to be looked at with it.
+- **"Click when switching" (F11): fixed for a change away from one of RIFT's synth machines, `guard.CHANGE_LINE`.** On a machine change the old voice stopped from one sample to the next. Now its last sample is
+  kept at the change (`change_take`), and a straight line from it to 0 is added to that block after the new machine has run or been left out (`change_line`; 198 bytes). Scene `mswitch`: FASCIA to a stock machine
+  under a held note, four switches in two clocks, the line exact over stock's own output and the next block stock's alone. `organ`, `silt`, `strata`, `junction`, `spall`, `contour`: a switch between two of RIFT's
+  machines, the new one still exact to its model (the runner reads its block before the line goes on). `organ` found a fault in the first version: the slot's number was lost and a changed track could be read as
+  another machine for a block. **Left:** the sample machines, which run in a walk of their own, and a stock machine to one of RIFT's.
 
 ## The Stability Auditor's report 81 (`3ef4605a`; decided 2026-12-27, 06:10 ET)
 
