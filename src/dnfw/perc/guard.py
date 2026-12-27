@@ -321,9 +321,9 @@ STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HEL
 # the notes were stolen two blocks later although the frame had room for them from the fourth block on. Patience alone changed nothing (trial BM):
 # the walk tests a voice on WHOLE, which only a block it runs measures, so a voice left out after its strike stayed priced at its strike. For a voice
 # the last chord struck (LASTBITS), within STRIKE_QUIET blocks of it: stolen after AFTER_WAIT blocks left out, no rest before that, and WHOLE eased
-# with its cost word (its first EASE_AT blocks out, a quarter each). A figure eased too far is met by the engine's own deadline. 0: as 0.62-t16
-import os as _os
-AFTER_WAIT = int(_os.environ.get("BP_WAIT", "6"))
+# with its cost word (its first EASE_AT blocks out, a quarter each). A figure eased too far is met by the engine's own deadline. Measured (LOST, all three
+# effects in use): 8 tracks 10 -> 7 of 48, 12 tracks' first 749 blocks 17 -> 13 of 48. 0: as 0.62-t16
+AFTER_WAIT = 6
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next

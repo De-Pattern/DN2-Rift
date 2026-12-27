@@ -9968,8 +9968,11 @@ def step_lsoak(init, sound, machines) -> dict:
         ends = {}
         if unit:
             e_c = erng.choice((120_000, 150_000, 170_000, 185_000))
+            fixed_e = int(os.environ.get("LSOAK_ENTRY", "0"))       # (a diagnostic: every block at this ENTRY)
             for b_ in range(c0, c0 + n):
                 entry_of[b_] = 215_000 if erng.random() < 0.02 else e_c
+                if fixed_e:
+                    entry_of[b_] = fixed_e
                 # Fresh Eyes 2 (2026-12-23): LSOAK_PARKED=N models park.asm on a unit: N of the project's stock voices are idle
                 # and parked, so the stock's part before our entry is N x 12,437 cycles shorter (audit_park_trial.py on this
                 # image: 11,113 instructions and 352 DDR reads a parked FM TONE voice a block, the fitted clock), plus park.asm's
@@ -9999,6 +10002,8 @@ def step_lsoak(init, sound, machines) -> dict:
                                  "costw": [w_(FSC_L.cost + 4 * t_) for t_ in range(16)],
                                  "strikes": [w_(FSC_L.strikes + 4 * t_) for t_ in range(16)],
                                  "stolen": [w_(FSC_L.stolen + 4 * t_) for t_ in range(16)],
+                                 "whole": [w_(FSC_L.whole + 4 * t_) for t_ in range(16)],
+                                 "words": {"HARD": w_(G.HARD), "LASTBITS": w_(G.LASTBITS), "TRIGPREV": w_(G.TRIGPREV), "LASTSTRIKE": w_(G.LASTSTRIKE)},
                                  "struck": [[t_, events[b_][2].get(t_, ("stock",))[0]] for t_ in events[b_][0]],
                                  "offs": list(events[b_][1]),
                                  "kinds": {str(t_): v_[0] for t_, v_ in events[b_][2].items()}}

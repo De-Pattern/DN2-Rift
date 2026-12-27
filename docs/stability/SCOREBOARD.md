@@ -119,3 +119,14 @@ counted the harness's own restart (every 250 blocks) as the note coming back. No
 | 0.62-t16 (`rt16c`) | at rest | 0 | **0** | 3 | **10** |
 
 0.62-t13's and older builds' traces were not kept: their figures are too low by an amount not known. Trials turned down or taken on the old count (BM, BN, `light`, `opt`) are to be judged on the new one.
+
+**2026-12-26 20:35, `wip/stage2b`: the voice budget's stage 2, second part (`guard.AFTER_WAIT` 6).** New count; three effects in use.
+
+| build | 8: **LOST** of 48 | 12, first 749 blocks: **LOST** of 48 | worst end |
+|---|---|---|---|
+| `wip/smp` (`n1`) | **10** | **17** | 292,501; 294,381 |
+| + AFTER_WAIT (`bp`) | **7** | **13** | 296,554; 297,415 |
+
+The line is 318,667. What is left on 8 tracks is a true shortage (a 30-block replay of one chord, LSOAK_ENTRY 185,000): seven voices ring and end at 291,000 to 293,000 of HARD's
+292,710; the eighth, a FASCIA, needs 15,000 to strike and 11,500 to ring. No rule finds that room: only cheaper voices do. A ringing block: SILT 17,300, STRATA 10,700 to 16,700
+(860 a partial, twelve at most), JUNCTION 12,800, FASCIA 11,500, CONTOUR 10,800, SPALL 8,400.
