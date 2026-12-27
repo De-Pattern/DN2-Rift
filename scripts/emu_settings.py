@@ -107,6 +107,18 @@ def func_line(machine, panel, lay, screens):
             w(sym, v, size)
         panel.settle(6_000_000)
         shots[name] = shot(f"func_{name}")
+    # 2026-12-27 (RIFT-B-063): the title's corner, FUNC held: why the unit last restarted (the reset status register, a byte)
+    was = bytes(machine.read(0xEC090001, 1))
+    machine.write(0xEC090001, b"\x08")
+    panel.settle(6_000_000)
+    shots["reset08"] = shot("func_reset08")
+    machine.write(0xEC090001, b"\x20")
+    panel.settle(6_000_000)
+    shots["reset20"] = shot("func_reset20")
+    check("FUNC held: the corner shows the reset status register (R08, then R20)", bool(shots["reset20"]) and shots["reset20"] != shots["reset08"],
+          "the screen did not change with the register")
+    machine.write(0xEC090001, was)                      # (the lines below are compared with the shots above)
+    panel.settle(6_000_000)
     if "smp_dsp_id" in lay:                             # F104.2: another firmware's DSP (3) shown in D/W/T's place
         w("smp_dsp_id", 3, 4)
         panel.settle(6_000_000)

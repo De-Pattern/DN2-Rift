@@ -10,7 +10,7 @@ H = pathlib.Path.home() / "dn2"; IMG, DK = H / "Digitone_II_OS1.11.syx", H / "di
 dk = m1.Digikit(DK); fx.bind(str(DK / "tools")); m4.IMAGE = IMG; stock = m1.dn2_section7(IMG)
 sound, machines = m4.init_sound(IMG); m4.PARK = False; R.OUT.mkdir(parents=True, exist_ok=True)
 new = dsp.section7(stock); old = bytearray(new)
-for site, was, _ours in dsp.chrest_jumps(): bootstream.write_span(old, dsp.sw_to_load(site), was)
+for site, was, _ours in dsp.chrest_jumps(): bootstream.write_span(old, dsp.code_load(site), was)
 def start(image):
     with tempfile.TemporaryDirectory(dir=R.OUT) as tmp:
         snap, mach = R.snapshot_path(dk, stock, pathlib.Path(tmp)); return R.init_on(snap, mach, R.Image(dk, bytes(image)))
@@ -52,7 +52,7 @@ for b in range(nb):
     HOOK.clear(); na, nb_ = ca[0], cb[0]
     HOOK[dsp.OD_SW] = lambda r: took.__setitem__("od to stock", took["od to stock"] + 1)
     A = block(A, words(b), b, ca); HOOK.clear(); B = block(B, words(b), b, cb); saved.append((cb[0] - nb_) - (ca[0] - na))
-    diff = [a for a in range(LO, HI, 4) if (x := m2.word(A.state, a)) != (y := m2.word(B.state, a)) and not (((x or 0) | (y or 0)) & 0x7FFFFFFF == 0)]
+    diff = [a for a in (*range(LO, HI, 4), *range(0x8045A000, 0x8045B000, 4), *range(0x804ACF00, 0x804AD800, 4)) if (x := m2.word(A.state, a)) != (y := m2.word(B.state, a)) and not (((x or 0) | (y or 0)) & 0x7FFFFFFF == 0)]
     peak = max(abs(flt(m2.word(B.state, a))) for a in range(0x257EE8, 0x258EE8, 4))
     if diff: bad += 1
     print(f"block {b}: {'differs at ' + str(len(diff)) + ' words, ' + ' '.join(f'{a:#x} {flt(m2.word(A.state, a)):.4g}/{flt(m2.word(B.state, a)):.4g}' for a in diff[:6]) if diff else 'the same'}; {saved[-1]} instructions fewer; peak {peak:.3f}", flush=True)

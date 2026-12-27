@@ -4439,13 +4439,13 @@ def step_park(init, sound, machines) -> dict:
 def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
     """2026-12-26 (docs/stability/idle-chain.md): chrest.asm against stock's own code: the same frames on the build and on the build with stock's three
     instructions back. Six FASCIA tracks and ten silent; OVER (slot 98) and the sends (85 to 88) up, down and on every other block, both routings (99), a
-    retrigger. After every block every word of the fast memory outside the stack is the same (a 0 of either sign is one), and at least 10,000 instructions
+    retrigger. After every block every word of the fast memory outside the stack is the same (a 0 of either sign is one), and at least 15,000 instructions
     are saved. Control: the sends' gains made 0 under the skip's nose on one block, and it is seen."""
     from dnfw.image import bootstream          # noqa: PLC0415
     vib = fsc_audition()["03_vibraphone"][0]
     plain = bytearray(dsp.section7(m1.dn2_section7(m4.IMAGE)))
     for site, stock_i, _ours in dsp.chrest_jumps():
-        bootstream.write_span(plain, dsp.sw_to_load(site), stock_i)
+        bootstream.write_span(plain, dsp.code_load(site), stock_i)
     N, NB, OVER, ROUTE, SENDS = 6, 30, 98, 99, (85, 86, 87, 88)
 
     def words(b):
@@ -4478,7 +4478,7 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
 
         def differ(x):
             out = 0
-            for at in range(0x240000, 0x2FF000, 4):
+            for at in (*range(0x240000, 0x2FF000, 4), *range(0x8045A000, 0x8045B000, 4), *range(0x804ACF00, 0x804AD800, 4)):   # (and the one-poles' and the tracks' blocks)
                 u, v = m2.word(x.state, at) or 0, m2.word(c.state, at) or 0
                 out += u != v and (u | v) & 0x7FFFFFFF != 0
             return out
@@ -4489,7 +4489,7 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
             seen = differ(ctl)
         heard = max(heard, V.peak([V.bits_f32(m2.word(c.state, at) or 0) for at in range(0x257EE8, 0x258EE8, 4)]))
     print(f"    chrest: {NB} blocks, {len(bad)} differ {bad[:6]}; saved {min(saved)} to {max(saved)} instructions a block; the control differs at {seen} words; peak {heard:.4f}", flush=True)
-    checks = {"every word of the fast memory as with stock's own code, every block": not bad, "at least 10,000 instructions fewer a block": min(saved) >= 10_000,
+    checks = {"every word of the fast memory as with stock's own code, every block": not bad, "at least 15,000 instructions fewer a block": min(saved) >= 15_000,
               "the scene sounds": heard > 1e-4, "control: sends cut wrongly are seen": bool(seen)}
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"saved": saved, "control": seen}}
 

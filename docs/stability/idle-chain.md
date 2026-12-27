@@ -51,3 +51,14 @@ What the guard sees: TAIL is measured on the unit (`guard.tail_limit`), so the t
 tracks' OVER and sends turned up in one frame cost up to those 14,500 instructions in the frame before TAIL has seen them.
 
 selas writes `R0 = DM(M6, I6)` as the post-modify form (it moves the pointer): a plain offset, `DM(1, I6)`.
+
+## Step 2a, built (2026-12-27): stock's one-pole over a block, `wr_op`
+
+0xb809f2 in the table above is one sample of a one-pole filter, **called once a sample**: the routine at sw 0xb80c39 loops over a block and calls it, 18 blocks of 32 samples a frame (16 tracks,
+2 more in the effects), sounding or not. `wr_op` stands in for the whole routine (one jump over its first instruction): the same sums in the same order in one loop of nine instructions. The last output is
+taken back from memory for the next sample, as stock's is, so a register's longer word cannot make a difference.
+
+`scripts/chrest_proof.py` with it, the filters' own state and the tracks' blocks in DDR compared too: **48 blocks the same as stock's; 17,172 to 20,522 instructions a block fewer** with step 1 (about 12 % of stock's 160,000).
+Gate scene `chrest`, 30 blocks against stock's own code, with a control. The calls' own cost on the unit (a branch each way) is not in an instruction count, so the unit should gain more than the figure.
+
+A better road than resting a silent track: it helps a sounding one as much, needs no test of what is silent, and nothing can start late.

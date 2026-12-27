@@ -8,7 +8,10 @@ stock's caller gets it back. Anything else goes to stock's code with every regis
 wr_sends, inside the mixer (sw 0x1c1738): the loop that adds a track to the three send effects' inputs, their gains ramped over the block. With the
 three gains and their three steps 0 it adds 0: skipped, its pointer moved on as the loop leaves it.
 
-Scratch: wr_od: R0-R2, I4 (the C runtime's), I0 saved in R1 for the copy. wr_sends: R8, which the loop loads before it reads it. M6 is 1.
+wr_op, in the place of stock's one-pole over a block (sw 0xb80c39, 18 calls of 32 samples a block): stock's loop calls a routine for every sample. The same
+sums in the same order in one loop, the last output taken back from memory as stock does: the same bits, for a sounding track as for a silent one.
+
+Scratch: wr_op saves what it uses of the C runtime's kept registers (R5-R7, I3, I5). wr_od: R0-R2, I4 (the C runtime's), I0 saved in R1 for the copy. wr_sends: R8, which the loop loads before it reads it. M6 is 1.
 """
 from __future__ import annotations
 
@@ -99,6 +102,46 @@ def emit() -> str:
     a("      R8 = 0x25b568;                   // the instruction this one's jump stands in for (I3 = 0x25b568)")
     a("      I3 = R8;")
     a(f"      JUMP {dsp.SENDS_SITE_SW + 3:#x};")
+    lab("wr_op")
+    a("      MODIFY(I7, -6) (NW);")
+    for k, r in ((2, "I3"), (3, "I5")):
+        a(f"      R2 = {r};")
+        a(f"      DM(-{k}, I6) = R2;")
+    for k, r in ((4, 5), (5, 6), (6, 7)):
+        a(f"      DM(-{k}, I6) = R{r};")
+    a("      I4 = R4;")
+    a("      I5 = R8;")
+    a("      I3 = R12;")
+    a("      R2 = DM(1, I6);                  // the samples")
+    a("      R2 = PASS R2;")
+    jmp("IF EQ", "wr_op_out")
+    a("      R4 = DM(0x15, I4);               // b0, b1, a1; the last input and output")
+    a("      R5 = DM(0x16, I4);")
+    a("      R6 = DM(0x17, I4);")
+    a("      R1 = DM(0x18, I4);")
+    a("      R7 = DM(0x19, I4);")
+    a("      LCNTR = R2, DO .wr_op_last UNTIL LCE;")
+    a("      R0 = DM(I5, M6);")
+    a("      F12 = F0 * F4;")
+    a("      F8 = F1 * F5;")
+    a("      F8 = F8 + F12;")
+    a("      F12 = F7 * F6;")
+    a("      F7 = F8 - F12;")
+    a("      DM(I3, M6) = R7;")
+    a("      R7 = DM(-1, I3);                 // as memory keeps it, 32 bits: stock's own goes through memory each sample")
+    a(".wr_op_last:")
+    a("      R1 = R0;")
+    a("      DM(0x18, I4) = R1;")
+    a("      DM(0x19, I4) = R7;")
+    lab("wr_op_out")
+    for k, r in ((4, 5), (5, 6), (6, 7)):
+        a(f"      R{r} = DM(-{k}, I6);")
+    for k, r in ((2, "I3"), (3, "I5")):
+        a(f"      {r} = DM(-{k}, I6);")
+    a("      I12 = DM(M7, I6);")
+    a("      JUMP (M14, I12) (DB);")
+    a("      RFRAME;")
+    a("      NOP;")
     a(".wr_od..end:")
     return "\n".join(o) + "\n"
 

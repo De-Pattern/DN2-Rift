@@ -299,6 +299,7 @@ CHREST = True
 CHREST_L2_LOAD, CHREST_ROOM = PARK_L2_LOAD + 0xD00, 0x200   # 0x200e2900
 CHREST_SW = 0xB80000 + (CHREST_L2_LOAD - 0x20000000) // 2
 OD_SW, OD_SITES = 0x1CDB56, (0x1C95C9, 0x1C9935)
+OP_SW, OP_STOCK = 0xB80C39, "1587fffffffc"        # stock's one-pole over a block: its first instruction, `MODIFY(I7, -4) (NW)`
 SENDS_SITE_SW, SENDS_AFTER_SW, SENDS_STOCK = 0x1C187E, 0x1C18AC, "0f130025b568"        # `I3 = 0x25b568;` before the loop at 0x1c1881; the first instruction after it
 METRO_SITE_STOCK = sharc_object.load_bytes(bytes.fromhex("1804001ca84e"))      # CJUMP 0x1ca84e (DB)
 METRO_SITE_NEW = sharc_object.load_bytes((0x1804 << 32 | METRO_SW).to_bytes(6, "big"))
@@ -490,6 +491,11 @@ def l2_sw_to_load(sw: int) -> int:
     return L2_LOAD + 2 * (sw - L2_SW)
 
 
+def code_load(sw: int) -> int:
+    """the load address of code at SW, in L1 or in L2"""
+    return l2_sw_to_load(sw) if sw >= L2_SW else sw_to_load(sw)
+
+
 def _code() -> dict:
     if not CODE.exists():
         raise DspError(f"{CODE.name} is missing: run scripts/gen_waverider_sharc.py")
@@ -508,13 +514,13 @@ def objects() -> dict[str, bytes]:
 
 
 def chrest_jumps() -> list[tuple[int, bytes, bytes]]:
-    """(site sw, stock's instruction there, ours): the overdrive's two calls, the sends' loop"""
+    """(site sw, stock's instruction there, ours): the overdrive's two calls, the sends' loop, the one-pole's entry"""
     if not CHREST:
         return []
-    od, sends = _code()["chrest_jumps"]
+    od, sends, op = _code()["chrest_jumps"]
     b = lambda h: sharc_object.load_bytes(bytes.fromhex(h))                   # noqa: E731
     return [(s, b(f"180400{OD_SW:06x}"), b(od["object_parcels_be"])) for s in OD_SITES] + \
-        [(SENDS_SITE_SW, b(SENDS_STOCK), b(sends["object_parcels_be"]))]
+        [(SENDS_SITE_SW, b(SENDS_STOCK), b(sends["object_parcels_be"])), (OP_SW, b(OP_STOCK), b(op["object_parcels_be"]))]
 
 
 def fxrest_jumps() -> list[tuple[int, bytes, bytes]]:
@@ -1015,7 +1021,7 @@ def placements() -> list[dict]:
                     "load_address": f"{sw_to_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
     for site, stock_j, ours in chrest_jumps():
         out.append({"what": f"patch: stock's track chain at sw {site:#x} -> chrest.asm (a stage that does nothing is left out)",
-                    "load_address": f"{sw_to_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
+                    "load_address": f"{code_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
     return out
 
 
@@ -1252,9 +1258,9 @@ def section7(stock: bytes) -> bytes:
             raise DspError(f"sw {site:#x} is not stock's call of a send effect")
         bootstream.write_span(out, sw_to_load(site), ours)
     for site, stock_j, ours in chrest_jumps():
-        if len(ours) != len(stock_j) or bootstream.read_span(stock, sw_to_load(site), len(stock_j)) != stock_j:
+        if len(ours) != len(stock_j) or bootstream.read_span(stock, code_load(site), len(stock_j)) != stock_j:
             raise DspError(f"sw {site:#x} is not stock's track chain")
-        bootstream.write_span(out, sw_to_load(site), ours)
+        bootstream.write_span(out, code_load(site), ours)
     result = bytes(out)
     if DEAD_REVERB:
         result = _drop_dead(result, stock)

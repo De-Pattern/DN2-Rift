@@ -2417,7 +2417,13 @@ static int set_draw(void *c)
 #else
     LABEL(c, 64, 57, "%s", "RIFT SETTINGS");
 #endif
-    LABEL(c, 121, 57, "%d/3", row + 1);         /* REVIEW-v0.62-t14 C5: two rows in view, there is a third */
+    /* 2026-12-27 (RIFT-B-063): with FUNC held, why the unit last restarted: the processor's reset status register, which stock's start-up reads too
+     * (bit 5, 0x20: it reset itself, as stock does after a dip of the supply; docs/restart-reason.md). A read, nothing written */
+    extern int smp_func_held;
+    if (smp_func_held)
+        LABEL(c, 121, 57, "R%02x", (unsigned)*(volatile u8 *)0xEC090001u);
+    else
+        LABEL(c, 121, 57, "%d/3", row + 1);     /* REVIEW-v0.62-t14 C5: two rows in view, there is a third */
     hline(c, 0, 127, 55, 0);
     /* RIFT v0.51: two rows, the GUARD and MASTER CLIP; the selected one's value boxed, its arrows shown */
     /* 2026-12-23: three rows, two in view (PARK VOICES, the third, scrolls the GUARD off) */
@@ -2445,7 +2451,6 @@ static int set_draw(void *c)
     } else {
         LABEL(c, jmp_clip ? 69 : 116, 34, "%s", jmp_clip ? "<" : ">");
     }
-    extern int smp_func_held;
     extern volatile u32 smp_gtime_seen, smp_periods;
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500) {
         /* RIFT v0.42 (QA's deep read of v0.39, A3): FUNC held, the unit's own timing in thousands of cycles: the

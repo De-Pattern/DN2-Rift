@@ -111,7 +111,8 @@ def main(argv=None) -> int:
                 chr_ = assemble("chrest", dsp.CHREST_SW, work)
                 lab = RJ.labels((SHARC / "chrest.asm").read_text(encoding="utf-8"))
                 at = lambda n: dsp.CHREST_SW + chr_["instruction_offsets"][lab[n]] // 2       # noqa: E731
-                cjumps = [one_jump(f"CJUMP {at('wr_od'):#x} (DB);", dsp.OD_SITES[0], work), one_jump(f"JUMP {at('wr_sends'):#x};", dsp.SENDS_SITE_SW, work)]
+                cjumps = [one_jump(f"CJUMP {at('wr_od'):#x} (DB);", dsp.OD_SITES[0], work), one_jump(f"JUMP {at('wr_sends'):#x};", dsp.SENDS_SITE_SW, work),
+                          one_jump(f"JUMP {at('wr_op'):#x};", dsp.OP_SW, work)]
             rjump = one_jump(ROUTE_LINE, dsp.ROUTE_SITE_SW, work)
             from dnfw.route import program as _RP  # noqa: PLC0415
             rstock = one_jump(_RP.ZERO_SITE_STOCK, dsp.ROUTE_SITE_SW, work)
