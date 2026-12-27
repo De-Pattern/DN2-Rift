@@ -36,7 +36,7 @@ voices ringing. The 8-track pattern's last losses are one voice short of 15,000 
 3. The line in the guard, last, from measured figures.
 
 Not RIFT's idea alone: a developer's notes on Discord (2026-12-26) report the same waste on a Digitakt II.
-**To look at too:** RIFT's own plate reverb (0xbd9ac3) runs 13,120 instructions a block at block 40 and 70 with nothing sent to it; whether that is only the wait before its rest is not checked.
+RIFT's own plate reverb (0xbd9ac3) runs 13,120 instructions a block at block 40 and 70 with nothing sent to it: only the wait before its rest (`fxrest.py`: longer than its lines, about 1,300 blocks, a second; read, not run that long here).
 
 ## Step 1, built (2026-12-26 late, `dsp.CHREST`, `csrc/waverider/sharc/chrest.asm`, 218 bytes)
 
