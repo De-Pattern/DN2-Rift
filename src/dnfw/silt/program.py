@@ -900,6 +900,14 @@ class SG(OP.OG):
         def not_fading():
             def clearing():
                 self.clear_step()
+
+                def more():                      # F147: a note waits
+                    for _ in range(LV.CLEAR_WAIT - 1):
+                        self.ld(0, V("clear_at"))
+                        p.iconst(1, LV.LINE_WORDS)
+                        p.if_(0, "LT", 1, self.clear_step, kind="i")
+                if LV.CLEAR_WAIT > 1:
+                    self.icmp(V("wait"), "NE", 0, more)
                 self.zeros()
 
             def ready():

@@ -66,7 +66,9 @@ def test_moving_knobs_then_another_material():
         return S
     a, b, first = B.compare(kn, {26: 48.0, 70: 60.0, 110: 50.0}, 140, offs=(60, 100))
     assert first is None, first
-    assert (b[71 * 32:95 * 32] == 0).all()           # the clear after the faded block
+    n = -(-L.LINE_WORDS // (L.CLEAR_WORDS * L.CLEAR_WAIT))
+    assert n == 12                                   # 2026-12-27 (F147): 24 until then; a waiting note clears two steps a block
+    assert (b[71 * 32:(71 + n) * 32] == 0).all() and b[(71 + n) * 32:(72 + n) * 32].any()   # the clear after the faded block, then the note
 
 
 def test_a_released_voice_rests_and_wakes():
@@ -151,7 +153,7 @@ def test_a_cleared_slot_keeps_its_lines_through_another_machine():
     d, l_ = [], []
     assert _run(dsp, v, kn, {2: 50.0}, 0, 60, d, l_) is None
     assert clean[0] == 1 and dsp.mem.get(GD.SILT_CLEAN) & 1
-    assert _first(d) == 24                                                       # its first note: the clear
+    assert _first(d) == 13                                                       # its first note: the clear (2 steps before it, 22 at two a block; 24 before F147)
     # another machine on slot 0: its state written over (the magic with it); its lines untouched
     for w in range(0, 64, 4):
         dsp.mem.put(dsp.L.state + w, 0x3F123456)
@@ -159,9 +161,9 @@ def test_a_cleared_slot_keeps_its_lines_through_another_machine():
     d2, l2 = [], []
     assert _run(dsp, v2, kn, {60: 50.0}, 60, 12, d2, l2) is None
     assert _first(d2) == 0                                                       # at once
-    # the control: a slot never cleared (power-on) still clears, the note 24 blocks late
+    # the control: a slot never cleared (power-on) still clears, the note 12 blocks late (24 before F147)
     dsp, clean = B.Dsp(), [0] * 16
     v = L.SlotVoice(0, clean=clean)
     d, l_ = [], []
     assert _run(dsp, v, kn, {0: 50.0}, 0, 30, d, l_) is None
-    assert _first(d) == 24
+    assert _first(d) == 12
