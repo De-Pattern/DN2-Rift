@@ -787,6 +787,8 @@ def decode_check(dk, image: Image, work: pathlib.Path, use_selmap: bool) -> dict
                 if m6_ and (m6_[2] == "80") == (int(m6_[6] or m6_[7]) % 2 == 1):
                     by_ = int(m6_[4], 16)                     # (its count: 8 bits, signed)
                     got = f"{m6_[1]}=lshift{m6_[3]}by{f'-{256 - by_:#x}' if by_ >= 128 else f'{by_:#x}'},{m6_[5]}"
+                # (2026-12-27: `MODIFY(I4, 24) (NW)`, first in guard.chain_expect: selmap names the register it goes back to; only the same one)
+                got = re.sub(r"^(i\d+)=modify\(\1,", r"modify(\1,", got)
                 if k in i5s:
                     want = want.replace(",i5)", ",i1)")
                     if insn.type_name != "4a" or (insn.fields or {}).get("i[2:0]") != 5:
