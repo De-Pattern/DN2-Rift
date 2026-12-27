@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T11:45:23+00:00",
+ "updated": "2026-12-27T11:47:51+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t17, source b25b5fe).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 60,
    "total": 75,
    "frac": 0.8,
-   "status": "running: sharc_memmap",
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
@@ -15,7 +15,7 @@
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
     "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune"
    ],
-   "log_written": "06:43"
+   "log_written": "06:47"
   }
  ]
 }
