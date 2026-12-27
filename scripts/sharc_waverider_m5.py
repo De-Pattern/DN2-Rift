@@ -843,7 +843,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1262,6 +1262,12 @@ def main(argv=None):
             results["3x_fxrest"] = step_fxrest(warm(), sound, machines, snap, m2mach, dk)
             gc.collect()
             show(results["3x_fxrest"])
+
+        if "chrest" in steps:
+            print("\nstep 3xc: stock's track chain: a stage that does nothing is left out, bit for bit (2026-12-26)")
+            results["3xc_chrest"] = step_chrest(sound, machines, snap, m2mach, dk)
+            gc.collect()
+            show(results["3xc_chrest"])
 
         if "metro" in steps:
             print("\nstep 3n: the metronome's click heard, in no MAIN take (2026-12-23)")
@@ -4427,6 +4433,64 @@ def step_park(init, sound, machines) -> dict:
     }
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"parked_at": at, "turned": turned, "far": far("on"), "control": far("ctl"), "sums": [sum(x) for x in sums_ok], "peak": round(peak(note), 4), "hz": round(hz, 1)}}
+
+
+def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
+    """2026-12-26 (docs/stability/idle-chain.md): chrest.asm against stock's own code: the same frames on the build and on the build with stock's three
+    instructions back. Six FASCIA tracks and ten silent; OVER (slot 98) and the sends (85 to 88) up, down and on every other block, both routings (99), a
+    retrigger. After every block every word of the fast memory outside the stack is the same (a 0 of either sign is one), and at least 10,000 instructions
+    are saved. Control: the sends' gains made 0 under the skip's nose on one block, and it is seen."""
+    from dnfw.image import bootstream          # noqa: PLC0415
+    vib = fsc_audition()["03_vibraphone"][0]
+    plain = bytearray(dsp.section7(m1.dn2_section7(m4.IMAGE)))
+    for site, stock_i, _ours in dsp.chrest_jumps():
+        bootstream.write_span(plain, dsp.sw_to_load(site), stock_i)
+    N, NB, OVER, ROUTE, SENDS = 6, 30, 98, 99, (85, 86, 87, 88)
+
+    def words(b):
+        w = [(t, OVER, 0x5000 if 4 <= b < 8 else (0x2000 if b % 2 else 0) if 16 <= b < 22 else 0x3000 if 25 <= b < 27 else 0) for t in (0, 3, 7, 12)]
+        w += [(t, ROUTE, 0x7F00 if 11 <= b < 15 or b >= 23 else 0) for t in (0, 3, 7, 12)]
+        return w + [(t, s, 0x4000 + 0x700 * k if 5 + k <= b < 12 or (17 <= b < 22 and b % 2) else 0) for t in (1, 3, 9) for k, s in enumerate(SENDS)]
+
+    def one(state, b, i7, blind=False):
+        f = FR.Frame(bytearray(fsc_frame(sound, machines, {t: (vib, 50.0 + 3 * t, 1.0) for t in range(N)}, trig=tuple(range(N)) if b in (1, 14) else ())))
+        for t, s, w in words(b):
+            f.param(t, s, w)
+        r = m4.unpack_call(state, f.to_bytes(), i7=i7)
+
+        def zero(q):
+            for n in ("R0", "R1", "R2", "R4", "R7", "R15"):
+                q.state.uregs[fx.UREG_CODES[n]] = fx.Const(0)
+        res = fx.run(r, 3_000_000, fixups({dsp.SENDS_SITE_SW: zero} if blind else None))
+        if res[0] not in ("stop", "return", "ret") and res[2] >= 3_000_000:
+            raise RuntimeError(f"chrest, block {b}: {res[0]}")
+        return r, res[2]
+    a, c = (init_on(snap, m2mach, Image(dk, x), warm=True) for x in (dsp.section7(m1.dn2_section7(m4.IMAGE)), bytes(plain)))
+    i7 = m2.word_reg(a, "I7")
+    bad, saved, heard, seen = [], [], 0.0, None
+    for b in range(NB):
+        a2, na = one(a, b, i7)
+        if b == 8:                                # (the control, on a copy of the same block)
+            ctl, _n = one(a, b, i7, blind=True)
+        c, nc = one(c, b, i7)
+        saved.append(nc - na)
+
+        def differ(x):
+            out = 0
+            for at in range(0x240000, 0x2FF000, 4):
+                u, v = m2.word(x.state, at) or 0, m2.word(c.state, at) or 0
+                out += u != v and (u | v) & 0x7FFFFFFF != 0
+            return out
+        a = a2
+        if differ(a):
+            bad.append(b)
+        if b == 8:
+            seen = differ(ctl)
+        heard = max(heard, V.peak([V.bits_f32(m2.word(c.state, at) or 0) for at in range(0x257EE8, 0x258EE8, 4)]))
+    print(f"    chrest: {NB} blocks, {len(bad)} differ {bad[:6]}; saved {min(saved)} to {max(saved)} instructions a block; the control differs at {seen} words; peak {heard:.4f}", flush=True)
+    checks = {"every word of the fast memory as with stock's own code, every block": not bad, "at least 10,000 instructions fewer a block": min(saved) >= 10_000,
+              "the scene sounds": heard > 1e-4, "control: sends cut wrongly are seen": bool(seen)}
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"saved": saved, "control": seen}}
 
 
 def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:

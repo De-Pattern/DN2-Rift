@@ -72,6 +72,7 @@ GROUPS = (("dlall",),             # 2026-12-23: every engine cut at its own dead
           ("dtail",),             # RIFT v0.53 (YT-1): no click when the walk leaves a voice out or the deadline meets it
           ("park",),              # 2026-12-23: a silent FM TONE voice parked, its next note as unparked; the switch; two controls
           ("fxrest",),            # 0.62-t15: silent send effects rest and wake in the block of an input; stock's own calls the control
+          ("chrest",),            # 2026-12-26: stock's track chain, the overdrive and the sends at 0 left out: fast memory as with stock's own code
           ("metro",),             # 2026-12-23: the metronome's click heard, in no MAIN take, no THRES start; stock's own call the control
           ("lights",),            # 2026-12-24: SILT and FASCIA 2 LIGHT only in a crowded frame, and a line all one way (F130, F131)
           ("jstrike",),           # 2026-12-24: the guard's table of a JUNCTION strike's cost, neither under nor far over the strikes measured

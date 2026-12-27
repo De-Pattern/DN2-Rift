@@ -216,7 +216,7 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
                | set(range(idle_off, idle_off + 6)) | set(range(call_off, call_off + 6))
                | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6))
                | set(range(rz_off, rz_off + 6)) | set(range(me_off, me_off + 6)))
-    for site, stock_b, ours in dsp.fxrest_jumps():      # 0.62-t15: the three send effects' calls
+    for site, stock_b, ours in dsp.fxrest_jumps() + dsp.chrest_jumps():      # 0.62-t15: the three send effects' calls; stock's track chain
         at = dsp.sw_to_load(site)
         assert bootstream.read_span(stock7, at, 6) == stock_b and bootstream.read_span(built, at, 6) == ours != stock_b
         off = bootstream.spans(stock7, at, 6)[0][0]
