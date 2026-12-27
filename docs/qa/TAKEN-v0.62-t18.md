@@ -14,3 +14,10 @@
      has none, so it falls to the ordinary test against LIMIT ("another machine's, or none"). A side effect of the general rule.
   2. By the same code a slot after a rest or a fade still has SILT's WHOLE, so it is tested on that against HARD and goes on clearing, as far as the kept window and the rest rule let it. To be confirmed with a run.
   3. The message was about `CHREST`; it is answered by report 80.
+
+## The sample machines (the owner's focus after 0.62-t16)
+
+- **"A sample after track CLEAR and reload does not trigger for a while": a likely cause fixed, `smp_order_live`; the report itself not reproduced.** The pool's loading order was worked out once, as a load
+  begins, with the kit's sample tracks first. A track given its sample after that waited for the slot's old turn, behind the rest of the pool (about 0.7 MB/s), and a note on a sample not yet in is silent. Now the
+  tracks are asked again before each slot. Gate step `pools`, 7b: of four samples the one asked for mid-load comes second; with the switch off, last.
+  A sample already being sent is still finished first.

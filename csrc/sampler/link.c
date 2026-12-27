@@ -953,6 +953,30 @@ static void load_order(void)
     l_order_ok = 1;
 }
 
+/* 2026-12-27 (the report "a sample after track CLEAR and reload does not trigger for a while"; read, not reproduced): the order was worked
+ * out once, as the load begins. A track given its sample later (a cleared one brought back, another kit or pattern) waited for the slot's
+ * old turn, at about 0.7 MB/s behind the rest of the pool. Now before each slot the samples the kit's tracks ask for, of those still to
+ * come, go next. smp_order_live 0: as before (the gate's control) */
+int smp_order_live __attribute__((section(".data"))) = 1;
+static void order_live(u32 at)
+{
+    if (!smp_order_live || !L_KIT)
+        return;
+    for (int t = 0; t < 16; t++) {
+        int ty = L_TYPE(t), s = smp_samp_of(t);
+        if (ty < 8 || ty > 13 || s < 1 || s > (int)POOL_SLOTS)
+            continue;
+        for (u32 p = at; p < POOL_SLOTS; p++) {
+            if (smp_l_order[p] != s - 1)
+                continue;
+            for (; p > at; p--)
+                smp_l_order[p] = smp_l_order[p - 1];
+            smp_l_order[at++] = (u8)(s - 1);
+            break;
+        }
+    }
+}
+
 /* -- v0.38: what the DSP's memory holds, and each slot's sum (pools.c) ---------------------
  * A SPAN is a stretch of the pool (a slot's frames, sector-rounded, as slot_range reads
  * them) that the loader sent this power-on and the DSP checked: the DSP holds the image's
@@ -1260,6 +1284,7 @@ static int next_range(void)
     }
     if (l_slot == 0 && !l_order_ok)
         load_order();
+    order_live(l_slot);
     while (l_slot < POOL_SLOTS)
         if (slot_range(smp_l_order[l_slot++]))
             return 1;
