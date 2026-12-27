@@ -104,3 +104,19 @@ def test_its_whole_is_eased_twice_and_keeps_its_stamp():
     w, other = r.mem.get(COST + G.WHOLE_OFF + 12), r.mem.get(COST + G.WHOLE_OFF + 16)
     assert w >> G.STAMP_SHIFT == FASCIA and w & G.COST_MASK == COST0 * 9 // 16      # (EASE_AT times a quarter)
     assert other & G.COST_MASK == COST0                                             # an old voice: as before
+
+
+@pytest.mark.parametrize("ran", [1, 3])
+def test_a_voice_that_ran_after_its_strike_keeps_its_whole(ran):
+    """the auditor's F146: its WHOLE is its true price; eased, it got in for single blocks and was never stolen"""
+    r = Run({3: FASCIA})
+    r.block((0, 3))
+    for _ in range(ran + 1):                   # (it plays RAN blocks after its strike's, then finds no room)
+        r.block()
+    r.out(3)
+    assert r.mem.get(COST + G.WHOLE_OFF + 4 * 3) & G.COST_MASK == COST0
+    r = Run({3: FASCIA})
+    r.block((0, 3))
+    for _ in range(ran + 1):
+        r.block()
+    assert r.stolen_after(3) == (G.AFTER_WAIT if ran == 1 else 5)      # (four: past STRIKE_QUIET the wait is over)

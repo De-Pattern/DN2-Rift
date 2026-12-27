@@ -324,6 +324,10 @@ STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HEL
 # before that, asks no RETURN_MARGIN, and its WHOLE is eased with its cost word (its first EASE_AT blocks out, a quarter each). A figure eased too
 # far is met by the engine's own deadline. 0: as 0.62-t16
 AFTER_WAIT = 6
+# (the auditor's F146: a voice let back in for one block measured its WHOLE, was refused, eased again and let in again: single blocks, 375 Hz on and
+# off, and never six left out in a row, so never stolen.) WHOLE is eased only while the voice has not run since its strike: left out as many blocks
+# in a row as it is old. One that has run has its true price: in when there is room, or stolen at AFTER_WAIT
+EASE_UNRUN = True
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next
@@ -2247,7 +2251,10 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                     p.iconst(12, st_)
                     p.if_(11, "EQ", 12, lambda: p.iconst(10, STEAL_SHORT), kind="i")
             if AFTER_WAIT and walk and trig is not None:   # (never sooner than without it: a lone held note is not stolen at all, guardmark's STEAL)
-                new_note(p, t_word, 12, lambda: (p.iconst(12, AFTER_WAIT), p.iop(10, 10, "MAX", 12)))
+                def wait():                    # (on the window's last block the wait is over: past it nothing is stolen, F146)
+                    p.iconst(12, STRIKE_QUIET << 4)
+                    p.if_(11, "LT", 12, lambda: (p.iconst(12, AFTER_WAIT), p.iop(10, 10, "MAX", 12)), kind="i")
+                new_note(p, t_word, 12, wait)
             p.if_(9, "GE", 10, steal, kind="i")
         p.ld(9, t_word)                        # I5 again: the slot's cost word
         p.lsh(9, 9, 2)
@@ -2323,7 +2330,11 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     def easing():
         ease()
         if AFTER_WAIT and BUDGET and stamped and walk and trig is not None:
-            new_note(p, t_word, 12, one_quarter)
+            def unrun():                       # R11: its key, the age in the bits over the slot's four
+                p.lsh(12, 11, -4)
+                p.ld(11, GSTRK)
+                p.if_(11, "GE", 12, one_quarter, kind="i")
+            new_note(p, t_word, 12, unrun if EASE_UNRUN else one_quarter)
     p.ld(11, GSTRK)                            # RIFT v0.32: eased for the note's first EASE_AT strikes only
     p.iconst(12, EASE_AT)
     p.if_(11, "LE", 12, easing, kind="i")
