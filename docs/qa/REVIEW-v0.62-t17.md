@@ -268,7 +268,7 @@ this subsystem (`rec.c`, the DSP's recorder), then the link and the loader.**
 A player with two FLEX tracks, from the seat:
 
 - **P1 (B). A recorder trig that is refused says so only on that track's own RECORDER page.**
-  `rectrig.c:384-388`, `smp_page.c:3404`. There is one recorder. Two FLEX tracks on two buffers with a trig on the
+  `rectrig.c:406-409`, `smp_page.c:3404`. There is one recorder. Two FLEX tracks on two buffers with a trig on the
   same step: the first records, the second is refused (BUSY) on every pass, and unless the player has that track's
   RECORDER open the loop simply never changes. The same for NO ROOM and TOO SHORT. `rt_refused` counts them for the
   gate alone. The file's own header names the Octatrack as the model; there each track has a recorder, so a player
@@ -276,18 +276,18 @@ A player with two FLEX tracks, from the seat:
   buffer while another's take runs cuts that take"; since v0.49 it is refused. Asked: the refusal's word where the
   player is (a short line on any page, or the CPU mark's place), and the manual's line put right.
 - **P2 (B). Takes are gone at a project change or power-off, and nothing says so at the moment it happens.**
-  `rectrig.c:688-695`. By design and in the manual. But a player who records a loop, loads another project to
+  `rectrig.c:690-697`. By design and in the manual. But a player who records a loop, loads another project to
   fetch a sound and comes back has lost it with no word. No text for it was found in `csrc/sampler` (searched:
   UNSAVED, NOT SAVED, WILL BE LOST, TAKES). Asked of the owner: one line on the load's question when a buffer
   holds an unsaved take, or his word that this is as he wants it.
-- **P3 (C). A take that is cut short keeps the step count it was asked for.** `rectrig.c:393-412`. `frames` is cut
+- **P3 (C). A take that is cut short keeps the step count it was asked for.** `rectrig.c:416-429`. `frames` is cut
   to 66 s (`REC_FRAMES_MAX`) and then to half the room planned; `rt_rsteps` and the DSP's word keep `steps`. FLEX
   itself plays a take as ONESHOT since v0.49, so there it is a loop with silence at its end and no word. A STRETCH
   machine on a buffer (v0.55) fits the take to its steps: a cut take is stretched by what was cut. When, by
   arithmetic only: R.LEN MAX on a 64-step pattern at 1/8x passes 66 s under 116 BPM (64 s x 120 / BPM), at 1/4x
   under 58; or any take when the recordings' area has less than its length free. Asked: the steps scaled with the
   cut, and READY's length shown as recorded.
-- **P4 (C). A FLEX track of one step records once.** `rectrig.c:581-585`: a trig fires when the track's step
+- **P4 (C). A FLEX track of one step records once.** `rectrig.c:584`: a trig fires when the track's step
   changes; a one-step track's never does after PLAY's first. Small; one sentence in the manual or a wrap test.
 - **P5 (C). The spent mark is written from the audio interrupt without a look at what the step holds now.**
   `rectrig.c:604-605`, `slide.c:404-434`. A one-shot trig is queued one tick before its take starts (`rt_late`,
