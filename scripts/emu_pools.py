@@ -1267,10 +1267,11 @@ def run(cx):
         return guest_call.returned["d0"] & 0xFFFFFFFF
     top = 40 * MB
     spots = {"mono": (top, top + 20000), "stereo_end": (top + MB + 30000, top + MB + 40000), "range2": (top + 2 * MB, top + 2 * MB + 1000),
-             "older": (top + 3 * MB, top + 3 * MB + 1000), "other_gen": (top + 4 * MB, top + 4 * MB + 1000)}
+             "older": (top + 3 * MB, top + 3 * MB + 1000), "other_gen": (top + 4 * MB, top + 4 * MB + 1000),
+             "past_end": (96 * MB - 4096, 96 * MB - 512)}
     for n_, (lo_, hi_) in spots.items():
         room0[n_] = clash(lo_, hi_)
-    bank_list(40, 0, 7, gen16, {1: {0: (top, 10000, 1)}, 3: {126: (top + MB, 10000, 2)}})
+    bank_list(40, 0, 7, gen16, {1: {0: (top, 10000, 1), 1: (96 * MB - 8192, 100000, 1)}, 3: {126: (top + MB, 10000, 2)}})
     bank_list(40, 1, 6, gen16, {2: {5: (top + 3 * MB, 500, 1)}})
     bank_list(100, 1, 1, gen16, {2: {9: (top + 2 * MB, 500, 1)}})
     bank_list(41, 0, 1, gen16 + 1, {1: {0: (top + 4 * MB, 500, 1)}})
@@ -1281,9 +1282,21 @@ def run(cx):
     notes["16"] = {"before": room0, "after": room1, "lists": i32("smp_pl_fx_lists"), "extents": i32("smp_pl_fx_n"), "on": i32("smp_pl_on"),
                    "writes": mk2_writes[:4]}
     facts["16 mk2's bank B, C, D samples are kept from use after a power-on (mono, a stereo one's second half, both ranges); an older copy and another generation's list hold nothing; its lists are never written"] = (
-        not any(room0.values()) and i32("smp_pl_on") == 1 and i32("smp_pl_fx_lists") == 2 and i32("smp_pl_fx_n") == 3
+        not any(room0.values()) and i32("smp_pl_on") == 1 and i32("smp_pl_fx_lists") == 2 and i32("smp_pl_fx_n") == 4 and room1["past_end"] == 96 * MB
         and room1["mono"] == top + 20480 and room1["stereo_end"] == top + MB + 40448 and room1["range2"] == top + 2 * MB + 1024
         and room1["older"] == 0 and room1["other_gen"] == 0 and not mk2_writes)
+    settle()
+    # 16b. REVIEW-v0.62-t17 B5: the device refuses a read of one of mk2's lists: what it holds is not known, so the pools are off for this
+    # power-on (K-A1's rule), and on again at the next
+    io["refuse"] = {0x6F0800 + 464 * (2 * 36 + 1)}
+    power_cycle(i32("smp_pl_owner"))
+    off16, case16 = i32("smp_pl_on"), i32("smp_pl_boot_case")
+    io.pop("refuse", None)
+    io.pop("refuse_now", None)
+    power_cycle(i32("smp_pl_owner"))
+    notes["16b"] = {"on": off16, "case": case16, "back": i32("smp_pl_on"), "extents": i32("smp_pl_fx_n")}
+    facts["16b a refused read of one of mk2's lists: the pools off for that power-on, nothing loaded over its samples; on again at the next"] = (
+        off16 == 0 and case16 == 10 and i32("smp_pl_on") == 1 and i32("smp_pl_fx_n") == 4)
     settle()
 
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0

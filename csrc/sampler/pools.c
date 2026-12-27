@@ -605,26 +605,30 @@ static int fx_hok(const u32 *h, int p)
 }
 
 /* at power-on, the superblock read: each project's newest bank list with a whole header (written last, after its body) */
-static void fx_scan(void)
+/* -> 0; -1: the device refused a read, so what mk2 holds is not known (the caller: as K-A1, the pools off) */
+static int fx_scan(void)
 {
     fx_n = smp_pl_fx_lists = smp_pl_fx_n = 0;
     if (!PL_FOREIGN_BANKS || !BLK_READY || BLK_SECTORS < BL_END2)
-        return;
+        return 0;
     for (int p = 0; p < 128; p++) {
         u32 at = p < 64 ? BL_LISTS + 2u * BL_SPAN * (u32)p : BL_LISTS2 + 2u * BL_SPAN * (u32)(p - 64);
         int best = -1;
         u32 seq = 0;
-        for (int c = 0; c < 2; c++)
-            if (BLK_READ(at + BL_SPAN * (u32)c, 512u, HBUF) == 0 && fx_hok(HBUF, p) && (best < 0 || HBUF[3] > seq)) {
+        for (int c = 0; c < 2; c++) {
+            if (BLK_READ(at + BL_SPAN * (u32)c, 512u, HBUF) != 0)
+                return -1;
+            if (fx_hok(HBUF, p) && (best < 0 || HBUF[3] > seq)) {
                 best = c;
                 seq = HBUF[3];
             }
+        }
         if (best < 0)
             continue;
         smp_pl_fx_lists++;
         for (u32 b = 0; b < 3u; b++) {
             if (BLK_READ(at + BL_SPAN * (u32)best + 1u + BL_BANK * b, DIR_BYTES, W_DIR) != 0)
-                continue;
+                return -1;
             for (u32 k = 0; k < 127u; k++) {
                 const u8 *e = W_DIR + 8 + 16 * k;
                 u32 addr = le32(e), fr = le32(e + 4);
@@ -633,13 +637,14 @@ static void fx_scan(void)
                 u32 lo = addr - SMP_POOL_DDR, n = fr * (e[12] == 1 ? 2u : 4u), ns = e[13] > 64 ? 64u : e[13];
                 if (ns && !(e[14] & 1))
                     n = (((lo + n + 3u) & ~3u) - lo) + 12u * ns;
-                if (n > POOL_BYTES - lo)
-                    continue;
+                if (n > POOL_BYTES - lo)        /* past the pool's end: kept up to it */
+                    n = POOL_BYTES - lo;
                 fx_add(lo & ~511u, (lo + n + 511u) & ~511u);
             }
         }
     }
     smp_pl_fx_n = fx_n;
+    return 0;
 }
 
 /* every frame extent and meta block a list other than the owner's names (the owner's pool is
@@ -1031,7 +1036,10 @@ static int pl_boot(void)
         seen_loads = seen_news = 0;
         return 0;
     }
-    fx_scan();
+    if (fx_scan() != 0) {                       /* mk2's lists refused: K-A1's rule, below */
+        smp_pl_boot_case = 10;
+        return 0;
+    }
     for (int p = 0; p < PL_N; p++)
         if (list_read(p) == -2) {
             /* RIFT v0.36 (K-A1): a list the device refused to read is not known to be gone: the pools are

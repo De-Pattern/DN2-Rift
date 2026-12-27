@@ -96,7 +96,7 @@ change or a power cycle — until FUNC + YES saves one.
 
 - A manual take armed, recording or waiting for QREC: recorder trigs record nothing
   (`MANUAL REC`). A manual take started while a buffer take runs ends it (one recorder).
-- One recorder: a trig on one buffer while another's take runs cuts that take.
+- One recorder: a trig on one buffer while another's take runs is refused (BUSY; since v0.49), and that buffer keeps its take.
 - A project with a saved sample in SAMP 124..127 (v0.32's DEST): the buffers are off there
   (`NO BUFFERS`); manual recordings go into SAMP 1..123 only.
 - LEDs are not mirrored to recorder trigs (stock's LED driver owns them); the panel's grid is

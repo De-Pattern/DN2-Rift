@@ -601,7 +601,9 @@ void rt_frame(void)
         rt_dl_on &= (u16)~(1u << t);
         u32 st = rt_dl_step[t];
         int took = rt_trig(t, st, rt_buf_of(t));
-        if (rt_dl_v[t] == RT_ONESHOT && took && table)   /* recorded once: spent until YES YES (a refusal keeps it armed) */
+        /* recorded once: spent until YES YES (a refusal keeps it armed). Only a step that still holds its one-shot: taken off within the tick
+         * before (rt_late), it came back as a spent one, with a new record made in the interrupt (REVIEW-v0.62-t17 P5) */
+        if (rt_dl_v[t] == RT_ONESHOT && took && table && sl_lock_get(table, t, st, 2) == RT_ONESHOT)
             sl_lock_set(table, t, st, 2, RT_SPENT);
     }
     int p = master_pos();
