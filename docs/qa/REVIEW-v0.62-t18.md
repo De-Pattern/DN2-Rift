@@ -100,7 +100,7 @@ the model's `j > 0`.
 
 ### D2 (C, one B to ask). F11, the sample tracks' half (`sample_keep`, `sample_hand`)
 
-`src/dnfw/perc/guard.py:2259-2307`; `src/dnfw/sampler/program.py:3646`, `:3671`; `fxrest.CHANGE_SMP`.
+`src/dnfw/perc/guard.py:2259-2308`; `src/dnfw/sampler/program.py:3647`, `:3672`; `fxrest.CHANGE_SMP`.
 
 Read and found right:
 
@@ -116,9 +116,8 @@ Asked:
 - **B: which changes are still not covered, in one place.** By reading: (1) stock to RIFT (known, in `TAKEN`);
   (2) F151, stock's last block heard again (known, deferred); (3) **SMEAR to a synth machine**: `sample_keep` stores
   0 for it and counts on SMEAR's own stage having left `LASTS` and `AT` for `change_take`. No scene changes a
-  sounding SMEAR track to FASCIA. (4) **FLEX (17) to a synth machine**: the comment in `link.c` says it plays the
-  recorder's buffers; whether its slot goes through the sample walk's `body` (and so `sample_keep`) was not found by
-  reading. (5) a synth or stock machine **to** a sample machine: the line is the synth walk's; does the sample
+  sounding SMEAR track to FASCIA. (4) FLEX (17) to a synth machine: read after the first push of this pass, its type is among the walk's own
+  (`SM.ENGINED`, `sampler/program.py:3575`), so its slot passes `sample_keep` as ONESHOT's does; no scene. (5) a synth or stock machine **to** a sample machine: the line is the synth walk's; does the sample
   walk's block for that slot, written earlier in the frame, stay under it or is it the walk's order that makes it
   right? `mswitch` has no pair ending on ONESHOT. **Asked: (3) and (5) as pairs in `mswitch`, or their names in the
   post's "can still tick" line.**
@@ -161,7 +160,7 @@ waited; it is read only then.
 
 ### D4 (C). JUNCTION: `BACK_LEAN` and `COPY_TWO`
 
-`src/dnfw/junction/program.py:48-50`, `:74`, `:531-539`, `:545-600`; `test/test_junction_program.py:411`.
+`src/dnfw/junction/program.py:48-50`, `:74`, `:531-539`, `:545-600`; `test/test_junction_program.py:412`.
 
 Read, for `BACK_LEAN`'s claim that no word from `ea` on changes without a hit: every write to `ea`, `eb`, `rate`,
 `drop`, `damp`, `th`, `tl`, `tr`, `jit`, `diode`, `pj` found in the file (`:1009-1058`, `:1653-1703`,
@@ -209,10 +208,43 @@ Quoted, not measured: JUNCTION KICK 11,895 to 10,759 cycles a block and HAT 19,1
 (`junction2-plan.md` 1g, 1h); SILT's note block 14,382 (22,592 with two steps; 14,222 in 0.62-t17).
 **No cycle was measured by the review.**
 
-### What nobody asked, these nine
+### What nobody asked, in this pass
 
-No new subsystem was taken in this pass: the first pass's stands (the link's loader, in part; next the rest of the
-loader, then saved data and project changes). The questions, for the nine:
+**Subsystem: the link's loader, the part the first pass left** (`link.c`: `load_poll` whole, `slot_done`, the spans,
+`job_start` and the sender's head in `smp_tdm`, `image_read`, the SRC page's label once more). Not read: the DSP's
+side of VERIFY, the preview and library polls (`pv_poll`, `lp_poll`), the save path. **Next: saved data and project
+changes.**
+
+**P1 (B). One read the +Drive refuses ends the pool's load for that power-on; the link's own faults get three more
+tries, the +Drive's get none.** `csrc/sampler/link.c:1576-1579` (and `:1539` for the slices' area):
+`image_read(...) != 0` sets `L_IDLE` and returns. No `l_retry_due`, no counter, nothing asked again. From then on
+every slot not yet in is silent until the next power-on or project change, and its SRC page says NOT LOADED (the
+label's `loading` is false once the state is idle and nothing is owed, `smp_page.c:1310`). Set beside it:
+
+- a chunk the DSP does not confirm is sent seven times, then the whole load again after ten seconds, three times
+  (`:1640-1662`);
+- the analyser tries a refused read of the same device eight times (`AN_TRIES`, `:2205`, `:2318`, "v0.40: a
+  refused read is tried again");
+- this release gave DN2 mk2's lists a second try for the same reason (`pools.c fx_read`, the first pass's B3).
+
+So the house rule exists twice and the pool's own load, the longest reader of the +Drive there is (minutes for a
+large pool), is the one place without it. Whether the +Drive ever refuses mid-load on a unit is not known here; the
+analyser's eight tries say someone met it. It also fits a report this review lists as unexplained: "a sample
+does not trigger for a while" would be "does not trigger until the next power-on" in this case, with NOT LOADED on
+its SRC page. **Asked: the read tried again as the analyser's is, then `l_retry_due = 1` as a link fault has it; a
+counter the FUNC line or the host's status can show; and the tester asked what the SRC page said.** Read, not run.
+
+**Read and found right:** a chunk is checked by two sums against the DSP's VERIFY with its own sequence number, a
+wrong sum or a second of silence sends it again; the slot's own sum runs on only over confirmed chunks and is held
+against what its list recorded, a slot that fails is not given to the DSP and says NOT LOADED (`slot_done`); a slot
+emptied while its frames load is dropped (`range_held`); a blank request mid-chunk makes the chunk's check fail on
+purpose so it is sent again (`smp_tdm`, `:466`); the spans forget what a write went over (`image_write`).
+
+**Measured or assumed, the loader:** six periods "for the last packets to land" before each VERIFY and 1,500
+periods for the answer are chosen figures; at 64 KB a chunk the six are a few percent of the 0.7 MB/s, so nothing
+to win there. The 0.7 itself is the link's (`drive-library-plan.md:13`), not looked at again.
+
+The questions, for the nine commits:
 
 - **Does stock already have this?** Still not written down: what stock does with a sounding voice when its
   machine changes (the first pass asked). F151 is that question from the other side: our line is added over
@@ -227,7 +259,9 @@ loader, then saved data and project changes). The questions, for the nine:
 - **A simpler way:** the slot's type of the block before, kept once by the sample walk, would let `sample_keep`
   and `sample_hand` run on the change's block only, and would give the synth walk's `changed` the same fact.
 
-The users' reports: as the first pass has them, with two changes. **"Click when switching":** now cured from RIFT's
+The users' reports: as the first pass has them, with three changes. **"A sample after CLEAR and reload does not
+trigger for a while":** a second possible cause named (P1), to be told from the first by the SRC page's word
+(LOADING against NOT LOADED); still unexplained until a tester says which. **"Click when switching":** now cured from RIFT's
 synth machines and the sample machines to anything; open from a stock machine to RIFT's, F151's faint tick, and
 D2's unchecked pairs. **Q-R-47 (c)** (EROD's small clicks): lower after the attack, **unchanged in it** (D1).
 
@@ -240,6 +274,8 @@ D2's unchecked pairs. **Q-R-47 (c)** (EROD's small clicks): lower after the atta
 4. `test_back_lean`: knobs moved on the blocks with no hit (D4). An assert that `_cy_words()` is under
    `VOICE_WORDS` (D4).
 5. `dlall`'s dearest waiting block of SILT's, with a knob moving, in `TAKEN` (D3).
+5a. The pool's load: a refused +Drive read tried again, then the load owed again (P1). Small; if it does not fit
+   before this gate, the build after.
 6. A line in `dsp.py`: `fxrest.asm` has 14 bytes left (D2).
 7. After t18: the slot's last type kept by the sample walk; `more()`'s lost block on another material (D3).
 
