@@ -699,7 +699,7 @@ def build() -> str:
     s.append(ul("<b>Back up first</b>, every time: the +Drive and your projects with Elektron Transfer.",
                 "Build the file in the DN2 Mod Patcher's RIFT section from your own stock files (Digitone II OS 1.11, Digitakt II OS 1.17, Machinedrum UW OS 1.63). It only lets you save a file that is byte for byte the cleared build. Flash it over USB like any OS update.",
                 "Keep the stock OS 1.11 file and a DIN MIDI cable for recovery (the patcher's Flash section). The start-up code and the updater are Elektron's own, untouched.",
-                "<b>From the DN2 mk2 mod:</b> Perc and Monomachine tracks open as FM Tone. Keep RIFT projects apart from the mod's and stock's: RIFT's machines do not sound on either.",
+                "<b>From the DN2 mk2 mod:</b> Perc and Monomachine tracks open as FM Tone, except STAT, PAR and DYN, whose numbers are RIFT's FASCIA, ORGAN and SILT: they open as those. WERP opens as SMEAR. <b>Saving the project in RIFT keeps the change</b>: the mod does not get its own machine back, so work on a copy. Keep RIFT projects apart from the mod's and stock's: RIFT's machines do not sound on either.",
                 "OS 1.11 only. On 1.12 or later, flashing is a downgrade (see the patcher)."))
 
     s.append("<h2 id=\"ui\">Using RIFT's machines</h2>")
