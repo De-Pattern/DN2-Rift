@@ -36,3 +36,8 @@
 - `dtail`, K 6.5 throughout, GUARD OFF, seven drums: the TOM was left out 3 blocks at blocks 4 to 6 and came back at 7. The scene allowed 2. That is AFTER_WAIT's own rule (a note struck within 8 blocks waits up to
   6 before it is given up), its return is faded (the worst step 0.059 of its level). The scene allows one gap of up to 5 blocks inside those 8 blocks, 2 anywhere else, never a second one; both its controls still fail.
   Before 0.62-t17's wait the TOM was given up at block 4 and stayed silent.
+- The memory map of all 83 parts: one new range, 0x200a7000..0x200a7040, the slots' keys, which the walk reads since AFTER_WAIT: entered in the footprint.
+- **DN2 mk2's handoff of 2026-12-27 (a store over our own DSP code passes the runner; the auditor's F83): taken.** `sharc_memmap.py` compares every store with our objects' bytes and 64 after each
+  (`on_code`); the gate's `memmap` step fails on one. Control: a record with one store on `ping.asm` fails. **This release's 83 records have none.** The coupled ColdFire and DSP steps do not run under that tool.
+- The stability auditor's reports 79 and 80 (13057fb6, `wip/t18`): F145 and F146 hold. **F147** (a SILT track's first note can start up to 25 blocks, 17 ms, late when the frame is full; older than this release): deferred to
+  the next build, with its trial BS to try. **F148** (`wr_od` leaves -0 where stock leaves +0): next build, `wip/t18` only.
