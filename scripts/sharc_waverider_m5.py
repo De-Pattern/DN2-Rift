@@ -9409,11 +9409,16 @@ def step_smpfull(init, sound, machines) -> dict:
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
 
-    def run(name, w, E, mode=0):
+    def run(name, w, E, mode=0, memory=False):
         b_now, ends, costs = {"b": 0}, [], []
+        counts, undo = _count_memory() if memory else ({}, lambda: None)      # (F143: the unit's cost model, smpcost's: instructions + 0.95 x (4 L2 + 10 DDR))
+        counts.update({"L1": 0, "L2": 0, "DDR": 0, "nohook": True, "on": True} if memory else {})
+
+        def spent(r):
+            return K * (getattr(r, "steps_n", 0) + (0.95 * (4 * counts["L2"] + 10 * counts["DDR"]) if memory else 0))
 
         def clock(r):
-            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b_now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b_now["b"] + 1) * P + spent(r)) & 0xFFFFFFFF)
 
         def at_perc(r):
             if b_now["b"]:
@@ -9422,7 +9427,7 @@ def step_smpfull(init, sound, machines) -> dict:
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.TAIL, TAILP)
             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
-            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + spent(r)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, mode)       # SAFE 0, OFF 2
         hooks = {dsp.PERC_SW: at_perc}
@@ -9430,13 +9435,18 @@ def step_smpfull(init, sound, machines) -> dict:
 
         def fb(b):
             b_now["b"] = b
+            if memory:                         # (steps_n starts again with each block's frame, so these do too)
+                counts.update({"L1": 0, "L2": 0, "DDR": 0})
             f = base_frame(sound, machines, t0=SMg.TYPE_OF[name], overrides=smp_words(w), trigger=b in hits)
             f.put(SP.TEMPO_OFFSET, 120 * 120)
             return f.to_bytes()
-        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        try:
+            rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        finally:
+            undo()
         pk = [max(abs(float(v)) for v in blk[0]) for blk in rr["buffers"]]
         on = [v > 3e-3 for v in pk]
-        print(f"    smpfull {name} ENTRY {E} mode {mode}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
+        print(f"    smpfull {name} ENTRY {E} mode {mode}{' memory counted' if memory else ''}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
               f"(line {P - TAILP})", flush=True)
         return rr["ok"], on, max(costs), max(ends)
     checks = {}
@@ -9447,8 +9457,14 @@ def step_smpfull(init, sound, machines) -> dict:
             checks[f"{name} at {E:,}: each of three notes heard within two blocks"] = ok and len(on) == nb and \
                 all(any(on[h:h + 3]) for h in hits)
             checks[f"{name} at {E:,}: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
-            checks[f"{name} at {E:,}: the dearest block under what a strike is asked ({dear} of {SPg.SMP_FLOOR})"] = 0 < dear < SPg.SMP_FLOOR
+            # (the word keeps one render's cost, SMP_TWICE; the dearest strike, a note over the sounding one, is two)
+            checks[f"{name} at {E:,}: the dearest strike, two renders, under what a strike is asked ({2 * dear} of {SPg.SMP_FLOOR})"] = 0 < 2 * dear < SPg.SMP_FLOOR
     ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 222_000, mode=2)
+    for E in (222_000, 227_500):               # (F143: a note over the sounding one renders twice; the block after it was asked 1.25 x that, and was silent)
+        _ok, _on, _d, _e = run("ONESHOT", cases["ONESHOT"], E, memory=True)
+        gaps = [b for b in range(hits[0] + 1, nb) if len(_on) == nb and not _on[b]]
+        checks[f"ONESHOT at {E:,}, the memory counted: no silent block from the first note on ({gaps[:6]})"] = _ok and len(_on) == nb and not gaps
+        checks[f"ONESHOT at {E:,}, the memory counted: our part ends by P - TAIL (worst {_e})"] = _e <= P - TAILP
     checks["ONESHOT at 222,000 on GUARD OFF: each of three notes heard within two blocks"] = ok and all(any(on[h:h + 3]) for h in hits)
     checks[f"ONESHOT at 222,000 on GUARD OFF: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
     ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 270_000)

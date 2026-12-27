@@ -2057,6 +2057,7 @@ REC_AUTO_BELOW = 64                       # a threshold word under this is THRES
 # 2026-12-26: at 64,000 against LIMIT a track's sample never played once our part began about 150,000 cycles into the frame
 # (measured: ENTRY 150,000, K 1.28, one ONESHOT, all three notes silent), and from 200,000 on even an idle slot was left out. A
 # voice now costs 11,200 ringing, 11,700 struck, 23,000 struck over itself (ONESHOT, GRID; the pitch makes no difference)
+SMP_TWICE = True                   # 2026-12-26 (F143): the cost word of a block that rendered the voice twice is one render's (guard.around)
 SMP_FIT = True                               # ... asked 30,000 on a strike and held to HARD, as RIFT's other voices. False: as before
 SMP_FLOOR = 30_000 if SMP_FIT else 64_000    # RIFT v0.28 (64,000): a sample voice's least cost on its trigger block. rprof's worst single render:
                                              # ONESHOT 30,827, GRID 30,711, REPITCH 31,094, SLICE 30,719, STRETCH 12,411; a note on a
@@ -3640,7 +3641,8 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     # RIFT v0.28 (QA, qa/v0.27-smear-guard, taken by hand): a SMEAR slot's glue is expected to cost SMEAR_GLUE
     # (expect) and is never stopped
     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
-             struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0)
+             struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0,
+             twice=L.C["add"] if SMP_TWICE else None)
     p.jump("", nxt)
     if FASCIA_MUTE:
         p.place(fmute)
