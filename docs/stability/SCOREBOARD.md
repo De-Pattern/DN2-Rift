@@ -130,3 +130,13 @@ counted the harness's own restart (every 250 blocks) as the note coming back. No
 The line is 318,667. What is left on 8 tracks is a true shortage (a 30-block replay of one chord, LSOAK_ENTRY 185,000): seven voices ring and end at 291,000 to 293,000 of HARD's
 292,710; the eighth, a FASCIA, needs 15,000 to strike and 11,500 to ring. No rule finds that room: only cheaper voices do. A ringing block: SILT 17,300, STRATA 10,700 to 16,700
 (860 a partial, twelve at most), JUNCTION 12,800, FASCIA 11,500, CONTOUR 10,800, SPALL 8,400.
+
+## 2026-12-27, `wip/t20` 09417f7e: JUNCTION's `BACK_LEAN` (894 cycles a ringing voice a block)
+Seed 1, 998 blocks, the effects in use, stock's tail set 22,000 less, as 0.62-t18's forecast (7c5f30f7):
+
+| pattern | 0.62-t18's forecast | with `BACK_LEAN` |
+|---|---|---|
+| 12 tracks | 15 of 72 (FASCIA 6, JUNCTION 7, SILT 2), 3 kills | 14 of 72 (FASCIA 6, JUNCTION 6, SILT 2), 4 kills |
+| 8 with two sample tracks | 3 of 48 (FASCIA 3) | 3 of 48 (FASCIA 3) |
+
+One note, one run: too little to call a gain. `COPY_TWO` (a055d204) is not in this count. (09417f7e also has the changes 0.62-t18 took after its forecast.) FASCIA now loses as many as JUNCTION on 12 tracks, and all three on the mixed pattern: it is next.
