@@ -9953,7 +9953,7 @@ def step_lsoak(init, sound, machines) -> dict:
     # LSOAK_REST=1 (0.62-t15): a project that sends nothing to chorus, delay or reverb: they rest (their silent-block counts set there), and the unit's tail
     # is less what they take: LSOAK_FX, 50,000 by default (39,137 instructions x 1.28, no memory wait counted: scripts/fx_cost.py)
     fxr = os.environ.get("LSOAK_REST") == "1" and dsp.FXREST
-    TAILP = (348_000 - (int(os.environ.get("LSOAK_FX", "50000")) if fxr else 0)) if unit else 0
+    TAILP = (int(os.environ.get("LSOAK_TAIL", "348000")) - (int(os.environ.get("LSOAK_FX", "50000")) if fxr else 0)) if unit else 0
     nb = int(os.environ.get("LSOAK_BLOCKS", "10000"))
     chunk = int(os.environ.get("LSOAK_CHUNK", "250"))
     seed = int(os.environ.get("LSOAK_SEED", "1"))

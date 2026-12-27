@@ -62,3 +62,13 @@ taken back from memory for the next sample, as stock's is, so a register's longe
 Gate scene `chrest`, 30 blocks against stock's own code, with a control. The calls' own cost on the unit (a branch each way) is not in an instruction count, so the unit should gain more than the figure.
 
 A better road than resting a silent track: it helps a sounding one as much, needs no test of what is silent, and nothing can start late.
+
+**A forecast of what it is worth in notes** (2026-12-27, `out/pat1.sh`, seed 1, 998 blocks, the three effects in use; "lost" is a note heard for fewer than 8 blocks):
+
+| pattern | 0.62-t17 (stock's tail 348,000) | this build, the tail 22,000 less (17,172 instructions x 1.28) |
+|---|---|---|
+| 8 busy tracks | 7 of 48, worst end 296,279 | **0 of 48**, worst end 316,105 |
+| 12 busy tracks | 29 of 72, worst end 297,431 | **15 of 72**, worst end 317,824 |
+
+The line moves with the tail (318,667 -> 340,667 before the margins), so nothing passed it. It holds on a unit only if the guard's own measure of the tail falls as much; the FUNC line's `T` shows that: note it on 0.62-t17
+and on the next build with the same project.
