@@ -317,12 +317,12 @@ NEWEST_KEPT = True                 # 2026-12-25 (the auditor's F141, report 75, 
 STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HELD on: one held bell, no other note, stolen 2 blocks
 # after its own strike): a HELD voice is stolen only when the last strike block struck another slot (LASTBITS is not this
 # slot's bit alone): a NEW note needs the room (the owner's D1 as asked). A released voice: as before. False: any strike
-# The voice budget's stage 2, second part (2026-12-26, trial BP; docs/stability/stage2.md): eight tracks struck on one block, and two or three of
-# the notes were stolen two blocks later although the frame had room for them from the fourth block on. Patience alone changed nothing (trial BM):
-# the walk tests a voice on WHOLE, which only a block it runs measures, so a voice left out after its strike stayed priced at its strike. For a voice
-# the last chord struck (LASTBITS), within STRIKE_QUIET blocks of it: stolen after AFTER_WAIT blocks left out, no rest before that, and WHOLE eased
-# with its cost word (its first EASE_AT blocks out, a quarter each). A figure eased too far is met by the engine's own deadline. Measured (LOST, all three
-# effects in use): 8 tracks 10 -> 7 of 48, 12 tracks' first 749 blocks 17 -> 13 of 48. 0: as 0.62-t16
+# The voice budget's stage 2, second part (2026-12-26; docs/stability/stage2.md): eight tracks struck on one block, and two or three of the notes were
+# stolen two blocks later although the frame had room for them from the fourth block on. Patience alone changed nothing (trial BM): the walk tests a
+# voice on WHOLE, which only a block it runs measures, so a voice left out after its strike stayed priced at its strike. A NEW NOTE (struck within
+# STRIKE_QUIET blocks: its key's age) is stolen after AFTER_WAIT blocks left out at the soonest (never sooner than without this), starts no rest
+# before that, asks no RETURN_MARGIN, and its WHOLE is eased with its cost word (its first EASE_AT blocks out, a quarter each). A figure eased too
+# far is met by the engine's own deadline. 0: as 0.62-t16
 AFTER_WAIT = 6
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
@@ -423,22 +423,7 @@ def keep_triggers(p, trig_word: int) -> None:
     if REST_HOLD:                              # RIFT v0.55: this block's strikes, and whether any came lately (the rest's test)
         p.lsh(1, 1, -16)                       # (REVIEW-v0.55 T-C1: TRIGNOW no longer kept: nothing read it)
         if STEAL_HELD and STEAL_HELD_OTHER:
-            def struck_now():
-                if AFTER_WAIT:
-                    # LASTBITS' high half: every slot struck since the window opened (a chord that does not fit on one block is struck
-                    # over the next ones: the low half, this block's alone, forgot its first notes)
-                    p.ld(0, BLOCKS)
-                    p.ld(12, LASTSTRIKE)
-                    p.iop(0, 0, "-", 12)
-                    p.iconst(12, STRIKE_QUIET)
-                    p.if_(0, "LE", 12, lambda: (p.ld(0, LASTBITS), p.lsh(0, 0, -16)), lambda: p.iconst(0, 0), kind="i")
-                    p.iop(0, 0, "OR", 1)
-                    p.lsh(0, 0, 16)
-                    p.iop(1, 1, "OR", 0)
-                p.ld(0, BLOCKS)
-                p.st(LASTSTRIKE, 0)
-                p.st(LASTBITS, 1)
-            p.ifz(1, "NE", struck_now)
+            p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0), p.st(LASTBITS, 1)))
         else:
             p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0)))
         p.ld(0, BLOCKS)                        # TRIGPREV: struck within STRIKE_QUIET blocks (once a block, here, so the
@@ -935,7 +920,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
-           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0) -> None:
+           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0, twice: int | None = None) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -1039,6 +1024,11 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     p.e("R8 = EMUCLK;")
     p.ld(9, START)
     p.e("R8 = R8 - R9;", "what the voice cost")
+    if twice is not None:
+        # 2026-12-26 (the auditor's F143, their report 77's trial BP): a block that rendered the voice twice (a note over the sounding one: the old
+        # note's fade, then the new) says nothing of the block after it: half is kept, one render's cost
+        p.ld(10, twice)
+        p.ifz(10, "NE", lambda: p.lsh(8, 8, -1))
     if stamp is not None:
         p.iconst(10, 0)
         p.iop(8, 8, "MAX", 10)
@@ -1244,9 +1234,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                                             p.lsh(13, 12, -RETURN_MARGIN)
                                             p.iop(12, 12, "+", 13)
 
-                                        def chord_or_margin():     # (AFTER_WAIT: a note of the last chord, its window still open: no margin)
-                                            p.ld(11, TRIGPREV)
-                                            p.ifz(11, "GT", margin, lambda: (of_last_chord(p, t_word, 13), p.ifz(11, "EQ", margin)))
+                                        def chord_or_margin():     # (AFTER_WAIT: a note just struck: no margin. R12 is its WHOLE)
+                                            new_note(p, t_word, 13, lambda: None, margin)
                                         p.iconst(13, 2)
                                         p.if_(11, "GE", 13, chord_or_margin if AFTER_WAIT else margin, kind="i")
                                 def others():      # (F122: R12 the word, R11 its stamp; the quarter is asked as before)
@@ -1356,12 +1345,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iconst(12, 2)
                         p.if_(13, "LT", 12, lambda: p.iconst(13, 0), kind="i")
                         if AFTER_WAIT:
-                            of_last_chord(p, t_word)
-
                             def waits():
                                 p.iconst(12, AFTER_WAIT)
                                 p.if_(13, "LT", 12, lambda: p.iconst(13, 0), kind="i")
-                            p.ifz(11, "NE", waits)
+                            new_note(p, t_word, 12, waits)
                     p.ifz(12, "LE", in_window)
                     p.ifz(13, "NE", was_out)
                     slot_word(strikes + KEEP_OFF, 11)
@@ -2169,15 +2156,18 @@ def fade_lasts(p, t_word: int) -> None:
         p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
 
 
-def of_last_chord(p, t_word: int, tmp: int = 12) -> None:
-    """R11 = this slot's bit in LASTBITS' high half (nonzero: struck since the strike window opened); TMP (R12, R13) is its scratch"""
+def new_note(p, t_word: int, tmp: int, yes, no=None) -> None:
+    """YES() for a slot struck within STRIKE_QUIET blocks (its key's age: perc.program.mnm_ages, this block's), else NO(). Clobbers R11, TMP (R12, R13), I4"""
+    from . import program as PP
+    from ..waverider import dsp as _D
     p.ld(11, t_word)
-    p.iconst(tmp, 1 << 16)
-    p.e(f"R{tmp} = LSHIFT R{tmp} BY R11;")
-    if p.run:
-        p.setR(tmp, (1 << (16 + (p.r[11] & 15))) & 0xFFFFFFFF)
-    p.ld(11, LASTBITS)
-    p.iop(11, 11, "AND", tmp)
+    p.lsh(11, 11, 2)
+    p.iconst(tmp, _D.MNM_SCRATCH_L2 + PP.MNM_KEYS_OFF)
+    p.iop(11, tmp, "+", 11)
+    p.seti(4, 11)
+    p.ldi(11, 0, 4, "its key: its age in blocks, and the slot below")
+    p.iconst(tmp, (STRIKE_QUIET + 1) << 4)
+    p.if_(11, "LT", tmp, yes, no, kind="i")
 
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
@@ -2243,9 +2233,6 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                             if p.run:
                                 p.setR(12, (1 << (p.r[11] & 31)) & 0xFFFFFFFF)
                             p.ld(11, LASTBITS)
-                            if AFTER_WAIT:         # (its low half: the last strike block's)
-                                p.lsh(11, 11, 16)
-                                p.lsh(12, 12, 16)
                             p.if_(11, "NE", 12, lambda: (p.iconst(12, STEAL_RELEASED), p.iop(10, 10, "MIN", 12)), kind="i")
                         p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12), held)
                     else:
@@ -2259,12 +2246,8 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                 for st_ in SHORT_STAMPS:
                     p.iconst(12, st_)
                     p.if_(11, "EQ", 12, lambda: p.iconst(10, STEAL_SHORT), kind="i")
-            if AFTER_WAIT and walk and trig is not None:
-                def after():
-                    of_last_chord(p, t_word)
-                    p.ifz(11, "NE", lambda: p.iconst(10, AFTER_WAIT))
-                p.ld(11, TRIGPREV)
-                p.ifz(11, "LE", after)
+            if AFTER_WAIT and walk and trig is not None:   # (never sooner than without it: a lone held note is not stolen at all, guardmark's STEAL)
+                new_note(p, t_word, 12, lambda: (p.iconst(12, AFTER_WAIT), p.iop(10, 10, "MAX", 12)))
             p.if_(9, "GE", 10, steal, kind="i")
         p.ld(9, t_word)                        # I5 again: the slot's cost word
         p.lsh(9, 9, 2)
@@ -2324,28 +2307,23 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.iop(10, 10, "-", 11)
             p.iop(9, 9, "OR", 10)
             p.sti(0, 4, 9)
-    def whole_after():
-        of_last_chord(p, t_word)
-
-        def one_quarter():
-            p.ld(9, t_word)
-            p.lsh(9, 9, 2)
-            p.iconst(10, cost + WHOLE_OFF)
-            p.iop(9, 10, "+", 9)
-            p.seti(4, 9)
-            p.ldi(9, 0, 4)
-            p.iconst(11, COST_MASK)
-            p.iop(10, 9, "AND", 11)
-            p.lsh(11, 10, -2)
-            p.iop(9, 9, "-", 11)               # (a quarter of the cycles off; the stamp's bits above stay)
-            p.sti(0, 4, 9)
-        p.ifz(11, "NE", one_quarter)
+    def one_quarter():                         # AFTER_WAIT: WHOLE too, a quarter of its cycles off, its stamp kept
+        p.ld(9, t_word)
+        p.lsh(9, 9, 2)
+        p.iconst(10, cost + WHOLE_OFF)
+        p.iop(9, 10, "+", 9)
+        p.seti(4, 9)
+        p.ldi(9, 0, 4)
+        p.iconst(11, COST_MASK)
+        p.iop(10, 9, "AND", 11)
+        p.lsh(11, 10, -2)
+        p.iop(9, 9, "-", 11)
+        p.sti(0, 4, 9)
 
     def easing():
         ease()
         if AFTER_WAIT and BUDGET and stamped and walk and trig is not None:
-            p.ld(11, TRIGPREV)
-            p.ifz(11, "LE", whole_after)
+            new_note(p, t_word, 12, one_quarter)
     p.ld(11, GSTRK)                            # RIFT v0.32: eased for the note's first EASE_AT strikes only
     p.iconst(12, EASE_AT)
     p.if_(11, "LE", 12, easing, kind="i")

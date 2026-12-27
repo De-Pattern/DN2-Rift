@@ -1268,10 +1268,10 @@ def run(cx):
     top = 40 * MB
     spots = {"mono": (top, top + 20000), "stereo_end": (top + MB + 30000, top + MB + 40000), "range2": (top + 2 * MB, top + 2 * MB + 1000),
              "older": (top + 3 * MB, top + 3 * MB + 1000), "other_gen": (top + 4 * MB, top + 4 * MB + 1000),
-             "past_end": (96 * MB - 4096, 96 * MB - 512)}
+             "past_end": (400 * MB - 4096, 400 * MB - 512)}
     for n_, (lo_, hi_) in spots.items():
         room0[n_] = clash(lo_, hi_)
-    bank_list(40, 0, 7, gen16, {1: {0: (top, 10000, 1), 1: (96 * MB - 8192, 100000, 1)}, 3: {126: (top + MB, 10000, 2)}})
+    bank_list(40, 0, 7, gen16, {1: {0: (top, 10000, 1), 1: (400 * MB - 8192, 100000, 1)}, 3: {126: (top + MB, 10000, 2)}})
     bank_list(40, 1, 6, gen16, {2: {5: (top + 3 * MB, 500, 1)}})
     bank_list(100, 1, 1, gen16, {2: {9: (top + 2 * MB, 500, 1)}})
     bank_list(41, 0, 1, gen16 + 1, {1: {0: (top + 4 * MB, 500, 1)}})
@@ -1282,7 +1282,7 @@ def run(cx):
     notes["16"] = {"before": room0, "after": room1, "lists": i32("smp_pl_fx_lists"), "extents": i32("smp_pl_fx_n"), "on": i32("smp_pl_on"),
                    "writes": mk2_writes[:4]}
     facts["16 mk2's bank B, C, D samples are kept from use after a power-on (mono, a stereo one's second half, both ranges); an older copy and another generation's list hold nothing; its lists are never written"] = (
-        not any(room0.values()) and i32("smp_pl_on") == 1 and i32("smp_pl_fx_lists") == 2 and i32("smp_pl_fx_n") == 4 and room1["past_end"] == 96 * MB
+        not any(room0.values()) and i32("smp_pl_on") == 1 and i32("smp_pl_fx_lists") == 2 and i32("smp_pl_fx_n") == 4 and room1["past_end"] == 400 * MB
         and room1["mono"] == top + 20480 and room1["stereo_end"] == top + MB + 40448 and room1["range2"] == top + 2 * MB + 1024
         and room1["older"] == 0 and room1["other_gen"] == 0 and not mk2_writes)
     settle()
