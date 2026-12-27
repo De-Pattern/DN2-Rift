@@ -55,3 +55,11 @@ tail falls as much (the FUNC line's `T`).
 - **C3, deferred:** `wr_op` runs under every stock machine in the parts `stock` and `a2f`, bit for bit against stock's image; its call sites are not counted.
 - **C4:** the manual's line for R at the release.
 - `load_order` and `order_live` as one routine; the loader's faster route: after the freeze.
+
+## The Stability Auditor's report 82 (`377c8219`; decided 2026-12-27, 14:45 ET)
+
+- **`change_take`, `change_line`, `sample_keep`, `sample_hand`: hold** for every old machine, SAFE and OFF, on a full frame, with `CHANGE_FROM` and `CHANGE_SMP` poked. (Read at `2c45f1c5`; since then only `CHANGE_SMP`'s address moved, to 0x200e27c0.)
+- **F151** (to a stock machine, the track's last block as stock's chain left it is heard again under the line, and once more on the next block; 3 to 25 % of the old step): **deferred to the build after**, no unit risk. The fix has to
+  leave a stock note struck on the change's block whole, which nobody has run yet. The post says changing machines "can still" tick only for stock's own; one line added: a faint tick can remain.
+- **`if_crowded` after `sample_hand`:** one block's stale cost at most, one note's LIGHT or full. Left.
+- **CONTACT and CHORUS** keep no last sample: CONTACT is out of the build; CHORUS to be looked at with F151.
