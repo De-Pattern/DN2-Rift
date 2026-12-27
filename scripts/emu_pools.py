@@ -1331,6 +1331,15 @@ def run(cx):
     facts["16b a refused read of one of mk2's lists: the pools off for that power-on, nothing loaded over its samples; on again at the next"] = (
         off16 == 0 and case16 == 10 and i32("smp_pl_on") == 1 and i32("smp_pl_fx_n") == 4)
     settle()
+    # 16c. REVIEW-v0.62-t18 B3: a read refused once (a header, and a bank's list of project 40) is asked for again: the pools on, all of mk2's kept
+    io["refuse_once"] = {0x6F0800 + 464 * (2 * 36 + 1), 0x6E0600 + 464 * 2 * 40 + 1}
+    power_cycle(i32("smp_pl_owner"))
+    left16 = len(io.pop("refuse_once"))
+    io.pop("refuse_now", None)
+    notes["16c"] = {"on": i32("smp_pl_on"), "extents": i32("smp_pl_fx_n"), "not met": left16}
+    facts["16c a read of mk2's lists refused once is asked for again: the pools on, the same samples kept"] = (
+        left16 == 0 and i32("smp_pl_on") == 1 and i32("smp_pl_fx_n") == 4)
+    settle()
 
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0
     notes["dsp_watch"] = {"checked": watch["checked"], "bad": watch["bad"], "edit_lag": watch.get("edit_lag", 0)}

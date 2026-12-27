@@ -25,7 +25,7 @@
   kept at the change (`change_take`), and a straight line from it to 0 is added to that block after the new machine has run or been left out (`change_line`; 198 bytes). Scene `mswitch`: FASCIA to a stock machine
   under a held note, four switches in two clocks, the line exact over stock's own output and the next block stock's alone. `organ`, `silt`, `strata`, `junction`, `spall`, `contour`: a switch between two of RIFT's
   machines, the new one still exact to its model (the runner reads its block before the line goes on). `organ` found a fault in the first version: the slot's number was lost and a changed track could be read as
-  another machine for a block. **Left:** the sample machines, which run in a walk of their own, and a stock machine to one of RIFT's.
+  another machine for a block. The sample tracks' half: below, B1. **Left:** a stock machine to one of RIFT's.
 
 ## The Stability Auditor's report 81 (`3ef4605a`; decided 2026-12-27, 06:10 ET)
 
@@ -40,3 +40,18 @@
 
 8 busy tracks 0 of 48 (0.62-t17: 7), 8 with two sample tracks 3 of 48 (6), 12 busy tracks 15 of 72 (29); worst end 317,508 of the line's 340,667. The emulator only: a unit gets it if its own measure of stock's
 tail falls as much (the FUNC line's `T`).
+
+## The release review (`dcb84f9b`, on `3cf235f6`; decided 2026-12-27, 14:10 ET)
+
+- **B1, taken.** The sample tracks' half is in: a sample track's last sample is kept in a word of its own (`guard.sample_keep`) and handed to the synth walk on the block its machine changes (`sample_hand`). `mswitch` now
+  checks the sum too, the new machine struck on the same block: ONESHOT to FASCIA, to ORGAN, to a stock machine, and FASCIA to ORGAN, each a straight line over the new machine's own block, with a control. From a stock machine to
+  one of RIFT's stays open. `CHANGE_FROM` is stored at every change, 0 too, so an old one cannot stay from an earlier slot.
+- **B2: the post says "expected", names it a forecast and asks for the FUNC line's `T`: taken.** `CHAIN_WAKE` on the cost model: deferred.
+- **B3, taken.** A refused read of DN2 mk2's lists is asked for once more (`pools.c fx_read`; gate step `pools`, 16c).
+- **B4, taken** as a comment and a question to the tester; the report stays open.
+- **B5, taken: right, and worse than sketched.** From EROD 1 on, a note with BRTH 0 was 12 dB quieter in its first millisecond and 7 dB in its first four. Now only a partial past its attack may slew, and never the first: the attack is the
+  same to the bit at EROD 1, and the clicks stay as low (8 dB down at EROD 110, 5 at 60). In 0.62-t17 there is no slew, so nobody has heard it.
+- **C1, C2, taken** (a note on I4; the save area's end asserted; `perc.asm`'s end already was).
+- **C3, deferred:** `wr_op` runs under every stock machine in the parts `stock` and `a2f`, bit for bit against stock's image; its call sites are not counted.
+- **C4:** the manual's line for R at the release.
+- `load_order` and `order_live` as one routine; the loader's faster route: after the freeze.

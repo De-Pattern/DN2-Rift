@@ -2309,7 +2309,7 @@ def sample_hand(p, t_word: int) -> None:
 
 
 def new_note(p, t_word: int, tmp: int, yes, no=None) -> None:
-    """YES() for a slot struck within STRIKE_QUIET blocks (its key's age: perc.program.mnm_ages, this block's), else NO(). Clobbers R11, TMP (R12, R13), I4"""
+    """(Takes I4 too: whoever reads through it afterwards loads it again.) YES() for a slot struck within STRIKE_QUIET blocks (its key's age: perc.program.mnm_ages, this block's), else NO(). Clobbers R11, TMP (R12, R13), I4"""
     from . import program as PP
     from ..waverider import dsp as _D
     p.ld(11, t_word)

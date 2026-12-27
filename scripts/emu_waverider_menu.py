@@ -157,6 +157,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 io["refuse_now"] = True         # RIFT v0.36 (emu_pools K-A1): the device refuses this read
                 io["refused"] = io.get("refused", 0) + 1
                 return
+            once = {x for x in io.get("refuse_once", ()) if sector <= x < sector + n // 512}
+            if once:                            # 2026-12-27 (emu_pools 16c): refused once, then read
+                io["refuse_once"] -= once
+                io["refuse_now"] = True
+                return
             data = b"".join(disk.get(sector + k, bytes(512)) for k in range(n // 512))
             for x in sorted(io.get("garble_once", set())):    # RIFT v0.37 (emu_pools 9c): wrong once, then right
                 if sector <= x < sector + n // 512:

@@ -758,13 +758,13 @@ class TG(OP.OG):
 
             def ramps():
                 self.i0_from("cpa")
-                self.set(R("rel"), self.O("tgt") * c("ia"))
                 self.set(R("da"), (R("tgt") - R("amp")) * k(LV.INV_BLOCK))
                 if LV.ERO_SLEW:
                     def slew():
                         self.set(R("da"), R("da") * k(0.25))
-                    self.cmp(e("EROD"), "GT", k(0.0), lambda: self.cmp(
+                    self.cmp(R("rel"), "GT", k(0.0), lambda: self.cmp(
                         R("da"), "GT", k(LV.ERO_LIM), slew, lambda: self.cmp(R("da"), "LT", k(0.0) - k(LV.ERO_LIM), slew)))
+                self.set(R("rel"), self.O("tgt") * c("ia"))
             self.recs(ramps)
             # the samples' constants and flags
             self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159))
@@ -934,6 +934,10 @@ class TG(OP.OG):
             p.float_(0, 0, 12)
             p.st(C["u"], 0)
             self.cmp(c("u"), "LE", c("thr"), lambda: self.fz(c("a")))
+            if LV.ERO_SLEW:                          # (rel is the ramps' to write, after this: until then the partial's leave to slew)
+                self.cmp(c("te"), "GT", c("atk"), lambda: self.set(R("rel"), k(1.0)))
+        if LV.ERO_SLEW:
+            self.fz(R("rel"))
         self.cmp(e("EROD"), "GT", k(0.0), lambda: self.icmp(self.Ri("nz"), "NE", 0, erode))
         self.set(R("tgt"), c("a"))
 

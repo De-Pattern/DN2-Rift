@@ -377,6 +377,7 @@ SMEAR_CODE_ROOM = 0x2000                       # 8 KB (RIFT v0.26: the stretch's
 MVERB_L2_LOAD = SMEAR_L2_LOAD + SMEAR_CODE_ROOM
 MVERB_SW = 0xB80000 + (MVERB_L2_LOAD - 0x20000000) // 2
 MVERB_SAVE_DM = SMEAR_LANE0_L2 - 0x80           # 29 words (2026-12-27: 0x80 higher, room for perc.asm; 0x100 below until then)
+assert MVERB_SAVE_DM + 4 * 29 <= SMEAR_LANE0_L2   # (REVIEW-v0.62-t18 C2; perc.asm's end under it: l2_spans, where the objects are read)
 MVERB_DDR = 0x82690000                          # 0x100 + 67,584 words, to 0x826d2100 (SMEAR's DDR at 0x82700000)
 MVERB_SITE_SW = 0xB8370C
 # RIFT v0.44, track routing (dnfw.route.program, docs/routing.md; after kittito's fork): route.asm (wr_rz) in
@@ -908,7 +909,7 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
         if FXREST:
             from . import fxrest as FX
             fxr = obj["fxrest"]
-            if FX.LOAD != FXR_L2_LOAD or FX.ROOM - len(fxr) < 64 or FXR_L2_LOAD - PARK_L2_LOAD - len(pk) < 64 \
+            if FX.LOAD != FXR_L2_LOAD or FX.LOAD + len(fxr) + 64 > FX.CHANGE_SMP or FX.CHANGE_SMP + 64 != FX.STATE or FXR_L2_LOAD - PARK_L2_LOAD - len(pk) < 64 \
                     or FX.STATE + FX.STATE_BYTES > METRO_L2_LOAD:
                 raise DspError(f"fxrest.asm ({len(fxr)} bytes) or park.asm ({len(pk)}) outgrows its L2 room, or fxrest.py has it elsewhere")
             pk = pk + bytes(FXR_L2_LOAD - PARK_L2_LOAD - len(pk)) + fxr + bytes(FX.ROOM - len(fxr)) + FX.state_bytes()
@@ -916,7 +917,7 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
             if METRO_L2_LOAD - PARK_L2_LOAD - len(pk) < 0 or len(obj["metro"]) > 192:
                 raise DspError(f"park.asm ({len(pk)} bytes) or metro.asm ({len(obj['metro'])}) outgrows its L2 room")
             if CHREST:
-                if FX.CHANGE_SMP + 64 != METRO_L2_LOAD or CHREST_ROOM - 64 - len(obj["chrest"]) < 32 or len(pk) > CHREST_L2_LOAD - PARK_L2_LOAD:
+                if CHREST_ROOM - len(obj["chrest"]) < 32 or len(pk) > CHREST_L2_LOAD - PARK_L2_LOAD:
                     raise DspError(f"chrest.asm ({len(obj['chrest'])} bytes) outgrows its L2 room")
                 pk = pk + bytes(CHREST_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["chrest"]
             pk = pk + bytes(METRO_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["metro"]

@@ -604,6 +604,12 @@ static int fx_hok(const u32 *h, int p)
            && h[11] == (csum((const u8 *)h, 44) ^ 0x424C4B31u);
 }
 
+/* a refused read is asked for once more (REVIEW-v0.62-t18 B3: busy just after power-on must not cost the project pools) */
+static int fx_read(u32 at, u32 n, void *to)
+{
+    return BLK_READ(at, n, to) != 0 && BLK_READ(at, n, to) != 0;
+}
+
 /* at power-on, the superblock read: each project's newest bank list with a whole header (written last, after its body) */
 /* -> 0; -1: the device refused a read, so what mk2 holds is not known (the caller: as K-A1, the pools off) */
 static int fx_scan(void)
@@ -616,7 +622,7 @@ static int fx_scan(void)
         int best = -1;
         u32 seq = 0;
         for (int c = 0; c < 2; c++) {
-            if (BLK_READ(at + BL_SPAN * (u32)c, 512u, HBUF) != 0)
+            if (fx_read(at + BL_SPAN * (u32)c, 512u, HBUF))
                 return -1;
             if (fx_hok(HBUF, p) && (best < 0 || HBUF[3] > seq)) {
                 best = c;
@@ -627,7 +633,7 @@ static int fx_scan(void)
             continue;
         smp_pl_fx_lists++;
         for (u32 b = 0; b < 3u; b++) {
-            if (BLK_READ(at + BL_SPAN * (u32)best + 1u + BL_BANK * b, DIR_BYTES, W_DIR) != 0)
+            if (fx_read(at + BL_SPAN * (u32)best + 1u + BL_BANK * b, DIR_BYTES, W_DIR))
                 return -1;
             for (u32 k = 0; k < 127u; k++) {
                 const u8 *e = W_DIR + 8 + 16 * k;
