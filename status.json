@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T14:19:53+00:00",
+ "updated": "2026-12-27T14:22:18+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t17, source b25b5fe).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received",
     "voice budget: the DSP knows which track plays each voice and which are locked (coupled): on the ColdFir"
    ],
-   "log_written": "09:19"
+   "log_written": "09:21"
   }
  ]
 }
