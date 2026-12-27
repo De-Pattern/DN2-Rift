@@ -1,0 +1,93 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index f1d1952d..550dc684 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -4469,7 +4469,7 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
+     a, c = (init_on(snap, m2mach, Image(dk, x), warm=True) for x in (dsp.section7(m1.dn2_section7(m4.IMAGE)), bytes(plain)))
+     i7 = m2.word_reg(a, "I7")
+     bad, saved, heard, seen = [], [], 0.0, None
+-    for b in range(NB):
++    for b in range(0 if os.environ.get("AUD_CHREST_SKIP") else NB):
+         a2, na = one(a, b, i7)
+         if b == 8:                                # (the control, on a copy of the same block)
+             ctl, _n = one(a, b, i7, blind=True)
+@@ -4488,6 +4488,7 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
+         if b == 8:
+             seen = differ(ctl)
+         heard = max(heard, V.peak([V.bits_f32(m2.word(c.state, at) or 0) for at in range(0x257EE8, 0x258EE8, 4)]))
++    saved = saved or [0]
+     print(f"    chrest: {NB} blocks, {len(bad)} differ {bad[:6]}; saved {min(saved)} to {max(saved)} instructions a block; the control differs at {seen} words; peak {heard:.4f}", flush=True)
+     # the guard's side (the Stability Auditor's report 79, section 3; guard.chain_expect): sixteen overdrives, then sixteen tracks' sends, up in one frame: that
+     # frame's TAIL is their price more, the frames after it not (TAIL held at 300,000 here: on the unit it has measured them by then); going down costs nothing
+@@ -4503,8 +4504,22 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
+         m2.poke(r.state, G.MARK, (now["b"] + 1) * P + 200_000)
+         m2.poke(r.state, G.TAIL, 300_000)
+     hooks = {dsp.PERC_SW: at_perc, **{x: clock for n in ("perc", "smp", "fascia") for x in _after_emuclk(n)}}
++    aud = {"od": 0, "se": 0, "seen": None, "rows": []}          # (the auditor: when stock's overdrive and sends really run)
++    _ap = at_perc
++
++    def at_perc(r):
++        _ap(r)
++        for part_ in filter(None, os.environ.get("AUD_CHAIN_POKE", "").split(",")):      # (the auditor: CHAIN_WAS forced on a block)
++            if int(part_.split(":")[0]) == now["b"]:
++                m2.poke(r.state, FX.CHAIN_WAS, int(part_.split(":")[1]) & 0xFFFFFFFF)
++        aud["seen"] = [[m2.word(r.state, dsp.OD_STATE + t * dsp.OD_STRIDE + o) or 0 for o in (8, 48)] for t in (0, 5, 15)] + \
++            [[m2.word(r.state, e.sends + 4 * t) or 0 for e in FX.EFFECTS] for t in (0, 15)]
++    hooks[dsp.PERC_SW] = at_perc
++    hooks[dsp.OD_SW] = lambda r: aud.__setitem__("od", aud["od"] + 1)
++    hooks[dsp.SENDS_SITE_SW + 3] = lambda r: aud.__setitem__("se", aud["se"] + 1)
+     for b in range(14):
+         now["b"] = b
++        aud["od"] = aud["se"] = 0
+         f = FR.Frame(bytearray(fsc_frame(sound, machines, {0: (vib, 50.0, 1.0)}, trig=(0,) if b == 1 else ())))
+         for t in range(16):
+             f.param(t, OVER, 0x5000 if 4 <= b < 9 or (b >= 11 and t < 3) else 0)
+@@ -4512,6 +4527,8 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
+         w = m4.unpack_call(w, f.to_bytes(), i7=i7)
+         fx.run(w, 3_000_000, fixups(hooks))
+         tailx.append(m2.word(w.state, FX.TAILX) or 0)
++        aud["rows"].append({"b": b, "od_runs": aud["od"], "sends_runs": aud["se"], "tailx": tailx[-1], "chain_was": m2.word(w.state, FX.CHAIN_WAS) or 0, "at_perc": aud["seen"]})
++        print("    AUD chrest", aud["rows"][-1], flush=True)
+     base, W = tailx[3], G.CHAIN_WAKE
+     more = [x - base for x in tailx[2:]]
+     print(f"    chrest: the tail asked for, blocks 2 to 13, over {base}: {more}", flush=True)
+@@ -10099,6 +10116,12 @@ def step_lsoak(init, sound, machines) -> dict:
+                 # and parked, so the stock's part before our entry is N x 12,437 cycles shorter (audit_park_trial.py on this
+                 # image: 11,113 instructions and 352 DDR reads a parked FM TONE voice a block, the fitted clock), plus park.asm's
+                 # own 468; never under 20,000 (the owner's FUNC line with no stock voice running: ENT 20K)
++                if os.environ.get("AUD_ENTRY"):          # (the auditor: every block's ENTRY given)
++                    for part_ in os.environ["AUD_ENTRY"].split(","):
++                        rg_, _, v_ = part_.rpartition(":")
++                        a_, _, z_ = rg_.partition("-")
++                        if not rg_ or int(a_) <= b_ <= (int(z_) if z_ else 1 << 30):
++                            entry_of[b_] = int(v_)
+                 if os.environ.get("LSOAK_PARKED"):
+                     entry_of[b_] = max(20_000, entry_of[b_] - 12_437 * int(os.environ["LSOAK_PARKED"]) + 468)
+ 
+@@ -10128,6 +10151,8 @@ def step_lsoak(init, sound, machines) -> dict:
+                                  "words": {"HARD": w_(G.HARD), "LASTBITS": w_(G.LASTBITS), "TRIGPREV": w_(G.TRIGPREV), "LASTSTRIKE": w_(G.LASTSTRIKE)},
+                                  "struck": [[t_, events[b_][2].get(t_, ("stock",))[0]] for t_ in events[b_][0]],
+                                  "offs": list(events[b_][1]),
++                                 "whole": [w_(FSC_L.cost + G.WHOLE_OFF + 4 * t_) & G.COST_MASK for t_ in range(16)],
++                                 "lastbits": w_(G.LASTBITS), "trigprev": w_(G.TRIGPREV), "hard": w_(G.HARD),
+                                  "kinds": {str(t_): v_[0] for t_, v_ in events[b_][2].items()}}
+         rr = run_blocks(state, fb, n, extra_hooks={**hooks, m3.DISPATCH: at_dispatch}, i7=i7)
+         st = rr.pop("state", None)
+@@ -10137,6 +10162,8 @@ def step_lsoak(init, sound, machines) -> dict:
+         state = st
+         for k_b, blk in enumerate(rr.get("fsc", [])):
+             for t, v in blk.items():
++                if trace is not None and (c0 + k_b) in trace:      # (the auditor: each walk voice's own output peak)
++                    trace[c0 + k_b].setdefault("peak", {})[str(t)] = float(V.peak(v["out"]))
+                 if v["out_mismatches"] or v["state_mismatches"]:
+                     mism.append((c0 + k_b, t, v["out_mismatches"], v["state_mismatches"], v.get("state_diff")))
+                 tot["nonfinite"] += sum(1 for w in v.get("bits", []) if (w >> 23) & 0xFF == 0xFF)
+@@ -10161,7 +10188,7 @@ def step_lsoak(init, sound, machines) -> dict:
+         del rr
+         gc.collect()
+     coda = None
+-    if unit and tot["halt"] is None:              # (F90's coda) after any history, a calm frame plays every note
++    if unit and tot["halt"] is None and not os.environ.get("AUD_NOCODA"):              # (F90's coda) after any history, a calm frame plays every note
+         ours = [t for t in range(16) if events[-1][2].get(t, ("stock",))[0] != "stock"]
+         tr_last = events[-1][2]
+         cur.update(K=1.0, E=100_000)

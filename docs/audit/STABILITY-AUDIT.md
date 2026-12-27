@@ -15341,3 +15341,73 @@ Tree: **`wip/t18` at `f02db1c9`** (`dsp.CHREST` as `a18ab973` has it). No guard 
 ### My slips
 
 The first two tries of the tool looked for the bench under the home directory, as `chrest_proof.py` does; two minutes.
+
+## 2026-12-27 morning (a firing at about 04:40 ET, after `wip/t18` reached `3ef4605a`; no message text seen): the eighty-first report: `CLEAR_WAIT` (F147's trial BS as built) and `guard.chain_expect` checked on `wip/t18`: both hold, SAFE and OFF; the overdrive's and the sends' price is set aside in the very frame stock first runs them (counted), and `CHAIN_WAS` recovers in one frame from any forced value; a SILT slot goes on clearing on a full frame after a note of another material (the build session's answer 2, confirmed by a run); F149 (SAFE: that note's own strike is not tested as a strike: one block and a faded one are heard, then it is stolen); SILT's materials other than FIBER ring 42 to 47 % dearer and do not fit at the owner's ENTRY; F150 (OFF, a released chord: one audible block of a FASCIA note comes back at +6 before it is stolen)
+
+Tree: **`wip/t18` at `3ef4605a`**, its committed DSP objects (the runner loads them; nothing regenerated). **The GUARD setting is named on every row; SAFE first.** K 1.28, TAIL 348,000: the line 318,667, HARD 292,710, an unstruck slot's LIMIT 235,418. Runner, `lsoak` with a replay of my own and every block's ENTRY given (`scripts/audit_chord_wait.py`, one scene added: `siltmat`); the `chrest` scene's guard half with two counters and a poke added (the harness only, `data/r81_harness_probe.diff`). Nothing was built for a unit. **Nothing here is a unit risk: no block ended past the line; the worst was 21,449 inside it** (297,218, SAFE, the chord at 185,000).
+
+**Corrections to my own earlier reports.** None found this pass. Report 79's estimate for BS "about 4,900 more on the build's memory clock" is still an estimate: the rows below are on K x instructions.
+
+### In short
+
+- **(a) `cb8d40ce` (`silt.live.CLEAR_WAIT = 2`, F147): holds.** GUARD SAFE, one SILT track never run, ENTRY 222,000 from block 0, the note on block 40: **strikes on block 53** (65 on `13057fb6`; trial BS's row to the block), first block over 0.001 on 57, each waiting block 4,746 cycles, worst end 287,603 (31,064 inside the line). GUARD OFF, the same scene: never struck in 99 blocks (F144 on SILT, deferred; unchanged).
+- **(a) `6ccf872d` (`guard.chain_expect`): holds, and the frame is the right one.** The scene's own check says "in that very frame"; it reads TAILX only, so I counted the visits to stock's overdrive (sw 0x1cdb56) and to the sends' loop (0x1c1881) in each frame beside it. GUARD SAFE (the scene's): the frame's OVER set in block 4 reaches the overdrive's struct before our entry of block 5; **stock's overdrive first runs in block 5 (16 calls), and TAILX is 16,000 up in block 5 and only there**; the sends first run in block 7 (15 of 16 tracks' loops: one track is counted and its loop not visited, 1,000 too many, the safe side), TAILX 16,000 up in block 7 only; three overdrives at block 12, 3,000. On the way down (blocks 10, 11) the overdrive still runs its ramp for one frame, counted, nothing set aside, rightly (TAIL has it). Table in section 1.
+- **(a) Direction 2, `CHAIN_WAS` poked** (the word forced at our entry): `0x7fffffff` on block 3: nothing set aside, the word is the true count again the same frame; `0x80000000` on block 8: the same (the difference wraps negative, `MAX 0`); `-5,000` on block 11: 5,000 set aside for that one frame, then 0. **It cannot stay high: it is written from the count every frame.** The worst a wrong word costs is one frame at a lower LIMIT.
+- **(a) By reading:** `chain_expect`'s test is wider than `wr_od`'s on every word I could think of (a -0, a negative or not-a-number mix counts as awake in the guard and is skipped by `wr_od`): 1,000 too many for one frame, never too few. `TAIL` itself is stored before the sum, so the peak hold never keeps a wake's price. `order_live` (`6f68ef1f`, ColdFire, not run here): stable, bounded by `POOL_SLOTS`, a no-op at the end of the pool; it helps only while a load is under way, as its own note says.
+- **(b) The build session's answer 2 (a slot after another material's fade goes on clearing on its SILT stamp): confirmed by a run.** GUARD SAFE, lines clear, a FIBER note held from block 40 at ENTRY 222,000, a note of MAT SILT on block 80: the trig block leaves the slot out once and keeps the note, the old note fades on 81, **the slot clears on blocks 82 to 93 (12 blocks at 4,746, never left out), the new note strikes on block 94.** With room (150,000 throughout): fade on 80, strike on 93. So a material change costs 13 blocks (17 ms) from trig to strike where it cost 25 before `CLEAR_WAIT`, 14 on a full frame.
+- **F149 (sound, small; GUARD SAFE; older than this build):** in that row the struck note does not fit (MAT SILT rings 24,366 where FIBER rings 17,158; the frame has 23,100), and it is **heard for one block (peak 0.017) and a faded one (0.011), then left out and stolen at +3 for good**: the track is silent until its next trig. Its strike block (25,440) is run on the clearing blocks' WHOLE (4,746), not asked as a strike: the walk's `WAIT_STRUCK` reads the shared `pending` word, and SILT's waiting note is in its own `wait` word. The block ends 294,702, 1,992 past HARD, 23,965 inside the line. A tick 35 dB under full scale in place of silence; the note is lost either way. Fix, **not built, no byte figure of mine:** SILT sets `pending` while `wait` is up (two stores), so the waiting blocks are asked the strike's expectation and a note that does not fit is never begun. I did not build it because every waiting block would then be tested as a strike, which changes F147's rows too; it wants its own rows first. Scene: `siltmat` at 222,000 (the note either plays whole or never runs).
+- **A figure for the budget (GUARD SAFE, ENTRY 150,000, default panel, note 55):** SILT's ring by material: **FIBER 17,158; SILT 24,366; SKIN 24,312 to 24,353; FLUID 25,295** (strike blocks 18,233; 25,440; 25,394; 26,329). At the owner's ENTRY of 222,000 (the walk ends 269,560 with the slot out) only FIBER fits under HARD; the other three are short by 1,200 to 2,200 cycles. So on that project a SILT track plays its default material and is stolen on any other, by D1's rule working as written. If Q-R-20's dropped SILT notes are on a material other than FIBER, this is a named cause; the report does not say (the bench's text, not copied here).
+- **(c) The 8-track chord on `wip/t18` (direction 1; report 79's "next", item 5):** GUARD SAFE, 185,000, held: report 79's row again (a JUNCTION and SILT lost, stolen at +7; worst end 297,218, 416 more than on `13057fb6`). **Released on +4, SAFE: the same two lost, stolen at +7 and +6; nothing heard on single blocks.** SAFE 200,000 held: FASCIA 1 and SILT lost at +7 (SILT at +19 before `CLEAR_WAIT`'s tree; it is asked sooner now), one kill.
+- **F150 (sound, small; GUARD OFF only; the released chord at 185,000):** FASCIA (track 1) plays its strike and one block, fades out on +2, is silent three blocks, **comes back on +6 for one block at peak 0.043 (27 dB under full scale) and a faded one (0.031), and is stolen at +8.** That block ends 293,979 (1,269 past HARD, 24,688 inside the line). The held chord on OFF (report 79) brought the same voice back for six blocks; released, it is one. It is the wait's last eased try (`EASE_UNRUN`) of a voice that truly does not fit by about 2,100. Fix, **not built:** the eased try of a voice already left out since its strike is run silent, as `PROBE_SILENT` runs a cut try, and stolen on the same block if it ends past HARD. Scene: `chord8r` at 185,000 on OFF: no voice heard on fewer than two blocks after its first gap.
+- **Standing ask 2 (the crossing ledger, read):** its four RIFT rows marked "no answer found" (12-19 the outside builder's ports; 12-23/24 the runner's four voices, the emulator's halved parameters, loop counts, the gate's double runs; 12-25 floored products and the load over a new take) each have a line in the bench's `handoffs/inbox/INDEX.md` (read, taken or tried, with dates). Nothing open that I can see; the ledger looks at the project's reply docs only. The 12-05 L2 tables row I did not chase.
+- Backlog: F134, F135 (no decision), F149, F150 (new): 4. F147 and F148 are decided (`TAKEN-v0.62-t18.md`).
+
+### 1. `chain_expect`, frame by frame (GUARD SAFE; `wip/t18` `3ef4605a`; the scene's own 14 blocks, TAIL held at 300,000)
+
+The frame's OVER is `0x5000` for all 16 tracks in blocks 4 to 8 and for tracks 0 to 2 from block 11; send slot 86 is `0x4000` in blocks 6 to 8. "At our entry": the overdrive struct's words +8 (this block's mix) and +48 (the last block's end) for track 0, as floats.
+
+| block | at our entry, track 0 (+8, +48) | stock's overdrive runs | sends' loops run | TAILX over 299,927 | `CHAIN_WAS` after |
+|---|---|---|---|---|---|
+| 4 | 0, 0 | 0 | 0 | 0 | 0 |
+| 5 | 5.0, 0 | **16** | 0 | **16,000** | 16,000 |
+| 6 | 5.0, 1.0 | 16 | 0 | 0 | 16,000 |
+| 7 | 5.0, 1.0 | 16 | **15** | **16,000** | 32,000 |
+| 8, 9 | 5.0, 1.0 | 16 | 15 | 0 | 32,000 |
+| 10 | 0, 1.0 | 16 (the ramp down) | 15 | 0 | 16,000 |
+| 11 | 0, 0 | 0 | 0 | 0 | 0 |
+| 12 | 5.0, 0 | **3** | 0 | **3,000** | 3,000 |
+| 13 | 5.0, 1.0 | 3 | 0 | 0 | 3,000 |
+
+A frame's setting is seen by our part and by stock's chain one block after the frame that carries it, both in the same block: that is what makes "known when our part starts" true. **Harness limit:** the runner hands each frame to stock's own unpacking code before the engine call, as a unit does; I have not checked that a unit can never unpack a frame between our entry and the chain (stock's own interrupt order), which is the one way the reserve could come a frame late. `data/r81_chrest_probe.log`, `r81_chrest_poke.log`.
+
+### 2. The SILT rows (track 4, nothing else of ours; `wip/t18` `3ef4605a`)
+
+| GUARD | ENTRY | scene | strike on block | what is heard | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|
+| SAFE | 222,000 throughout | first note on 40, slot never run | **53** | from 57 on, whole | 287,603 (-31,064) | 0 |
+| OFF | 222,000 throughout | the same | never | nothing (F144 on SILT) | 270,174 | 0 |
+| SAFE | 150,000 throughout | FIBER on 40, MAT SILT on 80 | 40; fade 80, clear 81 to 92, **93** | both notes whole | 222,819 | 0 |
+| SAFE | 150,000 to 39, then 222,000 | the same | 41 (kept one block); fade 81, clear 82 to 93, **94** | the second note: block 94 and a faded 95, stolen at 97 (F149) | 294,702 (-23,965) | 0 |
+| OFF | 150,000 to 39, then 205,000 | the same | 40; 93 | both notes whole | 277,820 | 0 |
+
+`data/r81_silt_*`, `r81_siltmat_*`, `r81_siltmat2_*`, `r81_siltmat3_*` (the other two materials at 150,000), the scenes `r81_scene_*`.
+
+### 3. The chord rows (tracks 0 to 7 = FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR, struck on block 40)
+
+| GUARD | ENTRY | notes | who is lost | rows of the lost (from the strike) | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|
+| SAFE | 185,000 | held | JUNCTION (2), SILT (4) | `!x.....S`; `O....x.S` (the +5 block peaks 7e-5) | 297,218 (-21,449) | 0 |
+| SAFE | 185,000 | released on +4 | JUNCTION (2), SILT (4) | `!x.....S`; `O.....S` | 287,124 (-31,543) | 0 |
+| OFF | 185,000 | released on +4 | FASCIA (1), SILT (4) | `Xx....x.S` (**the +6 block peaks 0.043: F150**); `O.....S` | 293,979 (-24,688) | 0 |
+| SAFE | 200,000 | held | FASCIA (1), SILT (4) | `Xx.....S`; `$o.....S` | 293,534 (-25,133) | 1 |
+
+### 4. What ran, and what did not
+
+14 runs, one at a time (queued; the container only moves while a command of mine waits, so each queue ran under a foreground wait); no helper agents. The bench was rebuilt (`audit_bench_setup.sh` at `3ef4605a`; the start-up snapshot about 18 minutes of waits). The scratch tree `rift` at `3ef4605a` with the harness patches only, left in the container; nothing of it committed but the diff.
+
+**Not run:** `CLEAR_WAIT` on the build's memory clock (its 512 more DDR writes a block); F147 after a deadline rest or `blown`; the first note with a second note inside the wait; `chain_expect` with the walk against a clock (the scene holds TAIL at 300,000); `chrest_proof.py`; the chord at 12 and 16 tracks; OFF at 200,000; `lsoak` whole; `pools` 7b (ColdFire). **Not built:** either fix above; F147's whole cure (deferred by the build session).
+
+### 5. My slips this pass
+
+1. I queued six runs behind the snapshot and then read files for several minutes: nothing moved, because the container stands still between my commands. About ten minutes of the pass, and the same slip as report 78's.
+2. I edited the scratch runner (the poke) while a queue that loads it was waiting: the later rows loaded the edited file. Harmless here (the poke needs its variable), but the rows after the first are on a harness one edit newer than the first; the diff in `data/` is the final one.

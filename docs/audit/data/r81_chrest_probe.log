@@ -1,0 +1,27 @@
+
+step 3xc: stock's track chain: a stage that does nothing is left out, bit for bit (2026-12-26)
+    chrest: 30 blocks, 0 differ []; saved 0 to 0 instructions a block; the control differs at None words; peak 0.0000
+    AUD chrest {'b': 0, 'od_runs': 0, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 0, 'at_perc': [[0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 1, 'od_runs': 0, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 0, 'at_perc': [[0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 2, 'od_runs': 0, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 0, 'at_perc': [[0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 3, 'od_runs': 0, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 0, 'at_perc': [[0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 4, 'od_runs': 0, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 0, 'at_perc': [[0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 5, 'od_runs': 16, 'sends_runs': 0, 'tailx': 315927, 'chain_was': 16000, 'at_perc': [[1084227584, 0], [1084227584, 0], [1084227584, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 6, 'od_runs': 16, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 16000, 'at_perc': [[1084227584, 1065353216], [1084227584, 1065353216], [1084227584, 1065353216], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 7, 'od_runs': 16, 'sends_runs': 15, 'tailx': 315927, 'chain_was': 32000, 'at_perc': [[1084227584, 1065353216], [1084227584, 1065353216], [1084227584, 1065353216], [0, 1057030660, 0], [0, 1057030660, 0]]}
+    AUD chrest {'b': 8, 'od_runs': 16, 'sends_runs': 15, 'tailx': 299927, 'chain_was': 32000, 'at_perc': [[1084227584, 1065353216], [1084227584, 1065353216], [1084227584, 1065353216], [0, 1057030660, 0], [0, 1057030660, 0]]}
+    AUD chrest {'b': 9, 'od_runs': 16, 'sends_runs': 15, 'tailx': 299927, 'chain_was': 32000, 'at_perc': [[1084227584, 1065353216], [1084227584, 1065353216], [1084227584, 1065353216], [0, 1057030660, 0], [0, 1057030660, 0]]}
+    AUD chrest {'b': 10, 'od_runs': 16, 'sends_runs': 15, 'tailx': 299927, 'chain_was': 16000, 'at_perc': [[0, 1065353216], [0, 1065353216], [0, 1065353216], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 11, 'od_runs': 0, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 0, 'at_perc': [[0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 12, 'od_runs': 3, 'sends_runs': 0, 'tailx': 302927, 'chain_was': 3000, 'at_perc': [[1084227584, 0], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    AUD chrest {'b': 13, 'od_runs': 3, 'sends_runs': 0, 'tailx': 299927, 'chain_was': 3000, 'at_perc': [[1084227584, 1065353216], [0, 0], [0, 0], [0, 0, 0], [0, 0, 0]]}
+    chrest: the tail asked for, blocks 2 to 13, over 299927: [0, 0, 0, 16000, 0, 16000, 0, 0, 0, 0, 3000, 0]
+  PASS  sixteen overdrives waking: their price set aside in that very frame, once (blocks 5, 7), three at 12, nothing on the way down
+  PASS  every word of the fast memory as with stock's own code, every block
+  FAIL  at least 15,000 instructions fewer a block
+  FAIL  the scene sounds
+  FAIL  control: sends cut wrongly are seen
+
+WAVs:
+
+  FAIL  (35 s; report: out/waverider/m5_report.json)

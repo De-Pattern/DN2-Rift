@@ -15,6 +15,7 @@ Scenes (the strike on block --at, 8 by default; use 40: a fresh SILT track clear
   lonej    one held STRATA note, nothing else
   lones    one held SILT note on track 4, nothing else; silt4: the same with three FASCIA tracks struck on its block
   two      tracks 0-3 struck on block 8, tracks 4-7 on block at + 5 (inside the first chord's window)
+  siltmat  one held SILT note on track 4 (block at), then a note of another material on block at + 40 (the old one fades, the lines clear, the note waits)
   pad      a held STRATA pad struck on block at - 18 (track 6), then tracks 0-5 struck on block at
 
 Run (one at a time; about 2.5 s a block):
@@ -86,6 +87,10 @@ def gen(scene: str, blocks: int, at: int = 8) -> dict:
         tracks = {"4": ["silt", None, 48.0]} if scene == "lones" else {**{str(t): ["fascia", None, 48.0] for t in range(3)}, "4": ["silt", None, 48.0]}
     elif scene == "pad":
         tracks = {str(t): [KINDS8[t], None, NOTES8[t]] for t in range(7)}
+    elif scene == "siltmat":                          # report 81: SILT alone on track 4, struck on block at; on block at + 40 a note of another material
+        from dnfw.silt import bench as SIB            # (run with PYTHONPATH=src in a tree)
+        tracks = {"4": ["silt", SIB.panel_knobs(MAT=0), 48.0]}
+        tracks2 = {"4": ["silt", SIB.panel_knobs(MAT=1), 55.0]}
     else:
         raise SystemExit(f"no scene {scene}")
     for b in range(blocks):
@@ -104,6 +109,10 @@ def gen(scene: str, blocks: int, at: int = 8) -> dict:
             trig = [0, 1, 2, 3] if b == at else [4, 5, 6, 7] if b == at + 5 else []
         if scene == "pad":
             trig = [6] if b == at - 18 else [0, 1, 2, 3, 4, 5] if b == at else []
+        if scene == "siltmat":
+            trig = [4] if b in (at, at + 40) else []
+            ev.append([trig, offs, tracks2 if b >= at + 40 else tracks])
+            continue
         ev.append([trig, offs, tracks])
     return {"seed": 0, "scene": scene, "events": ev}
 
