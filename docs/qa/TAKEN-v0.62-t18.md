@@ -21,3 +21,7 @@
   begins, with the kit's sample tracks first. A track given its sample after that waited for the slot's old turn, behind the rest of the pool (about 0.7 MB/s), and a note on a sample not yet in is silent. Now the
   tracks are asked again before each slot. Gate step `pools`, 7b: of four samples the one asked for mid-load comes second; with the switch off, last.
   A sample already being sent is still finished first.
+- **"Click when switching" (F11): deferred to the build after this one; the design is settled.** On a machine change inside the walk the old voice stops from one sample to the next. `FADE_ON_CHANGE` skipped the
+  new machine's first block and broke the models. Instead: at the change take the slot's last sample (LASTS, if it ran the block before) into a word of its own; once the slot's new machine has run, or been left
+  out, add a straight line from that sample to 0 over the block. The runner's scenes with a machine switch then expect that line on the change's block. Between a stock machine and one of RIFT's the walk sees no
+  LASTS: to be looked at with it.
