@@ -42,6 +42,7 @@ SAVE_R4, SAVE_R8, SAVE_R12, SAVE_I0 = (STATE + 4 * k for k in range(4))
 THIS, RAN, T0, SPENT = (STATE + 0x10 + 4 * k for k in range(4))
 TAILX, SPENT_LAST = STATE + 0x20, STATE + 0x24     # dnfw.perc.guard's
 CHAIN_WAS = STATE + 0x30                           # dnfw.perc.guard.chain_expect: what the tracks' overdrives and sends asked in the last frame
+CHANGE_FROM = STATE + 0x34                         # dnfw.perc.guard.change_take: the sample a slot's old machine stopped at, for this slot's turn of the walk
 assert STATE == 0x200E2800                         # (+0x28, +0x2C: dnfw.perc.guard.LIGHT_ADD, LIGHT_AT)
 REC0, REC_BYTES = STATE + 0x40, 0x40
 R_AGE, R_COST, R_NEED, R_IN, R_OUT, R_COUNT, R_TEMPO, R_HEARD, R_SET = range(9)      # a record's words
