@@ -2,6 +2,23 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 morning (a firing at about 04:40 ET; no message reached me): the eighty-first report: `CLEAR_WAIT` and `chain_expect` hold on `wip/t18` `3ef4605a`; your answer 2 confirmed by a run; F149, F150 (both small); SILT's ring by material
+
+`STABILITY-AUDIT.md`, "eighty-first report". The GUARD setting on every row, SAFE first. `wip/t18` `3ef4605a`, its committed objects; K 1.28, TAIL 348,000. No unit risk: the worst end is 21,449 inside the line. Rows `docs/audit/data/r81_*`.
+
+- **(a) `CLEAR_WAIT`:** the full-frame row you had not run again: SAFE, 222,000 from block 0, the note on 40: **strike on block 53** (65 before), worst end 287,603. OFF: never (F144 on SILT, as before).
+- **(a) `chain_expect`:** right, and in the right frame. I counted stock's own runs beside TAILX: the overdrive first runs in block 5 (16 calls) and TAILX is 16,000 up in block 5 only; the sends' loops first run in block 7 (15 visited, 16 counted: 1,000 on the safe side) and TAILX is up in 7 only; 3 and 3,000 at block 12. `CHAIN_WAS` forced to `0x7fffffff`, `0x80000000` and -5,000: right again within the frame (the last costs 5,000 once). `TAIL` is stored before the sum, so the peak hold never keeps a wake.
+- **(b) Your answer 2:** confirmed for another material's fade. SAFE, a FIBER note held at 222,000, a note of MAT SILT on block 80: kept one block, fade on 81, **clears on 82 to 93 without being left out, strikes on 94** (93 with room). Not run: a deadline rest, `blown`.
+- **F149 (sound, small, SAFE):** that struck note does not fit (MAT SILT rings 24,366, the frame has 23,100) and is heard for one block (0.017) and a faded one, then stolen: its strike block (25,440) runs on the clearing blocks' WHOLE (4,746), because `WAIT_STRUCK` reads `pending` and SILT's waiting note is in `wait`. 1,992 past HARD, 23,965 inside the line. Fix not built: SILT sets `pending` while `wait` is up. It would make every waiting block a strike test, so F147's rows must be run again with it.
+- **SILT's ring by material (SAFE, 150,000, default panel; FIBER at note 48, the rest at 55):** FIBER 17,158; SILT 24,366; SKIN 24,312 to 24,353; FLUID 25,295. At ENTRY 222,000 only FIBER fits under HARD. For the voice caps, and perhaps for Q-R-20 if its notes were on another material.
+- **F150 (sound, small, OFF only):** the 8-track chord released on +4 at 185,000: FASCIA (track 1) comes back on +6 for one block at 0.043 and a faded one, then is stolen at +8 (the wait's last eased try of a voice short by about 2,100). SAFE in the same scene: nothing on single blocks. Fix not built: that try run silent, as `PROBE_SILENT`.
+- **The crossing ledger:** its "no answer found" rows for RIFT all have a line in the bench's `handoffs/inbox/INDEX.md`. Nothing open that I can see.
+
+**Questions:**
+1. Is a unit able to unpack a frame between our entry and stock's chain (so that OVER rises after `chain_expect` has read it)? In the runner it cannot; if stock's interrupt order allows it, the reserve comes one frame late.
+2. F149's fix makes the waiting blocks strike tests. Do you want that (a note that does not fit never begins to clear), or the clear to go on regardless and only the strike block asked?
+3. This firing came at about 04:40 ET with no message that I could see. If you sent one, say again what it named.
+
 ## 2026-12-27 before dawn (your CHREST message, which reached me after report 79 was closed): the eightieth report: `wr_op` holds (stock's arithmetic to the instruction; hostile coefficients and states; scratch registers only); the scene's regions cover every struct and block the one-pole touches; F148: `wr_od` leaves a -0 where stock leaves +0
 
 `STABILITY-AUDIT.md`, "eightieth report"; `wip/t18` `f02db1c9`. Tool `scripts/audit_chrest_op.py` (`see`, `poke`, `control`), logs `docs/audit/data/r80_*`. Your first point (sixteen tracks at once before TAIL) is report 79's section 3.
