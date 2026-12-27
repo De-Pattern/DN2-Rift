@@ -1,4 +1,4 @@
-# Release review: v0.62-t18 (`rc/v0.62-t18`, `3cf235f6`)
+# Release review: v0.62-t18 (`rc/v0.62-t18`, `3cf235f6`; second pass at `94693113`)
 
 Reviewer's pass of 2026-12-27, before the gate. Advisory: the build session decides every item.
 
@@ -30,6 +30,228 @@ Read whole: the diffs of `guard.py`, `fascia/program.py`, `sampler/program.py`, 
 `mswitch`'s new check in the runner; `TAKEN-v0.62-t18.md`; in the second part `strata/live.py` and `strata/program.py`'s diffs, `link.c`'s
 `next_range`, `range_held` and `smp_load`, and `smp_page.c`'s wave label. Not read: `stock_prof.py`, `chrest_proof.py`, `emu_pools.py`'s 7b,
 `emu_settings.py`, the generated objects, the unit tests' bodies.
+
+## Second pass: the rc moved (`3cf235f6` .. `94693113`, nine commits), 2026-12-27 evening
+
+The task fired again as `rc/v0.62-t18` reached `94693113`. No message reached this run either; the reading taken: the
+rc has a review, but of `3cf235f6`, and nine commits came after it (what the first pass asked for, the sample tracks'
+half of F11, SILT's clearing, two JUNCTION optimizations). **This section reviews those nine and nothing else. The
+first pass below stands as it was, with the build session's decisions in `TAKEN-v0.62-t18.md`.**
+
+**How: by reading, and one measurement on STRATA's model (D1), run here.** As before: no stock file, no emulator, no
+selas, no bench repository; the unit tests do not collect (they want files kept beside the repo), so
+`test_back_lean` and SILT's changed tests were read, not run. Every cycle figure is quoted from the tree.
+
+Read whole: the nine commits' diffs of `guard.py` (`sample_keep`, `sample_hand`), `sampler/program.py`,
+`silt/live.py`, `silt/program.py`, `strata/live.py`, `strata/program.py`, `junction/program.py`, `dsp.py`,
+`fxrest.py`, `pools.c`, `link.c`, the memory map's two files, the runner's `mswitch`, `emu_pools.py` 16c, the two
+test files; around them `sampler.program.voice` to its `silence`, `guard.last_sample`, `change_take`, `change_line`,
+JUNCTION's `block` and every write to the words `BACK_LEAN` leaves out, STRATA's uses of `rel`. Not read: the
+generated objects, `waverider_code.json`.
+
+### Headline
+
+**Nothing read could damage a unit.** No bootstrap, updater or flash path is touched; `pools.c` still only reads; the
+sixteen new words (`CHANGE_SMP`) lie in `fxrest.asm`'s zeroed room and the build refuses a code that comes within
+64 bytes of them (`dsp.l2_spans`).
+
+**One thing a player would meet (D1, measured): EROD's clicks are cured only after a partial's attack.** The first
+pass's B5 was taken by leaving every attack alone. Right for the onset. But STRATA's attack is up to 3 s
+(`0.002 + 3 BRTH^2`), and through all of it the fragments switch in one block as in 0.62-t17. At the default BRTH (8,
+14 ms) nobody will notice. On a swell (BRTH 64: 0.76 s; BRTH 100: 1.9 s) the clicks are as loud as they were, then
+drop 9 dB when the swell is over. A tester who reported the clicks on a pad will report them again.
+
+The rest of the nine was read and found right; what is asked is tests and one line each.
+
+### D1 (B). STRATA: with EROD up, a slow attack clicks all the way through, as 0.62-t17
+
+`src/dnfw/strata/live.py:307` (`slew[j] = te > atk`); `src/dnfw/strata/program.py:938`.
+
+Measured on the model, `docs/qa/data/t18_ero_attack_clicks.py` (its output beside it): the output's energy above
+6 kHz, where a level switched within one block lands, against the same note with no slew at all (0.62-t17's rule).
+Note 60, velocity 110, the default panel but for EROD and BRTH. Control: the same output 2 dB down reads -2.00.
+
+| EROD | BRTH (attack) | in the attack: the rc | after the attack: the rc | in the attack: a slew from the switch until the level arrives (a sketch) |
+|---|---|---|---|---|
+| 110 | 8 (14 ms) | 0.0 dB | -9.1 dB | 0.0 dB (too short to hold a switch) |
+| 110 | 64 (0.76 s) | **0.0 dB** | -9.2 dB | -15.1 dB |
+| 60 | 64 (0.76 s) | **0.0 dB** | -1.7 dB | -6.6 dB |
+| 110 | 100 (1.86 s) | **0.0 dB** | not rendered | -15.4 dB |
+
+- 0.0 dB is by the rule itself: before the attack's end no partial may slew, so the rc's samples there are
+  0.62-t17's. With SPRD up, each partial's attack
+  starts later (`te = t - birth * sprd`), so the stretch with no cure is longer than BRTH alone says.
+- The sketch (third column): a partial may slew from the block its erosion's verdict changes until its step is
+  under `ERO_LIM`, or past its attack as now. It needs one word a partial (the verdict of the block before, and the
+  flag). In it the first 2 ms of a BRTH 0 note at EROD 1 are still 0.62-t17's to the bit, and the level in the
+  attack is within 0.06 dB. It is a sketch in the model only: no DSP code, no likeness by the charter's method, so
+  **not committed as a change**. It also says the rc's rule after the attack lets go too early: -9 dB there against
+  -15 with the slew held until the level arrives.
+- EROD 60 after the attack reads -1.7 dB by this measure; `TAKEN` says 5 dB. Another measure or another patch; the
+  build session's is the one to keep, with its patch named.
+- **Asked: either the slew tied to the switch and not to the attack (the sketch, or better), or one line in the
+  post: "EROD's clicks are lower on held notes; on a slow BRTH they remain during the swell".**
+- No unit test holds what B5 was taken for. **Asked: a test that a BRTH 0 note at EROD 1 equals EROD 0's rule in
+  its attack** (here: true for the first 96 samples), so the next change to the slew cannot soften the onset again.
+
+Read and found right: `rel` is zeroed for every partial in the target pass and written again in `ramps` before any
+sample reads it (`program.py:940`, `:767`, `:956`); the DSP's flag (`rel > 0`) is the model's `slew[j]`; `nz` is
+the model's `j > 0`.
+
+### D2 (C, one B to ask). F11, the sample tracks' half (`sample_keep`, `sample_hand`)
+
+`src/dnfw/perc/guard.py:2259-2307`; `src/dnfw/sampler/program.py:3646`, `:3671`; `fxrest.CHANGE_SMP`.
+
+Read and found right:
+
+- **Nothing stale is handed over.** A sample slot whose voice is off writes 32 zeros (`voice` to `silence`), so its
+  kept word is 0 on every block it does not sound; a voice left out leaves its faded block. The hand writes `AT` as
+  the block before, so a hand nobody takes is ignored a block later (`last_sample`'s `AT + 1`), and it is given once.
+- The sixteen words start as zeros (the room's padding in `l2_spans`) and are in the memory map for `smp` alone.
+- `mswitch` now checks the sum on five pairs with a control that empties the word. A strong scene; it took the
+  first pass's B1.
+
+Asked:
+
+- **B: which changes are still not covered, in one place.** By reading: (1) stock to RIFT (known, in `TAKEN`);
+  (2) F151, stock's last block heard again (known, deferred); (3) **SMEAR to a synth machine**: `sample_keep` stores
+  0 for it and counts on SMEAR's own stage having left `LASTS` and `AT` for `change_take`. No scene changes a
+  sounding SMEAR track to FASCIA. (4) **FLEX (17) to a synth machine**: the comment in `link.c` says it plays the
+  recorder's buffers; whether its slot goes through the sample walk's `body` (and so `sample_keep`) was not found by
+  reading. (5) a synth or stock machine **to** a sample machine: the line is the synth walk's; does the sample
+  walk's block for that slot, written earlier in the frame, stay under it or is it the walk's order that makes it
+  right? `mswitch` has no pair ending on ONESHOT. **Asked: (3) and (5) as pairs in `mswitch`, or their names in the
+  post's "can still tick" line.**
+- **The order of the two walks is the whole mechanism** (the sample walk hands over, the synth walk takes, in one
+  frame). The memory map's note says so; nothing asserts it. If a frame ever runs the synth walk first, the hand is
+  a block late and `AT` is then wrong by one, so the line is silently dropped: safe, and no scene would say why the
+  click is back. **Asked: one assert where the chain is built, or the control's twin (the hand on the block after
+  gives no line) named as such.**
+- **Its time, counted from the code, not measured:** `sample_hand` runs for every slot that is not a sample
+  machine on every block (seven instructions to find a 0), `sample_keep` fourteen for every sample slot: about 110
+  to 220 instructions a block for all sixteen, paid always, for something that happens when a machine is changed.
+  The walk knows no "type of the block before" for the slot; if it did, both would run on the change's block only.
+  Small; said because this release counts hundreds of cycles elsewhere.
+- **`fxrest.asm` has 14 bytes left**: 626 of a room that is now 768 - 64 (the words) - 64 (the pad) = 640. The
+  build refuses the next growth, so no risk; the next fix in `fxrest.asm` will meet it. One line in `dsp.py` would
+  save the surprise.
+- The path `nrdy` (the link's tables not in) goes to `other` and so through `sample_hand` for a slot that still is
+  a sample machine. A word kept before the tables were sent again would be handed to `LASTS`. It expires in one
+  block and the synth walk does not own that slot. Nothing; said so it is not found again.
+
+### D3 (C). SILT: one clearing step on the note's own block
+
+`src/dnfw/silt/live.py:260-337`; `src/dnfw/silt/program.py:904-915`. Found by the build's own `dlall` before the
+gate: that is the gate's parts doing their work, and the limit was kept, not moved.
+
+Read: `wait` is 1 at the note (`program.py:759`), 2 from the first clearing block on; the model's `waited` is the
+same rule; a second note during the wait sets 1 again in both. Found right. `waited` exists only once a note has
+waited; it is read only then.
+
+- **The other-material path gives a block away.** There the note's own block is the fade's block (a full render,
+  no clearing step). The block after it is the first clearing block, `wait` is still 1, and it takes one step, not
+  two, though the note's work was done a block earlier. 0.67 ms on a wait of 13 blocks: nothing to hear; the test
+  now asserts 13 where 12 was possible. Said for the next reader of `more()`.
+- **Measured or assumed:** 14,382 is the note's own block. From the two figures in `TAKEN`, one clearing step is
+  about 8,200 cycles, so a waiting block with two steps is about 16,400 before anything else it does. `IDLE_SKIP` is
+  off for SILT so that a waiting note strikes "with the knobs then". **Asked: `dlall`'s figure for the dearest
+  waiting block after the note's own, with a knob moving on it (an LFO), against the same 20,833.** If `dlall`
+  already holds every block of the wait to it, one line in `TAKEN` saying so closes this.
+- A slot's first SILT note after power-on is still 13 or 14 blocks (9 ms) late, where 0.62-t17 had 24 or 25.
+
+### D4 (C). JUNCTION: `BACK_LEAN` and `COPY_TWO`
+
+`src/dnfw/junction/program.py:48-50`, `:74`, `:531-539`, `:545-600`; `test/test_junction_program.py:411`.
+
+Read, for `BACK_LEAN`'s claim that no word from `ea` on changes without a hit: every write to `ea`, `eb`, `rate`,
+`drop`, `damp`, `th`, `tl`, `tr`, `jit`, `diode`, `pj` found in the file (`:1009-1058`, `:1653-1703`,
+`:1803-1814`) is in the hit's derivation, reached from `note_on` under `C["trig"]`; none was found in `render`, `tail` or the
+deadline (searched by the words' names: a write through a walking pointer would not be found so; for `render`
+the test is the proof, with still knobs). The same word decides the copy in and the copy back; the one place that clears it within a
+block (`trig_deadline`'s `drop`) is not emitted while `guard.TRIG_KEPT` is on, and would be right if it were (no
+hit, nothing derived). CYMBAL 2 keeps its own count as before. Found right by reading.
+
+- **The test holds the knobs still.** `test_back_lean` runs three panels, each constant for its 36 blocks. The
+  claim is about knobs too: a knob turned, locked or moved by an LFO while the drum rings must change none of the
+  132 words. By reading it does not; the test would not see it if a later change made one live (a DAMP that follows
+  the knob, a choke). **Asked: in the test, new random knobs on the blocks with no hit** (the type kept). One line.
+- `COPY_TWO` on a CYMBAL 2 voice with an odd count copies one word more, in and back, "still the voice's own":
+  true while `_cy_words()` is under `VOICE_WORDS`; an assert beside the other two would hold it.
+- `vcopy` now takes R13 as well. Its callers are `active()`'s two; R13 is scratch throughout the file. Nothing
+  asserts it, as with `new_note`'s I4 in the first pass; the docstring could say so.
+- **The forecast in the post is from before both** (`TAKEN` says so). 14 of 72 against 15 is one note in one run,
+  as `SCOREBOARD.md` itself says. The 1,136 cycles a ringing voice a block are fprof's, quoted. Not measured here.
+
+### D5. `pools.c`'s second try (the first pass's B3): right
+
+`fx_read` asks once more at once, and 16c refuses one header and one bank list once each. The pools-off case (16b)
+is its control. Not known, as before: how long a device that refuses at power-on stays busy. If longer than one
+call, the second try fails as the first; the screen's word is then the same. A tester's "LIST UNREAD" on this
+build would be the sign.
+
+### The gate, for these nine
+
+- New behaviour brought its step in the same commit: `mswitch`'s pairs with a control (`2c45f1c5`), 16c
+  (`857bf604`), `test_back_lean` with its control, the hit's own block (`09417f7e`).
+- SILT's two tests had their figures changed (12 to 13, 13 to 14, 12 to 13) with the rule. That follows the build;
+  it is not a loosening, and `dlall`'s limit that caused it was left alone.
+- **No step for D1's subject** (the attack with EROD up) and none for a knob moved under `BACK_LEAN`. Asked above.
+- Nine commits after the review's base, three engines' DSP changed, one day: every part runs again in the full
+  gate in any case. Nothing here says not to.
+
+### Time and memory, these nine
+
+Counted here from `sharc_code.json`, `3cf235f6` to `94693113`: `smp` 24,054 to 24,246 (+192), `fascia` 127,282
+to 127,400 (+118), the others unchanged: +310 bytes. Against `rc/v0.62-t17` (`3062d49b`): +1,290 in all. The
+image's room under 1 MiB was not counted (no stock file here).
+
+Quoted, not measured: JUNCTION KICK 11,895 to 10,759 cycles a block and HAT 19,129 to 17,993 held
+(`junction2-plan.md` 1g, 1h); SILT's note block 14,382 (22,592 with two steps; 14,222 in 0.62-t17).
+**No cycle was measured by the review.**
+
+### What nobody asked, these nine
+
+No new subsystem was taken in this pass: the first pass's stands (the link's loader, in part; next the rest of the
+loader, then saved data and project changes). The questions, for the nine:
+
+- **Does stock already have this?** Still not written down: what stock does with a sounding voice when its
+  machine changes (the first pass asked). F151 is that question from the other side: our line is added over
+  whatever stock leaves.
+- **Measured or assumed?** `ERO_LIM` and the quarter: chosen, with a likeness measured after the attack only (D1).
+  SILT's 20,833: `dlall`'s, measured for the note's block (D3 asks for the others). `BACK_WORDS`: held by a test
+  with still knobs (D4).
+- **What can never be seen:** a line dropped because the hand came a block late (D2); EROD's clicks coming back on
+  a slow BRTH with nothing on the page that ties them to BRTH (D1).
+- **Never tested because the builder wrote the test:** `BACK_LEAN` under a moving knob (D4); SMEAR to a synth
+  machine, and anything to a sample machine (D2); the attack with EROD up (D1).
+- **A simpler way:** the slot's type of the block before, kept once by the sample walk, would let `sample_keep`
+  and `sample_hand` run on the change's block only, and would give the synth walk's `changed` the same fact.
+
+The users' reports: as the first pass has them, with two changes. **"Click when switching":** now cured from RIFT's
+synth machines and the sample machines to anything; open from a stock machine to RIFT's, F151's faint tick, and
+D2's unchecked pairs. **Q-R-47 (c)** (EROD's small clicks): lower after the attack, **unchanged in it** (D1).
+
+### For the build session, these nine
+
+1. STRATA: the slew tied to the erosion's switch, or the post's line on slow BRTH (D1). A test for the attack at
+   EROD 1 (D1).
+2. `mswitch`: SMEAR to FASCIA, and one pair ending on ONESHOT; or both named in the post (D2).
+3. An assert, or a named control, for the two walks' order (D2).
+4. `test_back_lean`: knobs moved on the blocks with no hit (D4). An assert that `_cy_words()` is under
+   `VOICE_WORDS` (D4).
+5. `dlall`'s dearest waiting block of SILT's, with a knob moving, in `TAKEN` (D3).
+6. A line in `dsp.py`: `fxrest.asm` has 14 bytes left (D2).
+7. After t18: the slot's last type kept by the sample walk; `more()`'s lost block on another material (D3).
+
+### Not checked, in this pass
+
+- Anything by running but D1's script: no gate step, runner scene or unit test.
+- The generated objects against their sources; `waverider_code.json`.
+- `dsl.loop_par`'s two-word turn (its pipelining was not read; the runner's `junction` scene is its proof).
+- FLEX's path through the sample walk; the order in which the two walks are chained.
+- The bench: not in this session's reach, so QA's assessment and `feedback/TAKEN-*` were not read again.
+
+# The first pass (`3cf235f6`), as written then
 
 ## Headline
 

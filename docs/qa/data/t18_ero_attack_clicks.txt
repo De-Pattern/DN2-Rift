@@ -1,0 +1,8 @@
+EROD BRTH attack_s | above 6 kHz in the attack, dB against off: rc, toggled | after the attack: rc, toggled | level in the attack, dB against off: rc, toggled
+110 8 0.014 | +0.0 +0.0 | -9.1 -9.1 | +0.00 +0.00
+110 64 0.764 | +0.0 -15.1 | -9.2 -9.2 | +0.00 -0.05
+control (off, the same output 2 dB down): -2.00 dB
+60 64 0.764 | +0.0 -6.6 | -1.7 -1.7 | +0.00 -0.01
+110 100 1.862 | +0.0 -15.4 | +nan +nan | +0.00 -0.06
+EROD 0, the three the same to the bit: True
+EROD 1, BRTH 0, the first 2 ms as off to the bit: rc True toggled True
