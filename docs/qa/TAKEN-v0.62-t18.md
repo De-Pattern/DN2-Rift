@@ -3,7 +3,7 @@
 ## The Stability Auditor's reports 79 and 80 (read 2026-12-27)
 
 - **F147** (SILT's first note late while its lines clear): **taken**, trial BS as `silt.live.CLEAR_WAIT = 2`: a slot clears two steps a block while a note waits (1: as before). By the unit tests the wait is
-  12 to 13 blocks where it was 24. The auditor's full-frame row (the strike on block 65, on 53 with BS) has not been run again here. Two unit tests held the old 24 blocks as a number; they hold the new ones, and
+  12 to 13 blocks where it was 24. The auditor's full-frame row, run again on `3ef4605a` (report 81): the strike on block 53, 65 before. Two unit tests held the old 24 blocks as a number; they hold the new ones, and
   the DSP still equals the model bit for bit in both.
   Its whole cure (a clearing slot tested to HARD) is **deferred**: it changes who is admitted on a full frame.
 - **F148** (`wr_od` leaves -0 where stock leaves +0): **no change needed**. fxrest.asm and park.asm compare the absolute value, so no rest starts sooner or later for it (read, not run).
@@ -25,3 +25,12 @@
   new machine's first block and broke the models. Instead: at the change take the slot's last sample (LASTS, if it ran the block before) into a word of its own; once the slot's new machine has run, or been left
   out, add a straight line from that sample to 0 over the block. The runner's scenes with a machine switch then expect that line on the change's block. Between a stock machine and one of RIFT's the walk sees no
   LASTS: to be looked at with it.
+
+## The Stability Auditor's report 81 (`3ef4605a`; decided 2026-12-27, 06:10 ET)
+
+- **`CLEAR_WAIT`, `chain_expect`: hold**, SAFE and OFF, `CHAIN_WAS` poked with hostile values. Worst end 21,449 inside the line. Answer 2 on F147 (a slot after a material's fade clears on SILT's own WHOLE) confirmed by a run.
+- **F149** (SAFE: a waiting SILT note's strike block is asked as a clearing block, 1,992 past HARD and 23,965 inside the line; a note that does not fit is heard for two blocks, then stolen): **deferred to the next build**, no unit risk.
+  Question 2, the answer: the clear goes on regardless and only the strike block is asked. Making every waiting block a strike test would undo what F147 won.
+- **F150** (GUARD OFF only: one audible block before a steal): **deferred**, small, and not on the default setting.
+- **SILT's ring by material** (FIBER 17,158; SILT, SKIN, FLUID about 24,300 to 25,300 a block): taken as the figure for the voice caps.
+- **Question 1** (a frame unpacked between our entry and stock's chain): **open**, not read. If it can happen the allowance comes one frame late, as it was before `chain_expect`.
