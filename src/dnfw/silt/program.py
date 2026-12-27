@@ -901,7 +901,11 @@ class SG(OP.OG):
             def clearing():
                 self.clear_step()
 
-                def more():                      # F147: a note waits
+                def more():                      # F147: a note waits (wait: 1 on the note's own block, 2 after it: dlall's SILT strike, 22,592 cycles
+                    #                              with two steps on that block, past P/32)
+                    self.icmp(V("wait"), "EQ", 2, steps, lambda: self.iset(V("wait"), 2))
+
+                def steps():
                     for _ in range(LV.CLEAR_WAIT - 1):
                         self.ld(0, V("clear_at"))
                         p.iconst(1, LV.LINE_WORDS)

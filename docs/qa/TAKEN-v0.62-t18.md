@@ -63,3 +63,11 @@ tail falls as much (the FUNC line's `T`).
   leave a stock note struck on the change's block whole, which nobody has run yet. The post says changing machines "can still" tick only for stock's own; one line added: a faint tick can remain.
 - **`if_crowded` after `sample_hand`:** one block's stale cost at most, one note's LIGHT or full. Left.
 - **CONTACT and CHORUS** keep no last sample: CONTACT is out of the build; CHORUS to be looked at with F151.
+
+## Found by our own part `dlall` before the gate (2026-12-27, 17:45 ET), fixed
+
+- **SILT's strike block with `CLEAR_WAIT` 2 took 22,592 cycles from its admission to the walk's end; the part allows 20,833 (P/32) for a block with no deadline check of its own** (0.62-t17: 14,222). The firmware keeps 26,041 there
+  (`hard_margin`), so it would not have passed the line; the part's limit is kept as it is. The note's own block now clears one step (its knobs and the note are that block's work), two from the block after: **14,382**. The first note
+  sounds one block (0.67 ms) later than with two at once: 13 or 14 blocks, 24 or 25 in 0.62-t17. The model has the same rule, bit for bit. F149's figure (1,992 past HARD) was taken before this.
+- **JUNCTION's `BACK_LEAN` and `COPY_TWO`** (docs/junction2-plan.md, 1g, 1h) go into this build: the DSP code changed and every part runs again in any case. Bit for bit; a held voice costs 1,136 cycles less a block. The lost-note forecast above is
+  from before them (docs/stability/SCOREBOARD.md).

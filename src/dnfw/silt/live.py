@@ -260,11 +260,13 @@ class Voice:
         mat = int(P[24])
         if s.clear_at < LINE_WORDS or s.fade:  # the lines are clearing (or about to): the note waits
             s.waiting = (note, vel)
+            s.waited = False
             s.w_off = False
             return
         if not s.rest and mat != s.L4[0]:      # another material: the old one fades over a block,
             s.fade = True                      # the lines clear, then this note
             s.waiting = (note, vel)
+            s.waited = False
             s.w_off = False
             return
         s.f0 = F(440.0) * exp2((F(note) - F(69.0)) * F(1.0 / 12.0))
@@ -328,9 +330,11 @@ class Voice:
             return out
         if s.clear_at < LINE_WORDS:
             s._clear_step()
-            for _ in range(CLEAR_WAIT - 1):
-                if s.waiting is not None and s.clear_at < LINE_WORDS:
-                    s._clear_step()
+            if s.waiting is not None:
+                for _ in range(CLEAR_WAIT - 1 if s.waited else 0):     # (not on the note's own block: its knobs and the note are that block's work)
+                    if s.clear_at < LINE_WORDS:
+                        s._clear_step()
+                s.waited = True
             out[:] = F(0.0)
             return out
         c = getattr(s, "clean", None)
