@@ -19,3 +19,13 @@
 | P5 the spent mark on a step whose one-shot was taken off | **taken** | `rectrig.c`: only where the step still holds it |
 | P1's manual line | **taken** | `rectrig.md` |
 | P1 a refusal shown on any page, P2 a word before takes are lost, P3 a cut take's steps, P4, P6 | **deferred** | with the sample machines' work (the owner's next focus) |
+
+## Found by the build's own runs after the review
+
+- `flock` failed on three rows: the voice asked to give way had been struck 4 or 6 blocks before, and AFTER_WAIT leaves such a voice out and takes it
+  back. The order did not change. The scene now strikes the twelfth note when every other is 14 blocks old or more (all rows as the owner's order asks),
+  and keeps the old timing as a row of its own: the same voice alone is left out, and it is back at the end.
+- `test_ungated`: the two new test files were not in the gate's list; they are.
+- Discord, 2026-12-26 (a developer's findings), checked against this tree: the sampler's status in the reply starts at word 679, one past the audio's last
+  (678); RIFT reads no modulation-wheel or pitch-bend word; its calls of the parameter setter pass 0 for "record a lock". Nothing to fix.
+- Discord, STRATA: EROD's click is fixed on `wip/strata-ears` for the next build; TURB's strength is the owner's.

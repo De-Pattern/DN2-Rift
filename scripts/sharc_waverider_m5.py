@@ -8383,16 +8383,20 @@ def step_flock(init, sound, machines) -> dict:
     Eleven vibraphones ring on tracks 0 (the oldest) to 10, struck two blocks apart; at block 26 a twelfth is struck on track 11 and the frame
     is short from the block before (0.62-t16: from that very block until the guard read the last frame's start exactly, F139: a strike after a roomy
     frame is a full one, and with ten tracks locked it has no room; E is the first ENTRY where, with no lock, one voice is lost; low enough that a strike's own 77,000 cycles fit,
-    fsteal's note). Who is lost, by lock and release; every block ends by P - TAIL."""
+    fsteal's note). Who is lost, by lock and release; every block ends by P - TAIL.
+    2026-12-26 (guard.AFTER_WAIT): a voice struck within STRIKE_QUIET blocks is left out and comes back, it is not stolen. So who is LOST is asked
+    of settled voices: the twelfth is struck ten blocks later (D), when the youngest is 14 blocks old. The old timing stays as a case of its own:
+    the same voice gives way (it is the one left out), and it is back at the end."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
-    P, K, TAILP, nb, N = 666_667, 1.3, 328_000, 44, 12
+    P, K, TAILP, N = 666_667, 1.3, 328_000, 12
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     vib = fsc_audition()["03_vibraphone"][0]
     checks, out = {}, {}
 
-    def run(E, locks, off):
+    def run(E, locks, off, D=10):
+        nb = 44 + D
         b_now, ends = {"b": 0}, []
 
         def clock(r):
@@ -8404,7 +8408,7 @@ def step_flock(init, sound, machines) -> dict:
                 ends.append((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF)
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
-            m2.poke(r.state, G.MARK0, (base - (60_000 if b_now["b"] < 25 else E)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, (base - (60_000 if b_now["b"] < 25 + D else E)) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, locks << 16)
@@ -8414,12 +8418,16 @@ def step_flock(init, sound, machines) -> dict:
         def fb(b):
             b_now["b"] = b
             return fsc_frame(sound, machines, {t: (vib, 50.0 + 2 * t, 1.0) for t in range(N)},
-                             trig=(b // 2 - 1,) if b in range(2, 24, 2) else (N - 1,) if b == 26 else (), offs=off if b == 24 else ())
+                             trig=(b // 2 - 1,) if b in range(2, 24, 2) else (N - 1,) if b == 26 + D else (), offs=off if b == 24 + D else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
         last = [b for b in range(nb - 8, nb)]
         gone = [t for t in range(N) if not any(b < len(rr.get("fsc", [])) and t in rr["fsc"][b]
                                                and V.peak(rr["fsc"][b][t]["out"]) > 1e-5 for b in last)]
+        silent = {t: n for t in range(N) if (n := sum(not (b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5)
+                                                      for b in range(26 + D, nb)))}
+        print(f"        silent blocks from the twelfth's strike on, by track: {silent}", flush=True)
+        run.silent = silent
         return gone, bool(rr["ok"]) and max(ends) <= P - TAILP, max(ends)
     full = None
     first = 184_000                                   # (nothing is lost here or below: from 148,000 until 0.62-t16)
@@ -8445,6 +8453,11 @@ def step_flock(init, sound, machines) -> dict:
             out[name] = gone
             checks[f"{name}"] = gone == want
             checks[f"{name}: the frame holds"] = ok
+        gone, ok, worst = run(full, 0x400, (10,), 0)
+        print(f"    flock a young voice (four blocks), locked and released: lost {gone}, worst end {worst}", flush=True)
+        checks["a young voice, locked and released: it alone is left out, and it comes back"] = (
+            gone == [] and run.silent.get(10, 0) > 0 and not [t for t in run.silent if t not in (10, 11)])
+        checks["a young voice, locked and released: the frame holds"] = ok
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
