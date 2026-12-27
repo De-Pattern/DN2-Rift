@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T15:05:36+00:00",
+ "updated": "2026-12-27T15:07:53+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t17, source b25b5fe).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 72,
    "total": 75,
    "frac": 0.96,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
@@ -15,7 +15,7 @@
     "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire): [",
     "FM TONE values past their lists put back after a load, nothing else touched (ColdFire): FM TONE's ALGO "
    ],
-   "log_written": "10:03"
+   "log_written": "10:06"
   }
  ]
 }
