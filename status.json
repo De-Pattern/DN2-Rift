@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T08:10:36+00:00",
+ "updated": "2026-12-27T08:10:55+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t17, source 297c6ad).",
  "gates": [
   {
@@ -7,8 +7,8 @@
    "done": 20,
    "total": 75,
    "frac": 0.267,
-   "status": "running: sharc_memmap",
-   "state": "run",
+   "status": "FAILED: FLEX buffers in every sample machine's SAMP (ColdFire): {'127, a detent right: B1':",
+   "state": "bad",
    "last": [
     "unit tests: 2296 passed, 13 skipped, 16 warnings in 1312.50s (0:21:52)",
     "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of",
