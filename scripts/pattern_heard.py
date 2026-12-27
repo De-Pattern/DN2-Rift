@@ -8,6 +8,17 @@ import sys
 VOICE = 1500
 
 
+def ran(bl, i, t):
+    """slot T's voice ran in block I. (2026-12-26: the cost word alone said so before, and a voice stolen, or left out at under AUDIBLE_COST (8,000:
+    the skip mask passes it over), keeps its last cost there: a FASCIA note stolen two blocks after its strike counted as playing to its end.) Not
+    stolen, and not left out: its counter, cleared at a strike, did not go up."""
+    b = bl[i]
+    if b["skipmask"] >> t & 1 or b["cost"][t] <= VOICE or b["stolen"][t]:
+        return False
+    now, was = b["strikes"][t], bl[i - 1]["strikes"][t] if i else 0
+    return now == 0 if any(int(u) == t for u, _ in b["struck"]) else now <= was
+
+
 def heard(tr, blocks=None):
     bl = tr["blocks"][:blocks]
     got = collections.defaultdict(list)
@@ -15,7 +26,7 @@ def heard(tr, blocks=None):
         for t, k in b["struck"]:
             if str(t) not in b["kinds"]:
                 continue
-            n = next((j for j in range(12) if i + j < len(bl) and not bl[i + j]["skipmask"] >> int(t) & 1 and bl[i + j]["cost"][int(t)] > VOICE), None)
+            n = next((j for j in range(12) if i + j < len(bl) and ran(bl, i + j, int(t))), None)
             got[k].append(n)
     return got
 
@@ -35,7 +46,12 @@ def played(tr, blocks=None):
     out = collections.defaultdict(list)
     for t, hits in at.items():
         for (i, k), (j, _) in zip(hits, hits[1:] + [(len(bl), None)]):
-            out[k].append(sum(not b["skipmask"] >> t & 1 and b["cost"][t] > VOICE for b in bl[i:j]))
+            n = 0
+            for k_ in range(i, j):
+                if n and bl[k_]["stolen"][t]:      # stolen: the note is over (the harness's next chunk may start the slot again: not this note)
+                    break
+                n += ran(bl, k_, t)
+            out[k].append(n)
     return out
 
 

@@ -105,3 +105,17 @@ CONTOUR 11,900, FASCIA 11,200, SPALL 11,300. **SILT is the voice whose cost deci
 
 At rest the worst ends are 337,164 and 357,252 of a line at 368,667; none past it, no voice cut. In use the line is 318,667, none past it, one voice cut on 12 tracks. Every row above this one was counted
 with the three effects running their full cost on silence, as stock does.
+
+**2026-12-26 19:50, CORRECTION: every LOST figure above this line is too low.** `scripts/pattern_heard.py` took a voice as playing when its cost word was over 1,500 and the skip mask did not name it.
+A stolen voice keeps its last cost, and the mask passes over a voice left out at under AUDIBLE_COST (8,000), so a FASCIA note stolen two blocks after its strike counted as playing to its end. It also
+counted the harness's own restart (every 250 blocks) as the note coming back. Now a voice ran only if it was neither stolen nor left out (its counter), and a note ends at its steal. The same traces, counted again:
+
+| build | stock's effects | 8: was | 8: **LOST** of 48 | 12: was | 12: **LOST** of 72 |
+|---|---|---|---|---|---|
+| 0.62-t14 (`trace14c`) | full cost | 7 | **13** | 19 | **39** |
+| 0.62-t15 (`t15b`) | in use | 2 | **14** | 15 | **40** |
+| 0.62-t15 (`t15r`) | at rest | 0 | **0** | 8 | **17** |
+| 0.62-t16 (`t16c`) | in use | 3 | **10** | 13 | **31** |
+| 0.62-t16 (`rt16c`) | at rest | 0 | **0** | 3 | **10** |
+
+0.62-t13's and older builds' traces were not kept: their figures are too low by an amount not known. Trials turned down or taken on the old count (BM, BN, `light`, `opt`) are to be judged on the new one.
