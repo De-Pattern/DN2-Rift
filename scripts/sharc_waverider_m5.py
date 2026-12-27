@@ -775,10 +775,11 @@ def decode_check(dk, image: Image, work: pathlib.Path, use_selmap: bool) -> dict
                 want = norm(lines[k])
                 # (Fresh Eyes 3: type 6a's shift code 0x00 is LSHIFT by an immediate; selmap prints the code)
                 got = norm(text)
-                # (and with it bit 23, the low bit of the register loaded beside it: 0x80 where that is odd, and only there)
-                m6_ = re.match(r"^(r\d+)=shift\(0x(0|80)\)(r\d+)by(0x[0-9a-f]+):0x0,(r(\d+)=.*|.*)$", got)
-                if m6_ and (m6_[2] == "80") == (int(m6_[6] or 0) % 2 == 1):
-                    got = f"{m6_[1]}=lshift{m6_[3]}by{m6_[4]},{m6_[5]}"
+                # (and with it bit 23, the low bit of the register loaded or, 2026-12-26, stored beside it: 0x80 where that is odd, and only there)
+                m6_ = re.match(r"^(r\d+)=shift\(0x(0|80)\)(r\d+)by(0x[0-9a-f]+):0x0,(r(\d+)=.*|dm\(i\d+,m\d+\)=r(\d+))$", got)
+                if m6_ and (m6_[2] == "80") == (int(m6_[6] or m6_[7]) % 2 == 1):
+                    by_ = int(m6_[4], 16)                     # (its count: 8 bits, signed)
+                    got = f"{m6_[1]}=lshift{m6_[3]}by{f'-{256 - by_:#x}' if by_ >= 128 else f'{by_:#x}'},{m6_[5]}"
                 if k in i5s:
                     want = want.replace(",i5)", ",i1)")
                     if insn.type_name != "4a" or (insn.fields or {}).get("i[2:0]") != 5:
