@@ -2,7 +2,7 @@
 
 Reviewer's pass of 2026-12-27, before the gate. Advisory: the build session decides every item.
 
-**How it was done: by reading, with three small runs.** No message came with this firing, so the rc was taken as the
+**How it was done: by reading, with three small runs. In two parts: the diff first (`8cb2c372`), the subsystem after.** No message came with this firing, so the rc was taken as the
 newest `rc/*` with no review: `rc/v0.62-t17` at `3062d49b`. The last released tag `v0.62-t16` is a release commit on
 `main`; the diff read is `rc/v0.62-t16` (`9501124d`) `..` `3062d49b`, 14 commits, and the four commits of t16 that
 came after its review's second part (`70dd3663..9501124d`) by their titles and the auditor's report 77, which read
@@ -257,8 +257,65 @@ No cycle was measured. Quoted: the mixed pattern (`LEDGER.md`), 15 lost (12 neve
 
 ## What nobody asked
 
-**Still to come in this pass (a second commit on this branch): the subsystem, FLEX and the recorder, which is next
-in turn** (QA's assessment of 2026-12-26 has no new RIFT report to choose by). What follows is for the diff only.
+**Subsystem taken: FLEX and the recorder, the next in turn** (QA's assessment of 2026-12-26 has no new RIFT
+report to choose by). **Second part of this report, pushed after the first.** It was read as a slice, not whole:
+`csrc/sampler/rectrig.c` to line 860 (the recorder trigs, the planner, the frame handler, the buffers), the lock
+store's write in `csrc/slides/slide.c`, `docs/rectrig.md`, and how a voice plays a take
+(`sampler/program.py:608-622`, `:1560-1580`). **Not read: `rec.c` (the manual recorder and its screens, 3,000
+lines), the DSP's recorder, MUTE SRC's body, the LEDs, FUNC + YES's save.** Nothing was run. **Next: the rest of
+this subsystem (`rec.c`, the DSP's recorder), then the link and the loader.**
+
+A player with two FLEX tracks, from the seat:
+
+- **P1 (B). A recorder trig that is refused says so only on that track's own RECORDER page.**
+  `rectrig.c:384-388`, `smp_page.c:3404`. There is one recorder. Two FLEX tracks on two buffers with a trig on the
+  same step: the first records, the second is refused (BUSY) on every pass, and unless the player has that track's
+  RECORDER open the loop simply never changes. The same for NO ROOM and TOO SHORT. `rt_refused` counts them for the
+  gate alone. The file's own header names the Octatrack as the model; there each track has a recorder, so a player
+  who knows it will place trigs on both. And `docs/rectrig.md:99` says the opposite of the code: "a trig on one
+  buffer while another's take runs cuts that take"; since v0.49 it is refused. Asked: the refusal's word where the
+  player is (a short line on any page, or the CPU mark's place), and the manual's line put right.
+- **P2 (B). Takes are gone at a project change or power-off, and nothing says so at the moment it happens.**
+  `rectrig.c:688-695`. By design and in the manual. But a player who records a loop, loads another project to
+  fetch a sound and comes back has lost it with no word. No text for it was found in `csrc/sampler` (searched:
+  UNSAVED, NOT SAVED, WILL BE LOST, TAKES). Asked of the owner: one line on the load's question when a buffer
+  holds an unsaved take, or his word that this is as he wants it.
+- **P3 (C). A take that is cut short keeps the step count it was asked for.** `rectrig.c:393-412`. `frames` is cut
+  to 66 s (`REC_FRAMES_MAX`) and then to half the room planned; `rt_rsteps` and the DSP's word keep `steps`. FLEX
+  itself plays a take as ONESHOT since v0.49, so there it is a loop with silence at its end and no word. A STRETCH
+  machine on a buffer (v0.55) fits the take to its steps: a cut take is stretched by what was cut. When, by
+  arithmetic only: R.LEN MAX on a 64-step pattern at 1/8x passes 66 s under 116 BPM (64 s x 120 / BPM), at 1/4x
+  under 58; or any take when the recordings' area has less than its length free. Asked: the steps scaled with the
+  cut, and READY's length shown as recorded.
+- **P4 (C). A FLEX track of one step records once.** `rectrig.c:581-585`: a trig fires when the track's step
+  changes; a one-step track's never does after PLAY's first. Small; one sentence in the manual or a wrap test.
+- **P5 (C). The spent mark is written from the audio interrupt without a look at what the step holds now.**
+  `rectrig.c:604-605`, `slide.c:404-434`. A one-shot trig is queued one tick before its take starts (`rt_late`,
+  about 20 ms at 120 BPM). If the player takes the trig off in that tick, the take still starts and the step comes
+  back as a spent one-shot. If it was the track's last trig, its record was freed, and `lock_set` then takes a new
+  record inside the interrupt, while the UI may be half way through taking the same one for a p-lock: the one
+  place found where the interrupt can change the shape of the pattern's lock table. It needs a key inside 20 ms.
+  One line closes both: write the mark only where `sl_lock_get` still reads a one-shot.
+- **P6 (C). The page a new session reads first describes a design that is gone.** `rectrig.c:1-36` and
+  `docs/rectrig.md` still tell of two halves a buffer, Q.PLAY and a STRETCH voice; v0.49 made it one buffer, heard
+  as it records, played as ONESHOT. `rt_qplay`, `rt_pend`, `rt_pfrom`, `rt_plen`, `rt_pt0`, `rt_pfr` and half 1 of
+  every buffer are still carried. A cleanup for after the freeze; the header's first paragraph now.
+
+Read and found right in this slice: the planner's three words are written so that the interrupt, cutting in
+between, reads a need of 0 and refuses (never a new place with an old room); a refused one-shot stays armed;
+`rt_clear` puts a take back that began while it cleared; the take's floor (1,536 frames) is tested before the
+room's cut, so a short R.LEN is called TOO SHORT and not NO ROOM (the v0.35 review's B5).
+
+### The questions, for FLEX
+
+- **Does stock already have this, and is ours weaker?** Stock's Digitone has no recorder. Against the two machines
+  it is modelled on: the Digitakt II's recorder for the manual take (not read in this pass), the Octatrack's
+  recorder trigs for FLEX, where ours has one recorder for all tracks (P1).
+- **Measured or assumed?** Measured on a unit by a tester: the take's start one tick late less 3 frames
+  (`LATE_LESS`, three tempi). Assumed: the 32 ms floor; the planner's 150 frames; MUTE SRC's hold of 300 frames.
+- **What fails with no sign?** P1, P2, P3.
+- **What was never tested because its author wrote the test?** Not answered: `emu_rectrig.py` was not read.
+- **A simpler way?** P6: one buffer is one take; the halves' arrays can go.
 
 ### The questions, for the diff
 
@@ -282,7 +339,8 @@ in turn** (QA's assessment of 2026-12-26 has no new RIFT report to choose by). W
 | Q-R-43, MORPH during a note | built in t16 (its cost measured, TAKEN-v0.62-t16 B9); TUNE and BEND: the one rule QA asks for is not in the tree |
 | Q-R-13 fades | the guard under a full stock frame; **B2 adds a way for a lone held note to end there** |
 | samples silent on a heavy project | `SMP_FLOOR` 64,000 against LIMIT: fixed by `SMP_FIT` (the mixed pattern: 0 of 12 heard, now 12 of 12); **its retrigger hole: B1** |
-| Q-R-10, Q-R-14, the v0.48 machine-switch video, the sample after CLEAR, +Drive previews loud | not re-examined in this pass; **still unexplained** |
+| Q-R-10, MAIN records nothing with USB attached | a candidate since the auditor's F56 (stock's INT TO MAIN; `TAKEN-stability.md:212`), waiting on the owner's check on his unit; the recorder's sign for it waits with it. **Not confirmed** |
+| Q-R-14, the v0.48 machine-switch video, the sample after CLEAR, +Drive previews loud | not re-examined in this pass; **still unexplained** |
 
 ## Optimizations
 
@@ -299,6 +357,8 @@ None made: no bench here to measure one.
 5. The post: lost-note figures as measured; a retriggered sample can drop out; RIFT's sample room is smaller on a
    unit that has mk2's banks B to D.
 6. `stage2.md`: `AFTER_WAIT`'s section; the ledger's t17 row (C3).
+7. `rectrig.c:605`: the spent mark only where the step still holds a one-shot (P5); `rectrig.md:99` and the file's
+   header put right (P1, P6).
 
 ## Not checked
 
