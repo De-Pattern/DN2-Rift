@@ -29,3 +29,10 @@
 - Discord, 2026-12-26 (a developer's findings), checked against this tree: the sampler's status in the reply starts at word 679, one past the audio's last
   (678); RIFT reads no modulation-wheel or pitch-bend word; its calls of the parameter setter pass 0 for "record a lock". Nothing to fix.
 - Discord, STRATA: EROD's click is fixed on `wip/strata-ears` for the next build; TURB's strength is the owner's.
+
+## Found by the last run of every sound test (2026-12-27)
+
+- `decode`: selmap's text of STRATA's new shift by -8 beside a store was unknown to the check. The instruction is right (the emulator's own fields); the check reads it now.
+- `dtail`, K 6.5 throughout, GUARD OFF, seven drums: the TOM was left out 3 blocks at blocks 4 to 6 and came back at 7. The scene allowed 2. That is AFTER_WAIT's own rule (a note struck within 8 blocks waits up to
+  6 before it is given up), its return is faded (the worst step 0.059 of its level). The scene allows one gap of up to 5 blocks inside those 8 blocks, 2 anywhere else, never a second one; both its controls still fail.
+  Before 0.62-t17's wait the TOM was given up at block 4 and stayed silent.
