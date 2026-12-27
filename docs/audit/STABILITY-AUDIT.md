@@ -15134,3 +15134,95 @@ trial BQ; `*_mem` the unit model clock, `*_instr` the gate's; `*_poke12` the pok
 **Not done, in this order for the next pass:** (1) the decisions on F143, BP, F144, BQ; (2) the buffer that is not 0 on a left-out sample block (the poke rows); (3) BQ on STRATA, SILT, JUNCTION and FASCIA 1, GUARD OFF, before anyone takes
 it; (4) SMEAR's cost word after a note over a sounding one, on the memory clock (`SMR_FIT`); (5) FLEX and BOUNCE in section 1's table; (6) `lsoak` at the unit's figures on the tip with its new sample replays, SAFE then OFF; (7) report 76's
 list from its item 2 (the start-to-first-check distance of STRATA, SILT 2, CYMBAL on OFF; sixteen tracks; a released twelfth note in `flock`); (8) F134, F135.
+
+## 2026-12-26 evening (the scheduled 19:47 ET firing): the seventy-eighth report: `guard.AFTER_WAIT` (`74c9e17b`, the build session's own "trial BP") attacked before it is merged: a note struck alone is now stolen for good where 0.62-t16 brought it back (F145, trial BR, 22 bytes); where the frame stays full the eased figure lets a note in for single blocks and it is then never stolen (F146); no block past the line
+
+Tree: **`wip/stage2b` at `74c9e17b`** (the newest working branch; pushed as this firing began; no message). Against it, the same tree with the wait off (`BP_WAIT=0`, objects regenerated in a second scratch tree: this is 0.62-t16's rule with `wip/sampknob`'s other changes).
+**GUARD SAFE on every row** (OFF rows were queued and had not finished when this was written: none is given). K 1.28, TAIL 348,000: the line 318,667, HARD 292,710. Runner, `lsoak` with a replay of my own and every block's ENTRY given (`scripts/audit_chord_wait.py`; a harness patch in the scratch trees only). Nothing was built for a unit. **Nothing here is a unit risk: no block ended past the line in any row; the worst was 20,040 inside it.**
+
+**A name clash to settle.** My report 77 has a "trial BP" (20 bytes in `smp`, F143). Your commit and `stage2.md` call `AFTER_WAIT` "trial BP" too. Below, "the wait" is yours; my next trial is BR.
+
+**Corrections to my own earlier reports.** None found this pass. A slip of this pass is in section 4 (my first chord scenes struck a fresh SILT track while its lines cleared; those SILT rows are thrown away).
+
+### In short
+
+- **No decision yet on report 77** (F143, my BP, F144, BQ): `TAKEN-stability.md` is unchanged since `9501124d`; no reply doc. Nothing to check under (a). Backlog 4 at the start (F134, F135, F143, F144), 6 at the end.
+- **What the wait is, as read** (`74c9e17b`, 268 bytes in `fascia`: 126,514 to 126,782; the image has 33,741 free): for a slot struck since the strike window opened (`LASTBITS`' new high half) and while the window is open (`TRIGPREV` <= 0: 8 blocks after the last strike block): (1) stolen at 6 left-out blocks in a row, whatever it is (held, released, HAT, SILT); (2) no rest armed before 6; (3) no `RETURN_MARGIN`; (4) WHOLE eased a quarter on each of its first two left-out blocks (to 0.5625).
+- **F145 (function; SAFE; new with the wait): a note struck alone, left out six blocks, is stolen for good.** `after()` sets the count to 6 for every slot of the last chord; before it a held voice whose strike block struck no other slot was never stolen here (`STEAL_HELD_OTHER`, `STEAL_AT` 1 << 30: guardmark's lone bell). One held FASCIA note, ENTRY 150,000, then 290,000 on its blocks +1 to +7, then 150,000: **0.62-t16's rule: left out 33 blocks (44 ms), then back to the end of the run; the tip: stolen at +6, silent for the rest of the note.** How a unit gets there: stock's part long for 8 ms right after the note (I have no measured case; the scene's 290,000 is the harness's, and by itself puts those seven blocks past the line with no voice of ours running).
+- **Trial BR (4 instructions, 22 bytes in `fascia`: 126,782 to 126,804; assembled and run; `r78_trial_br.diff`):** the 6 is set only where the chord has another member (`LASTBITS`' high half less this slot's bit is not 0). The lone note: 0.62-t16's row again, to the block. The 8-track chord at 185,000: the tip's own row (queued, see section 3: not finished when this was written; the run with both parts in is there).
+- **F146 (sound; SAFE; new with the wait): where the frame stays full after the chord, the eased WHOLE lets the note in for one block at a time, and the wait then never ends in a steal.** Eight tracks struck on one block (the scoreboard's kinds), ENTRY 185,000. 0.62-t16's rule: the second FASCIA note plays 2 blocks and is stolen at +3, cleanly; no block ends past 292,212. The tip: the same note is left out 3 blocks, **then heard on blocks +5, +7 and +9 only** (out on +6, +8: 375 Hz on and off for 7 ms), each of those blocks ending 294,681 to 295,581, 2,000 to 2,900 past HARD; then it is left out and **not stolen** (the count never reached 6: a block it runs clears it), so it is a held voice left out for good, tried every 33 blocks. The cause: its WHOLE was its measured ringing cost already (8,909: it ran one block after the strike); two quarters off made it 4,955, the walk let it in, the block ran its real 8,929, WHOLE was measured again, the next block refused it, and the first left-out block of each new gap eases it again (`GSTRK` <= `EASE_AT` counts from the last run).
+- **At 200,000 the wait gains and then drops the note unstolen.** 0.62-t16's rule: both FASCIA notes stolen at +3 (2 blocks each). The tip: the first FASCIA note on +5 and from +7 to +20 (15 blocks more), then left out from +19 as STRATA's cost climbs (10,700 to 16,700 over 24 blocks, report 47), **outside the window: no steal, a rest**, and not back in the 40 blocks the run went on. The second: 3 blocks, stolen at +10. Kills 3 in both trees; worst end 298,627 (tip) and 298,545 (wait off): 20,040 and 20,122 inside the line.
+- **At 170,000 (strike on block 8, my first scenes): the wait changes no note.** One knife edge: on the strike block the tip's CONTOUR was left out where the wait-off tree ran it, because the tip reached its test 518 cycles later (five kept slots on that block: about 100 cycles a left-out slot for the wait's own tests). It played from the next block.
+- **A second part for BR was built and is NOT proposed** (the count kept through a run while the chord's window is open, so the wait ends in a steal: +54 bytes more). It did end F146's note at +8 after one stray block, **but three sounding voices (FASCIA, STRATA, CONTOUR), each left out once inside the window, were rested for 33 blocks when the window closed**: the rest's own test reads the same count. Measured, thrown away; the diff is kept as `r78_trial_br_part2_not_proposed.diff` so nobody tries it twice.
+- **Direction 2:** the wait eases WHOLE; it adds no word that only rises. Not poked this pass.
+
+### 1. F145: the lone note
+
+`skipped()`, the walk's copy:
+
+    if AFTER_WAIT and walk and trig is not None:
+        def after():
+            of_last_chord(p, t_word)
+            p.ifz(11, "NE", lambda: p.iconst(10, AFTER_WAIT))     # R10: the count at which it is stolen
+
+R10 was `STEAL_AT` (never) for a held voice whose strike block struck it alone. `iconst` replaces it. GUARD SAFE, K 1.28, one FASCIA track (the long soak's first pad), note on block 8, ENTRY 150,000 / 290,000 on blocks 9 to 15 / 150,000:
+
+| tree | blocks 8.. (x ran, . left out, S stolen) | the note |
+|---|---|---|
+| wait off (0.62-t16's rule) | `X.................................xxxxxxxxxxxxxxxxxxxxx` | out 33 blocks, back at +34 |
+| `74c9e17b` | `X.....SSSSSSSSSSSSSSSSSSSSSSSSSSSS---------------------` | stolen at +6, gone |
+| BR (with its dropped second part in; it cannot act here: the voice never runs in the window) | `X.................................xxxxxxxxxxxxxxxxxxxxx` | as the first row |
+
+Severity: function, small (it needs seven long blocks of stock's straight after a lone note). It is the scene `STEAL_HELD_OTHER` was written for, so a `guardmark` STEAL row with the note left out six blocks, not two, would hold it.
+
+### 2. F146: the chord in a frame that stays full
+
+GUARD SAFE, K 1.28, tracks 0 to 7 = FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR (the long soak's defaults), all struck on block 40 (after a fresh SILT track's lines have cleared), held, 100 blocks. Rows from block 38; `X` `!` `$` `O` the strike's block (ran, left out and kept, stolen flag up, ran with a silent output).
+
+**ENTRY 185,000**
+
+| tree | track 1 (FASCIA) | track 4 (SILT) | the others | worst end | kills |
+|---|---|---|---|---|---|
+| wait off | `Xx.SSSS...`: 2 blocks, stolen at +3 | never heard, stolen at +3 | all play (one block out each) | 292,212 (-26,455) | 0 |
+| `74c9e17b` | `Xx...x.x.x......`: 2 blocks, then +5, +7, +9, then out to the end, never stolen | never heard, stolen at +6 | the same | 295,581 (-23,086) | 0 |
+
+The tip's track 1, block by block (cost word and WHOLE in cycles; `TRIGPREV` <= 0 is the open window):
+
+| block | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50 | 51 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ran | no | no | no | **yes** | no | **yes** | no | **yes** | no | no |
+| count | 1 | 2 | 3 | 0 | 1 | 0 | 1 | 0 | 1 | 2 |
+| WHOLE after | 6,657 | 4,974 | 4,955 | 8,929 | 6,672 | 8,919 | 6,664 | 8,919 | 6,664 | 6,638 |
+| block's end | 285,151 | 290,809 | 289,738 | **294,681** | 285,714 | **295,327** | 286,839 | **295,581** | 286,839 | 288,426 |
+| `TRIGPREV` | -8 | -7 | -6 | -5 | -4 | -3 | -2 | -1 | 0 | 1 |
+
+Without the note the blocks end 285,700 to 290,100; it costs 8,900: there is no room for it, and the owner's D1 says steal. The tip neither plays nor steals it.
+
+**ENTRY 200,000**
+
+| tree | track 0 (FASCIA) | track 1 (FASCIA) | worst end | kills |
+|---|---|---|---|---|
+| wait off | `Xx.SSS...`: 2 blocks, stolen at +3 | 2 blocks, stolen at +3 | 298,545 (-20,122) | 3 |
+| `74c9e17b` | `Xx.x.xxxxxxxxxxxxxx......` to the end: 17 blocks, left out from +19, **not stolen**, not back in 40 blocks | `Xx..x.....SSS`: 3 blocks, stolen at +10 | 298,627 (-20,040) | 3 |
+
+So the wait does what it was built for where room comes back (track 0 at 200,000 gets 15 more blocks), and costs where it does not. What it cannot tell apart is a WHOLE that is still the strike's price (your block 938 case: easing is right) from a WHOLE the voice has already measured ringing (track 1 here: easing is 44 % under the truth). For CONTOUR, SPALL and STRATA the two are the same figure or the ring is the dearer (CONTOUR 11,126 struck and 11,049 to 11,136 ringing; STRATA climbs), so for them the eased figure is always under.
+
+**Fixes, none built to the end:**
+
+1. Ease WHOLE only for a voice that has not run a block since its own strike block. It needs a per-slot mark (SILT and JUNCTION have `RUN`/`AT`; the others have `AT` only, and `LASTSTRIKE` moves with every kept strike of the chord, so `AT` against it does not say it). Smallest form I see: a bit in the slot's `stolen`/`strikes` word set at its strike, cleared by `mark()`; about 10 instructions.
+2. Or ease by machine: FASCIA and JUNCTION only (their ring is 0.60 and 0.72 of their strike block here); 3 instructions on `GSTAMP`. It leaves track 1's case (a FASCIA already measured).
+3. Whichever: the wait should end in a steal. By the count it cannot while a run clears the count; my second part kept the count and broke the rest (above). By the clock it can: "of the last chord, left out now, and 6 or more blocks after the last strike block" (`TRIGPREV` >= `AFTER_WAIT` - `STRIKE_QUIET`). I ran that form once (`r78_d8_br1_safe_185.json`, asking 2 in a row): track 1 alternates, never 2 in a row, not stolen. Asking 1 was not run.
+
+**The scene that would hold it:** the chord above at 185,000 in the runner (`bp`'s patterns beside it): no slot runs single blocks between left-out ones more than once after a chord, and a chord's note still out when the window closes is stolen, not rested.
+
+### 3. What ran, and what did not
+
+Rows: `docs/audit/data/r78_*` (`c8_*` strike on block 8, `d8_*` on block 40; `tip` = `74c9e17b`, `w0` = the wait off, `br1` = the clock form, `br2` = BR with the dropped second part). Each run 64 or 100 blocks, 3 to 7 minutes. One heavy job at a time (queued); no helper agents. The bench was rebuilt (`audit_bench_setup.sh` at `74c9e17b`; the start-up snapshot about 12 minutes).
+
+**Not finished when this was written (queued; their traces, if they finished, are not in the commit):** GUARD OFF at 185,000 on both trees; the block-40 chord at 170,000; BR alone (part 1 only) on the lone note and the chord. **Not run:** the released chord, the two-chord scene (a second chord inside the first one's window), a held pad under the chord (it is not of the chord, so it should go first at 2 blocks: unmeasured), 12 and 16 tracks, the build's own `pat_busy.json` (not in the repository or the bench; `pat_mix.json.xz` is), `lsoak` whole.
+
+### 4. My slips this pass
+
+1. The first chord scenes struck on block 8. A SILT track made on block 0 clears its lines for 24 blocks and a note struck in them waits (known: report 37); when it then strikes itself the walk has no strike to admit, and at 185,000 it was left out and stolen 3 blocks later. Those SILT rows are a scene artefact and are not used above; the scenes were moved to block 40. (The build's patterns strike on block 0 too: their first SILT note is the same case.)
+2. The first form of BR (by the clock, 2 in a row) and its second part were each built before I had the control row; both are reported as failed, above.
+3. About fifteen minutes lost to a queue I stopped between two runs (the control at 185,000 had not started) and to runs slowed by regenerating objects beside them.
