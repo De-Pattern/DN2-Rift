@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-27T08:10:55+00:00",
- "note": "Gating on the owner's laptop runner (v0.62-t17, source 297c6ad).",
+ "updated": "2026-12-27T08:20:59+00:00",
+ "note": "Gating on the owner's laptop runner (v0.62-t17, source b25b5fe).",
  "gates": [
   {
    "label": "v0.62-t17 \u00b7 full gate (laptop)",
-   "done": 20,
+   "done": 0,
    "total": 75,
-   "frac": 0.267,
-   "status": "FAILED: FLEX buffers in every sample machine's SAMP (ColdFire): {'127, a detent right: B1':",
-   "state": "bad",
-   "last": [
-    "unit tests: 2296 passed, 13 skipped, 16 warnings in 1312.50s (0:21:52)",
-    "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of",
-    "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
-    "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps "
-   ],
-   "log_written": "03:10"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "03:20"
   }
  ]
 }
