@@ -77,6 +77,8 @@ INT_PHASE = True
 LIGHT_N = 5.0                                               # program.LIGHT: a LIGHT note's partials at most
 WALK_K = F(0.995)
 WALK_STEP = F(0.02)
+ERO_SLEW = True      # 2026-12-26 (a tester's report): EROD switched a partial on or off within one block, 32 samples, a click at each. With EROD
+ERO_LIM = F(0.002 / 32.0)    # up, a level still more than 0.002 (-54 dB) from its target goes a quarter of the way a block; nearer, all of it
 MRPH_DEPTH = F(0.08)
 SEED_MUL = 0x9E3779B1
 ERO_MUL = 0x85EBCA6B
@@ -318,6 +320,8 @@ class Voice:
         for j in range(N):
             asum = F(asum + target[j])
         da = [F(F(target[j] - self.amp[j]) * INV_BLOCK) for j in range(N)]
+        if ERO_SLEW and k["EROD"] > 0:                      # a fragment comes and goes over about 3 ms, not 0.7 (a click)
+            da = [F(d * F(0.25)) if abs(d) > ERO_LIM else d for d in da]
         cohe = F(F(F(q["COHE"] * q["COHE"]) * F(2.2)) * F(0.159))
         ring = q["RING"]
         rdry = F(F(1.0) - ring)

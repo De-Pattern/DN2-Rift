@@ -760,6 +760,11 @@ class TG(OP.OG):
                 self.i0_from("cpa")
                 self.set(R("rel"), self.O("tgt") * c("ia"))
                 self.set(R("da"), (R("tgt") - R("amp")) * k(LV.INV_BLOCK))
+                if LV.ERO_SLEW:
+                    def slew():
+                        self.set(R("da"), R("da") * k(0.25))
+                    self.cmp(e("EROD"), "GT", k(0.0), lambda: self.cmp(
+                        R("da"), "GT", k(LV.ERO_LIM), slew, lambda: self.cmp(R("da"), "LT", k(0.0) - k(LV.ERO_LIM), slew)))
             self.recs(ramps)
             # the samples' constants and flags
             self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159))
