@@ -2219,11 +2219,12 @@ CHANGE_LINE = True               # 2026-12-27 (the auditor's F11, "a click when 
 
 
 def change_take(p, t_word: int) -> None:
-    """The slot's machine has changed: the sample its old one stopped at is kept for change_line. Emit only. Clobbers R8-R12, I5"""
+    """The slot's machine has changed: the sample its old one stopped at is kept for change_line. Emit only. Leaves the slot in R9; clobbers R8, R10-R12, I5"""
     from ..waverider import fxrest as FX
     p.comment("2026-12-27: a machine change: the old machine's last sample")
     last_sample(p, t_word)
     p.st(FX.CHANGE_FROM, 8)
+    p.ld(9, t_word)                            # (the walk's raw_type wants the slot in R9)
 
 
 def change_line(p, t_word: int, buffers: int) -> None:
