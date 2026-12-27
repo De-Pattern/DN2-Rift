@@ -2,8 +2,8 @@
 
 Reviewer's pass of 2026-12-27, before the gate. Advisory: the build session decides every item.
 
-**How it was done: by reading, with three small runs. In two parts: the diff first (`8cb2c372`), the subsystem after.** No message came with this firing, so the rc was taken as the
-newest `rc/*` with no review: `rc/v0.62-t17` at `3062d49b`. The last released tag `v0.62-t16` is a release commit on
+**How it was done: by reading, with three small runs. In two parts: the diff first (`8cb2c372`), the subsystem after.** The build session's message reached this run after both parts were pushed; it names the
+same rc, commit and base (`rc/v0.62-t17`, `3062d49b`, source `9501124d`), so nothing of the release is outside what was read. The last released tag `v0.62-t16` is a release commit on
 `main`; the diff read is `rc/v0.62-t16` (`9501124d`) `..` `3062d49b`, 14 commits, and the four commits of t16 that
 came after its review's second part (`70dd3663..9501124d`) by their titles and the auditor's report 77, which read
 them. This session has no stock firmware, no emulator, no selas and no bench repository (it is not in this session's
