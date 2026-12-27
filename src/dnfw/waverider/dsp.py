@@ -293,6 +293,13 @@ METRO_SITE_SW, METRO_PLAYER_SW = 0x1C3093, 0x1CA84E
 FXREST = True
 FXR_L2_LOAD = PARK_L2_LOAD + 0x900                       # 0x200e2500 (park.asm is 2,068 bytes since F72; 0x200e2400 until then)
 FXR_SW = 0xB80000 + (FXR_L2_LOAD - 0x20000000) // 2
+# 2026-12-26 (docs/stability/idle-chain.md): stock's track chain, two stages left out while they do nothing, bit for bit: a track's overdrive with OVER at 0
+# (its two calls), and its sends with the three at 0 (a jump in the mixer). Its code is between fxrest.asm's state and metro.asm. False: stock's code
+CHREST = True
+CHREST_L2_LOAD, CHREST_ROOM = PARK_L2_LOAD + 0xD00, 0x200   # 0x200e2900
+CHREST_SW = 0xB80000 + (CHREST_L2_LOAD - 0x20000000) // 2
+OD_SW, OD_SITES = 0x1CDB56, (0x1C95C9, 0x1C9935)
+SENDS_SITE_SW, SENDS_AFTER_SW, SENDS_STOCK = 0x1C187E, 0x1C18AC, "0f130025b568"        # `I3 = 0x25b568;` before the loop at 0x1c1881; the first instruction after it
 METRO_SITE_STOCK = sharc_object.load_bytes(bytes.fromhex("1804001ca84e"))      # CJUMP 0x1ca84e (DB)
 METRO_SITE_NEW = sharc_object.load_bytes((0x1804 << 32 | METRO_SW).to_bytes(6, "big"))
 if METRO:
@@ -497,7 +504,17 @@ def objects() -> dict[str, bytes]:
                          "entry_mark", "emark_jump", "page_slip", "slip_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
                          "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ()) + (("metro",) if METRO else ())
-            + (("fxrest",) if FXREST else ())}
+            + (("fxrest",) if FXREST else ()) + (("chrest",) if CHREST else ())}
+
+
+def chrest_jumps() -> list[tuple[int, bytes, bytes]]:
+    """(site sw, stock's instruction there, ours): the overdrive's two calls, the sends' loop"""
+    if not CHREST:
+        return []
+    od, sends = _code()["chrest_jumps"]
+    b = lambda h: sharc_object.load_bytes(bytes.fromhex(h))                   # noqa: E731
+    return [(s, b(f"180400{OD_SW:06x}"), b(od["object_parcels_be"])) for s in OD_SITES] + \
+        [(SENDS_SITE_SW, b(SENDS_STOCK), b(sends["object_parcels_be"]))]
 
 
 def fxrest_jumps() -> list[tuple[int, bytes, bytes]]:
@@ -891,6 +908,10 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
         if METRO:
             if METRO_L2_LOAD - PARK_L2_LOAD - len(pk) < 0 or len(obj["metro"]) > 192:
                 raise DspError(f"park.asm ({len(pk)} bytes) or metro.asm ({len(obj['metro'])}) outgrows its L2 room")
+            if CHREST:
+                if CHREST_ROOM - len(obj["chrest"]) < 32 or len(pk) > CHREST_L2_LOAD - PARK_L2_LOAD:
+                    raise DspError(f"chrest.asm ({len(obj['chrest'])} bytes) outgrows its L2 room")
+                pk = pk + bytes(CHREST_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["chrest"]
             pk = pk + bytes(METRO_L2_LOAD - PARK_L2_LOAD - len(pk)) + obj["metro"]
         if PARK_ROOM - len(pk) < 64:
             raise DspError(f"park.asm ({len(pk)} bytes) leaves fewer than 64 bytes of its L2 room")
@@ -991,6 +1012,9 @@ def placements() -> list[dict]:
                     "stock": METRO_SITE_STOCK.hex(), "new": METRO_SITE_NEW.hex()})
     for site, stock_j, ours in fxrest_jumps():
         out.append({"what": f"patch: the engine's call of a send effect at sw {site:#x} -> fxrest.asm (silent, it rests)",
+                    "load_address": f"{sw_to_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
+    for site, stock_j, ours in chrest_jumps():
+        out.append({"what": f"patch: stock's track chain at sw {site:#x} -> chrest.asm (a stage that does nothing is left out)",
                     "load_address": f"{sw_to_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
     return out
 
@@ -1226,6 +1250,10 @@ def section7(stock: bytes) -> bytes:
     for site, stock_j, ours in fxrest_jumps():
         if bootstream.read_span(stock, sw_to_load(site), len(stock_j)) != stock_j:
             raise DspError(f"sw {site:#x} is not stock's call of a send effect")
+        bootstream.write_span(out, sw_to_load(site), ours)
+    for site, stock_j, ours in chrest_jumps():
+        if len(ours) != len(stock_j) or bootstream.read_span(stock, sw_to_load(site), len(stock_j)) != stock_j:
+            raise DspError(f"sw {site:#x} is not stock's track chain")
         bootstream.write_span(out, sw_to_load(site), ours)
     result = bytes(out)
     if DEAD_REVERB:

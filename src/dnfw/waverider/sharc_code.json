@@ -194,6 +194,28 @@
       "object_parcels_be": "180400bf12a6"
     }
   ],
+  "chrest": {
+    "source": "csrc/waverider/sharc/chrest.asm",
+    "source_sha256": "45424f22b1f380d4b0d50d14002f5062119ffac06c1bcafaa726481fbe8989f3",
+    "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
+    "section": "seg_pmco",
+    "load_sw": "0xbf1480",
+    "object_parcels_be": "707e0a3f0f8200009808000ccb02062000bf14d098080002cb02062400bf14d09c0800010f810020c301062000bf14d09908010b9908010d9908010c9808000098080081018e20010f013f800000018e1001980800859908000599080084c9010f023d000000cf0299080006c38c060000bf14ca70be0a3f713e00bf70fe083f0f820020999091b0c622062000bf14c2703e883f4dfe0e3f083f343f19010001063e001cdb5601841841cd87cd8fcd82cd80023e00000188062000bf14e5158500000020063e001c18ac0f080025b56870be09bf063e001c1881"
+  },
+  "chrest_jumps": [
+    {
+      "source": "CJUMP 0xbf1480 (DB);",
+      "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
+      "at_sw": "0x1c95c9",
+      "object_parcels_be": "180400bf1480"
+    },
+    {
+      "source": "JUMP 0xbf14d3;",
+      "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
+      "at_sw": "0x1c187e",
+      "object_parcels_be": "063e00bf14d3"
+    }
+  ],
   "park": {
     "source": "csrc/waverider/sharc/park.asm",
     "source_sha256": "7c73fd7ba357c09876a513d494f4ab3d32f519da584012acd79fde9135c55f49",

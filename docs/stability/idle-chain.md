@@ -1,4 +1,4 @@
-# Stock's track chain at rest: the room in a silent track (2026-12-26; design, nothing built)
+# Stock's track chain at rest: the room in a silent track (2026-12-26; its first step built for the build after 0.62-t17)
 
 **Measured** (`scripts/stock_prof.py`, the emulator, instructions a block, RIFT's image, FASCIA on 0, 8 or 16 tracks, block 40):
 
@@ -37,3 +37,17 @@ voices ringing. The 8-track pattern's last losses are one voice short of 15,000 
 
 Not RIFT's idea alone: a developer's notes on Discord (2026-12-26) report the same waste on a Digitakt II.
 **To look at too:** RIFT's own plate reverb (0xbd9ac3) runs 13,120 instructions a block at block 40 and 70 with nothing sent to it; whether that is only the wait before its rest is not checked.
+
+## Step 1, built (2026-12-26 late, `dsp.CHREST`, `csrc/waverider/sharc/chrest.asm`, 218 bytes)
+
+Two stages that do nothing at their usual settings, for a sounding track as for a silent one:
+- **a track's overdrive** (sw 0x1cdb56; called at 0x1c95c9 or, routed after the filter, 0x1c9935): with OVER at 0 now and in the last block the output is the input. 7,700 instructions a block for 16 tracks;
+- **a track's sends** (the loop at 0x1c1884): with the three gains and their steps 0 it adds 0. 6,720.
+
+`scripts/chrest_proof.py`, 48 blocks, six FASCIA notes and ten silent tracks, OVER and the sends moved up, down and on every other block, both routings, a retrigger: **every word of the fast memory outside
+the stack the same as stock's after every block; 11,106 to 14,456 instructions a block fewer** (about 9 % of stock's 160,000). The memory's own time is not counted.
+
+What the guard sees: TAIL is measured on the unit (`guard.tail_limit`), so the time comes back to the voices by itself in about 3 s of easing. **Open, for the auditor:** the other way round, all sixteen
+tracks' OVER and sends turned up in one frame cost up to those 14,500 instructions in the frame before TAIL has seen them.
+
+selas writes `R0 = DM(M6, I6)` as the post-modify form (it moves the pointer): a plain offset, `DM(1, I6)`.

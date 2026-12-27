@@ -48,12 +48,14 @@ def ranges() -> list[tuple[int, int, str]]:
            (dsp.SLIP_SW, dsp.SLIP_SW + len(obj["page_slip"]) // 2, "page_slip.asm"),
            *(((dsp.PARK_SW, dsp.PARK_SW + len(obj["park"]) // 2, "park.asm"),) if dsp.PARK else ()),
            *(((dsp.METRO_SW, dsp.METRO_SW + len(obj["metro"]) // 2, "metro.asm"),) if dsp.METRO else ()),
-           *(((dsp.FXR_SW, dsp.FXR_SW + len(obj["fxrest"]) // 2, "fxrest.asm"),) if dsp.FXREST else ())]      # RIFT v0.16: SMEAR
+           *(((dsp.FXR_SW, dsp.FXR_SW + len(obj["fxrest"]) // 2, "fxrest.asm"),) if dsp.FXREST else ()),
+           *(((dsp.CHREST_SW, dsp.CHREST_SW + len(obj["chrest"]) // 2, "chrest.asm"),) if dsp.CHREST else ())]      # RIFT v0.16: SMEAR
     for name, sw in (("the entry JUMP", dsp.ENTRY_SW), ("the machine lookup's base", dsp.LOOKUP_SITE_SW),
                      ("the idle loop's back edge", dsp.IDLE_SITE_SW), ("the handler's call", dsp.CALL_SITE_SW),
                      ("the driver's call of the mix", dsp.PVMIX_SITE_SW), ("the reverb core's call", dsp.MVERB_SITE_SW),
                      ("the audio task's skip", dsp.SLIP_SITE_SW),
-                     *((f"the engine's call of a send effect at {site:#x}", site) for site, _s, _o in dsp.fxrest_jumps())):
+                     *((f"the engine's call of a send effect at {site:#x}", site) for site, _s, _o in dsp.fxrest_jumps()),
+                     *((f"stock's track chain at {site:#x}", site) for site, _s, _o in dsp.chrest_jumps())):
         out.append((sw - 48, sw + 48, f"round {name}"))
     return out
 

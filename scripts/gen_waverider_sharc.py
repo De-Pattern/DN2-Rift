@@ -105,6 +105,13 @@ def main(argv=None) -> int:
                 lab = RJ.labels((SHARC / "fxrest.asm").read_text(encoding="utf-8"))
                 fjumps = [one_jump(f"CJUMP {dsp.FXR_SW + fxr['instruction_offsets'][lab[f'wr_fx_{e.name}']] // 2:#x} (DB);",
                                    e.site, work) for e in FX.EFFECTS]
+            chr_, cjumps = None, []
+            if dsp.CHREST:                                         # 2026-12-26: stages of stock's track chain that do nothing
+                import sharc_resolve_jumps as RJ  # noqa: PLC0415
+                chr_ = assemble("chrest", dsp.CHREST_SW, work)
+                lab = RJ.labels((SHARC / "chrest.asm").read_text(encoding="utf-8"))
+                at = lambda n: dsp.CHREST_SW + chr_["instruction_offsets"][lab[n]] // 2       # noqa: E731
+                cjumps = [one_jump(f"CJUMP {at('wr_od'):#x} (DB);", dsp.OD_SITES[0], work), one_jump(f"JUMP {at('wr_sends'):#x};", dsp.SENDS_SITE_SW, work)]
             rjump = one_jump(ROUTE_LINE, dsp.ROUTE_SITE_SW, work)
             from dnfw.route import program as _RP  # noqa: PLC0415
             rstock = one_jump(_RP.ZERO_SITE_STOCK, dsp.ROUTE_SITE_SW, work)
@@ -132,6 +139,7 @@ def main(argv=None) -> int:
             park = committed("park") if dsp.PARK else None
             metro = committed("metro") if dsp.METRO else None
             fxr, fjumps = (committed("fxrest"), old["fxrest_jumps"]) if dsp.FXREST else (None, [])
+            chr_, cjumps = (committed("chrest"), old["chrest_jumps"]) if dsp.CHREST else (None, [])
             rjump, rstock = old["route_jump"], old["route_site_stock"]
             pjump = old["pvmix_jump"]
             ejump = old["emark_jump"]
@@ -166,6 +174,9 @@ def main(argv=None) -> int:
     if fxr is not None:
         spec["fxrest"] = {k: v for k, v in fxr.items() if k != "instruction_offsets"}
         spec["fxrest_jumps"] = fjumps
+    if chr_ is not None:
+        spec["chrest"] = {k: v for k, v in chr_.items() if k != "instruction_offsets"}
+        spec["chrest_jumps"] = cjumps
     if park is not None:
         spec["park"] = {k: v for k, v in park.items() if k != "instruction_offsets"}
     dsp.CODE.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8", newline="\n")
