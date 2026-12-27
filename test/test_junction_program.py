@@ -406,3 +406,29 @@ def test_a_hit_with_the_same_knobs_and_another_note_or_velocity(ty):
         low.add(v.h.low)
     assert len(low) == (2 if ty in L.LOW_TYPES else 1)
 
+
+
+@pytest.mark.parametrize("ty", L.TYPES)
+def test_back_lean(ty, monkeypatch):
+    """2026-12-27, program.BACK_LEAN: with every word copied back, no word from VOICE["ea"] on changes on a block with no hit (so leaving them out
+    changes nothing), over the defaults and random panels, a retrig and the tail; the hit's own block does change them (the control)"""
+    monkeypatch.setattr(P, "BACK_LEAN", False)
+    rnd = random.Random(91)
+    at = range(P.BACK_WORDS, P.VOICE_WORDS)
+    hit = 0
+    for c in range(3):
+        kn = B.panel_knobs(ty) if c == 0 else [rnd.randint(0, 127) for _ in range(32)]
+        kn[0] = B.panel_knobs(ty)[0]
+        d = B.Dsp()
+        note = rnd.choice([36.0, 60.0, 84.0])
+        for k in range(36):
+            f = B.Frame()
+            f.dd(0, B.knobs_words(kn), note + (12.0 if k >= 20 else 0.0), k in (1, 20), rnd.randint(20, 127))
+            was = [d.mem.get(d.L.state + 4 * i) for i in at]
+            d.block(f, [0])
+            now = [d.mem.get(d.L.state + 4 * i) for i in at]
+            if k == 1:
+                hit += was != now
+            elif k not in (0, 20):          # (0: a fresh voice's words)
+                assert was == now, (ty, c, k)
+    assert hit or ty == "CYMBAL"            # (CYMBAL 2 keeps its own words)

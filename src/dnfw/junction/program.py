@@ -45,6 +45,8 @@ IDLE_SKIP = True                        # RIFT v0.53 (optimization): an idle JUN
 RENOTE = True                           # 0.62-t15 (2026-12-24, the owner's two-day order: strikes under 15,000): the last hit's knobs with another note or
 #                                         velocity: only the rates and the injection anew (live.TUNE_LAST). False: everything, as before
 assert not RENOTE or (HIT_CACHE and LV.TUNE_LAST)
+BACK_LEAN = True                         # 2026-12-27: on a block with no hit only the words before VOICE["ea"] go back to L2: the rest are the hit's (which edges, their
+#                                         rates and thresholds), the same words the block copied in. test_back_lean holds it. False: all of them, every block
 DEAD_TAIL = True                        # RIFT v0.53 (YT-1, "errors and clicks"): a voice the deadline met is not ended
 TAIL_K = 0.97                           # in its block: its last sample decays by TAIL_K a sample (-40 dB in about 150
 TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, nothing else computed, and it ends under TAIL_END.
@@ -68,6 +70,7 @@ for _a in ("v", "sh", "inj", "pv"):
 for _a in ("j", "cond", "cc", "ss", "ea", "eb", "rate", "drop", "damp", "th", "tl", "tr", "jit", "diode", "pj"):
     VOICE.w(_a, n=EM)
 VOICE_WORDS = VOICE.n
+BACK_WORDS = VOICE["ea"]                # (BACK_LEAN) on .. ss
 # RIFT v0.44: HAT's METAL (live.M_*): on, its envelope and decay, its gains, its noise, the oscillators' phases and
 # increments, the filters' eight words. In the slot's L2 home after the voice's words; worked on at a fixed place
 # in L1 (dsp.JUNCTION_METAL_L1: the L1 voice copy has no room left before FASCIA's T), copied in and back with it
@@ -527,7 +530,12 @@ class JG(OP.OG):
             if NM_.CYMBAL_V1:
                 self.vcopy(None, C["vl2"])
             else:
-                self.vcopy(None, C["vl2"], lambda: self.icmp(self.M("cy", isint=True), "NE", 0, lambda: p.iconst(10, (_cy_words() + 7) // 8 if p.LW_COPY else _cy_words())))
+                def fewer():
+                    if BACK_LEAN and not p.LW_COPY:
+                        p.ld(0, C["trig"])
+                        p.ifz(0, "EQ", lambda: p.iconst(10, BACK_WORDS))
+                    self.icmp(self.M("cy", isint=True), "NE", 0, lambda: p.iconst(10, (_cy_words() + 7) // 8 if p.LW_COPY else _cy_words()))
+                self.vcopy(None, C["vl2"], fewer)
         self.ld(1, self.Vi("on"))
         p.ld(0, C["trig"])
         p.iop(0, 0, "OR", 1)
