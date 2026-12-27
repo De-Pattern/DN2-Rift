@@ -667,3 +667,13 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
 | F142 on GUARD OFF a strike's room before HARD is 0 | **taken, another way** | `gfloor` (b) found it here too. `c5dffbb8`: where the expectation is 0 (OFF) the old room, TRIG_ROOM, stays, so OFF asks the room it asked in 0.62-t15. Trial BO (never under IDLE_FLOOR) lets more notes start on OFF at 9,500 or less to the line: not taken now |
 | `flock` has no row for the twelfth note released a few blocks after its strike | **deferred** | next build |
 | the SAFE rows: a floor of 25,000 for a strike of 10,864 | **deferred** | with stage 2's second part, where a strike's cost is asked per patch |
+
+## 2026-12-26 late evening: reports 77 and 78 (for 0.62-t17)
+
+| item | decision | why, and where |
+|---|---|---|
+| F143, trial BP (a sample struck over itself) | **taken**, `sampler.program.SMP_TWICE` | `smpfull` counts the memory at 222,000 and 227,500; it fails on the old objects |
+| F144, trial BQ | **deferred** | 25,000 is FASCIA 2's figure; the other engines are not measured |
+| "trial BP" named twice | **settled**: BP is the auditor's; ours is AFTER_WAIT | |
+| F145 (a lone note stolen for good) | **taken, another way than BR** | the wait is a MAX with the count asked before it, so what was never stolen still is not; `guardmark` STEAL and a unit test with a note that ran 0, 1 and 3 blocks |
+| F146 (single blocks, then no steal) | **taken**, `fcce264b` | the report's fix 1 without a mark: a voice left out as many blocks in a row as it is old has not run since its strike; only that one's WHOLE is eased. And its point 3: the wait ends on the window's last block, where the ordinary count steals. The chord at 185,000: no stray block, stolen on block 7, worst end 295,554 -> 293,053, no other voice cut |
