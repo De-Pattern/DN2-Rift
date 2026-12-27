@@ -223,6 +223,22 @@ def clash(d: dict) -> bool:
     return any(o != w for w in ours_w for o in d)
 
 
+CODE_PAD = 64                                     # bytes after an object: the core fetches ahead of what it runs
+
+
+def code_bytes() -> list[tuple[int, int, str]]:
+    """[lo, hi) byte addresses, as the data side sees them, of our objects' code (L1: two bytes a short word; L2 at 0x20000000), with CODE_PAD after"""
+    at = lambda sw: 0x20000000 + 2 * (sw - 0xB80000) if sw >= 0xB80000 else 2 * sw       # noqa: E731
+    return [(at(lo), at(hi) + CODE_PAD, n) for lo, hi, n in OURS or our_objects()]
+
+
+def on_code(words) -> list[tuple[int, str]]:
+    """the words written on our code, (address, object). 2026-12-27 (DN2 mk2, the auditor's F83): the runner executes its own decoded copy, so a store over
+    our code changes nothing there and would crash a unit: no part can see it but by the addresses"""
+    c = code_bytes()
+    return [(w, n) for w in sorted(words) for lo, hi, n in c if lo <= w < hi]
+
+
 def analyse() -> dict:
     shared = shared_list()
 
@@ -270,6 +286,8 @@ def analyse() -> dict:
             if outside:
                 new[o] = [(f"{lo:#x}", f"{hi:#x}") for lo, hi in ranges(outside)]
     out["new_footprint"] = new
+    hit = on_code(w for w, v in touched.items() if any(b & 2 for b in unpack(v).values()))
+    out["code_writes"] = [(f"{lo:#x}", f"{hi:#x}", sorted({n for w, n in hit if lo <= w < hi})) for lo, hi in ranges(sorted({w for w, _n in hit}))]
     out["spans"] = {o: [(f"{lo:#x}", f"{hi:#x}") for lo, hi in coalesce(ws)] for o, ws in per_obj.items()}
     return out
 
@@ -372,8 +390,9 @@ def report(out: pathlib.Path, rc: int) -> int:
         print(f"  dead code (stock's reverb core, dropped): {sum(dead_hits.values())} instructions run inside it in our image"
               f" ({stock_dead_runs[0]} in the stock image's runs, where it is live)"
               + (f" ** at {list(res_dead)[:8]} **" if dead_hits else ""))
+    print(f"  writes on our own code: {res['code_writes'][:8] or 'none'}")
     print(f"  written to {a_out}")
-    return 1 if res["clashes"] or res["new_footprint"] or dead_hits else 0
+    return 1 if res["clashes"] or res["new_footprint"] or res["code_writes"] or dead_hits else 0
 
 
 if __name__ == "__main__":
