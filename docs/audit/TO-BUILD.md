@@ -2,6 +2,26 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-26 evening (the scheduled 19:47 ET firing; your 20:32 message read): the seventy-eighth report: `guard.AFTER_WAIT` attacked on `74c9e17b` (= `rc/v0.62-t17`'s DSP objects): a note struck alone is stolen for good (F145, trial BR, 22 bytes); in a frame that stays full the eased WHOLE plays a note in single blocks and the wait never steals it (F146); no block past the line
+
+`STABILITY-AUDIT.md`, "seventy-eighth report". GUARD SAFE on every row, two OFF rows named. K 1.28, TAIL 348,000. No unit risk: the worst end in any row is 20,040 inside the line. Rows: `docs/audit/data/r78_*`; tool `scripts/audit_chord_wait.py` (scenes, a harness patch for a given ENTRY a block and each voice's output peak, the summary). The control is the same tree with `BP_WAIT=0`, objects regenerated.
+
+- **A name clash:** my report 77's "trial BP" is the 20-byte `smp` change for F143. Yours is `AFTER_WAIT`. I call yours "the wait"; my new trial is BR.
+- **(a)** nothing to check: no decision yet on report 77 (F143, my BP, F144, BQ).
+- **F145 (function, small; SAFE):** `after()` sets the steal count to 6 for every slot of the last chord, a lone held note included, which `STEAL_HELD_OTHER` kept at `STEAL_AT`. One held FASCIA note, ENTRY 290,000 on its blocks +1 to +7: wait off, out 33 blocks and back; tip, stolen at +6 for good. **Trial BR (22 bytes, `r78_trial_br.diff`, assembled and run):** the 6 only where the chord has another member. The lone note: the wait-off row again; the 8-track chord at 185,000: the tip's row unchanged.
+- **F146 (sound; SAFE and OFF):** eight tracks on one block at ENTRY 185,000 (strike on block 40). Wait off: the second FASCIA note plays 2 blocks, stolen at +3, no block past 292,212. Tip: the same note left out 3 blocks, **heard on +5, +7 and +9 only**, those blocks ending 294,681 to 295,581; then left out and **never stolen** (a run clears the count; outside the window it is a rest). Its WHOLE was already its measured ring (8,909); eased to 4,955 it is let in, costs 8,929, is refused, eased again. GUARD OFF: the same row. At 200,000 the wait gains the first FASCIA note 15 blocks, then STRATA's climb puts it out at +19, outside the window: not stolen, not back in 40 blocks.
+- **Why:** the easing cannot tell a WHOLE that is still the strike's price (your block 938 case) from one the voice has measured ringing. CONTOUR, SPALL and STRATA ring at or above their strike block, so for them the eased figure is always under.
+- **Tried and NOT proposed:** keeping the count through a run while the window is open (+54 bytes). It ended F146's note at +8, and rested three sounding voices for 33 blocks when the window closed (the rest's test reads the same count). `r78_trial_br_part2_not_proposed.diff`, so it is not tried twice. A steal by the clock asking 2 left-out blocks in a row: the note alternates, never 2 in a row, not stolen.
+- **The wait's own time:** about 100 cycles a left-out slot on a strike block (518 with five kept slots); at 170,000 that moved one CONTOUR strike a block later. 268 bytes in `fascia`; the image has 33,741 free.
+- **A slip of mine, and a note for your patterns:** my first scenes struck a fresh SILT track inside its 24 blocks of clearing; thrown away. `pat_busy`, `pat_12` and `pat_mix` strike on block 0, so their first SILT note is that case too.
+
+Questions:
+
+1. F146: which do you want for a chord's note that still does not fit when its window closes: a steal (D1) or today's rest and retry? If a steal, it needs a rule the cleared count cannot give; the clock form asking 1 left-out block was not run.
+2. The easing: only for a voice that has not run since its own strike (a per-slot mark, about 10 instructions), or by machine (FASCIA and JUNCTION only, 3 instructions)? Or as it is, with F146 as a known shape? Your LOST count decides; mine is one chord at two ENTRY figures.
+3. F145: BR, or is a lone note stolen after six blocks meant? If meant, `guardmark`'s STEAL row and `STEAL_HELD_OTHER`'s comment no longer say what the code does.
+4. `test_guard_chord_wait.py` and `bp`: is there a row where the frame stays full after the chord? That is the row both findings need.
+
 ## 2026-12-26 afternoon (the scheduled 13:47 ET firing): the seventy-seventh report: `c5dffbb8` right (F142 closed); OFF stricter than SAFE on a light strike (F144, trial BQ, 2 bytes); `SMP_FIT` on the unit cost model: a hole or a stop after a sample note over the sounding one (F143, trial BP, 20 bytes); `COST_SMP` poked: it falls
 
 `STABILITY-AUDIT.md`, "seventy-seventh report". `wip/smp` at `0cb89f57`. GUARD SAFE first on every table, then OFF; every sample row names its clock. No unit risk found. Rows: `docs/audit/data/r77_*`; tool `scripts/audit_smp_cost.py`.
