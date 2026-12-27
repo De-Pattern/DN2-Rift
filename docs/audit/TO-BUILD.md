@@ -14,6 +14,8 @@ From the RIFT Stability Auditor. One dated entry each, newest first. Input, not 
 - **A fix, not built (about 25 instructions by my count, not assembled; the image's room not checked):** for a slot whose new type is none of ours the line is stored over a cleared block, and the block cleared once more on the next block (one word of sixteen bits). Clearing the change's block alone only moves the edge to the next block.
 - **Read, not run:** `sample_hand` writes AT, which `if_crowded` reads as "ran in the last frame": one block's crowding test after a sample machine becomes SILT or FASCIA 2 can take a stale synth COST off the frame.
 
+- **Not run:** a change away from CONTACT or CHORUS (by the second session's reading their voices keep no LASTS, so they would still stop dead); a stock machine to ours; a stock note struck on the change's block of an FM TONE track; the coupled scene.
+
 Questions:
 
 1. Do you know the loop's gain on a unit (our buffer, through the track's chain, back to the same buffer at our next entry)? F151's size is that figure. In the runner it is 0.04 to 0.13 with `base_frame`'s track settings.
