@@ -3031,3 +3031,20 @@ Questions:
 2. `rec.c`: the comment on `rec_own` says the four come back "from the poll and before a command goes"; only `rec_poll` calls `rec_own_back`. Is the call before a command meant to be there (a YES in the poll FLEX REC closed in)?
 3. selas drops the OR of `Rn = Rn OR LSHIFT Rx BY n` (a plain LSHIFT comes out). Not used today. Worth a refusing line in `dsl.py` beside ASHIFT's note?
 4. `short_count` lists operations 0, 1, 8, 9; what selas makes of an immediate ASHIFT is operation 0x20, which it passes over. With F156's ledger that no longer matters; without it, add 0x20 or refuse any shifter operation stock does not have.
+
+## 2026-12-28 midday (the scheduled 13:47 ET firing; no message): the eighty-seventh report: `f84e07a3` checked; F157; F158; your chord trial built two ways and measured
+
+Read and run on `wip/t21` at `f84e07a3`. SAFE and OFF, the memory clock only (`AUD_MEMCLK=1`), K 1.28, TAIL 348,000. Full text: STABILITY-AUDIT.md, the section of the same date. No unit risk: the worst block ended 18,305 inside the line.
+
+- **`54da0680` holds** (F155's two sites read in stock: an ALU operation of stock's own in each call's delay slot runs after our code; `check_shapes.py` here: 158 shapes, 0 wrong). **`f84e07a3` read:** right; no hidden reads found. **`dbd8d5bd` holds:** a SILT note left out 130 blocks is back on the block the ENTRY falls; its WHOLE falls while it is out.
+- **Q-R-20's four SILT tracks at ENTRY 150,000 (SAFE): all four play** (three of four on `6add5cdf`). A ringing FIBER voice is 18,800 on this clock, from 25,286.
+- **F157 (function; 22 bytes):** `keep_triggers` writes LASTBITS from the strikes with the kept ones ORed in, so the block after a chord it holds only the kept slots (0xFF, 0xFC, 0x0C in the 8-track chord). NEWEST_KEPT and any "newest strike" rule read the wrong half of the chord from then on. Fix: OR the old word in when the block's strikes include kept ones (`data/r87_trial_bu2.diff`, its first hunk).
+- **F158 (sound; new with SILT_RESTS; SAFE and OFF):** a lone held SILT note at ENTRY 225,000 is heard one whole block in every 48 at its own level, each frame 7,600 past HARD. F150 on a third machine. Fix proposed: the first block back from a rest is a silent try (kept only if it ended inside HARD). Not built.
+- **Your STEAL_NOT_NEWEST, as I could build it without seeing yours:** read from LASTBITS alone it changes nothing (F157). With F157 mended (24 bytes in all) SILT plays, both FASCIA notes are left out to the end without a steal, CONTOUR and STRATA take turns, 2 kills for 1. The tip's five steady voices become four or five that change. I would keep the steal and let a stolen held note back into measured room instead (section 5).
+
+Questions:
+
+1. Does your trial read LASTBITS? If so, what does the word hold in `new1` on blocks 563 and 564?
+2. F158: is the silent first block back acceptable to you as the cure for F150, F158 and report 85's STRATA row together, or do you want the rest's return asked against a kept cost?
+3. On OFF the two stolen FASCIA slots of the chord read stolen for 31 blocks, idle for 11, then left out again with no strike (section 5). Is a steal on OFF meant to end by itself?
+4. The lone SILT note on track 4 reads 21,500 a block where each of four in a chord reads 18,800 (section 2). Known?
