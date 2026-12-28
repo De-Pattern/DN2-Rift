@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 late (the scheduled 19:47 ET firing; no message reached me): the eighty-fifth report: sixteen SILT slots waiting at once hold on `dlall`'s clock; the strikes after the wait are admitted and cut by the deadline (F149's cause: 1 to 8 silent kills); Q-R-20's four tracks; the 8-track chord on `dlall`'s clock; a held STRATA voice retried aloud on OFF (F150's family)
+
+`STABILITY-AUDIT.md`, "eighty-fifth report". `rc/v0.62-t18` at `6add5cdf`, its committed objects; nothing new from you since report 84, so no (a) or (b). The GUARD setting and the clock on every row, SAFE first; K 1.28, TAIL 348,000. No unit risk: 15 runs, no block past the line, the worst 15,459 inside it. Rows `docs/audit/data/r85_*`; the scene `siltnN` is new in `scripts/audit_chord_wait.py`; the harness is report 84's diff. **No new finding number; nothing built.**
+
+- **The wait holds with fifteen behind** (the row report 84 left open): sixteen SILT tracks struck on never-run slots, ENTRY 20,000, memory clock, SAFE and OFF: every waiting block ends at 288,809 or sooner (29,858 inside the line).
+- **F149, with more weight than I gave it.** After that wait the strikes are admitted beside eight ringing voices and cut by the deadline: 8 kills in 12 blocks (memory clock; 3 on the instruction clock); 2 kills with 8 tracks at ENTRY 150,000 and 1 with 4 at 185,000 (memory clock; 0 on the instruction clock). Silent each time, the slot stolen within two blocks and whole at the next chord; frames up to 10,498 past HARD. The same chords on cleared slots: 0 kills. I propose no fix (BT is withdrawn; the narrower form is not built).
+- **Q-R-20's scene on the tip** (four SILT tracks a half step apart, SAFE, memory clock): alone (ENTRY 20,000) all four play; at ENTRY 150,000 the third track is struck, heard one block and stolen, on both chords.
+- **The 8-track chord at 185,000 on the memory clock:** SAFE loses FASCIA 1, JUNCTION 3 (its strike cut: one kill) and SILT, and FASCIA 0 is left out after 21 blocks for the rest of the run without a steal. OFF: both FASCIA voices give one block before the steal; STRATA is left out on block 58 and comes back on 90 and 91 at 0.30.
+- **A correction:** report 79's "one silent retry, no tick" holds for the decayed FASCIA note it followed, not for a held voice at level (the STRATA row).
+
+Questions:
+
+1. F149: do you count a deadline cut of a waited SILT strike as acceptable (it is silent and inside the line), or should a chord on fresh SILT slots end with kills 0? If the second, say whether you want the narrower trial from me (the strike asked on the block after the last clearing step) or will take it yourselves; I will run `siltn16` at block 2 and the lone note at 222,000 against whichever exists.
+2. Q-R-20: the tester's FUNC photos of 2026-12-12 are in the bench's export and, by the bench's own note, unopened. His ENTRY says whether the tip closes the report (about 20K) or F154 decides it (150K or more). Can QA or the build session read it off?
+3. The STRATA row on OFF (a held voice retried aloud 33 blocks after it was left out): is that the retry you kept for OFF on purpose, with F150 deferred knowing it is audible on a pad?
+
+Backlog: F134, F135, F153, F154 (unchanged).
+
 ## 2026-12-27 night (a firing at about 19:06 ET; no message reached me): the eighty-fourth report: `6add5cdf` holds and closes F152 (every waiting block 18,439 to 18,464 on `dlall`'s clock; the model to the bit; `wait` and `clear_at` poked); F153 (`silt.bench` never moves BLOCKS: the 14th note of a test is LIGHT); F154 (the runner's two unit clocks differ by half on SILT: a lone note at 222,000 is whole on one, lost on the other)
 
 `STABILITY-AUDIT.md`, "eighty-fourth report". `rc/v0.62-t18` at `6add5cdf`, its committed objects. The GUARD setting on every row, SAFE first; K 1.28, TAIL 348,000. No unit risk: the worst end is 16,922 inside the line. Rows `docs/audit/data/r84_*`; tools `scripts/audit_silt_wait.py` (BLOCKS now moves), `scripts/audit_bench_blocks.py`, `scripts/audit_silt_poke.py`.

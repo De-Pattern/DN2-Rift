@@ -15715,3 +15715,88 @@ The same as on `94693113`. Not run on the memory clock (the chord's other machin
 1. Carry proven fixes across: nothing drafted. F153's kind of gap (a bench that never counts BLOCKS under a guard rule that reads it) is worth a line to DN2 mk2 only if it has `if_crowded`; it does not that I know of.
 2. The crossing ledger: not reread this pass (read this morning, nothing open).
 3. S1/S2: nothing new.
+
+## 2026-12-27 late (the scheduled 19:47 ET firing; no message): the eighty-fifth report: SILT chords on `dlall`'s clock: the wait holds with sixteen slots waiting at once (worst waiting block 30,988 inside the line), and the strikes that follow the wait are admitted one a block and cut by the deadline (1 to 8 silent kills; F149's cause, heavier than I rated it); Q-R-20's four SILT tracks all play alone and lose the third track at ENTRY 150,000 on that clock; the 8-track chord at 185,000 on that clock loses four voices where the instruction clock loses two; on OFF a held STRATA voice that was left out comes back for two blocks at full level 33 blocks later (F150's family)
+
+Tree: **`rc/v0.62-t18` at `6add5cdf`** (nothing new on `rc/*`, `wip/*` or `qa/*` since report 84; no decision on report 84 yet), its committed DSP objects. **The GUARD setting and the clock are named on every row; SAFE first.** K 1.28, TAIL 348,000: the line 318,667, HARD 292,710, an unstruck slot's LIMIT 235,418. One instrument: the runner's `lsoak` step with replays of mine (`scripts/audit_chord_wait.py`, new scene `siltnN`), every block's ENTRY given, on its own clock (K x instructions, "instruction clock") or on `dlall`'s (`AUD_MEMCLK=1`, "memory clock": 1.28 x (instructions + 0.95 x (4 L2 + 10 DDR)) from our entry on; the harness only, report 84's `data/r84_harness.diff` unchanged). Nothing was built, no trial was assembled, no DSP source was read anew this pass: every cause below is from the traces and from reports 81 to 84. **Nothing here is a unit risk: in 15 runs no block ended past the line on either clock; the worst was 15,459 inside it** (303,208; SAFE, the memory clock, sixteen SILT strikes after a wait).
+
+**A harness limit over the whole report.** F154 is open: nobody knows which of the two clocks is nearer a unit for SILT. Every "memory clock" row is what happens if `dlall`'s clock is the unit's; every "instruction clock" row, if `lsoak`'s is. The owner's FUNC line with a SILT track ringing settles it (his item 44).
+
+**A correction to an earlier report.** Report 79 followed a dropped FASCIA note on OFF for 400 blocks and said "one silent retry, no tick", withdrawing report 78's "every 33 blocks". That stands for that note, which had decayed. It does not stand for a held voice at level: section 4's STRATA row is a retry 33 blocks after the voice was left out, heard for two blocks at 0.30. I generalized from one decayed note.
+
+### In short
+
+- **(a), (b): nothing to check, nothing asked.** No commit since `6add5cdf`, no reply doc, no question in TAKEN. Backlog 4 (F134, F135, F153, F154), unchanged: this report numbers no new finding.
+- **Direction 1, report 84's open row "a waiting block with fifteen behind it": the wait holds.** Sixteen SILT tracks struck together on never-run slots (block 2), ENTRY 20,000, SAFE, memory clock: all sixteen clear 768 words a block side by side; every waiting block ends at 287,679 or sooner (**30,988 inside the line**, 5,031 under HARD). GUARD OFF the same blocks.
+- **F149 again, and heavier than "sound, small" (function; SAFE and OFF; no unit risk).** When that wait ends, the strikes are admitted though they do not fit, and the deadline cuts them: **8 kills in 12 blocks** (memory clock, 16 tracks, ENTRY 20,000; one strike cut a block, at 19,500 to 22,000 of its 26,900), 3 on the instruction clock; **2 kills with 8 tracks at ENTRY 150,000 and 1 with 4 tracks at 185,000** on the memory clock, 0 there on the instruction clock. Every cut strike is silent (its slot's own output is 0 on every block), its slot is stolen a block or two later and plays whole at the next chord. The same chords struck on slots that had cleared beforehand: **0 kills in every row**. So the kills belong to the waited strike alone, which report 81 found is not asked as a strike. What a player gets: nothing heard, the D count on the FUNC line running up, and frames up to 10,498 past HARD (15,459 inside the line). Section 2. No fix is proposed: my own (trial BT) is withdrawn, and the narrower form needs a trial I did not build.
+- **Direction 3, Q-R-20's scene on the tip (four SILT tracks a half step apart, one long note each, struck together twice):** SAFE, memory clock, **ENTRY 20,000: all four play, both chords** (worst end 189,572). **ENTRY 150,000: three of four on both chords; the third track is struck, heard one block, stolen at +7.** On the instruction clock four fit at 150,000 by F154's arithmetic (not run). So the report is closed on the tip if the tester's four tracks were alone in the project, and still there on a half-full project if the memory clock is the unit's. His FUNC photos (in the bench's export, not opened by anyone yet) carry his ENTRY. Section 3.
+- **Direction 1, the 8-track chord at 185,000 on the memory clock** (report 84 ran it on the instruction clock only). SAFE: **FASCIA 1, JUNCTION 3 and SILT lost, one kill** (JUNCTION 3's strike, cut on block 42), and FASCIA 0 heard for 21 blocks, then left out for the rest of the run (43 blocks) without being stolen; worst end 299,283. Instruction clock: JUNCTION 2 and SILT, no kill. OFF: both FASCIA voices heard one block and a faded one before they are stolen at +8, SILT stolen, **STRATA heard for 15 blocks, left out, and back for two blocks at 0.30 and 0.29 on blocks 90 and 91, 33 blocks later**; worst end 297,434, no kill. Section 4.
+- **What this says for stage 2 as built:** with sixteen voices of the dearest machine struck at once, on the stricter clock, on SAFE and OFF, the frame holds every time. What is left is how a loser leaves: cut strikes after a wait (F149), one audible block before a steal (F149's other face: 3 of 16 at the second chord), a held voice left out and never stolen on SAFE (43 blocks) or retried aloud on OFF (F150's family).
+
+### 1. Sixteen SILT tracks struck together, the slots cleared beforehand (tracks 0 to 15, notes 48 to 63, the default panel: FIBER; chords on blocks 40 and 88; `6add5cdf`)
+
+| GUARD | clock | ENTRY | first chord: whole | first chord: the rest | second chord: whole | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|---|
+| SAFE | memory | 20,000 | 7 (tracks 0 to 5, 15) | 6: one block at +3; 7 to 14: struck or one silent block, stolen at +7 | 8 (8 to 15) | 299,419 (-19,248) | 0 |
+| SAFE | memory | 60,000 | 6 (0, 1, 12; 13 to 15 after their own wait, +12) | 2 and 3 run six blocks (still swelling: 0.005 at most), stolen at +9 when 13 to 15 strike; the rest stolen at +6, +7 | 6 (0, 1, 12 to 15) | 294,790 (-23,877) | 0 |
+| SAFE | instructions | 20,000 | 11 (0 to 5, 11 to 15) | 6 heard 16 blocks, then stolen | 12 (0 to 7, 11 to 14) | 287,294 (-31,373) | 0 |
+| OFF | memory | 20,000 | 7 (0 to 4, 14, 15) | 5 and 6: one block each, stolen at +7 | 8 (0 to 6, 15) | 296,392 (-22,275) | 0 |
+
+- **The count is what the clock allows:** HARD less ENTRY less the walk leaves room for 8.6 ringing FIBER voices at 20,000 on the memory clock (25,286 each) and 13 on the instruction clock (17,158).
+- **Who goes at the second chord (SAFE, memory, 20,000):** the eight that were stolen since the first chord play; the seven that had rung since the first chord are struck, left out and stolen. All sixteen notes are equally new, so "the oldest" has no meaning here; the rule's choice is the voices that were already ringing.
+- **One audible block before the steal:** tracks 0, 1, 2 at the second chord are each let back for one block (92, 93, 94; peaks 0.042) and its faded block, then stolen at 95; those three blocks are the row's worst ends (299,160 to 299,419, about 6,600 past HARD). The record of a left-out voice has fallen to 15,000 by then and the voice costs 25,000. F149's form; at ENTRY 60,000 four tracks do it.
+- **Seen and not explained:** in the SAFE memory row at 20,000 the cost record of tracks 0, 1, 2 reads 30,000 to 31,000 from the first chord to the second, where tracks 3 to 5 and 15, ringing beside them, read 25,000. After the second chord every ringing voice reads 25,000. I did not follow it.
+
+### 2. The same chord struck while the slots still clear (block 2, never-run slots; again on block 50): the wait, and F149's kills
+
+| GUARD | clock | tracks | ENTRY | worst waiting block (4 to 15) | kills after the wait (blocks) | whole after the wait | worst end (of the line) |
+|---|---|---|---|---|---|---|---|
+| SAFE | memory | 16 | 20,000 | 288,809 (block 4), then 287,679 | **8** (17, 19, 20, 21, 22, 23, 25, 28) | 8 (0 to 6, 15) | 303,208 (-15,459) |
+| OFF | memory | 16 | 20,000 | the same | **8** (the same blocks) | 8 | 303,210 (-15,457) |
+| SAFE | instructions | 16 | 20,000 | 119,212 | **3** (18, 19, 20) | 12 (0 to 11) | 297,021 (-21,646) |
+| SAFE | memory | 8 | 150,000 | 291,947 (block 16) | **2** (17, 19) | 3 (0, 6, 7) | 300,468 (-18,199; block 37, a waited strike that ended uncut) |
+| SAFE | instructions | 8 | 150,000 | 216,583 (block 15) | 0 | 5 (0 to 4) | 296,419 (-22,248) |
+| SAFE | memory | 4 | 185,000 | 280,943 (block 4) | **1** (20) | 2 (0, 3) | 298,731 (-19,936) |
+| SAFE | instructions | 4 | 185,000 | 235,273 (block 15) | 0 | 4 (track 3 stolen after 19 blocks) | 291,062 (-27,605) |
+
+- **The waiting blocks (SAFE, memory, 16 tracks):** block 2 (the notes' own) 267,143; block 3 284,275; 4: 288,809; 5 to 15: 287,679 each; 16 (the last 512 words) 234,431. Sixteen slots at 13,542 a clearing block. Report 84 gave 7,577 inside the line for one waiting block begun just under HARD, by arithmetic; measured with fifteen behind it the margin is 29,858 or more, because every waiting slot is admitted against HARD before it runs.
+- **The kills, block by block (the same row):** on 17 seven strikes run whole (26,900 each) and the eighth is cut at 19,600; from 19 on one more waiting slot is admitted on each block beside eight ringing voices and cut at 19,000 to 22,000. Each ends its frame 2,000 to 10,498 past HARD. The cut slots' outputs are 0 throughout; they are stolen within two blocks; at the next chord (block 50) tracks 8 to 14 play whole.
+- **Why (from the traces and report 81; the code not read again):** a waiting slot's record is its clearing block's (13,542, falling to 5,300 to 10,100 while it is left out); its strike costs 26,940 (memory clock) and is not asked as a strike. Eight ringing voices and the walk leave about 14,000 under HARD at ENTRY 20,000: room for what the record says, not for the strike.
+- **Control:** section 1's rows are the same chords on cleared slots, where the strike is asked as a strike: 0 kills in all four, and the losers leave without a cut.
+- **Severity:** function, no unit risk (the deadline holds; 15,459 inside the line at worst). It needs several SILT tracks whose first notes arrive while their lines clear: after power-on, a project load or a change to SILT on several tracks, a chord within the first 11 ms of the tracks' life, or any chord's notes of a new material. Rare on the instruction clock (16 tracks), ordinary on the memory clock from four tracks on a full project.
+- **No fix proposed.** Trial BT (report 83) asked every waiting block as a strike and lost a note that fits. Asking only the block after the last clearing step is the narrower form; by BT's own failure it may refuse the same lone FIBER note at 222,000 (the strike's floor against a FIBER strike's 18,234 on the instruction clock). It needs a trial and both of these rows: `siltn16` struck on block 2 (0 kills wanted) and the lone note at 222,000 (still struck on 57, whole). Not built, no byte figure.
+- **The scene that would hold it:** `audit_chord_wait.py gen siltn16 OUT.json --blocks 70 --at 2`, `AUD_ENTRY=20000 LSOAK_UNIT=1 LSOAK_GMODE=0`, with and without the memory clock: kills 0. In the build's own terms: `dlall`'s SILT control run with sixteen tracks in place of one.
+
+### 3. Q-R-20's scene (four SILT tracks, notes 48 to 51, FIBER, struck together on blocks 40 and 88; slots cleared)
+
+| GUARD | clock | ENTRY | first chord | second chord | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|
+| SAFE | memory | 20,000 | all four whole | all four whole | 189,572 (-129,095) | 0 |
+| SAFE | memory | 150,000 | 0, 1, 3 whole; **track 2 struck, one block heard at +2, stolen at +7** | the same three; track 2 the same | 294,074 (-24,593) | 0 |
+
+- The report (the bench, 2026-12-12; v0.56/v0.58): SAFE drops one of four and the chord seems transposed, a different track from time to time; OFF plays all. On the tip, four SILT tracks alone fit on either clock with 100,000 to spare.
+- At ENTRY 150,000 on the memory clock the room is 292,710 less 150,000 less the walk (about 53,400): 89,300, three ringing voices at 25,286 and not four. On the instruction clock: 94,900 at 17,158, five voices (arithmetic from report 84's table, not run).
+- **What would close it:** the ENTRY on the tester's own FUNC photos (the bench's 2026-12-14 note says they are in the export's attachments and were not opened), or the same test from him on 0.62-t17 with the FUNC line. Not run: OFF, LOOSE, other materials (42 to 47 % dearer by report 81: at 150,000 on the memory clock two would fit).
+
+### 4. The 8-track chord at ENTRY 185,000 on the memory clock (tracks 0 to 7 = FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR, struck on block 40, held; `6add5cdf`)
+
+| GUARD | clock | who is lost | worst end (of the line) | kills |
+|---|---|---|---|---|
+| SAFE | instructions (report 84) | JUNCTION (2), SILT (4), stolen at +7 | 298,525 (-20,142) | 0 |
+| SAFE | memory | FASCIA (1) stolen at +6; **JUNCTION (3): its strike cut by the deadline on 42**, three faint blocks (0.001), then idle; SILT (4) stolen at +7; **FASCIA (0) heard on 45 to 65, then left out to the end of the run (43 blocks), not stolen, not retried** | 299,283 (-19,384) | 1 |
+| OFF | instructions (report 84) | SILT (4) stolen at +6; FASCIA (1) left out after +12, not stolen in the row | 293,416 (-25,251) | 0 |
+| OFF | memory | FASCIA (0) and (1): one block and a faded one each (peaks 0.12, 0.17) at +4, +5, stolen at +8; SILT (4) stolen at +7; **STRATA (6) heard on 42 to 57 (out on 45), left out from 58, back on 90 and 91 (0.30, 0.29), out again from 92** | 297,434 (-21,233) | 0 |
+
+- **SAFE, FASCIA 0:** it leaves on block 66, where STRATA's own record has risen from 12,000 to 17,000. It is a held note; from there to the end of the run its left-out count climbs (36 on block 100) with no steal and no retry. Whether it would come back when room returns, and how, the row does not show (the ENTRY never falls).
+- **OFF, STRATA:** the retry on block 90 is 33 blocks after it was left out, lasts one whole block and one faded one, ends its frame at 295,817, and the voice is left out again. A pad at 0.3 of full scale switched on for 1.3 ms every 22 ms would be a buzz at 45 Hz; the row shows one retry (the run ends on 108). F150 was deferred as one block of a released FASCIA note; this is the same mechanism on a held, loud voice.
+- **Harness limit:** the chord's other machines have their own shares of memory time, and none of them has been compared against a unit either. The row says what the memory clock does to the forecast, not what a unit does.
+
+### Not run, not checked
+
+Any trial (F149's narrower form above all). The 12-track chord, the released chord, LOOSE anywhere. The waiting chord at other ENTRY values or with other materials. Q-R-20's scene on OFF and on the instruction clock at 150,000. The STRATA retry past block 108. The cost record of tracks 0 to 2 in section 1. `dlall` whole and its waiting rows' PASS. Anything on the ColdFire. A stock note on an FM TONE track's change block and CHORUS as the old machine (report 82's list). F134, F135. The image's room (no address or free word is named here).
+
+### Standing asks
+
+1. Carry proven fixes across: nothing drafted; nothing here is a fix.
+2. The crossing ledger: not reread this pass (read this morning, nothing open).
+3. S1/S2: nothing new.
