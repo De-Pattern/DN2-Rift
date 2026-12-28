@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-28T12:44:25+00:00",
+ "updated": "2026-12-28T12:46:35+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
    "label": "v0.62-t18 \u00b7 full gate (laptop)",
-   "done": 85,
+   "done": 86,
    "total": 75,
    "frac": 1.0,
    "status": "running: boot_check",
    "state": "run",
    "last": [
-    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
     "the export link's task (ColdFire): the link's task through stock's USB path: 7 runs alive (plain, late,",
     "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
-    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA"
+    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA",
+    "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip"
    ],
    "log_written": "07:44"
   }
