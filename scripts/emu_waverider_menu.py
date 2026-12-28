@@ -1883,6 +1883,18 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         # then a take of exact zeros: zeros. v0.30..v0.40 took them to -6 dBFS (16,384), the
         # quiet one by +24 dB at most
         import math as _m
+        def overview(slot):
+            call("smp_overview", slot)
+            at = returned_d0() & 0xFFFFFFFF
+            return list(machine.read(at, 100)) if at else None
+
+        def drawn(frames):
+            n_ = len(frames)
+            o_ = [0] * 100                          # (OVERVIEW_W)
+            for i_ in range(0, n_, 16):
+                c_ = (i_ >> 6) * 100 // ((n_ >> 6) + 1)
+                o_[c_] = max(o_[c_], min(255, abs(frames[i_]) >> 7))
+            return o_
         norms = []
         # v0.63 (the owner: saving a FLEX buffer normalised the take its buffer still plays): a
         # fifth take, peak 4,000 as the first, saved as rec.c's bn_save saves one (smp_save_keep
@@ -1910,12 +1922,19 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 period()
                 call("smp_boot")
                 call("smp_save_mark")
-                marks.append(returned_d0() & 0xFFFFFFFF)
+                mk = returned_d0() & 0xFFFFFFFF
+                call("smp_norm_state")              # (1 in states 3 and 4; the percentage's halves tell them apart)
+                nst = returned_d0()
+                call("smp_work_pct")
+                marks.append(((4 if returned_d0() >= 50 else 3) if nst else 0, mk))
                 if long("smp_saved"):
                     break
+            # 0.62-t19 (Q-R-50): the DSP's own frames are the saved ones, the normalised take included (0.62-t16..t18 dropped the
+            # reload and this step passed: the state read out of the mark's top bits is mixed with the loader's place)
+            in_dsp = struct.pack(f"<{nfr // 2}I", *(pool.get(noff // 4 + k, 0) for k in range(nfr // 2)))
             by_state = {}
-            for mk in marks:
-                by_state.setdefault(mk >> 28, set()).add(mk)
+            for st_, mk in marks:
+                by_state.setdefault(st_, set()).add(mk)
             raw = b"".join(disk.get(STORE_SECTOR + 1 + noff // 512 + k, bytes(512)) for k in range((nfr * 2 + 511) // 512))
             back = list(struct.unpack_from(f"<{nfr}h", raw))
             g = (32767 << 16) // pk if 0 < pk < 32767 and not keep else 1 << 16
@@ -1926,15 +1945,41 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 return max(-32768, min(32767, w))
             want = [scale(v) for v in fr]
             peak = max(abs(v) for v in back)
-            norms.append({"peak_in": pk, "peak_out": peak, "exact": back == want,
+            pic = overview(nslot)
+            norms.append({"peak_in": pk, "dsp_has_it": in_dsp == raw[:nfr * 2], "drawn": (pic or [0] * 100) == drawn(back), "peak_out": peak, "exact": back == want,
                           "clipped": any(not -32768 <= v * gi + ((v * gf) >> 16) <= 32767 for v in fr),
                           "saved": struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
                           "mark_states": {str(k): len(v) for k, v in sorted(by_state.items())},
                           "mark_moves_in_reload": len(by_state.get(4, ())) >= 2,
                           "normalising_states": sorted(k for k in by_state if k in (3, 4)),
                           "keep": keep, "keep_cleared": keep_cleared})
+        # 0.62-t19 (Q-R-50, NO WAVEFORM after a take that saved and played): the +Drive refuses the reload's reads for good: the
+        # save has failed (-1), and the trim page still has the waveform the save drew
+        nslot, nplace, nfr, pk = 47, 8 << 20, 2000, 4000
+        noff = SM.REC_OFFSET + nplace
+        fr = [int(round(pk * _m.sin(2 * _m.pi * 7 * k / nfr + 0.3))) for k in range(nfr)]
+        for k in range(nfr // 2):
+            pool[noff // 4 + k] = (fr[2 * k] & 0xFFFF) | (fr[2 * k + 1] & 0xFFFF) << 16
+        sec0 = STORE_SECTOR + 1 + noff // 512
+        plain = struct.pack("<256h", *fr[:256])
+        call("smp_save_recording", nslot, nplace, nfr)
+        refused_at = None
+        for i_ in range(20000):
+            period()
+            call("smp_boot")
+            if refused_at is None and disk.get(sec0, plain)[:512] != plain:
+                io["refuse"] = {sec0}               # (normalised on the +Drive: from here on the reload cannot read it)
+                refused_at = i_
+            if long("smp_saved"):
+                break
+        io.pop("refuse", None)
+        kept = overview(nslot)
+        lost = {"refused_at": refused_at, "refused": io.get("refused", 0), "saved": struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
+                "kept": bool(kept), "as_saved": kept == drawn(fr)}
+        out["overview"] = lost
         out["norm"] = norms
-        ok_norm = (all(n["exact"] and n["saved"] == 1 for n in norms)
+        ok_norm = (lost["refused"] >= 1 and lost["saved"] == -1 and lost["as_saved"]
+                   and all(n["exact"] and n["saved"] == 1 and n["dsp_has_it"] and n["drawn"] for n in norms)
                    and all(n["peak_out"] in (32767, 32768) and not n["clipped"] for n in norms[:3])
                    and norms[3]["peak_out"] == 0
                    and all(n["mark_moves_in_reload"] for n in norms[:3])      # (the zero take is not normalised)

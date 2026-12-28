@@ -1171,7 +1171,9 @@ static int range_held(void)
     for (u32 k = 0; k < POOL_SLOTS; k++) {
         const u8 *e = DIR + 8 + 16 * k;
         u32 a = le32(e), f = le32(e + 4);
-        if (a < SMP_POOL_DDR + DATA_OFFSET || f == 0 || (sstate_now() && k == s_slot_now()))
+        /* 0.62-t19 (Q-R-50): not in state 4, where the range is the save's own, the normalised take on its way back to the DSP:
+         * 0.62-t16..t18 dropped it, so the take stayed as recorded and its waveform blank */
+        if (a < SMP_POOL_DDR + DATA_OFFSET || f == 0 || (sstate_now() && sstate_now() != 4 && k == s_slot_now()))
             continue;
         a -= SMP_POOL_DDR;
         if (a < l_end && a + f * (e[12] ? 2u : 4u) > l_off)
@@ -2027,7 +2029,8 @@ static void save_poll(void)
         if (smp_lstate != L_DONE && smp_lstate != L_IDLE)
             return;
         u32 lo = (REC_OFFSET + s_place) & ~511u;   /* then the DSP's, as the loader loads */
-        overview_clear((int)s_slot);
+        /* 0.62-t19 (with Q-R-50, range_held): the overview the save drew is no longer cleared here. The reload draws the normalised take over it, every peak at least as large (overview_add keeps
+         * the larger), so the picture ends the same; and a reload the +Drive or the link gives up leaves one to trim by */
         l_kind = K_FRAMES;
         l_off = lo;
         l_end = s_end;
