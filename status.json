@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T07:54:02+00:00",
+ "updated": "2026-12-28T07:56:08+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 28,
    "total": 75,
    "frac": 0.373,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SILT (on FASCIA's records): MACHI",
@@ -15,7 +15,7 @@
     "ORGAN: MACHINE SEL, pages, p-locks, LFO names (ColdFire): ORGAN (on FASCIA's records): MACHINE SEL's co",
     "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE S"
    ],
-   "log_written": "02:53"
+   "log_written": "02:56"
   }
  ]
 }
