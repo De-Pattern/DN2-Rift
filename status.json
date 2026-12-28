@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T08:39:04+00:00",
+ "updated": "2026-12-28T08:41:15+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 47,
    "total": 75,
    "frac": 0.627,
-   "status": "running: drive_nest",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N",
@@ -15,7 +15,7 @@
     "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not"
    ],
-   "log_written": "03:38"
+   "log_written": "03:40"
   }
  ]
 }
