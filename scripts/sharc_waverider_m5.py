@@ -12648,8 +12648,9 @@ def step_fprof(init, sound, machines) -> dict:
                 per.append(by)
                 if with_note:
                     note_hist.append(dict(hist))
+                    note_mem.append(dict(mh))
             return per
-        note_hist = []
+        note_hist, note_mem = [], []
         idle = run(False)
         note = run(True)
 
@@ -12667,6 +12668,11 @@ def step_fprof(init, sound, machines) -> dict:
             res[b] = {r_: e for r_, e in tot.items()}
             if os.environ.get("FPROF_DUMP") and b == n - 1:       # 2026-12-18: the last block's PC counts (fascia.asm sw -> count)
                 pathlib.Path(os.environ["FPROF_DUMP"]).write_text(json.dumps({str(k_): v_ for k_, v_ in note_hist[-1].items()}))
+            if os.environ.get("FPROF_MEM") and b == n - 1:        # 2026-12-28: the lines that wait for DDR (FPROF_MEM=DDR) or L2, their accesses
+                txt = _asm_lines("fascia")
+                for (pc, g), c_ in sorted(note_mem[-1].items(), key=lambda kv: -kv[1])[:4000]:
+                    if (g == "L2") == (os.environ["FPROF_MEM"] == "L2") and pc in txt and c_ >= 8:
+                        print(f"      {c_:6d}  {g}  {reg.get(pc)}  {pc:#x}  {txt[pc][:110]}", flush=True)
             if os.environ.get("FPROF_LINES") and b == n - 1:      # 2026-12-16 (fascia lean): the hottest lines of one routine
                 want = os.environ["FPROF_LINES"]
                 txt = _asm_lines("fascia")

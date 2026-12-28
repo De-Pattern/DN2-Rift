@@ -181,3 +181,8 @@ one Newton step), or the scattering loop's per-junction loads hoisted. Not start
 ## HEADROOM (2026-12-20)
 The owner's roadmap for capacity and reliability: `docs/roadmap/headroom/README.md`; its measured results go in
 `docs/roadmap/headroom/RESULTS.md`. Engine work here counts against its measure (intended notes that sound).
+
+## 2026-12-28: SILT's output passes in L1 (`silt.program.TAIL_L1`)
+TAIL_PASS (2026-12-23) made the output stage passes over the block, but in the slot's buffer, which is in DDR: 320 of a ringing block's 550 DDR accesses. They now work on a row of 32 words in L1 and the last
+one writes the buffer. The same words, bit for bit. `fprof` SILT, block 29: 23,083 -> 20,045 cycles (instructions 16,346 -> 16,348, DDR 518 -> 198). `FPROF_MEM=DDR` (or `L2`) now names the lines that wait.
+A trap in `fprof`: it subtracts an idle slot's frame, and an idle SILT clears its lines for its first 24 blocks: read a SILT's cost after block 24 only.

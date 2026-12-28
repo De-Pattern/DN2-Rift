@@ -121,7 +121,7 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re
                      | {"trig", "nn", "k146", "tmp0", "tmp1", "cc", "lg_e", "lg_t", "off", "tvel", "cnt0", "cnt1",
                         "cnt2", "outp", "bad", "kfl", "lnp", "cb0", "cn0"} | set(KNOB_WORDS)))
 PLA = ("sper", "sbt", "lb", "isk", "slp", "sbow", "sdx", "sdy", "sw", "scnt", "pc")   # the players' L1 rows
-ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6}
+ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6, "wb": BLOCK}      # (wb: TAIL_L1's row)
 
 
 LAST_CHECK = True               # 0.62-t15 (the auditor's F126): a fourth look at the clock, after the samples and before the body, FORM and output
@@ -154,6 +154,8 @@ MODES_LOOP = True
 # after the sample loop, its constants and states in registers: the same operations on the same operands in the same order a sample, bit
 # for bit (nothing in it feeds the strings, the players or the clouds inside a block). False: a sample at a time
 TAIL_PASS = True
+TAIL_L1 = True      # 2026-12-28: the passes on a row of 32 in L1, the slot's buffer (DDR, about 10 cycles an access) written once, by the last one.
+#                     The same words. False: every pass reads and writes the slot's buffer, as to 0.62-t18
 KNOB_REGS = True    # 2026-12-23: the 32 knobs' loop with its pointers and count in registers; the same words. False: as before
 LINE_PTRS = True    # 2026-12-23: FIBER's two lines by their words' addresses, one word on a sample, not worked out afresh. False: as before
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
@@ -1615,6 +1617,9 @@ class SG(OP.OG):
         p.st(C["outp"], 0)
         if TAIL_PASS:
             p.st(C["outb"], 0)
+            if TAIL_L1:
+                p.iconst(0, L.A["wb"])
+                p.st(C["outp"], 0)
             p.iconst(0, BLOCK)
             p.st(C["nsmp"], 0)
         p.iconst(0, 0)
@@ -3079,10 +3084,10 @@ class SG(OP.OG):
         p.st(C["outp"], 12)
 
     def tail_passes(self) -> None:
-        """TAIL_PASS: c("nsmp") samples (a multiple of 8, never 0) of y in the slot's buffer -> its output there. The players' L1 rows are
+        """TAIL_PASS: c("nsmp") samples (a multiple of 8, never 0) of y in L1 (TAIL_L1) or the slot's buffer -> its output there. The players' L1 rows are
         free by now (players_copy(out) is done): two rows of 32. I1, I2, I4 only (I0, I3, I5 may be circular); I2 is put back"""
         p, C, A, VO = self.p, self.L.C, self.L.A, VOICE
-        BO = A["pl"]
+        BO, WB = A["pl"], A["wb"] if TAIL_L1 else None
 
         def at(i: int, a: int | None) -> None:          # Ii = the buffer (None) or a row
             if a is None:
@@ -3103,7 +3108,7 @@ class SG(OP.OG):
             p.ld(4, A["bc"] + 4 * kk)
             p.ld(5, A["bs"] + 4 * kk)
             p.fconst(6, float(LV.BGN[kk]))
-            at(1, None)
+            at(1, WB)
             at(4, BO)
             at(2, BO)
             half()
@@ -3143,9 +3148,9 @@ class SG(OP.OG):
         p.ld(7, C["fm06"])
         p.ld(3, C["form"])
         p.ld(14, C["bodyk"])
-        at(1, None)
+        at(1, WB)
         at(4, BO)
-        at(2, None)
+        at(2, WB)
         p.fconst(13, 1.5)
         p.fconst(15, 1.8)
 
@@ -3183,9 +3188,9 @@ class SG(OP.OG):
         assert len(N) == len(D) == 4 and N[0] == D[0] == 1.0
         p.ld(15, C["nsmp"])
         p.lsh(15, 15, -1)
-        at(1, None)
+        at(1, WB)
         at(4, BO)
-        at(2, None)
+        at(2, WB)
         for r, v in ((2, N[3]), (3, D[3]), (8, N[2]), (9, D[2]), (10, N[1]), (11, D[1]), (5, 1.0), (6, 0.6), (7, top)):
             p.fconst(r, float(v))
 
@@ -3218,9 +3223,9 @@ class SG(OP.OG):
         if LV.LONG_TAIL:
             p.ld(15, C["lvl"])
             p.fconst(6, float(LV.LVL_FALL))
-        at(1, None)
+        at(1, WB)
         at(4, BO)
-        at(2, None)
+        at(2, None)                                     # (the slot's buffer)
         p.iconst(7, 0x7F800000)
         p.fconst(8, 2.0)
         p.iconst(10, 0)
@@ -3275,7 +3280,11 @@ class SG(OP.OG):
         p.ifz(1, "NE", faded)
 
         def dead():                                     # past the deadline: the last sample out, fading to 0 over the rest
-            p.ld(12, C["outp"])
+            p.ld(12, C["outp" if not TAIL_L1 else "outb"])
+            if TAIL_L1:
+                p.ld(8, C["nsmp"])
+                p.lsh(8, 8, 2)
+                p.iop(12, 12, "+", 8)
             p.seti(1, 12)
             p.seti(4, 12)
             p.ldi(0, -1, 1)
