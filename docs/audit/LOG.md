@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-28
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 13:50 | this row's commit | **The scheduled 13:47 ET firing; no message: started.** The last row is "stopped" (27 Dec, the 22:43 pass and its after-row): no overlap. New since `d2a8e8bd`: `rc/v0.62-t18` to `51471404` (released as 0.62-t18; TAKEN for report 86), `wip/t21` to `f84e07a3` (F155 and F156 taken in `54da0680`; SILT and FASCIA lean work; `dbd8d5bd` SILT_RESTS: a SILT note left out rests and comes back; VERSION 0.62-t19). A pass is being written; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-27
 
 | time (ET) | commit | what | why | what it changes |
