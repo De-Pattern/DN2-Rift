@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-28T12:42:17+00:00",
+ "updated": "2026-12-28T12:44:25+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
    "label": "v0.62-t18 \u00b7 full gate (laptop)",
-   "done": 84,
+   "done": 85,
    "total": 75,
    "frac": 1.0,
-   "status": "running: boot_engine",
+   "status": "running: boot_check",
    "state": "run",
    "last": [
-    "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
     "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
     "the export link's task (ColdFire): the link's task through stock's USB path: 7 runs alive (plain, late,",
-    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458"
+    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
+    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA"
    ],
-   "log_written": "07:38"
+   "log_written": "07:44"
   }
  ]
 }
