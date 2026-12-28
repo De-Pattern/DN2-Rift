@@ -1,0 +1,17 @@
+selas at the bench's pin (js216/selache 2b26d3b, -proc ADSP-21569), one line each, read back with digikit's decoder; 2026-12-27
+source line                                bytes          form         what the bytes say
+DM(0x200b73f0) = ASTAT;                    1173200b73f0   14a          ureg 0x73 (MMASK in stock's coding; ASTATX is 0x76)
+ASTAT = DM(0x200b73f0);                    1073200b73f0   14a          ureg 0x73
+DM(0x200b73f0) = MODE1;                    1170200b73f0   14a          ureg 0x70 (USTAT1; MODE1 is 0x72)
+DM(0x200b73f0) = MMASK;                    117c200b73f0   14a          ureg 0x7c (IMASKP; MMASK is 0x73)
+DM(2, I1) = ASTAT;                         93083b02       15b          ureg 0x76: right
+R0 = ASTAT;                                777f003f       5b_move      source 0x76: right
+ASTAT = R0;                                703e3b3f       5b_move      destination 0x76: right
+R0 = MODE1;                                773f003f       5b_move      source 0x72: right (stock has these very bytes)
+MODE1 = 0x1000;                            0ff21000       17b          ureg 0x72: right
+ASTAT = 0;                                 0ff60000       17b          ureg 0x76: right
+R9 = LSHIFT R8 BY -8, DM(I1, M6) = R3;     83be8180f898   6a_mem       count's upper bits 0 (0.62-t17's); fix_shift_imm at e6749c8d: 83bef980f898
+R9 = ASHIFT R8 BY -8;                      023e0020f898   6b_shiftimm  operation 0x20, not stock's 0x01; upper bits 0; not repaired, not flagged by short_count (known: dsl.py avoids the form)
+IF EQ R9 = LSHIFT R8 BY -8;                02000000f898   6b_shiftimm  upper bits 0; not repaired; flagged by short_count (the gate fails)
+R9 = R9 OR LSHIFT R8 BY -8;                023e0000f898   6b_shiftimm  a plain LSHIFT: the OR is dropped (stock's is operation 0x08); "repaired" to 023e7800f898, still a plain LSHIFT; nothing flags it
+R9 = ROT R8 BY -8;                         (refused: "unknown register: - 8")

@@ -3015,3 +3015,19 @@ after report 73 was pushed. `PERIOD_CAP` is attacked (F138, trial BK). `LOCK_ORD
 **The three questions are not answered yet**; they are the next pass's first items. One fact for questions 2 and 3 meanwhile: on `f3f1e355`
 two left-out blocks in a row rest a held FASCIA 2 voice for 32 blocks (`docs/audit/data/r73_late_c225_60_long.log`), so a voice kept left
 out for 2 to 4 blocks does not come back whole after them as the rest stands today.
+
+## 2026-12-27 late night (a firing at about 22:43 ET; no message text seen): the eighty-sixth report: `e6749c8d` checked (holds, the class is clean); F155; F156; two new tools
+
+Read on `rc/v0.62-t18` at `d2a8e8bd`. Static only: no GUARD row this time. Full text: STABILITY-AUDIT.md, the section of the same date.
+
+- **`e6749c8d` holds.** 1,616 immediate shifts in the objects, 694 to the right, all with the count's upper four bits set; t17 had exactly one without (`83be8180f898`), t16 none. Assembled and repaired here from the one line.
+- **F155 (function; no effect found; 24 bytes back):** `DM(address) = ASTAT;` and its return in `mverb.asm` and `pvmix.asm` are assembled with register 0x73, which is MMASK (stock's ASTATX is 0x76; selas translates the number for the short and I-relative moves only). The four instructions save and restore MMASK; ASTAT is not saved. Both hooks sit at C calls, so nothing shows. Fix A: delete the four (24 bytes, bit-exact). Fix B: go through R0 (+8 bytes an object).
+- **F156 (test gap; 0 bytes):** a reviewed ledger of instruction shapes stock does not have, in `hwrules`. From t16 to t17 exactly one such shape was added: the instruction that stopped STRATA. Today's list is 30 (`docs/audit/data/r86_shapes_d2a8e8bd.json`); F155's four are on it and should come off.
+- New: `scripts/audit_shapes.py`, `scripts/audit_encoding_bits.py` (both need digikit's `sharcdb` of stock, 40 s).
+
+Questions:
+
+1. F155: A or B? If A, do you want the 24 bytes named in `docs/stability/budget.md`'s room?
+2. `rec.c`: the comment on `rec_own` says the four come back "from the poll and before a command goes"; only `rec_poll` calls `rec_own_back`. Is the call before a command meant to be there (a YES in the poll FLEX REC closed in)?
+3. selas drops the OR of `Rn = Rn OR LSHIFT Rx BY n` (a plain LSHIFT comes out). Not used today. Worth a refusing line in `dsl.py` beside ASHIFT's note?
+4. `short_count` lists operations 0, 1, 8, 9; what selas makes of an immediate ASHIFT is operation 0x20, which it passes over. With F156's ledger that no longer matters; without it, add 0x20 or refuse any shifter operation stock does not have.

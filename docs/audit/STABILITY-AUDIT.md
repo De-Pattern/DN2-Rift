@@ -15800,3 +15800,99 @@ Any trial (F149's narrower form above all). The 12-track chord, the released cho
 1. Carry proven fixes across: nothing drafted; nothing here is a fix.
 2. The crossing ledger: not reread this pass (read this morning, nothing open).
 3. S1/S2: nothing new.
+
+## 2026-12-27 late night (a firing at about 22:43 ET, after `rc/v0.62-t18` reached `d2a8e8bd`; no message text seen): the eighty-sixth report: 0.62-t17's STRATA stop (`e6749c8d`) checked: the repair holds on every object, and the class is clean (1,616 immediate shifts, all 694 to the right with the count's upper bits set); every instruction of ours held against stock's 51,687 two ways (new tools): nothing else of that kind; F155 (the four `ASTAT` saves in the reverb and the preview mix are assembled as another register: ASTAT is not saved; 24 bytes that do nothing); F156 (the gate's new check holds one instruction class; a ledger of instruction shapes stock does not have would have stopped t17 on the one shape it added)
+
+**Withdrawn or corrected from earlier reports:** nothing this pass.
+
+**What this pass is.** Static: bytes against bytes. No GUARD setting, K or clock applies to any row here; nothing was run in the runner. Trees: `rc/v0.62-t18` at `d2a8e8bd` (its committed objects), with `rc/v0.62-t17` (`b25b5fe9`) and `rc/v0.62-t16` (`9501124d`) beside it. Stock: DN2 1.11's DSP code as digikit's `sharcdb` reads it (51,687 aligned instructions inside functions, 48 forms). The assembler: selas at the bench's pin (`2b26d3b`), built here.
+
+### 1. (a) `e6749c8d`: the shift beside a memory move
+
+| tree | immediate shifts in the objects (reader.json left out) | to the right | of those, upper four bits not set |
+|---|---|---|---|
+| `rc/v0.62-t16` `9501124d` | 1,594 (1 beside a move) | 687 | 0 |
+| `rc/v0.62-t17` `b25b5fe9` | 1,609 (2 beside a move) | 692 | **1**: `fascia.json` offset 114058, `83be8180f898` |
+| `rc/v0.62-t18` `d2a8e8bd` | 1,616 (1 beside a move, to the left) | 694 | 0 |
+
+- The cause is as the commit says. Assembled here from the one line (`R9 = LSHIFT R8 BY -8, DM(I1, M6) = R3;`): `83be8180f898`; through `fix_shift_imm` at `e6749c8d`: `83bef980f898`. Stock's own such shift is `8b7e7c00f8c4`: bits 30:27 all set, as in the plain form.
+- Stock, by my count: 382 immediate shifts to the right (368 plain, 14 beside a move), every one with the four bits set; 285 to the left, every one with them clear. (The commit says 366; the difference changes nothing.)
+- `check_widths.short_count` tells t17's instruction from the repaired one and from stock's (its own control), and finds nothing in `d2a8e8bd`'s objects. Run here against the test lines of section 4.
+- Ours uses two shifter operations with an immediate in all objects: LSHIFT (1,616) and one BTGL. No ASHIFT, no OR, no ROT, no FEXT/FDEP with an immediate. So the class has no second member today.
+- **Not confirmed here:** that the chip stops on it (the owner's unit and section 11's history say so; no emulator reads those bits, mine neither).
+
+### 2. Every instruction of ours against the bits stock carries (`scripts/audit_encoding_bits.py`, new)
+
+For each form, stock's instructions are mined for (1) bits that never change, (2) pairs and (3) triples of bit values that never occur together although each occurs often enough that they would (`exp`, the count expected if unrelated, at least 8). Ours is held to them. Its control is t17's instruction (found by two pairs) and the repaired one (clean).
+
+| | `d2a8e8bd` |
+|---|---|
+| instructions of ours | 43,804 (21,430 different) |
+| forms too thin in stock to mine | `8a_abs` (4,185 of ours, 25 in stock), `20a` (2; 29), `11a` (1; 6) |
+| rules broken that involve a bit no field owns | 0 |
+| rules broken on register and operation fields only | 1: a `DM(address)` move of a register from groups 3 or 7 (14 of ours: the L registers in SMEAR and the routes, fine; **and the four of F155**) |
+| rules broken that involve an immediate or an address | 122, read one by one by form: our addresses (L2 and the sample memory, where stock's are elsewhere), a positive `MODIFY (NW)` of 32, constants stock does not load; the four old shifts of `reader.json` (not placed in any build). None is an encoding. |
+
+- The thin forms by hand: our 4,185 absolute jumps are all plain `JUMP` and `IF cond JUMP`, not delayed; stock has the same with other conditions (LT, LE, GE are ours only). `20a` is PUSH STS / POP STS, stock's own bytes. `11a` is one `RTS` in `a2f.asm` without the delay stock's six all have.
+- **What it cannot see:** a relation that holds only inside a sub-operation stock uses a few times (the control is found at `exp` 9.6, just over the floor), and anything in a form stock barely uses. It is a lead finder. Data: `docs/audit/data/r86_bits_d2a8e8bd.txt`.
+
+### 3. F156 (test gap): the gate holds one class; a ledger of shapes would hold the next one too (`scripts/audit_shapes.py`, new)
+
+A shape is the form with every field except immediates, addresses and register numbers (a universal register keeps its group, a compute its unit and operation, an immediate shift its operation and the sign of its count). Stock has 1,479.
+
+| tree | shapes of ours | not in stock | new since the tree before, not in stock |
+|---|---|---|---|
+| `rc/v0.62-t16` | 152 | 30 (1,282 instructions) | (first) |
+| `rc/v0.62-t17` | 153 | 31 | **1: the shift to the right beside a store, `83be8180f898`** |
+| `rc/v0.62-t18` | 159 | 30 (1,294 instructions) | 0 (six new shapes, all stock's) |
+
+- **Severity:** test gap, on the one failure this month that stopped units. `short_count` closes the class that bit; the next one will be another class (section 4 has two more the assembler gets wrong today, neither used).
+- **Reproduction:** `python3 scripts/audit_shapes.py STOCK.sqlite DIGIKIT t16 t17 t18` (directories of each tree's `csrc/waverider/sharc/*.json`): one line for t17.
+- **The fix, 0 DSP bytes:** a reviewed list beside `docs/memmap-footprint.json` (say `docs/shapes.json`) of the shapes of ours that stock lacks, and in the gate's `hwrules` step: a shape neither in stock nor on the list fails. Adding one to the list means its bytes were compared with stock's nearest instruction (for t17: with `8b7e7c00f8c4`, where the four bits show at once). The optimizer may then make any pairing it likes; a pairing no one has looked at stops the gate, not a unit.
+- **The first list** is `docs/audit/data/r86_shapes_d2a8e8bd.json` (30). Read here: 959 conditional jumps on LT, LE, GE; XOR in four forms (235 with those two; stock never uses XOR); FLOAT without a scale (2, `a2f`); 69 computes beside `DM(I1 or I2, M6)` moves in pairings stock does not make; 10 multiplies beside a store; conditional computes (6, two of them the XOR); the L-register saves (10); the one plain RTS; **and F155's four**. All but F155's do what their source says by the decoder; all have been in released builds.
+- **What it needs that the gate has not:** stock's shapes. They can be a committed list of shape names and counts (no stock bytes), made once with digikit's `sharcdb` (40 s).
+- **Harness limit:** the ledger says "reviewed", not "right on the chip". Only a unit says that.
+
+### 4. F155 (function, no effect found; 24 bytes): `DM(address) = ASTAT` is assembled as another register
+
+| source line (selas `2b26d3b`) | bytes | register in the bytes |
+|---|---|---|
+| `DM(0x200b73f0) = ASTAT;` (`mverb.asm` 36; back at 834) | `1173200b73f0`, `1073200b73f0` | 0x73 |
+| `DM(0x2df788) = ASTAT;` (`pvmix.asm` 26; back at 681) | `1173002df788`, `1073002df788` | 0x73 |
+| `DM(2, I1) = ASTAT;` (test line) | `93083b02` | 0x76 |
+| `R0 = ASTAT;` / `ASTAT = R0;` (test lines) | `777f003f` / `703e3b3f` | 0x76 |
+| stock: `DM(I6 - 0x75) = ASTATX`, `DM(I6 - 0x74) = ASTATY` (its context save) | `ad76ffffff8b`, `ad77ffffff8c` | 0x76, 0x77 |
+
+- **What happens:** the assembler keeps its own numbers for the system registers and translates them for the short forms and the I-relative move; the move to a direct address (and, by its source, the 48-bit register-to-register move and the 48-bit load of a constant) gets the untranslated number. 0x73 is MMASK in stock's coding and in the emulator's table. So both objects save MMASK, run, and write the same MMASK back: nothing. **ASTAT is not saved.** The emulator reads the bytes as the chip does (MMASK), so the gate is not blind here; it never showed because nothing depends on it.
+- **Does anything depend on it:** both hooks sit at stock's C calls (`mverb` goes back "after the stock core's call"; `pvmix` replaces `CJUMP 0x1c9d3f (DB)` and performs it itself), where the flags are dead by the C convention. Read from the sources' comments; stock's code after the two sites not traced. No player-facing effect found or expected.
+- **Severity:** function (the code does not do what `sampler/program.py` 3708 says, "ASTAT included"); a trap for the next hook that is not at a call.
+- **Fix A, -24 bytes of DSP image:** delete the four lines (and "ASTAT" from `mverb/program.py` 48's list). Bit-exact in every scene by construction, since the four do nothing now. With under 200 bytes free that is an eighth of the room, for nothing lost.
+- **Fix B, +8 bytes each object:** if the flags are wanted: `R0 = ASTAT; DM(address) = R0;` after R0's own save, and the reverse before R0 comes back (the short move is translated right).
+- **Either way:** F156's ledger carries the shape "direct-address move of a group-7 register" as not allowed. The same assembler gives `DM(address) = MODE1` as 0x70 (USTAT1) and `= MMASK` as 0x7c (IMASKP): writing one of those back would not be harmless.
+- **The scene that would hold it:** none needed for A (the objects' bytes); for B a runner check that ASTAT after `wr_mverb` equals ASTAT before.
+- **DN2 mk2 has the same four and 26 more** (`stereo.asm`, `stab/v121`: 30 instructions, all 0x73, 180 bytes). Whether its stereo hooks sit at calls I have not read. Drafted for its build session: `claude/HANDOFF-rift-auditor-to-dn2mk2-astat-saves-are-mmask-2026-12-27.md`.
+
+**The assembler's other forms, tried while here** (`docs/audit/data/r86_selas_forms.txt`; none is in our objects today):
+
+| line | what selas gives | who catches it |
+|---|---|---|
+| `R9 = ASHIFT R8 BY -8;` | operation 0x20, not stock's 0x01; upper bits 0 | known (`dsl.py` 378 uses a register count); `short_count` does not flag it (its list is 0, 1, 8, 9) |
+| `IF EQ R9 = LSHIFT R8 BY -8;` | upper bits 0 | not repaired (the pass wants an unconditional one); `short_count` fails the gate: good |
+| `R9 = R9 OR LSHIFT R8 BY -8;` | a plain LSHIFT: the OR is lost | nothing but the model compare, if a scene runs it |
+| `R9 = ROT R8 BY -8;` | refused | the assembler |
+
+### 5. `d2a8e8bd` (the RECORDER's own settings), by reading only
+
+- `rec_own` is taken once when FLEX REC first loads and given back by `rec_own_back` when FLEX REC is not up. The four words have no other writer than the knobs, `fx_load` and `rec_own_back` (grep of `csrc/sampler`): a project load cannot be undone by the give-back.
+- One thing: the comment says the four come back "from the poll and before a command goes"; the code calls `rec_own_back` from `rec_poll` only. A YES on a normal track in the same poll that FLEX REC closed would still send FLEX's SRC, CHAN, R.LEN and GAIN. One poll wide; TO-BUILD question 2.
+- `on_boundary`'s PER TRACK case and `REC_NEVER_WAITS`: as described; `flexcore` not run here (no ColdFire emulator in this container).
+
+### Not run, not checked
+
+Anything in the runner (no scene, no GUARD row). The chip itself. Stock's code after the two F155 sites. The 79 compute-beside-move pairings byte by byte against the manual's figures (the decoder reads them as their source; stock has each compute and each move, not the pair). The ColdFire objects. DN2 mk2's objects beyond the ASTAT count. F149's trial, the STRATA retry, `audit_bench_setup.sh`'s snapshot (the last report's list, untouched: this pass went to the stop).
+
+### Standing asks
+
+1. Carry across: the F155 draft for DN2 mk2 (above). The shape ledger would serve both firmwares; said in the draft.
+2. The crossing ledger: not reread this pass.
+3. S1/S2: nothing new.
