@@ -7,6 +7,7 @@ import pytest
 
 from dnfw.silt import bench as B
 from dnfw.silt import live as L
+from dnfw.silt import machines as M
 from dnfw.silt import program as P
 
 CASES = {
@@ -167,3 +168,39 @@ def test_a_cleared_slot_keeps_its_lines_through_another_machine():
     d, l_ = [], []
     assert _run(dsp, v, kn, {0: 50.0}, 0, 30, d, l_) is None
     assert _first(d) == 16
+
+
+def _fiber_solo(seed):
+    """a random FIBER in SOLO: every knob, any gesture, a high, a low and a middle note (the players' lines wrap at other places)"""
+    rng = np.random.default_rng(seed)
+    kn = B.panel_knobs(MAT="FIBER", MODE="SOLO")
+    for i, c in enumerate(M.CONTROLS):
+        if c in M.CHOICES:
+            if c not in ("MAT", "MODE"):
+                kn[i] = int(rng.integers(len(M.CHOICES[c])))
+        else:
+            kn[i] = int(rng.integers(128))
+    kn[M.CONTROLS.index("VOICES")] = int(rng.choice([0, 30, 64, 100, 127]))
+    return kn, {26: float(rng.integers(24, 50)), 50: float(rng.integers(50, 72)), 74: float(rng.integers(72, 108))}
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_fiber_solo_in_passes_is_live(seed):
+    """2026-12-28 (program.SPLIT): the string's loop, then the high-passes, air, follower and players as passes over the block"""
+    assert P.SPLIT
+    kn, ev = _fiber_solo(seed)
+    a, b, first = B.compare(lambda k: kn, ev, 100, offs=(90,))
+    assert first is None, (seed, first)
+
+
+def test_a_pass_that_reads_the_wrong_row_is_heard(monkeypatch):
+    """the control: the players hearing y a sample late are not live's"""
+    cls = next(c for c in vars(P).values() if isinstance(c, type) and "split_players" in vars(c))
+    was = cls.split_players
+
+    def off_by_a_row(self, Y, PN, SUM, at):
+        was(self, Y + 4, PN, SUM, at)
+    monkeypatch.setattr(cls, "split_players", off_by_a_row)
+    kn = B.panel_knobs(MAT="FIBER", VOICES=90, SPREAD=40)
+    _a, _b, first = B.compare(lambda k: kn, {26: 48.0}, 40)
+    assert first is not None

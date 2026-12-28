@@ -121,7 +121,7 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re
                      | {"trig", "nn", "k146", "tmp0", "tmp1", "cc", "lg_e", "lg_t", "off", "tvel", "cnt0", "cnt1",
                         "cnt2", "outp", "bad", "kfl", "lnp", "cb0", "cn0"} | set(KNOB_WORDS)))
 PLA = ("sper", "sbt", "lb", "isk", "slp", "sbow", "sdx", "sdy", "sw", "scnt", "pc")   # the players' L1 rows
-ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6, "wb": BLOCK}      # (wb: TAIL_L1's row)
+ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6, "wb": 4 * BLOCK}      # (wb: TAIL_L1's row, y; then SPLIT's: exv, nz, bow)
 
 
 LAST_CHECK = True               # 0.62-t15 (the auditor's F126): a fourth look at the clock, after the samples and before the body, FORM and output
@@ -156,6 +156,9 @@ MODES_LOOP = True
 TAIL_PASS = True
 TAIL_L1 = True      # 2026-12-28: the passes on a row of 32 in L1, the slot's buffer (DDR, about 10 cycles an access) written once, by the last one.
 #                     The same words. False: every pass reads and writes the slot's buffer, as to 0.62-t18
+SPLIT = True        # 2026-12-28 (engines-lean.md, SILT's loop in passes): FIBER in SOLO: the sample loop is the string alone, its y, exv, nz and bow kept in
+#                     rows; the high-passes, the air, the follower and the players follow as passes over the block, their states in registers. The same
+#                     operations on the same operands. False, and for every other material and mode: all of it a sample at a time
 KNOB_REGS = True    # 2026-12-23: the 32 knobs' loop with its pointers and count in registers; the same words. False: as before
 LINE_PTRS = True    # 2026-12-23: FIBER's two lines by their words' addresses, one word on a sample, not worked out afresh. False: as before
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
@@ -1637,22 +1640,22 @@ class SG(OP.OG):
         self.ld(1, V("p_n"))
         p.if_(0, "LT", 1, pconst, kind="i")
 
+        def pulse():
+            self.ld(0, V("p_i"))
+            p.iconst(12, 0)
+            p.float_(0, 0, 12)
+            p.st(C["pif"], 0)
+            self.set(c("pv"), c("psc") * sinf((k(LV.PI) * (c("pif") + k(0.5))) * c("rpn")))
+            self.icmp(V("p_i"), "LT", 24, lambda: self.set(c("pv"), c("pv") + ((c("nz") * c("snap")) * k(0.4)) * V("p_a")))
+            self.ld(9, V("p_i"))
+            p.iconst(12, 1)
+            p.iop(9, 12, "+", 9)
+            self.st(V("p_i"), 9)
+
         def compute_s():
             self.set(c("nz"), bi1())
             self.fz(c("y"))
             self.fz(c("pv"))
-
-            def pulse():
-                self.ld(0, V("p_i"))
-                p.iconst(12, 0)
-                p.float_(0, 0, 12)
-                p.st(C["pif"], 0)
-                self.set(c("pv"), c("psc") * sinf((k(LV.PI) * (c("pif") + k(0.5))) * c("rpn")))
-                self.icmp(V("p_i"), "LT", 24, lambda: self.set(c("pv"), c("pv") + ((c("nz") * c("snap")) * k(0.4)) * V("p_a")))
-                self.ld(9, V("p_i"))
-                p.iconst(12, 1)
-                p.iop(9, 12, "+", 9)
-                self.st(V("p_i"), 9)
             self.ld(0, V("p_i"))
             self.ld(1, V("p_n"))
             p.if_(0, "LT", 1, pulse, kind="i")
@@ -1712,7 +1715,27 @@ class SG(OP.OG):
         self.mirror(True)
         if LINE_PTRS:
             self.icmp(mat, "EQ", 0, self.line_ptrs)
-        p.loop(C["cnt0"], BLOCK, sample)
+        def string():                           # SPLIT's sample
+            if DEADLINE and not p.run:
+                self.deadline()
+
+            def one():
+                self.set(c("nz"), bi1())
+                self.fz(c("pv"))
+                self.ld(0, V("p_i"))
+                self.ld(1, V("p_n"))
+                p.if_(0, "LT", 1, pulse, kind="i")
+                self.s_fiber(split=True)
+                p.ld(9, C["si"])
+                p.inc(9)
+                p.st(C["si"], 9)
+            self.icmp(self.ci("dead"), "EQ", 0, one)
+        if SPLIT:
+            assert TAIL_L1 and LINE_PTRS and DEADLINE
+            self.icmp(mat, "EQ", 0, lambda: self.icmp(mode, "EQ", 0, lambda: (p.loop(C["cnt0"], BLOCK, string), self.split_passes()),
+                                                      lambda: p.loop(C["cnt0"], BLOCK, sample)), lambda: p.loop(C["cnt0"], BLOCK, sample))
+        else:
+            p.loop(C["cnt0"], BLOCK, sample)
         if LINE_PTRS:
             self.icmp(mat, "EQ", 0, lambda: (self.line_index(0), self.line_index(1)))
         if TAIL_PASS:
@@ -1949,7 +1972,7 @@ class SG(OP.OG):
         p.sti(0, 1, 0)
         self.ptr_on(8, wp, en)
 
-    def s_fiber(self) -> None:
+    def s_fiber(self, split: bool = False) -> None:
         """FIBER's sample (live: mat 0), by hand on registers but for the rare branches"""
         p, C = self.p, self.L.C
         V, c = self.V, self.c
@@ -2113,6 +2136,18 @@ class SG(OP.OG):
             self.rd("ah", 0, NBR, V("wb"), c("half"))
             self.set(c("y"), c("a0") * (k(1.0) - V("sq")) + (V("sq") * k(0.8)) * (c("a0") + c("ah")))
         self.cmp(V("sq"), "GT", k(0.01), squeal)
+        if split:                               # y, exv, nz, bow into their rows
+            p.ld(12, C["outp"])
+            p.seti(1, 12)
+            for j, w_ in enumerate(("y", "exv", "nz")):
+                p.ld(0, C[w_])
+                p.sti(BLOCK * j, 1, 0)
+            p.ldi(0, VO["bow"], 2)
+            p.sti(BLOCK * 3, 1, 0)
+            p.iconst(13, 4)
+            p.iop(12, 12, "+", 13)
+            p.st(C["outp"], 12)
+            return
 
         def hpc():
             p.ld(0, C["y"])
@@ -2834,6 +2869,255 @@ class SG(OP.OG):
             self.icmp(mode, "EQ", 0, solo_mix, ens_mix)
         p.ld(0, C["nsec"])
         p.ifz(0, "NE", any_)
+
+    def split_passes(self) -> None:
+        """SPLIT: what follows the string, each part over the block's c("nsmp") samples (8, 16, 24 or 32). I1, I2, I4 post-modify only (I0, I3 and
+        I5 may be circular); I2 is put back to the voice's copy"""
+        p, C, A, VO, c = self.p, self.L.C, self.L.A, VOICE, self.c
+        Y, EX, NZ = A["wb"], A["wb"] + 4 * BLOCK, A["wb"] + 8 * BLOCK
+
+        def at(i: int, a: int) -> None:
+            p.iconst(12, a)
+            p.seti(i, 12)
+
+        def voice2() -> None:
+            p.ld(12, C["vcur"])
+            p.seti(2, 12)
+
+        # 1. the four high-passes: h[k] = a (h[k] + x - hx[k]). hx2..4 are the last sample's h1..3
+        def hps():
+            H = (1, 2, 3, 5)
+            for st in range(4):
+                p.ldi(H[st], VO[f"h{st + 1}"], 2)
+            p.ldi(6, VO["hx1"], 2)
+            p.ld(4, C["a_hp"])
+            p.ld(15, C["nsmp"])
+            at(1, Y)
+            at(2, Y)
+
+            def one():
+                p.ldpost(0, 1)
+                for st in range(4):
+                    was = 6 if st == 0 else H[st - 1]
+                    p.fop(7, H[st], "+", 0)
+                    p.fop(7, 7, "-", was)
+                    p.fpass(was, 0)
+                    p.fop(0, 4, "*", 7)
+                p.fpass(5, 0)
+                p.stpost(2, 0)
+            p.loop_r(15, None, one, one=12)
+            voice2()
+            for st in range(4):
+                p.sti(VO[f"h{st + 1}"], 2, H[st])
+                if st < 3:
+                    p.sti(VO[f"hx{st + 2}"], 2, H[st])
+            p.sti(VO["hx1"], 2, 6)
+        p.ld(0, C["hpch"])
+        p.ifz(0, "NE", hps)
+        # 2. the air: hn = nz - hp; hp += hn 0.25; y += ((hn air) |bow|) 0.3
+        p.ldi(1, VO["hp"], 2)
+        p.ld(6, C["air"])
+        p.fconst(5, 0.25)
+        p.fconst(7, 0.3)
+        p.iconst(9, 0x7FFFFFFF)
+        p.ld(15, C["nsmp"])
+        at(1, Y)
+        at(2, Y)
+        at(4, NZ)
+
+        def air():
+            p.ldi(4, BLOCK, 4)                          # bow
+            p.ldpost(0, 4)
+            p.fop(2, 0, "-", 1)
+            p.fop(3, 2, "*", 5)
+            p.fop(1, 1, "+", 3)
+            p.fop(2, 2, "*", 6)
+            p.iop(4, 4, "AND", 9)
+            p.fop(2, 2, "*", 4)
+            p.ldpost(0, 1)
+            p.fop(2, 2, "*", 7)
+            p.fop(0, 0, "+", 2)
+            p.stpost(2, 0)
+        p.loop_r(15, None, air, one=12)
+        voice2()
+        p.sti(VO["hp"], 2, 1)
+        # 3. the follower (follower())
+        p.ldi(3, VO["env_e"], 2)
+        p.fconst(5, 4.0)
+        p.fconst(6, 1.0)
+        p.iconst(9, 0x7FFFFFFF)
+        p.ld(15, C["nsmp"])
+        at(1, EX)
+
+        def follow():
+            p.ldpost(2, 1)
+            p.iop(2, 2, "AND", 9)
+            p.fop(2, 2, "*", 5)
+            p.fop(2, 2, "MIN", 6)
+            p.fconst(4, 0.0015)
+            p.if_(2, "GT", 3, lambda: p.fconst(4, 0.02))
+            p.fop(7, 2, "-", 3)
+            p.fop(7, 7, "*", 4)
+            p.fop(3, 3, "+", 7)
+        p.loop_r(15, None, follow, one=12)
+        p.sti(VO["env_e"], 2, 3)
+        # 4. the players (s_players in SOLO: no bow, no strike, upright): each hears y's 0.03 cK (EX now), their sum in NZ
+        p.ld(0, C["nsec"])
+        p.ifz(0, "NE", lambda: self.split_players(Y, EX, NZ, at))
+        voice2()
+
+    def split_players(self, Y: int, PN: int, SUM: int, at) -> None:
+        p, C, A = self.p, self.L.C, self.L.A
+        NSL = LV.NSL
+        R = lambda name: 8 * PLA.index(name)           # noqa: E731
+        p.ld(15, C["nsmp"])
+        p.fconst(5, 0.03)
+        p.ld(6, C["cK"])
+        p.fconst(7, 0.0)
+        at(1, Y)
+        at(2, PN)
+        at(4, SUM)
+
+        def drive():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "*", 5)
+            p.fop(0, 0, "*", 6)
+            p.stpost(2, 0)
+            p.stpost(4, 7)
+        p.loop_r(15, None, drive, one=12)
+        p.ld(0, C["nsec"])
+        p.st(C["cnt2"], 0)
+        p.iconst(0, A["pl"])
+        p.st(C["plr"], 0)
+
+        def player():
+            p.ld(12, C["plr"])
+            p.seti(3, 12)
+            p.ldi(1, R("sper"), 3)
+            p.trunc(2, 1)
+            p.iconst(12, 0)
+            p.float_(3, 2, 12)
+            p.fop(4, 1, "-", 3)
+            p.st(C["sfr"], 4)                           # fr
+            p.ldi(7, R("lb"), 3)
+            p.ldi(5, R("sw"), 3)
+            p.lsh(8, 5, 2)
+            p.iop(8, 8, "+", 7)
+            p.st(C["swp"], 8)                           # the write's address
+            p.iop(5, 5, "-", 2)                         # r0
+            p.iconst(12, NSL)
+            p.ifz(5, "LT", lambda: p.iop(5, 12, "+", 5))
+            p.lsh(8, 5, 2)
+            p.iop(8, 8, "+", 7)
+            p.st(C["srp"], 8)                           # the read's
+            p.iconst(13, 1)
+            p.iop(6, 5, "-", 13)                        # r1
+            p.ifz(6, "LT", lambda: (p.iconst(12, NSL), p.iop(6, 12, "+", 6)))
+            p.lsh(8, 6, 2)
+            p.iop(8, 8, "+", 7)
+            p.seti(1, 8)
+            p.ldi(10, 0, 1)
+            p.sti(R("pc"), 3, 10)
+            p.ld(0, C["nsmp"])
+            p.st(C["slf"], 0)                           # samples left
+            p.iconst(0, PN)
+            p.st(C["spn"], 0)
+
+            def run():                                  # up to the next wrap of either address (each wraps once at most: three runs)
+                p.ldi(7, R("lb"), 3)
+                p.iconst(12, 4 * NSL)
+                p.iop(7, 12, "+", 7)                    # the line's end
+                p.ld(15, C["slf"])
+                for a in ("srp", "swp"):
+                    p.ld(8, C[a])
+                    p.if_(8, "GE", 7, lambda: p.iop(8, 8, "-", 12), kind="i")
+                    p.st(C[a], 8)
+                    p.seti(1 if a == "srp" else 2, 8)
+                    p.iop(8, 7, "-", 8)
+                    p.lsh(8, 8, -2)
+                    p.iop(15, 15, "MIN", 8)
+                p.lsh(8, 15, 2)
+                for a in ("srp", "swp"):
+                    p.ld(9, C[a])
+                    p.iop(9, 9, "+", 8)
+                    p.st(C[a], 9)
+                p.ld(9, C["slf"])
+                p.iop(9, 9, "-", 15)
+                p.st(C["slf"], 9)
+                p.ld(9, C["spn"])
+                p.seti(4, 9)
+                p.iop(9, 9, "+", 8)
+                p.st(C["spn"], 9)
+                p.ldi(10, R("pc"), 3)
+                p.ldi(0, R("slp"), 3)
+                p.ldi(3, R("sdx"), 3)
+                p.ldi(5, R("sdy"), 3)
+                p.ld(4, C["sfr"])
+                p.ld(2, C["lpc"])
+                p.fconst(6, 0.996)
+                p.fconst(7, 0.995)
+                p.fconst(13, -2.0)
+                p.fconst(14, 2.0)
+
+                def one():
+                    p.ldpost(9, 1)                      # buf[r0]; R10 the last sample's
+                    p.fop(10, 10, "-", 9)
+                    p.fop(10, 10, "*", 4)
+                    p.fop(8, 9, "+", 10)                # a
+                    p.fpass(10, 9)
+                    p.fop(1, 8, "-", 0)
+                    p.fop(1, 1, "*", 2)
+                    p.fop(0, 0, "+", 1)                 # slp
+                    p.fop(1, 0, "*", 6)
+                    p.fop(9, 1, "-", 3)
+                    p.fop(5, 5, "*", 7)
+                    p.fop(5, 9, "+", 5)                 # sdy, the player's wave
+                    p.fpass(3, 1)                       # sdx
+                    p.ldi(9, BLOCK, 4)
+                    p.fop(9, 9, "+", 8)                 # the players' sum
+                    p.sti(BLOCK, 4, 9)
+                    p.ldpost(9, 4)                      # what it hears of y
+                    p.fop(9, 5, "+", 9)
+                    p.fop(9, 9, "MAX", 13)
+                    p.fop(9, 9, "MIN", 14)
+                    p.stpost(2, 9)
+                p.loop_r(15, None, one, one=12)
+                p.sti(R("pc"), 3, 10)
+                p.sti(R("slp"), 3, 0)
+                p.sti(R("sdx"), 3, 3)
+                p.sti(R("sdy"), 3, 5)
+
+            def maybe():
+                p.ld(0, C["slf"])
+                p.ifz(0, "NE", run)
+            p.loop(C["cnt0"], 3, maybe)
+            p.ld(8, C["swp"])
+            p.ldi(7, R("lb"), 3)
+            p.iop(8, 8, "-", 7)
+            p.lsh(8, 8, -2)
+            p.iconst(12, NSL)
+            p.if_(8, "GE", 12, lambda: p.iconst(8, 0), kind="i")
+            p.sti(R("sw"), 3, 8)
+            p.ld(12, C["plr"])
+            p.iconst(13, 4)
+            p.iop(12, 12, "+", 13)
+            p.st(C["plr"], 12)
+        self.ivloop("cnt2", player)
+        p.ld(15, C["nsmp"])
+        p.fconst(5, 0.6)
+        p.ld(6, C["voices"])
+        at(1, Y)
+        at(2, Y)
+        at(4, SUM)
+
+        def mix():
+            p.ldpost(1, 4)
+            p.fop(1, 1, "*", 5)
+            p.fop(1, 1, "*", 6)
+            p.ldpost(0, 1)
+            p.fop(0, 0, "+", 1)
+            p.stpost(2, 0)
+        p.loop_r(15, None, mix, one=12)
 
     def rd_dyn(self, dst: str, n: int, wptr: Mv, d: Mv) -> None:
         """rd on the player's line (its word offset already in c('loff'))"""

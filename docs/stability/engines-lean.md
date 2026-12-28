@@ -187,7 +187,7 @@ TAIL_PASS (2026-12-23) made the output stage passes over the block, but in the s
 one writes the buffer. The same words, bit for bit. `fprof` SILT, block 29: 23,083 -> 20,045 cycles (instructions 16,346 -> 16,348, DDR 518 -> 198). `FPROF_MEM=DDR` (or `L2`) now names the lines that wait.
 A trap in `fprof`: it subtracts an idle slot's frame, and an idle SILT clears its lines for its first 24 blocks: read a SILT's cost after block 24 only.
 
-## Plan, 2026-12-28: SILT's sample loop in passes (not built)
+## 2026-12-28: SILT's sample loop in passes (steps 1 to 3 built: `silt.program.SPLIT`; step 4 not)
 FIBER in SOLO with one player: 15,438 instructions a block in `s_render`, of them about 9,900 in one loop of 32 turns (310 a sample) that loads and stores every state each sample and tests settings that are the
 block's. The string is the only part with feedback inside the block. Nothing after it (the four high-passes, the air, the players, the mix, the follower) feeds it, so each can be a pass over the block:
 1. the string alone, its rows out: y (a0), nz, exv, bow (four rows of 32; about 130 words of L1 are free after TAIL_L1);
@@ -197,3 +197,6 @@ block's. The string is the only part with feedback inside the block. Nothing aft
 Left on the loop of today: SWARM and the ensemble modes, `crk` over 0 and the squeal (they share a noise stream, or read the line back), and SKIN, SILT and FLUID.
 To settle first: the deadline's looks at 8, 16 and 24 samples. They bound what runs past HARD, so the passes run on 8 samples at a time, or each pass gets its own look (dlall and dtail judge it).
 Judged by both clocks: `fprof` (memory charged) and lsoak's (instructions only).
+**Built (steps 1 to 3), FIBER in SOLO with any number of players:** the squeal and `crk` stay in the string's loop, so they need no exception. The deadline is looked at in the string's loop as before and once after
+all passes; the passes themselves run unlooked, over the samples kept (dlall and dtail judge that). `fprof` SILT, block 39: 20,045 -> **18,121** cycles, instructions 16,348 -> **14,424**. Bit for bit: SILT's own
+cases, 8 random patches in the unit step, 60 more once.
