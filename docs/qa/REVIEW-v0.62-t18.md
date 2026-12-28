@@ -64,9 +64,10 @@ Counted here, per commit, the objects under `csrc/waverider/sharc/` (`reader.jso
 | `d2a8e8bd` (this rc) | 694 | 0 | 1 |
 
 - So `TAKEN`'s "one instance in all our objects; none in t13, t15 or t16" holds for t15, t16 and t17 (t13 not counted here).
-- **The bytes checked are the bytes placed:** all 19 objects of `sharc_code.json` that carry code are byte for byte their
-  `csrc/waverider/sharc/*.json` (compared here). Its eight six-byte stubs (seven jumps, `I5 = 0x2dee04`, `MODIFY(I7, -16)`) have
-  no file there, so `check_widths` never reads them; none is a shift.
+- **The bytes checked are the bytes placed:** all 17 objects of `sharc_code.json` that have a file under
+  `csrc/waverider/sharc/` are byte for byte that file (compared here). Its nine six-byte stubs (seven jumps, `I5 = 0x2dee04`,
+  `MODIFY(I7, -16)`) have no file there, so `check_widths` never reads them; none is a shift. The jump lists `fxrest_jumps` and
+  `chrest_jumps` were not looked at.
 - **The one of the family that stays:** `smp.json` offset `0x5688`, `83be 0500 10d1`, a shift left by 16 beside a read. It has
   been in every build since 0.62-t16 and the sample machines have played on units since, so it is proven by use. Not by stock:
   **does stock's code hold a shift left beside a memory move with those four bits 0? One search of the stock image answers it,
