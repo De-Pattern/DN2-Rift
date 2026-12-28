@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t18 | 2026-12-28 | CLEAN SWITCH (TEST build): stock's own mixing takes less time and sounds the same; no click when a sounding RIFT or sample track changes machine; STRATA's EROD without its clicks; samples load in the order you ask | `builds/test/v0.62-t18-CLEANSWITCH/` | yes |
 | v0.62-t17 | 2026-12-27 | ROLL CALL (TEST build): sample tracks play in busy projects; fewer notes lost when many tracks start together; STRATA about 20% lighter; DN2 mk2's sample banks left alone; the sample knob as a Digitakt II's | `builds/test/v0.62-t17-ROLLCALL/` | yes |
 | v0.62-t16 | 2026-12-26 | FORTY-TWO (TEST build): USB MULTI/MIDI, every track on its own over USB (experimental); CONTROL ALL as on Elektron's OS; FM TONE's ERR repaired; locked voices kept longest; late moments no longer drop the next notes; FASCIA's new feedback; lighter engines | `builds/test/v0.62-t16-FORTYTWO/` | yes |
 | v0.62-t15 | 2026-12-25 | ROOM TO PLAY (TEST build): FASCIA in full again; the stock send effects rest while silent; the metronome stays out of recordings; PARK VOICES; far fewer lost notes; lighter engines | `builds/test/v0.62-t15-ROOMTOPLAY/` | yes |
@@ -93,6 +94,27 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t18 · CLEAN SWITCH (TEST build)
+
+- **File:** `RIFT_v0.62-t18_CLEANSWITCH_OS1.11.syx` (`builds/test/v0.62-t18-CLEANSWITCH/`)
+- **sha256:** `1477e0296723bec357d5e24c42843dc95c1178ca0217f896f72c10ca33cf11b4`
+- **Gate:** CLEARED TO FLASH, 2026-12-28 08:32 (the owner's laptop, bench run 52243967850)
+- **Source:** `514714049b` (wip/t18), after 0.62-t17
+
+What it adds since 0.62-t17:
+1. `chrest.asm`: stock's loops over the tracks' overdrives, sends and one-pole filters redone in L2, bit for bit stock's output (gate part `chrest`); `guard.chain_expect` keeps time for the ones that wake in a frame.
+2. A machine change: the old machine's last sample runs to 0 over one block under the new machine (`guard.change_take`, `change_line`; the sample tracks' `sample_keep`, `sample_hand`; gate part `mswitch`).
+3. STRATA's EROD: a partial past its attack goes a quarter of the way to its level a block (`ERO_SLEW`).
+4. SILT clears its lines faster while a note waits: 16 blocks, not 24 (`CLEAR_WAIT`).
+5. The sample pool's loading order follows the kit during the load (`smp_order_live`; gate step `pools`, 7b).
+6. A read the +Drive refuses while the pool loads is asked for again, eight times at most (`pools`, 7c); one of DN2 mk2's lists once more (16c). The reset register on RIFT SETTINGS ([FUNC] held).
+7. JUNCTION: a held voice costs 1,136 cycles less a block, the same samples (`BACK_LEAN`, `COPY_TWO`).
+8. STRATA stopped the DSP on 0.62-t17: a shift to the right beside a memory move was assembled without its count's sign, which the chip refuses. `fix_shift_imm` repairs that form too, the optimizer no longer makes it, and `check_widths.short_count` (gate step `hwrules`) holds every object to stock's encoding.
+9. The RECORDER keeps its own SRC, CHAN, R.LEN and GAIN beside FLEX REC's, and its YES never waits for FLEX's Q.REC (gate step `flexcore`).
+
+Lost notes, the emulator's forecast (stock's tail taken as 22,000 cycles less; one run each, before the sample tracks' part of 2, the last change to 3 and 4, and 7): 8 busy tracks 0 of 48 (0.62-t17: 7), 12 tracks 12 of 72 (29; counted again on the final source, 2026-12-28), 8 with two sample tracks 3 of 48 (6). A unit has to confirm it.
+Known issues and tests: as the announcement (releases/v0.62-t18.md).
 
 ## v0.62-t17 · ROLL CALL (TEST build)
 
