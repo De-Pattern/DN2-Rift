@@ -1967,6 +1967,32 @@ class V2(FP_.Gen):
         p.fconst(6, 0.5)
         p.fconst(7, 1.0)
         self._sine_consts()
+        if LV.TREM_LINE:                       # the block's two ends, and a line between
+            def end(d):
+                p.fpass(15, 1)
+                self._sine(12)
+                p.fop(12, 6, "*", 12)
+                p.fop(12, 6, "+", 12)
+                p.fop(12, 9, "*", 12)
+                p.fop(d, 7, "-", 12)
+            end(0)
+            p.fconst(13, float(F(BLOCK * 5.5 / M.RATE)))
+            p.fop(1, 1, "+", 13)
+            p.if_(1, "GE", 7, lambda: p.fop(1, 1, "-", 7))
+            p.st(C["trem_ph"], 1)
+            end(9)
+            p.fop(9, 9, "-", 0)
+            p.fconst(13, 1.0 / BLOCK)
+            p.fop(7, 9, "*", 13)
+            p.fpass(1, 0)
+
+            def line():
+                p.ldpost(0, 1)
+                p.fop(0, 0, "*", 1)
+                p.fop(1, 1, "+", 7)
+                p.stpost(2, 0)
+            self._pass(line)
+            return
 
         def one():
             p.fpass(15, 1)

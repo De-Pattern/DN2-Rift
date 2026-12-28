@@ -38,6 +38,8 @@ XS = L1.XS
 
 FLOOR = F(1.0e-10)
 SAT = F(1.0e3)
+TREM_LINE = True                               # the tremolo's gain is worked out at the block's ends and is a line between them: 1,230 cycles a block less.
+#                                                Within -80 dB of a true sine for 3 s, where the sample-by-sample phase drifts to -54; False: that (to 0.62-t18)
 MORPH_LIVE = True                              # False: MORPH read at the strike alone (to 0.62-t16)
 IDLE = F(1.0e-5)
 GUIDE_MAX = 2048                           # 23.4 Hz at 48 kHz; the DSP's per-voice line
@@ -590,8 +592,12 @@ class Voice:
         if k["CLIK"] > F(0.0) and self.t < 96:
             y = y + k["CLIK"] * self.vel * self.rng.bi() * (F(1.0) - F(self.t) * F(1.0 / 96.0)) * F(0.5)
         if k["TREM"] > F(0.0) and self.body == "BAR":
-            y = y * (F(1.0) - F(0.5) * k["TREM"] * (F(0.5) + F(0.5) * sin_t(self.trem_ph)))
-            self.trem_ph = L1.frac(self.trem_ph + self.trem_inc)
+            if TREM_LINE:
+                y = y * self.trem_g
+                self.trem_g = self.trem_g + self.trem_d
+            else:
+                y = y * (F(1.0) - F(0.5) * k["TREM"] * (F(0.5) + F(0.5) * sin_t(self.trem_ph)))
+                self.trem_ph = L1.frac(self.trem_ph + self.trem_inc)
         if k["FOLD"] > F(0.0):
             y = sin_t(L1.frac(y * self.fold_s))
         self.peak = max(abs(y), self.peak * F(0.9995))
@@ -638,7 +644,16 @@ class Voice:
         self._ceiling()
         return np.array([self._post(y) for y in out], F)
 
+    def _trem_ends(self) -> None:
+        """TREM_LINE: the gain at the block's start and its step a sample; the phase goes on a block"""
+        s = F(0.5) * self.k["TREM"]
+        self.trem_g = F(1.0) - s * (F(0.5) + F(0.5) * sin_t(self.trem_ph))
+        self.trem_ph = L1.frac(self.trem_ph + F(BLOCK * 5.5 / RATE))
+        self.trem_d = ((F(1.0) - s * (F(0.5) + F(0.5) * sin_t(self.trem_ph))) - self.trem_g) * F(1.0 / BLOCK)
+
     def block(self) -> np.ndarray:
+        if TREM_LINE and self.k["TREM"] > F(0.0) and self.body == "BAR":
+            self._trem_ends()
         if self.by_block:
             out = self._block_modes()
         else:

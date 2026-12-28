@@ -319,3 +319,9 @@ CHAR is 20 by default, a soft limit at 0.59. With CHAR at 0 two faults showed (n
 
 Bowed cycles, the emulated walk with one slot sounding (2026-12-22, `rprof`, the idle walk's 3,128 in them), strike / held: BAR 21,525 / 17,437; STRING
 15,272 / 16,138 (worst 16,785); MODAL 25,349 / 19,433; COUPLED 30,811 / 23,639. A struck BAR: 18,419 / 9,604.
+
+## What each colour adds to a ringing BAR (2026-12-28, `rprof` at a3b85bbc, cycles a block; `RPROF_ONLY="F2 BAR +TREM"`)
+
+A plain BAR rings at 6,776, STRING 5,910, MODAL 7,600; BAR with every colour 16,127. Alone: FDBK 3,270, TREM 1,522, FOLD about 1,450, LPG 800, BUZZ 236; COUP, CLIK,
+VARY and CHAR (already up on the default panel) nothing. Not measured alone: AIR, BEND, DUST, WATR. TREM worked out a table sine every sample for a 5.5 Hz wobble: `live.TREM_LINE`
+takes it at the block's two ends. BAR with every colour: 14,899 (-1,228), strike 23,632 -> 22,404. FDBK is the next.
