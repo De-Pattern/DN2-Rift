@@ -15896,3 +15896,104 @@ Anything in the runner (no scene, no GUARD row). The chip itself. Stock's code a
 1. Carry across: the F155 draft for DN2 mk2 (above). The shape ledger would serve both firmwares; said in the draft.
 2. The crossing ledger: not reread this pass.
 3. S1/S2: nothing new.
+
+## 2026-12-28 midday (the scheduled 13:47 ET firing; no message): the eighty-seventh report: `wip/t21` at `f84e07a3` checked: F155's and F156's ports hold (both hook sites read in stock), SILT_RESTS does what it says and Q-R-20's four SILT tracks now all play at ENTRY 150,000 on the memory clock; F157 (a kept note's re-strike narrows LASTBITS to the kept slots, so one block after a chord the rest of the chord is no longer "the last strike"); F158 (SILT_RESTS brings F150's retry to SILT: a held note that misses its room by 7,600 cycles is heard for one block in 48, SAFE and OFF); a trial of "a chord does not steal its own notes" (BU, BU2: 24 bytes) that I do not recommend as it stands
+
+Tree: **`wip/t21` at `f84e07a3`** (VERSION 0.62-t19), its committed DSP objects; the two trials in scratch trees on the same commit, assembled here (selas at the bench's pin). **The GUARD setting and the clock are on every row; SAFE first.** K 1.28, TAIL 348,000: the line 318,667, HARD 292,710. One instrument for the runs: the runner's `lsoak` step with replays (`scripts/audit_chord_wait.py`, unchanged), every block's ENTRY given, on `dlall`'s clock (`AUD_MEMCLK=1`, "memory clock"; report 84's `data/r84_harness.diff`, which still applies to this tree unchanged). Nine runs. **Nothing here is a unit risk: no block ended past the line; the worst was 18,305 inside it** (300,362; a lone SILT note's retry block, OFF).
+
+**A harness limit over every row.** F154 is still open: the memory clock is the stricter of the runner's two unit clocks and nobody has held either against a unit for SILT. I ran the memory clock only this pass, so every figure is "if `dlall`'s clock is the unit's".
+
+**No corrections to earlier reports this time.** One thing I had left unread is now read: stock's code at F155's two sites (section 1).
+
+### In short
+
+- **(a) `54da0680` (F155, F156) holds.** Both hooks sit at calls in compiled code, and in both the first instruction of stock's that runs after ours is an ALU operation in the call's own delay slot (`R8 = R4 + R13` at 0x1c9fd5; `R4 = PASS R13` at 0xb8370f), so the ALU flags our code leaves never reach a test. `check_shapes.py` run here against a fresh database of stock: 158 shapes in the objects, 28 reviewed, 0 wrong; both trial trees pass it too. Section 1.
+- **(a) `f84e07a3` (the gate's reuse under PyPy) read, not run:** right as read. I looked for reads the tracer still cannot see (a file opened inside a native library: `fromfile`, `memmap`) in the runner, `sharc_memmap.py`, `gate_sharc.py`, `src/dnfw` and the emulator: none.
+- **(a) `dbd8d5bd` (SILT_RESTS) does what it says.** A lone held SILT note left out for 130 blocks in a row (ENTRY 240,000, where the frame is past HARD without it) makes no sound and no retry, and is back on the very block the ENTRY falls, at the level it left at (0.0091 out, 0.0116 in). Its WHOLE falls on every block it is left out (21,419 to 12,979): direction 2's test, passed by measurement. Section 2.
+- **Direction 3, Q-R-20's scene (four SILT tracks, a half step apart, struck together twice), SAFE, memory clock, ENTRY 150,000: all four play, both chords, worst end 271,273.** On `6add5cdf` (report 85) the third track was lost. The cause is the lean work, not the guard: a ringing FIBER voice is 18,800 cycles on this clock where it was 25,286. So the report is closed on this tree for a project up to that full, on the stricter clock. Section 2.
+- **F157 (function; SAFE and OFF; no unit risk; 22 bytes).** `keep_triggers` writes LASTBITS with this block's strikes, and a kept note struck again counts as a strike. So a chord of eight whose slots 2 to 7 were kept reads 0xFF on its block, 0xFC on the next, 0x0C on the one after, and stays 0x0C. Every rule that asks "was this slot part of the last strike" (NEWEST_KEPT, and any rule like your trial STEAL_NOT_NEWEST if it reads LASTBITS) then answers no for the chord's notes that started on time and yes only for the ones that started late. Section 3.
+- **F158 (sound; SAFE and OFF; no unit risk; new with SILT_RESTS).** A lone held SILT note with ENTRY raised to 225,000 (the frame has 14,600 free under HARD without it; the note costs 21,500): **heard for one whole block in every 48 (blocks 97, 145, 193, 241), at the note's own level, each of those frames ending 7,600 past HARD** (300,300; 18,360 inside the line). Before SILT_RESTS the note was silent to its end here. It is F150's mechanism (deferred twice) on a machine that did not have it. Section 4.
+- **Direction 1, your trial of this morning (the bench's RESUME, 12:59: chord notes stolen by their own strike). I built the rule two ways and measured both on the 8-track chord at ENTRY 185,000; I do not recommend either as it stands.** BU (a held voice is stolen only by a strike it was no part of, read from LASTBITS; 2 bytes): **identical to the tip, block for block**, because of F157. BU2 (BU with F157 mended; 24 bytes): SILT plays, and in exchange both FASCIA notes are left out to the end of the run without being stolen, CONTOUR and STRATA take turns (CONTOUR out for 48 blocks, back the block STRATA goes), and there are 2 kills where the tip has 1. Five voices steady on the tip; four or five, changing, with BU2. Section 5.
+- **What that says for the design:** when a chord alone overfills the frame, somebody has to lose for good or the losers rotate. The tip chooses (the walk's last, after six blocks) and the choice is clean. What your 12-track run shows is a different fault: a loser stays silent after room has come back. That asks for a stolen held note to be let back when room has been measured for it, not for the steal to go. Section 5 has the smallest form I can see; not built.
+
+### 1. `54da0680`: F155's two sites in stock, and F156's gate
+
+Stock's code, from digikit's database of the owner's 1.11 (built here, 33 s; nothing of it is committed):
+
+| site | before it | the displaced call and its delay slots | after the return |
+|---|---|---|---|
+| preview mix, 0x1c9fd2 | `R2 = LSHIFT R2 BY R11`, `R4 = R1 + R2` | `CALL 0x1c9d3f (DB)`; **`R8 = R4 + R13`**, a push; the return address pushed | `I7 = MODIFY`, an unconditional `JUMP (DB)`, a load, `R2 = LSHIFT R1 BY 8`, a call; the first test is `IF NOT SZ` at 0x1c9ff1, on the `BTGL` just before it |
+| reverb, 0xb8370c | the return from `CALL 0xb82a5b` | `CALL 0xb82d1a (DB)`; **`R4 = PASS R13`**, a push; the return address pushed | `R8 = PASS R9`, `R4 = PASS R15`, a push, `CALL 0xb833bb` |
+
+- Our code ends with stock's three instructions (`dsp.pvmix_object`), so the delay slot's ALU operation runs after everything of ours and sets AZ, AN, AV and AC again. The shifter's and the multiplier's flags are not set again by it; after the preview mix's site the first test is on a shift of stock's own, and after the reverb's there is no test before the next call. Both callees open with frame saves and no test (0x1c9d3f: 12 instructions to its loop; 0xb82d1a: register saves).
+- **Not done:** the two callees walked to their ends for a test on SZ, SV, MN or MV before a shift or a multiply of their own. The code is compiled (frame pointer I6, stack I7, the same call sequence everywhere), where the flags do not live across a call; I take the fix as right on that and on the table.
+- **F156's gate, one limit to know and no change asked:** a shape keeps a universal register's group, not its number. F155's control (`1173200b73f0`) is refused because nothing on the list stores a group-7 register that way, not because MMASK was told from ASTAT. Today none of our instructions names a group-7 register (counted: 0), so the first one that does is a new shape and gets a reading by hand. A wrong data, index or modify register inside a group that is on the list would pass the check and be met by the runner's bit-for-bit compare instead.
+
+### 2. `dbd8d5bd` (SILT_RESTS) and the lean SILT, measured (`f84e07a3`; memory clock; track 4, FIBER, note 48, struck on block 40, held)
+
+| GUARD | scene | ENTRY | what the SILT slot does | worst end (of the line) | kills |
+|---|---|---|---|---|---|
+| SAFE | four tracks (Q-R-20), chords on 40 and 88 | 150,000 | all four whole, both chords | 271,273 (-47,394) | 0 |
+| SAFE | one track; ENTRY 20,000, then 240,000 on blocks 50 to 179, then 20,000 | 240,000 | heard to block 49; one faded block (50); **left out 51 to 179, silent, never tried**; back on 180 at 0.0116 (0.0091 when it left; the note swells) and whole from there | 293,556 (-25,111), with the voice left out | 0 |
+| SAFE | one track; ENTRY 20,000, then 225,000 from block 50 on | 225,000 | **F158:** one whole block on 97, 145, 193 and 241, silent between | 300,360 (-18,307) | 0 |
+| OFF | the same | 225,000 | the same: 97 and 145 in a run of 150 blocks | 300,362 (-18,305) | 0 |
+
+- **Costs on this tree (memory clock):** a ringing FIBER voice 18,380 to 18,800 in the four-track chord (25,286 on `6add5cdf`), 19,960 on its strike block, 20,390 on a re-strike; 21,430 to 21,570 for the lone note on track 4 (I did not follow why the lone one reads 2,700 more). The walk with one voice: about 52,300.
+- **WHOLE while left out (the 240,000 row):** 21,419, 21,336, 21,253, ... 12,979 after 130 blocks: a 256th a block, on blocks the voice does not run. It cannot deadlock the slot.
+- **Room at 150,000 for a fifth and sixth SILT voice, by arithmetic only:** HARD less ENTRY less the walk leaves 90,400; four ringing voices take 75,200.
+
+### 3. F157: a kept note's re-strike makes itself "the last strike" and drops the rest of its chord from LASTBITS
+
+- **Severity:** function. No unit risk. SAFE and OFF (the word is written before the GUARD setting is read).
+- **Where:** `perc/guard.py`, `keep_triggers`: the trigger word is ORed with KEPT (the notes left out on their struck block), and `LASTSTRIKE`, `LASTBITS` are written from the result whenever it is not zero.
+- **Smallest reproduction:** `audit_chord_wait.py gen chord8 c8.json --blocks 110 --at 40`; `AUD_ENTRY=185000 AUD_MEMCLK=1 LSOAK_UNIT=1 LSOAK_GMODE=0`; read `lastbits` in the trace.
+
+| block | LASTBITS on `f84e07a3` | with BU2's five instructions |
+|---|---|---|
+| 40 (the chord: slots 0 to 7) | 0xFF | 0xFF |
+| 41 (slots 2 to 7 kept and struck again) | 0xFC | 0xFF |
+| 42 on (slots 2, 3 kept again) | 0x0C | 0xFF |
+
+- **What it changes today:** (1) NEWEST_KEPT (your port of F141) spares "a note struck on the last strike block and still held" from LOCK_ORDER's classes; from the block after the chord that is true only of the kept notes, so with locked voices ringing the chord's on-time notes are their own victims again one block later than F141 found them. Not run with locks this pass: read from the code and the table. (2) STEAL_HELD_OTHER reads "another slot was struck" from it; with two kept notes it still says yes, so nothing changes there. (3) Any new rule about "the newest strike's own notes" built on LASTBITS protects the wrong half of the chord: section 5's BU row is that, measured.
+- **Fix (trial BU2's first part, `data/r87_trial_bu2.diff`):** on a block whose strikes include kept ones, OR the old LASTBITS in before writing it. Five instructions in `perc.asm`, **22 bytes** (10,932 to 10,954; the tree has 28.4 KB free by your TAKEN). Before/after: the table above. It changes no sound by itself on this chord (BU2's second part does).
+- **The scene that would hold it:** `guardmark`, a chord of three on one block at an ENTRY that keeps the third: LASTBITS on the next block still has all three bits.
+- **For your trial STEAL_NOT_NEWEST:** I have not seen its code (uncommitted). If it reads LASTBITS, look at the word in `new1`'s trace on the block after block 562 before reading its counts.
+
+### 4. F158: a SILT note that almost fits is heard one block in 48
+
+- **Severity:** sound. No unit risk (18,305 inside the line at worst). SAFE and OFF alike.
+- **Smallest reproduction:** `audit_chord_wait.py gen lones l.json --blocks 260 --at 40`; `AUD_ENTRY=0-49:20000,50-:225000 AUD_MEMCLK=1 LSOAK_UNIT=1 LSOAK_GMODE=0` (or 2).
+- **Measured (SAFE):** left out from block 51; let in on 97, 145, 193, 241; each time it runs one whole block (21,510 to 21,570 cycles; its own output 0.0116, 0.0140, 0.0166, 0.0194, the swelling note's level at that moment), the frame ends at 300,300 to 300,360, and it is left out again on the next. No kill: the block is not cut, it runs past HARD whole. With a note at full level this is a 0.7 ms piece of string and its fades every 32 ms.
+- **Before `dbd8d5bd`:** STEAL_SHORT stopped the note after three blocks: silent to its end. So the commit trades "lost for good" for "back when there is room" (the 240,000 row, and good) plus this.
+- **Where it happens:** when the frame's free room under HARD is more than nothing and less than the voice: by arithmetic ENTRY about 218,000 to 239,000 for a lone SILT (225,000 and 240,000 are the two points run). At 240,000 nothing is tried.
+- **Cause, as far as I followed it:** the rest ends after its hold and the voice is let in without its cost being asked (the rest rule's `back()`); the block it runs measures WHOLE at 21,500 again and the next block refuses it. Why the period is 48 blocks and not 33 I did not follow.
+- **This is F150** (a released FASCIA note, one block; deferred) and report 85's STRATA row on OFF (two blocks at 0.30), now on a third machine and on SAFE. The owner's order of 2026-12-11 (a note that does not fit is stolen with a short fade) was against exactly this sound.
+- **Fix, not built, the same for every machine of the walk:** make the first block back from a rest a silent try. The voice runs (its cost has to be measured; that is what keeps direction 2 true), and if the clock is past HARD when it ends, its buffer is zeroed, as `PROBE_SILENT` already does for a cut FASCIA try, and it rests again; if it ended inside, it is kept and fades in. The time is still spent once in 48 blocks; nothing is heard. I have no byte figure: about what `PROBE_SILENT`'s test costs at one more site. A dearer cure that also saves the time: ask the back-from-rest voice its unfallen cost at its last run block, kept beside WHOLE; that word must then fall some other way, and I would not add it before the silent try has been heard.
+- **The scene that would hold it:** the reproduction above as a `guardmark` case: the slot's own output 0 on every block from 52 on at 225,000, and (the 240,000 row) heard again within two blocks of the ENTRY's fall.
+
+### 5. Direction 1: "a chord does not steal its own notes", built and measured (the 8-track chord: FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR on tracks 0 to 7, struck on block 40, held; ENTRY 185,000; memory clock; 68 blocks after the strike)
+
+| GUARD | tree | steady voices | who is lost, and how | worst end (of the line) | kills |
+|---|---|---|---|---|---|
+| SAFE | `f84e07a3` | 5: FASCIA 0, JUNCTION 2, SPALL, STRATA, CONTOUR | FASCIA 1 heard on its block, stolen at +6; JUNCTION 3 cut on 42, three faint blocks, idle; SILT one silent block, stolen at +7 | 299,251 (-19,416) | 1 |
+| SAFE | BU (2 bytes) | the same, block for block | the same | 299,251 | 1 |
+| SAFE | BU2 (24 bytes) | 4 or 5: JUNCTION 2, SILT (from +3; heard from +20, its swell), SPALL, then STRATA or CONTOUR | **FASCIA 0 and 1: heard two blocks and one, then left out for the rest of the run (67 and 68 blocks), not stolen, not tried**; JUNCTION 3 as on the tip; **CONTOUR heard 11 blocks, out for 48, back on 103; STRATA out from 103** | 298,576 (-20,091) | 2 (42, 44) |
+| OFF | `f84e07a3` | 4: JUNCTION 2 and 3, SPALL, CONTOUR | FASCIA 0 and 1: single blocks at +3, +5 and +4, stolen at +8; SILT stolen at +7; STRATA 14 blocks, left out, one block again on 90 | 296,337 (-22,330) | 0 |
+| OFF | BU2 | 4: JUNCTION 3, SILT, SPALL, CONTOUR | FASCIA 0 and 1 two blocks each, then left out to the end, not stolen; JUNCTION 2 two single blocks, stolen at +9; STRATA 6 blocks, left out, one block again on 84 | 296,394 (-22,273) | 0 |
+
+- **The trial** (`data/r87_trial_bu2.diff`; a switch `AUD_NOT_NEWEST`, never in a build): in `skipped()`'s `held()`, the test "LASTBITS is not this slot's bit alone" becomes "LASTBITS does not hold this slot's bit" (+2 bytes in `fascia.asm`); BU2 adds section 3's five instructions. Both objects pass `check_shapes.py`.
+- **After the tip's chord settles the frame is full:** blocks 60 to 108 end at 293,155 to 293,879, 445 to 1,169 past HARD, with five voices. There is no room for a sixth; the three losses are what the clock allows at this ENTRY. BU2 does not find room, it changes who has it and keeps changing it.
+- **Seen and not followed (OFF, the tip):** the two FASCIA slots read stolen for 31 blocks, then idle for 11, then left out again with their counts rising to the end of the run, without a strike. On SAFE the same slots stay stolen. Silent in both; I did not find what clears the mark on OFF.
+- **What I would build instead (not built; no byte figure):** keep the tip's steal. Add one thing: a held note that was stolen by its own chord (its bit in LASTBITS as F157 mends it, no strike since) is let back when the walk has ended at least its WHOLE plus RETURN_MARGIN inside HARD on N blocks in a row (8 is 5 ms). It comes back once, into room that was measured, with the fade-in, and it ranks last, so if the room goes it is the one left out and it is stolen again by the next strike. Nothing rotates, because a voice that is running is never put out for it. This is the case of your block 562 to 668: room from 668 on, the note silent to its end.
+- **A question only ears answer** (in the owner's list as one line, no message sent): a struck sound that comes back 20 to 70 ms after its chord is a flam; a bowed or swelling one coming back is welcome. If he hears it that way, the return above is for held notes that had already sounded or that swell (SILT FIBER with the bow, STRATA, ORGAN), and a note that never ran stays stolen.
+- **The scenes that would hold it:** this chord at 185,000 (five steady voices, no slot in and out more than once after block +8), and the same chord with the ENTRY falling to 150,000 on block 70 (the three stolen notes back within N + 2 blocks, once each).
+
+### Not run, not checked
+
+The instruction clock (every row is the memory clock). The 12-track pattern and your `new1` trial (its code is not on the remote). Sixteen SILT tracks on this tree (queued, dropped for time). LOOSE. BU2 with locked voices, and NEWEST_KEPT's case in section 3 with locks. F158 on FASCIA and STRATA on this tree (expected from F150 and report 85, not measured today). The two callees at F155's sites to their ends. The gate's new test under PyPy (read only). Anything on the ColdFire. The STRATA slew (`448c779a`), the SILT loop moved (`4b4990cd`) and FASCIA's lean commits beyond what the runs exercised: none of them was held against its model by me (your own steps do that). F134, F135 (still undecided). Report 85's list from its item 2 on.
+
+### Standing asks
+
+1. Carry proven fixes across: nothing drafted. F157 may hold for DN2 mk2 if it has LASTBITS and kept notes; I did not look.
+2. The crossing ledger: not reread. DN2 mk2's handoff of today (the gate's reuse under PyPy) was taken up in `f84e07a3`, with the comparison of the published builds in your TAKEN.
+3. S1/S2: nothing new.
