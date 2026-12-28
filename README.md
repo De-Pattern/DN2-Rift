@@ -111,6 +111,8 @@ What it adds since 0.62-t16:
 7. The gate: a store over RIFT's own DSP code fails the memory map (`on_code`); none in this build's parts.
 
 Lost notes (a note heard for fewer than 8 blocks; the counter corrected on 2026-12-26), all three send effects in use, one run of each in the emulator: 8 busy tracks 7 of 48 (0.62-t16: 10), 12 tracks 29 of 72 (31), 8 with two sample tracks 6 of 48 (15).
+**Known issue, found 2026-12-27 after the release: STRATA can stop all sound on this build.** A note on a STRATA track can leave silence or a constant tone on every track until the unit is switched off and on. Don't play STRATA on 0.62-t17: use 0.62-t16, or keep STRATA off. The cause found in the code: one instruction in STRATA was assembled in a form the DSP refuses (a shift to the right beside a memory move, its count without its sign), which the emulator does not check. It is in no earlier build, no other machine has it, and it is fixed for 0.62-t18, where the gate checks every shift for it. The fix is not yet confirmed on a unit.
+
 Known issues and tests: as the announcement (releases/v0.62-t17.md).
 
 ## v0.62-t16 · FORTY-TWO (TEST build)
