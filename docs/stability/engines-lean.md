@@ -186,3 +186,14 @@ The owner's roadmap for capacity and reliability: `docs/roadmap/headroom/README.
 TAIL_PASS (2026-12-23) made the output stage passes over the block, but in the slot's buffer, which is in DDR: 320 of a ringing block's 550 DDR accesses. They now work on a row of 32 words in L1 and the last
 one writes the buffer. The same words, bit for bit. `fprof` SILT, block 29: 23,083 -> 20,045 cycles (instructions 16,346 -> 16,348, DDR 518 -> 198). `FPROF_MEM=DDR` (or `L2`) now names the lines that wait.
 A trap in `fprof`: it subtracts an idle slot's frame, and an idle SILT clears its lines for its first 24 blocks: read a SILT's cost after block 24 only.
+
+## Plan, 2026-12-28: SILT's sample loop in passes (not built)
+FIBER in SOLO with one player: 15,438 instructions a block in `s_render`, of them about 9,900 in one loop of 32 turns (310 a sample) that loads and stores every state each sample and tests settings that are the
+block's. The string is the only part with feedback inside the block. Nothing after it (the four high-passes, the air, the players, the mix, the follower) feeds it, so each can be a pass over the block:
+1. the string alone, its rows out: y (a0), nz, exv, bow (four rows of 32; about 130 words of L1 are free after TAIL_L1);
+2. the high-passes and the air, states in registers. hx2, hx3, hx4 always equal h1, h2, h3 after a sample (live.py 713..), so five states, not eight: about 14 instructions a sample for 35;
+3. each player over the block (loops exchanged). They read only yprev or exv, never each other; sacc is summed in the same player order into a row, so the bits hold;
+4. then the string itself with its two line pointers, bow, lp and the slope and offset in registers.
+Left on the loop of today: SWARM and the ensemble modes, `crk` over 0 and the squeal (they share a noise stream, or read the line back), and SKIN, SILT and FLUID.
+To settle first: the deadline's looks at 8, 16 and 24 samples. They bound what runs past HARD, so the passes run on 8 samples at a time, or each pass gets its own look (dlall and dtail judge it).
+Judged by both clocks: `fprof` (memory charged) and lsoak's (instructions only).
