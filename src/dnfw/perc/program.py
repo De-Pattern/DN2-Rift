@@ -391,7 +391,7 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
 
                 p.ifz(0, "NE", lambda: p.iconst(12, 0))
             # (the review's G-C2: the same two machines as guard.SHORT_STAMPS, by type here, by stamp there)
-            assert G_.SHORT_STAMPS == (3, 5), "SILT's and JUNCTION's stamps: change this list with them"
+            assert G_.SHORT_STAMPS == ((5,) if G_.SILT_RESTS else (3, 5)), "JUNCTION's stamp (and SILT's: its rank here stays): change this list with them"
             for ty_ in (DGk.TYPE, SLk.TYPE):
                 p.iconst(1, ty_)
                 p.if_(2, "EQ", 1, unkept, kind="i")

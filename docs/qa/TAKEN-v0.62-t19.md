@@ -10,3 +10,7 @@
 ## Feedback
 - **Q-R-47** (two names in the DEST list): **taken** (STRATA's SIZE and SPRD). CONTOUR's was done in 0.62-t12.
 - **Q-R-50** (NO WAVEFORM after a take from MAIN): open, likely Q-R-10; waiting for the answer on USB.
+
+## Found on the way
+- **SILT stopped for the rest of its note after three crowded blocks** (`guard.STEAL_SHORT`, from v0.48, made for drum hits): **fixed**, `guard.SILT_RESTS`. Left out, a SILT note now rests 32 blocks (21 ms) and is tried again, as every other machine since v0.52; JUNCTION's hits stay as they were. On the 12-track pattern the lost notes stay 10 of 72 (two SILT notes still find no room in their first blocks), 104 more blocks are heard, two SILT notes of 6 sound for 89 and 182 blocks where they sounded for 17 and 86; worst end 317,318 of 340,667, nothing over. `guardmark` has the case, with a JUNCTION hit as its control.
+- **SILT's general loop was in the code twice** (10 KB of the DSP's image) for an hour: once now; 28.4 KB free.

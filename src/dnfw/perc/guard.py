@@ -261,7 +261,11 @@ STEAL_AT = 1 << 30
 # age rule names the same two machines by type) the strikes are kept until FORGIVE blocks run in a row, and
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
-SHORT_STAMPS = (3, 5)
+# 2026-12-28: SILT is asked as every other machine of the walk is: left out, it keeps its note, rests REST_HOLD blocks and is tried again. With STEAL_SHORT a
+# held string struck in a crowd was left out on three blocks of its first four (2 ms) and was silent to its end, with 27,000 cycles free on every block after
+# (the 12-track pattern: 2 of 6 SILT notes). JUNCTION's hits stay as they were. False: v0.48's
+SILT_RESTS = True
+SHORT_STAMPS = (5,) if SILT_RESTS else (3, 5)
 # TRIAL 2026-12-23: HARD's margin before the line, P >> this (4: P/16, 41,667 cycles; 5: P/32, 20,833)
 HARD_MARGIN = 5
 # 2026-12-23 (the auditor's report 67: a voice cut with fifteen RIFT tracks behind it: the walk ended 24,682 to 32,795 cycles after the jump, the reserve
@@ -1697,12 +1701,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.ifz(10, "NE", zero_buf)
                     p.ld(10, GSTAMP)
                     if PROBE_SILENT_ALL:
-                        assert SHORT_STAMPS == (3, 5) and not STRIKE_SILENT
+                        assert not STRIKE_SILENT
 
                         def not_silt():
-                            p.iconst(13, SHORT_STAMPS[1])
+                            p.iconst(13, 5)            # (JUNCTION)
                             p.if_(10, "NE", 13, probe, kind="i")
-                        p.iconst(13, SHORT_STAMPS[0])
+                        p.iconst(13, SSTAMP)           # (SILT, SILT_RESTS or not: its kept strike is "left out before" too)
                         p.if_(10, "NE", 13, not_silt, kind="i")
                     else:
                         p.iconst(13, FSTAMP)

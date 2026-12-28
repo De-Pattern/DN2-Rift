@@ -13870,6 +13870,27 @@ def step_guardmark(init, sound, machines) -> dict:
         h = {dsp.PERC_SW: at_perc}
         h.update({s_: clock for s_ in sites})
         return h
+    # 2026-12-28 (guard.SILT_RESTS): a sounding SILT note left out on four blocks of five comes back once the frame has room (its rest is REST_HOLD
+    # blocks) and stays; the control: a JUNCTION hit in the same frames is over (STEAL_SHORT)
+    from dnfw.silt import bench as SBq           # noqa: PLC0415
+    from dnfw.junction import bench as DBq       # noqa: PLC0415
+    rn = 30                                      # the strike: past a first note's wait for its lines
+    crowd = (rn + 8, rn + 9, rn + 11, rn + 12)
+    for label, mkf in (("silt rests", lambda tr: sl_frame(sound, machines, {0: (SBq.panel_knobs(), 55.0, 110)}, trig=tr)),
+                       ("junction is over", lambda tr: dd_frame(sound, machines, {0: (DBq.panel_knobs("CYMBAL"), 55.0)}, trig=tr))):
+        b_now = {"b": 0}
+        nb = rn + 13 + 2 * G.REST_HOLD + 8
+
+        def fb(b, mkf=mkf):
+            b_now["b"] = b
+            return mkf((0,) if b == rn else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in crowd))
+        heard = [bool(rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-6) for b in range(nb)]
+        rr.pop("state", None)
+        out[label] = {"ok": rr["ok"], "struck_heard": heard[rn + 7], "blocks_heard_after": sum(heard[rn + 13:]), "last_eight": all(heard[-8:])}
+        print(f"    guardmark {label}: {out[label]}  {''.join('x' if h else '.' for h in heard[rn - 2:])}", flush=True)
+    if os.environ.get("GM_RESTS"):               # (this scene alone, for a look)
+        return {"ok": True, "checks": {"probe": True}, "numbers": {}}
     panel = pats["20_snare_wires"][0]
     tracks = {t: (panel, 48 + (t * 5) % 24, 0.9) for t in range(16)}
     for label, struck in (("mark", True), ("mark control", False)):
@@ -13995,6 +14016,9 @@ def step_guardmark(init, sound, machines) -> dict:
             bool(s_["heard_before"] and s_["heard_when_back"] and s_["heard_after_the_next_note"]),
         "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
             bool(sc["heard_before"] and sc["heard_when_back"]),
+        "SILT (2026-12-28): a sounding note left out on four blocks of five is back within two rests and stays; the control, a JUNCTION hit, is over":
+            bool(out["silt rests"]["struck_heard"] and out["silt rests"]["last_eight"] and out["junction is over"]["struck_heard"]
+                 and not out["junction is over"]["blocks_heard_after"]),
         "KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), "
         "the same sound as the note struck on that block after the same late frame": bool(out["kept"]["kept_after_strike"] == 1
             and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
