@@ -44,7 +44,7 @@ assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in
 VOICE.w("magic", "rng", "nrng", "eseed", "t", "flow", "se", "vel").w("ap", n=8)
 REC0 = VOICE.n
 PR = St().w("ph", "sp", "spn", "amp", "da", "walk", "lvl", "off", "birth", "cpa", "nxa", "inc", "rel", "tgt",
-            "lr", "kf", "l2k", "jk", "nz").w("mr", n=4)
+            "lr", "kf", "l2k", "jk", "nz", "ew", "es").w("mr", n=4)      # (ew, es: live.ERO_HOLD, 1.0 or 0)
 RW = PR.n
 VOICE.w("rec", n=N * RW)
 # Off (2026-12-24): it saved 2,500 cycles a block of 17,700 and took the highs 15 to 28 dB down (HARM, STRING): too much sound for too little time
@@ -611,6 +611,8 @@ class TG(OP.OG):
             for wd in ("ph", "sp", "amp", "walk"):
                 self.fz(R(wd))
             self.set(R("lvl"), k(1.0))
+            self.fz(R("ew"))
+            self.fz(R("es"))
         self.recs(reset)
         for j in range(8):
             self.fz(V("ap", j))
@@ -762,8 +764,9 @@ class TG(OP.OG):
                 if LV.ERO_SLEW:
                     def slew():
                         self.set(R("da"), R("da") * k(0.25))
+                    near = (lambda: self.fz(R("es"))) if LV.ERO_HOLD else None      # (arrived)
                     self.cmp(R("rel"), "GT", k(0.0), lambda: self.cmp(
-                        R("da"), "GT", k(LV.ERO_LIM), slew, lambda: self.cmp(R("da"), "LT", k(0.0) - k(LV.ERO_LIM), slew)))
+                        R("da"), "GT", k(LV.ERO_LIM), slew, lambda: self.cmp(R("da"), "LT", k(0.0) - k(LV.ERO_LIM), slew, near)))
                 self.set(R("rel"), self.O("tgt") * c("ia"))
             self.recs(ramps)
             # the samples' constants and flags
@@ -933,7 +936,16 @@ class TG(OP.OG):
             p.iconst(12, -24)
             p.float_(0, 0, 12)
             p.st(C["u"], 0)
-            self.cmp(c("u"), "LE", c("thr"), lambda: self.fz(c("a")))
+            if LV.ERO_HOLD:
+                def turned(now: float):
+                    def new():
+                        self.set(R("ew"), k(now))
+                        self.set(R("es"), k(1.0))
+                    self.cmp(R("ew"), "NE", k(now), new)
+                self.cmp(c("u"), "LE", c("thr"), lambda: (self.fz(c("a")), turned(1.0)), lambda: turned(0.0))
+                self.set(R("rel"), R("es"))
+            else:
+                self.cmp(c("u"), "LE", c("thr"), lambda: self.fz(c("a")))
             if LV.ERO_SLEW:                          # (rel is the ramps' to write, after this: until then the partial's leave to slew)
                 self.cmp(c("te"), "GT", c("atk"), lambda: self.set(R("rel"), k(1.0)))
         if LV.ERO_SLEW:

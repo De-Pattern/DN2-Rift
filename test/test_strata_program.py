@@ -190,3 +190,19 @@ def test_the_guards_floor_follows_the_coupling():
         p = Prog("run", mem=mem)
         P.guard_floor(p, T_WORD, P.FLOOR_COUPLED)
         assert p.r[13] == (P.FLOOR_COUPLED if {"COHE", "RING", "BED"} & set(on) else P.FLOOR_FREE), on
+
+
+@pytest.mark.parametrize("brth", (30, 64))
+def test_erosion_in_a_slow_attack(brth):
+    """2026-12-28 (live.ERO_HOLD, REVIEW-v0.62-t18 D1): the switches of EROD in a swell, their slew and its end, bit for bit"""
+    a, b, first = B.compare(lambda k: B.panel_knobs(EROD=110, BRTH=brth, DENS=127, SPRD=20), {1: 60.0, 70: 48.0}, 110, vel=110)
+    assert first is None, first
+
+
+def test_an_attack_nothing_switches_in_is_not_softened(monkeypatch):
+    """B5 of the same review: EROD 1 with BRTH 0 leaves the onset as it was without any slew"""
+    kn = dict(EROD=1, BRTH=0)
+    got = L.render(0.02, 60.0, 110, **kn)
+    monkeypatch.setattr(L, "ERO_SLEW", False)
+    was = L.render(0.02, 60.0, 110, **kn)
+    assert np.array_equal(got[:96], was[:96]) and np.abs(got[:96]).max() > 0.001

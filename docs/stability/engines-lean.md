@@ -204,3 +204,8 @@ cases, 8 random patches in the unit step, 60 more once.
 runs to the next deadline look (8, 16, 24) or line end without a test. Two conditions became arithmetic that is exact: the breakup x (1 + 0 nz) and the contact min(1, |bow| 60 + 1). Left on SPLIT's loop: a block with the
 squeal, or with a crackle and a pulse at once (2 to 3 % of blocks over random patches). The lines' clear now puts both write indices at 0 (SKIN and FLUID move one alone), which silent lines do not hear.
 `fprof` SILT, block 39: 18,121 -> **16,064** cycles, instructions 14,424 -> **12,367** (this morning 20,045 and 16,348). Bit for bit: SILT's cases, 105 random patches, FIBER after each other material.
+
+## 2026-12-28: STRATA's EROD in a slow attack (`strata.live.ERO_HOLD`; REVIEW-v0.62-t18 D1)
+0.62-t18 let a partial slew only past its attack, so on a slow BRTH every erosion switch in the swell still clicked. Now a partial may slew from the block its erosion changes until its level has arrived, wherever that
+falls. The model's energy above 6 kHz against 0.62-t17, note 60: EROD 110 in a 0.76 s attack -15.1 dB (0.62-t18: 0), in a 1.86 s one -14.0 (0), EROD 60 -6.6 (0); past the attack as 0.62-t18's; the level within 0.05 dB.
+An attack with no switch in it is the same to the bit. Renders: the bench's `renders/2026-12-28-strata-erod-swell/`. Two words a partial (ew, es).

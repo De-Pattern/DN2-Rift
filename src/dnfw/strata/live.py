@@ -80,6 +80,8 @@ WALK_STEP = F(0.02)
 ERO_SLEW = True      # 2026-12-26 (a tester's report): EROD switched a partial on or off within one block, 32 samples, a click at each. With EROD
 ERO_LIM = F(0.002 / 32.0)    # up, a level still more than 0.002 (-54 dB) from its target goes a quarter of the way a block; nearer, all of it
                              # (2026-12-27, REVIEW-v0.62-t18 B5: not the first partial, never eroded, and none in its attack, which EROD 1 softened to 7 ms)
+ERO_HOLD = True       # 2026-12-28 (REVIEW-v0.62-t18 D1): on a slow BRTH every switch in the swell still clicked. A partial may slew from the block its erosion
+#                       changes until its level has arrived, in its attack too; an attack nothing switches in stays as it is. False: past the attack only
 MRPH_DEPTH = F(0.08)
 SEED_MUL = 0x9E3779B1
 ERO_MUL = 0x85EBCA6B
@@ -150,6 +152,8 @@ class Voice:
         self.se = F(1.0)                                      # SETL's settling, 1 at the note
         self.rng = [0x2545F491 + slot]
         self.eseed = 0
+        self.ew = [False] * N                                  # (ERO_HOLD) eroded, the block before
+        self.es = [False] * N                                  # .. and on its way to a level after a change
         self.vel = F(1.0)
         self.light = False                                  # 2026-12-24: the next note is LIGHT (program.LIGHT; the guard says so at the strike)
         self.lit = False
@@ -174,6 +178,7 @@ class Voice:
         self.ph = [F(0.0)] * N
         self.sp = [F(0.0)] * N
         self.amp = [F(0.0)] * N
+        self.ew, self.es = [False] * N, [False] * N
         self.walk = [F(0.0)] * N
         self.lvl = [F(1.0)] * N
         self.ap = [F(0.0)] * 8
@@ -304,7 +309,10 @@ class Voice:
                 u = F(F(hv >> 8) * F(1.0 / 16777216.0))
                 if u <= thr:
                     a = F(0.0)
-                slew[j] = te > atk
+                if ERO_HOLD:
+                    if bool(u <= thr) != self.ew[j]:
+                        self.ew[j], self.es[j] = bool(u <= thr), True
+                slew[j] = te > atk or self.es[j]
             target[j] = a
         amax = F(0.0)
         for j in range(N):
@@ -323,7 +331,11 @@ class Voice:
             asum = F(asum + target[j])
         da = [F(F(target[j] - self.amp[j]) * INV_BLOCK) for j in range(N)]
         if ERO_SLEW:                                        # a fragment comes and goes over about 3 ms, not 0.7 (a click)
-            da = [F(d * F(0.25)) if w and abs(d) > ERO_LIM else d for d, w in zip(da, slew)]
+            for j in range(N):
+                if slew[j] and abs(da[j]) > ERO_LIM:
+                    da[j] = F(da[j] * F(0.25))
+                elif slew[j]:
+                    self.es[j] = False                          # (arrived)
         cohe = F(F(F(q["COHE"] * q["COHE"]) * F(2.2)) * F(0.159))
         ring = q["RING"]
         rdry = F(F(1.0) - ring)
