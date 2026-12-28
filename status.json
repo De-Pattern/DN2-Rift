@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-28T12:27:01+00:00",
+ "updated": "2026-12-28T12:29:11+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
    "label": "v0.62-t18 \u00b7 full gate (laptop)",
-   "done": 79,
+   "done": 80,
    "total": 75,
    "frac": 1.0,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine",
     "SAMP's knob as the Digitakt II's (ColdFire): 10/10 passed: SAMP carries the Digitakt II's own knob type",
-    "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ "
+    "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
+    "RIFT machines' TUNE against a stock track's TUNE (ColdFire): 30/30 turns: FASCIA, CONTOUR, JUNCTION, SP"
    ],
-   "log_written": "07:23"
+   "log_written": "07:28"
   }
  ]
 }
