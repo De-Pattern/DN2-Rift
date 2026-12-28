@@ -10640,13 +10640,14 @@ def step_dtail(init, sound, machines) -> dict:
                     # 0.62-t17 (guard.AFTER_WAIT): a note struck STRIKE_QUIET blocks ago or less waits up to AFTER_WAIT blocks before it is given up, so its
                     # one missed turn may be AFTER_WAIT - 1 blocks long there (the TOM's is 3, at block 7)
                     # 0.62-t18 (JUNCTION's cheaper write-back): with seven drums struck at once at K 6.5 the TOM, which had been given up at block 9,
-                    # now misses two turns (blocks 4-5 and 8, each faded) and then plays to its next note: a second turn may be missed while just struck
+                    # now misses two turns (blocks 4-5 and 8, each faded) and then plays to its next note: allowed for that drum in that case only
+                    # (REVIEW-v0.62-t18 E5)
                     young = b - 2 <= G.STRIKE_QUIET
-                    if quiet and (quiet > (G.AFTER_WAIT - 1 if G.AFTER_WAIT and young else 2) or gaps > (2 if young else 1)):
+                    if quiet and (quiet > (G.AFTER_WAIT - 1 if G.AFTER_WAIT and young else 2) or gaps > (2 if young and ty == "TOM" and case.startswith("K 6.5 ") else 1)):
                         back.append(b)
                     quiet = 0
             res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4), "back": back}
-            checks[f"{case}: {ty} silent from its fade to its next note (one missed turn of two blocks at most allowed; while just struck two, of five at most)"] = not back
+            checks[f"{case}: {ty} silent from its fade to its next note (one missed turn of two blocks at most allowed, five while just struck; the TOM at K 6.5 two)"] = not back
             print(f"    dtail {case} {ty}: {rows} worst step {worst:.3f} of its level at {where}", flush=True)
             if ty in ("KICK", "TOM"):
                 checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125

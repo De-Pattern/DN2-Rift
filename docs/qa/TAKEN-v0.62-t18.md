@@ -102,3 +102,15 @@ tail falls as much (the FUNC line's `T`).
 - **Report 84: F152 is closed** (6add5cdf is its model to the bit). **F153** (silt.bench never moves BLOCKS) and **F154** (the runner's two clocks differ on SILT): deferred, the instruments' own; the owner's FUNC line with a SILT ringing settles F154.
 - **Report 85:** no new finding, no block past the line in 15 runs; sixteen waiting SILT strikes end 29,858 inside it. **F149** (a strike that waited is let in though it does not fit, and is cut: silent, never past the line): still deferred,
   now first among the guard's items for the build after, as his figures make it heavier than was thought.
+
+## The review's third pass (`1293163c`) and the auditor's report 86 (`8d3a465f`; decided 2026-12-28, 02:00 ET)
+
+Both counted t17's instruction in the released objects and none left in `d2a8e8bd`. The auditor held all 43,804 of our instructions against stock's: no other of its kind; `0.62-t18` adds no instruction shape that stock lacks. No unit risk found.
+
+- **E1, taken:** the post's first sound test is STRATA, monitors down; it says that the fix is not yet confirmed on a unit.
+- **E5, taken:** `dtail`'s second missed turn is allowed for the TOM at K 6.5 with seven drums only. Every other drum and case is back on one.
+- **E2, F156** (a reviewed list of the instruction shapes of ours that stock lacks, checked in `hwrules`): **the next build's first item.** Run by hand by the auditor on this commit: nothing new. A new gate step now would add nothing to that for this file.
+- **F155** (four `ASTAT` saves in the reverb and the preview mix are assembled as MMASK: they save and restore the wrong register, unchanged): deferred to the next build, fix A (delete them, 24 bytes). No effect found; the two sites' stock code to be read first.
+- **E3, E4** (the repair's unit test, a second control, `reader.json`'s exemption): deferred, with F156. The check refuses what the repair does not cover.
+- **E8, report 86's question 2** (a YES in the very poll that FLEX REC closes still sends FLEX's settings): deferred, one frame wide. Whether FLEX REC leaves phase 0 while it is up: to be followed then.
+- **E7** (the refused read's count carried to the next range): deferred. **E6:** right as read; the owner's FUNC line with a SILT ringing is still owed.
