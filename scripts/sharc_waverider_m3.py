@@ -170,12 +170,18 @@ def fix_shift_imm(be: bytes, offs: list[int]) -> bytes:
     as 023e 0000 f00b. Stock DN2 1.11 writes 023e 7800 f00b: all 368 of its negative
     shift immediates carry 0x78 there and all 281 positive ones 0x00. Both decoders ignore
     those bits, so the runner took ours as valid; on silicon it raised ILOPI
-    (docs/waverider-dsp-compare.md, section 11)."""
+    (docs/waverider-dsp-compare.md, section 11).
+
+    0.62-t18: type 6a too (the shift beside a memory move; DATAEX is bits 30:27 there as well, bit 31 is the move's direction). The pass knew the
+    plain form only, and the optimizer's first such shift to the right, in 0.62-t17's STRATA, reached units as 83be 8180 f898: the DSP stopped at
+    the first STRATA note. Stock writes 8b7e 7c00 f8c4. scripts/check_widths.py now holds every object to it."""
     out = bytearray(be)
     for o in offs:
         insn = out[o:o + 6]
         if len(insn) == 6 and insn[0] == 0x02 and insn[1] == 0x3E and insn[2] == 0 and insn[3] == 0                 and insn[4] & 0x80:
             out[o + 2] = 0x78
+        elif len(insn) == 6 and insn[0] >> 4 == 0x8 and not insn[3] & 0x7F and insn[4] & 0x80:      # 6a, LSHIFT by an immediate
+            out[o + 2] |= 0x78
     return bytes(out)
 
 

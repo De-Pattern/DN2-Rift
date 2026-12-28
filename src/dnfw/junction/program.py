@@ -2522,7 +2522,7 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 EXPECT = {"KICK": 53_000, "SNARE": 65_000, "HAT": 63_000, "CLAP": 70_000, "CYMBAL": 113_000, "TOM": 61_000}
 LAYER_EXPECT = {"SNARE": ("O4", 96, 70_000), "CLAP": ("O2", 64, 74_000), "CYMBAL": ("O4", 96, 122_000)}
 if not NM_.CYMBAL_V1:                           # CYMBAL 2: rprof 14,719 at the strike (its plunk is the same code), x 1.28, the unit's clock
-    EXPECT["CYMBAL"] = 19_000
+    EXPECT["CYMBAL"] = 18_000
     LAYER_EXPECT = {ty: x for ty, x in LAYER_EXPECT.items() if ty != "CYMBAL"}
 # 2026-12-22 (live.HALF_LOW): a KICK or TOM at the half rate strikes at 36,508 and about 40,300 (rprof), x 1.28, the unit's clock. One that keeps the
 # full rate costs up to the old figure: EXPECT_CAP lets its own measure rise that far, so it is under-asked on its first strike only

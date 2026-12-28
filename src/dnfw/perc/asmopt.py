@@ -1079,8 +1079,12 @@ def schedule(nodes, need, want, live, rng, jit):
         return (k == "i" and b != 4 and -32 <= o <= 31) or (k == "p" and b != 4)
 
     def pair(comp, m):
-        """an immediate shift has no form with an offset (type 6 takes an M register)"""
-        return not (nodes[comp].k == "c" and nodes[comp].x[1] == "LSHI" and nodes[m].x[0] == "i")
+        """an immediate shift has no form with an offset (type 6 takes an M register). A shift to the right (a negative count) stands alone:
+        beside a memory move the assembler leaves the count's upper four bits 0, where stock's code and the plain form have them set (0.62-t17:
+        the one such instruction was in STRATA, which stopped the sound on a unit; the emulator does not read those bits)"""
+        if nodes[comp].k == "c" and nodes[comp].x[1] == "LSHI":
+            return nodes[m].x[0] != "i" and int(nodes[comp].x[2]) >= 0
+        return True
 
     while left:
         c = [i for i in ready if okregs(i)]

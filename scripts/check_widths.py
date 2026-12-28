@@ -24,6 +24,27 @@ def wrong(obj: dict, disasm) -> list:
     return out
 
 
+# the control: STRATA's shift by -8 beside a store as 0.62-t17 shipped it (the count's upper bits 0), and the same as stock's code writes such a shift
+BAD_SHIFT, GOOD_SHIFT = "83be8180f898", "83bef980f898"
+
+
+def short_count(obj: dict) -> list:
+    """Immediate shifts (LSHIFT, ASHIFT, and either with OR) whose 12-bit count is not the 8-bit count with its sign: the emulator reads eight bits,
+    all 366 of stock's shifts to the right have the upper four set. [(offset, bytes)]"""
+    b, offs = bytes.fromhex(obj["object_parcels_be"]), obj["instruction_offsets"]
+    out = []
+    for at, end in zip(offs, offs[1:] + [len(b)]):
+        w = int.from_bytes(b[at:end], "big")
+        if end - at != 6:
+            continue
+        type6 = w >> 44 == 0b1000 or (w >> 40 == 0b00000010 and (w >> 32) & 1 == 0)
+        if not type6 or (w >> 22) & 1 or (w >> 16) & 0x3F not in (0, 1, 8, 9):
+            continue
+        if (w >> 27) & 15 != (15 if (w >> 15) & 1 else 0):
+            out.append((at, b[at:end].hex()))
+    return out
+
+
 def main() -> int:
     dk = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "digikit-wt-sharcemu")
     sys.path.insert(0, str(dk))
@@ -33,12 +54,20 @@ def main() -> int:
     if not wrong(BAD, D):
         print("  the control (two short adds the emulator reads as one) was not found: this check sees nothing")
         bad = 1
+    if not short_count({"object_parcels_be": BAD_SHIFT, "instruction_offsets": [0]}) or \
+            short_count({"object_parcels_be": GOOD_SHIFT, "instruction_offsets": [0]}):
+        print("  the control (0.62-t17's shift beside a store) was not told from stock's: this check sees nothing")
+        bad = 1
     for p in sorted((ROOT / "csrc/waverider/sharc").glob("*.json")):
         o = json.loads(p.read_text())
         if "object_parcels_be" not in o or "instruction_offsets" not in o:
             print(f"  {p.name}: no boundaries recorded: not checked, so failed")
             bad += 1
             continue
+        # (reader.json is the first stage's, from before fix_shift_imm: only old runners read it, no build places it)
+        for a, h in [] if p.name == "reader.json" else short_count(o):
+            print(f"  {p.name}: offset {a:#x}: a shift's count without its sign in the upper bits: {h}")
+            bad += 1
         w = wrong(o, D)
         bad += len(w)
         base = int(str(o.get("load_sw", "0")), 16)
