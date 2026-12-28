@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T08:26:09+00:00",
+ "updated": "2026-12-28T08:28:16+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 44,
    "total": 75,
    "frac": 0.587,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC",
@@ -15,7 +15,7 @@
     "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play",
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N"
    ],
-   "log_written": "03:25"
+   "log_written": "03:27"
   }
  ]
 }
