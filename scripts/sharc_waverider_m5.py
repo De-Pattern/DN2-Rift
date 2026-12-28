@@ -9658,8 +9658,8 @@ def step_smpcost(init, sound, machines) -> dict:
 def step_dhold(init, sound, machines) -> dict:
     """RIFT v0.48 (its review's G-B1, G-B4): one SILT note (the start sound, a bowed string) struck once and held;
     every voice left out on three blocks FAR apart (more than guard.FORGIVE run between them): the note plays on
-    to the end (v0.48's first rule stopped it at the third, counted over the whole note). Control: the same
-    three left out IN A ROW: stopped (STEAL_SHORT), silent to the end. Each left-out block after a block it ran
+    to the end (v0.48's first rule stopped it at the third, counted over the whole note). The same three left out IN A
+    ROW: until 0.62-t18 stopped (STEAL_SHORT), silent to the end; since guard.SILT_RESTS it rests REST_HOLD blocks, silent, and plays on. Each left-out block after a block it ran
     fades; none is heard as a fade when the block before was not run"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
@@ -9741,7 +9741,9 @@ def step_dhold(init, sound, machines) -> dict:
               "far apart: the note heard to the end": far[-10:] == "x" * 10,
               "in a row: one fade (the first), none after (the voice ran not the block before)":
                   len(out["in a row (control)"]["ramps"]) == 1 and out["in a row (control)"]["ramps"][0] in (40, 41),
-              "in a row (the control): stopped, silent to the end": "x" not in ctl[44:],
+              ("in a row: silent for its rest, then heard to the end" if G.SILT_RESTS else "in a row (the control): stopped, silent to the end"):
+                  ("x" not in ctl[44:40 + G.REST_HOLD] and "." not in ctl[40 + G.REST_HOLD + 12:].replace("f", ".")
+                   if G.SILT_RESTS else "x" not in ctl[44:]),
               "in a row: the stopped slot's buffer never repeats a block": out["in a row (control)"].get("repeats", 0) == 0,
               "both: heard before the first late block": far[39] == "x" and ctl[39] == "x"}
     print(f"    dhold checks: {checks}", flush=True)
@@ -13845,7 +13847,7 @@ def step_gstress(init, sound, machines) -> dict:
 def step_guardmark(init, sound, machines) -> dict:
     """RIFT v0.34 (the v0.32 release review's B2, B4 and C1): the guard's CPU mark and steal, each with a
     control, the clock made to move as fstress does.
-    MARK: sixteen FASCIA notes struck together from silence at three times the instructions: every slot left
+    MARK: sixteen FASCIA notes struck together from silence at MARK_K times the instructions: every slot left
     out on that block is in SKIPMASK (a new note left out is lost whole: the mark must show it); the control,
     the same sixteen tracks never struck, sets no bit (idle slots never light it).
     STEAL: one held FASCIA note, then every block made to run out of time (the clock a frame on): after
@@ -13854,11 +13856,13 @@ def step_guardmark(init, sound, machines) -> dict:
     stolen (strikes count in a row) and is heard when the clock is back."""
     from dnfw.perc import guard as G
     K, P = 3, 666_667
+    # 2026-12-28 (0.62-t19): sixteen FASCIA notes at three times the instructions all fit now, so MARK had no note left out to look at
+    MARK_K = int(os.environ.get("GM_MARK_K", "6"))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
     pats = fsc_audition()
     out = {}
 
-    def hooks_for(b_now, late):
+    def hooks_for(b_now, late, K=K):
         def clock(r):
             base = (b_now["b"] + 1) * P + (P if late(b_now["b"]) else 0)
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
@@ -13899,7 +13903,7 @@ def step_guardmark(init, sound, machines) -> dict:
         def fb(b, struck=struck):
             b_now["b"] = b
             return fsc_frame(sound, machines, tracks, trig=tuple(range(16)) if struck and b == 2 else ())
-        rr = run_blocks(init, fb, 3, extra_hooks=hooks_for(b_now, lambda b: False))
+        rr = run_blocks(init, fb, 3, extra_hooks=hooks_for(b_now, lambda b: False, K=MARK_K))
         st = rr.get("state")
         mask = m2.word(st.state, G.SKIPMASK) if rr["ok"] else None
         rr.pop("state", None)
@@ -13907,6 +13911,8 @@ def step_guardmark(init, sound, machines) -> dict:
         left = [t for t in range(16) if not (t in blk and V.peak(blk[t]["out"]) > 1e-6)]
         out[label] = {"ok": rr["ok"], "skipmask": mask, "left_out_on_the_strike": left}
         print(f"    guardmark {label}: {out[label]}", flush=True)
+    if os.environ.get("GM_MARK_ONLY"):           # (for a look)
+        return {"ok": True, "checks": {"probe": True}, "numbers": {}}
     if os.environ.get("GM_PROBE"):               # fresh-eyes: the MARK scene on for 8 blocks, slots 0..3 a block
         b_now = {"b": 0}
 
