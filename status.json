@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T09:41:49+00:00",
+ "updated": "2026-12-28T09:43:57+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 62,
    "total": 75,
    "frac": 0.827,
-   "status": "running: coupled_flex",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
@@ -15,7 +15,7 @@
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m"
    ],
-   "log_written": "04:39"
+   "log_written": "04:42"
   }
  ]
 }
