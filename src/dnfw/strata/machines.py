@@ -28,10 +28,11 @@ STOCK_TUNE = FM.STOCK_TUNE
 SLOTS = {c: (FM.SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else FM.SLOTS[RIDES[c]]) for c in CONTROLS}
 CHOICES: dict = {}
 LABELS = {c: c for c in CONTROLS}
-LONG_NAMES = {"SCAN": "Material Scan", "SIZE": "Spread", "DENS": "Density", "MASS": "Mass", "COHE": "Coherence",
+# (2026-12-28, Q-R-47: SIZE and SPRD were "Spread" and "Birth Spread" in the DEST list: now the knobs' own names)
+LONG_NAMES = {"SCAN": "Material Scan", "SIZE": "Size", "DENS": "Density", "MASS": "Mass", "COHE": "Coherence",
               "TURB": "Turbulence", "EROD": "Erosion", "LEV": "Level", "MRPH": "Morph", "BLUR": "Blur",
               "TUNE": "Tune", "SHFT": "Shift", "FORM": "Formant", "WARP": "Warp", "BED": "Noise Bed",
-              "RING": "Ring", "BRTH": "Birth", "DETH": "Death", "SPRD": "Birth Spread", "FLOW": "Flow",
+              "RING": "Ring", "BRTH": "Birth", "DETH": "Death", "SPRD": "Spread", "FLOW": "Flow",
               "SETL": "Settle", "SEED": "Seed", "DRV": "Drive", "VELS": "Velocity"}
 BOX: dict = {}
 OPT_DEFAULTS: dict = {}
