@@ -134,6 +134,7 @@ def sample_modes(p: Prog, n: int | None, bow: bool) -> None:
 
 # -- the voice: a struck or plucked BAR, TINE or MODAL with FDBK at 0 (live.Voice.by_block) ------------------------
 YL_CLEARED = True               # 0.62-t15 (the auditor's F137): False: a retrigger's strike block, cut by the deadline, was a line from the OLD note's level: a click
+GRAINS = True                              # DUST on a held note past its strike: a loop of its own, the same draws and samples (False: the whole exciter a sample, to 0.62-t18)
 MET_LINE = True                            # a block the deadline cut ends in a line (0.62-t15), not a halving
 NMODES, NCOUP = 12, 8                      # a body's modes at most; each of COUPLED's two sets
 KNOBS = tuple(c for c in LV.CONTROLS if c not in LV.CHOICES)
@@ -1158,16 +1159,61 @@ class V2(FP_.Gen):
         def make():
             self.rt("f2_xs", lambda: self.samples(one))
 
-        def over():
+        def over(then):
             p.ld(0, C["t"])
             p.ld(1, C["xend"])
-            p.if_(0, "LT", 1, make, silence, kind="i")
+            p.if_(0, "LT", 1, make, then, kind="i")
 
         def silence():
             self.point(4, L.xs)
             p.fconst(5, 0.0)
             p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
-        self.cmp(q("DUST"), "GT", k(0.0), make, over)
+        if not GRAINS:
+            self.cmp(q("DUST"), "GT", k(0.0), make, lambda: over(silence))
+            return
+        self.cmp(q("DUST"), "GT", k(0.0), lambda: over(lambda: self.icmp(i("released"), "NE", 0, silence, self.grains)), lambda: over(silence))
+
+    def grains(self) -> None:
+        """DUST past the exciter's end, the note held: nothing but its grains, the same draws in the same order (exciter's dust), into xs"""
+        p, C, L, c, q = self.p, self.L.C, self.L, self.c, self.q
+        self.set(c("s"), (q("DUST") * q("DUST")) * k(0.004))
+        self.point(4, L.xs)
+        p.ld(15, C["rng"])
+        p.ld(1, C["s"])
+        p.ld(2, C["dust_g"])
+        p.ld(3, C["xg"])
+        p.fconst(4, 0.6)
+        p.fconst(5, 0.4)
+        p.fconst(6, 0.0)
+        p.iconst(7, 0)                                               # loud
+        p.iconst(12, -24)
+
+        def shift():
+            for sh in (13, -17, 5):
+                p.lsh(14, 15, sh)
+                p.xor(15, 15, 14, 13)
+
+        def one():
+            shift()
+            p.lsh(8, 15, -8)
+            p.float_(8, 8, 12)
+            p.fpass(0, 6)
+
+            def hit():
+                shift()
+                p.iconst(8, -31)
+                p.float_(8, 15, 8)
+                p.fop(8, 5, "*", 8)
+                p.fop(8, 4, "+", 8)
+                p.fop(8, 2, "*", 8)
+                p.fop(0, 8, "*", 3)
+                p.lsh(8, 0, 1)                                       # (its sign off: -0 is silent)
+                p.iop(7, 7, "OR", 8)
+            p.if_(8, "LT", 1, hit)
+            p.stpost(4, 0)
+        p.loop_r(10, BLOCK, one, one=11)
+        p.st(C["rng"], 15)
+        p.st(C["loud"], 7)
 
     def exciter(self) -> None:
         """live._excite at the time tt, without its FDBK: x"""

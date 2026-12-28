@@ -123,7 +123,7 @@ def test_emits():
     p.emit_subs()
     n = sum(1 for x in p.text().splitlines() if x.strip().endswith(";") or ";" in x.split("//")[0])
     print(f"{n} instructions of code, {len(g.rt_ret)} routines, {(g.L.end - g.L.base)} bytes of words")
-    assert 0 < n < 5100                        # (MORPH live: 5,043 and under; 2026-12-25: the late feedback, 4,916; a struck note no longer has the sample-by-sample loop. 4,700 until then)
+    assert 0 < n < 5150                        # (2026-12-28: 5,132 with TREM_LINE and GRAINS, 5,043 before. MORPH live: 5,043 and under; 2026-12-25: the late feedback, 4,916; a struck note no longer has the sample-by-sample loop. 4,700 until then)
 
 
 @pytest.mark.parametrize("body", BODIES)
@@ -139,3 +139,15 @@ def test_light(body, exct):
     else:
         assert not np.array_equal(a, f) and d.cycles[8] < 0.93 * full.cycles[8]
     print(f"{body} {exct}: LIGHT {d.costs[0]}/{d.costs[8]}, full {full.costs[0]}/{full.costs[8]} instructions, cycles held {d.cycles[8]}/{full.cycles[8]}")
+
+
+@pytest.mark.parametrize("body", BODIES)
+@pytest.mark.parametrize("exct", ["HAMMER", "PLUCK", "DUST"])
+def test_grains_after_the_strike(body, exct):
+    """DUST once the strike and its comb are over (program.GRAINS), and a release: grains were heard there, and the ringing block is cheaper than the exciter's"""
+    q = dict(EXCT=E(exct), BODY=Y(body), DUST=127, REL=60)
+    v = L.Voice(q, 57.0)
+    out = v.render(80 * 32 / 48000)
+    dry = L.Voice(dict(q, DUST=0), 57.0).render(80 * 32 / 48000)
+    assert np.abs(out[64 * 32:] - dry[64 * 32:]).max() > 1e-4
+    same(q, 57.0, 80, off=70)

@@ -323,5 +323,6 @@ Bowed cycles, the emulated walk with one slot sounding (2026-12-22, `rprof`, the
 ## What each colour adds to a ringing BAR (2026-12-28, `rprof` at a3b85bbc, cycles a block; `RPROF_ONLY="F2 BAR +TREM"`)
 
 A plain BAR rings at 6,776, STRING 5,910, MODAL 7,600; BAR with every colour 16,127. Alone: FDBK 3,270, TREM 1,522, FOLD about 1,450, LPG 800, BUZZ 236; COUP, CLIK,
-VARY and CHAR (already up on the default panel) nothing. Not measured alone: AIR, BEND, DUST, WATR. TREM worked out a table sine every sample for a 5.5 Hz wobble: `live.TREM_LINE`
-takes it at the block's two ends. BAR with every colour: 14,899 (-1,228), strike 23,632 -> 22,404. FDBK is the next.
+VARY, AIR and CHAR (already up on the default panel) nothing; BEND 420, WATR 425, DUST 2,050. TREM worked out a table sine every sample for a 5.5 Hz wobble: `live.TREM_LINE`
+takes it at the block's two ends. BAR with every colour: 14,899 (-1,228), strike 23,632 -> 22,404. DUST ran the whole exciter a sample to draw a number:
+`program.GRAINS` is a loop of its own once the strike and its comb are over, bit for bit: 370 where it was 2,050. BAR with every colour now 13,218 (-18 % on 0.62-t18's), 368 bytes of code more.

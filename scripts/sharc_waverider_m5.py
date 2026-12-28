@@ -14048,6 +14048,8 @@ def f2_rprof_cases() -> dict:
         out[f"F2 {b}"] = B2.panel(BODY=b, EXCT="HAMMER")
         out[f"F2 {b} BOW"] = B2.panel(BODY=b, EXCT="BOW")
         out[f"F2 {b} COLOURS"] = B2.panel(BODY=b, EXCT="HAMMER", **F2_COLOURS)
+    for c, v in F2_COLOURS.items():                    # (each colour alone on the bar: what it adds; RPROF_ONLY="F2 BAR +BUZZ,...")
+        out[f"F2 BAR +{c}"] = B2.panel(BODY="BAR", EXCT="HAMMER", **{c: v})
     return out
 
 
