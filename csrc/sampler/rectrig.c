@@ -161,8 +161,13 @@ static int on_boundary(int q, int pos)          /* QSTEPS index Q */
     u32 n = QSTEPS[q < 0 ? 0 : q >= NQ ? NQ - 1 : q];
     if (n == 0)
         return 1;
-    if (n == 0xFFFF)
+    if (n == 0xFFFF) {
+        /* 0.62-t18: a pattern in PER TRACK mode with no master length never comes back to step 0: PLEN is a bar there, not a wait without end */
+        const u8 *pt = (const u8 *)SEQ_PATTERN;
+        if (pt && pt[PAT_MODE] && *(const s16 *)(pt + PAT_LENGTH) <= 1)
+            return (u32)pos % 16u == 0;
         return pos == 0;
+    }
     return (u32)pos % n == 0;
 }
 
@@ -981,8 +986,14 @@ void rt_q_cancel(void)
     q_cancel = q_gen;
 }
 
-int rt_quantised(void)                          /* QREC set and the sequencer playing */
+/* QREC set and the sequencer playing: a take waits for its boundary. 0.62-t18: FLEX's only (its YES goes by rt_flex_req): the RECORDER of any other
+ * track has had no Q.REC since v0.44, so its YES starts at once */
+#define REC_NEVER_WAITS 1
+int rt_quantised(void)
 {
+    extern int bn_active(void);
+    if (REC_NEVER_WAITS && !bn_active())
+        return 0;
     return QSTEPS[rt_qrec] != 0 && SEQ_PLAYING;
 }
 

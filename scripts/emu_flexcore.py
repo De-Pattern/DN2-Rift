@@ -401,6 +401,63 @@ def main() -> int:
     type_put(T1, 0)
     machine.write(DIR + 8, b"\x00" * 16 * 3)
 
+    # ---- 0.62-t18 (the owner's unit): the RECORDER after FLEX REC: its own SRC, CHAN, R.LEN, GAIN, and never FLEX's Q.REC -----
+    call(lay["rt_poll"])
+    if not machine.long(FRAMES):
+        put32(FRAMES, 40_000)
+    was_type = machine.read(kit + 52 + SOUND_STRIDE * T + 0xDE, 1)[0]
+    type_put(T, BOUNCE)
+    put32(SEQ_PLAYING, 1)
+
+    def at_step(s):
+        machine.write(TRACK_CUR, bytes([s]))
+        for _ in range(2):
+            put32(FRAMES, machine.long(FRAMES) + 1)
+            frame()
+    OWN = dict(rec_src=1, rec_chan=2, rec_rlen=12, rec_gain=5)
+    FLEX = dict(rec_src=4, rec_chan=1, rec_rlen=32, rec_gain=-6)
+    for k_, v_ in OWN.items():
+        setv(k_, v_)
+    for slot_, v_ in ((0, 4), (1, 1), (2, 32), (3, -6), (4, 8)):     # (rec.c's FX_SRC, FX_CHAN, FX_RLEN, FX_GAIN, FX_QREC: 8 PLEN)
+        call(lay["fx_set"], T, slot_, v_)
+    sgn = lambda x: x - (1 << 32) if x >> 31 else x      # noqa: E731
+    now_ = lambda: {k: sgn(L(k)) for k in OWN}           # noqa: E731
+    setv("rec_overlay", 1)
+    setv("rec_phase", 0)
+    call(lay["rec_poll"])
+    up = (call(lay["bn_active"])[0], now_(), L("rt_qrec"))
+    check("FLEX REC up: its track's settings and Q.REC PLEN (the control: Q.REC stays set after it, as on the unit)",
+          up == (1, FLEX, 8), f"{up}")
+    type_put(T, 8)                                     # the track's machine changed: the plain RECORDER
+    call(lay["rec_poll"])
+    check("the RECORDER's own SRC, CHAN, R.LEN and GAIN are back", now_() == OWN and call(lay["bn_active"])[0] == 0, f"{now_()}")
+    at_step(6)                                         # the sequencer plays, between two boundaries
+    c0, w0 = L("smp_cmds"), call(lay["rt_q_waiting"])[0]
+    call(lay["rec_yes"])
+    c1, w1 = L("smp_cmds"), call(lay["rt_q_waiting"])[0]
+    check("YES on a normal track starts at once: a command sent, nothing waiting, Q.REC still PLEN",
+          L("rt_qrec") == 8 and machine.long(SEQ_PLAYING) == 1 and c1 == c0 + 1 and (w0, w1) == (0, 0),
+          f"commands {c0} -> {c1}, waiting {w0} -> {w1}, qrec {L('rt_qrec')}")
+    # PLEN with the pattern in PER TRACK mode and no master length: a bar, not a wait without end
+    machine.write(pat + PAT_MODE, b"\x01")
+    put16(pat + PAT_LENGTH, 1)
+    qw = machine.alloc(24)
+    machine.write(qw, struct.pack(">6I", 0x0101, 2, 1, 0, 33, 5 << 24 | 4800))
+    call(lay["rt_q_set"], qw)
+    q0 = L("rt_qfired")
+    for s in range(17, 34):
+        put16(0x42C5A91C, s)                           # (rectrig.c SEQ_COUNTER)
+        at_step(s % 16)
+    check("PLEN with no master length goes on the next bar", L("rt_qfired") == q0 + 1, f"{q0} -> {L('rt_qfired')}")
+    machine.write(pat + PAT_MODE, b"\x00")
+    put16(pat + PAT_LENGTH, 16)
+    type_put(T, was_type)
+    put32(SEQ_PLAYING, 0)
+    setv("rec_overlay", 0)
+    setv("rt_qrec", 0)
+    for slot_ in range(5):
+        call(lay["fx_set"], T, slot_, 0)
+
     faults = getattr(machine.m, "faults", [])[faults0:]
     check("no memory faults", not faults, faults[:3])
 

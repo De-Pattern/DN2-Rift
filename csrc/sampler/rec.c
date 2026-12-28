@@ -716,9 +716,21 @@ extern void fx_set(u32 t, int k, int v);
 extern int fx_valid(u32 t);
 extern int rt_qrec, rt_arm;
 int bn_mute __attribute__((section(".data"))) = 0;     /* v0.52: H MUTE SRC (FX_MUTE) as the panel shows it */
+/* 0.62-t18 (the owner's unit): FLEX REC puts its track's SRC, CHAN, R.LEN, GAIN and Q.REC in the RECORDER's own words, and nothing put them back:
+ * the RECORDER on a normal track then waited for FLEX's Q.REC, which its screen does not show, and a second YES only cancelled the wait. The
+ * RECORDER's four are kept while FLEX REC is up and come back when it is not (rec_own_back, from the poll and before a command goes) */
+static int rec_own[4] __attribute__((section(".data"))) = {0, 0, 0, 0};
+static int rec_own_on __attribute__((section(".data"))) = 0;
 static void fx_load(void)
 {
     u32 t = UI_TRACK_B;
+    if (!rec_own_on) {
+        rec_own[0] = rec_src;
+        rec_own[1] = rec_chan;
+        rec_own[2] = rec_rlen;
+        rec_own[3] = rec_gain;
+        rec_own_on = 1;
+    }
     rec_src = fx_get(t, FX_SRC);
     rec_chan = fx_get(t, FX_CHAN);
     rec_rlen = fx_get(t, FX_RLEN);
@@ -726,6 +738,18 @@ static void fx_load(void)
     rt_qrec = fx_get(t, FX_QREC);
     rt_arm = fx_get(t, FX_ARM);
     bn_mute = fx_get(t, FX_MUTE);
+}
+static void rec_own_back(void)
+{
+    if (!rec_own_on || bn_active())
+        return;
+    rec_src = rec_own[0];
+    rec_chan = rec_own[1];
+    rec_rlen = rec_own[2];
+    rec_gain = rec_own[3];
+    rec_own_on = 0;
+    mon_known = 0;                              /* the meter's MONITOR for the RECORDER's own SRC, CHAN, GAIN */
+    smp_overlay_dirty = 1;
 }
 static void fx_save(void)
 {
@@ -831,7 +855,8 @@ void rec_poll(void)
                 smp_overlay_dirty = 1;
                 mon_known = 0;                  /* the meter's MONITOR for the new SRC, CHAN, GAIN */
             }
-    }
+    } else
+        rec_own_back();
     rt_poll();                                  /* v0.41: the REC buffers (rectrig.c) */
     if (bn_yes_at && FRAMES - bn_yes_at >= 600u) {   /* v0.44: a single YES on a BOUNCE track */
         bn_yes_at = 0;

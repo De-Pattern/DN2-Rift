@@ -82,3 +82,23 @@ tail falls as much (the FUNC line's `T`).
 - **D4, taken:** `test_back_lean` moves the knobs while the drum rings; the CYMBAL 2 count asserted.
 - **D2:** SMEAR to a stock machine and FASCIA to ONESHOT were run by the auditor (report 82: exact lines); SMEAR to a synth machine as a pair in `mswitch`: deferred.
 - **Report 81's fix for F149: withdrawn by the auditor;** the deferral stands.
+
+## A tester's report on 0.62-t17: STRATA stops all sound (2026-12-27, 22:40 ET)
+
+- **Cause, found in the published file:** `R9 = LSHIFT R8 BY -8, DM(I1, M6) = R3;` in STRATA's whole-number phases (`INT_PHASE`, new in t17) was assembled as `83be 8180 f898`, its count's upper four bits 0. All 366 of stock's negative
+  shift counts have them set. It is the illegal instruction of `docs/waverider-dsp-compare.md` section 11, in type 6a: `fix_shift_imm` repaired the plain type 6b only, and Fresh Eyes 3's optimizer (since t16) puts shifts beside memory moves.
+  The emulator does not read those bits, so every part passed. One instance in all our objects; none in t13, t15 or t16. **Not confirmed on a unit.**
+- **Fixed (`e6749c8d`):** `fix_shift_imm` for type 6a; the optimizer never pairs a negative count; `check_widths.short_count` in the gate's `hwrules` step, its control t17's own instruction beside stock's form.
+- `dtail` and `jstrike` failed at `6add5cdf`, for other reasons. `jstrike`: CYMBAL's expected cost was 19,000 for a strike of 12,827: 18,000 now. `dtail`: with seven drums struck at once at K 6.5 the TOM, given up at block 9 before
+  JUNCTION's cheaper write-back, now misses two turns (blocks 4-5 and 8, faded) and plays to its next note. The rule allowed one missed turn; it allows a second while the drum is just struck (`STRIKE_QUIET`), nowhere else.
+
+## The owner's report: the RECORDER waits on FLEX's Q.REC (2026-12-27), taken
+
+- FLEX REC wrote its track's SRC, CHAN, R.LEN, GAIN and Q.REC into the RECORDER's own words, and nothing put them back. The four come back when FLEX REC closes (`rec.c rec_own_back`); a normal track's YES never waits
+  (`rectrig.c REC_NEVER_WAITS`). PLEN in PER TRACK mode with no master length is a bar, where it waited for a step 0 that never came. Gate step `flexcore` has the case.
+
+## The Stability Auditor's reports 84 and 85 (`a0d4ab32`; decided 2026-12-27)
+
+- **Report 84: F152 is closed** (6add5cdf is its model to the bit). **F153** (silt.bench never moves BLOCKS) and **F154** (the runner's two clocks differ on SILT): deferred, the instruments' own; the owner's FUNC line with a SILT ringing settles F154.
+- **Report 85:** no new finding, no block past the line in 15 runs; sixteen waiting SILT strikes end 29,858 inside it. **F149** (a strike that waited is let in though it does not fit, and is cut: silent, never past the line): still deferred,
+  now first among the guard's items for the build after, as his figures make it heavier than was thought.
