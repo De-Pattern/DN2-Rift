@@ -5688,7 +5688,7 @@ def main() -> int:
                                "ColdFire steps": a.venv},
               "reused": {k: f"the pass of {v}: every file it read is byte-identical" for k, v in reused.items()}}
     out = a.build.with_name(a.build.name + ".gate.json")
-    out.write_text(json.dumps(record, indent=2))
+    out.write_text(json.dumps(record, indent=2).replace(str(pathlib.Path.home()), "~"))      # (the record is published: no account name)
     print(f"ALL GATES PASS on sha256 {sha[:16]}…\n  record: {out}\n\n"
           f"  CLEARED TO FLASH: {a.build.name}\n  (only this exact file; any change needs a new gate)")
     return 0
