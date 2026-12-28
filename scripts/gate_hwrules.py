@@ -68,6 +68,10 @@ def main(argv=None) -> int:
     if check_widths.main():
         print("FAIL: the emulator would read an instruction of ours at another width than the assembler wrote it (above)")
         return 1
+    import check_shapes                                     # noqa: PLC0415
+    if check_shapes.main([]):
+        print("FAIL: an instruction of ours has a shape that stock's code lacks and nobody has reviewed (above; docs/shapes.json)")
+        return 1
     stock_syx, build_syx, skill = pathlib.Path(argv[0]), pathlib.Path(argv[1]), pathlib.Path(argv[2])
     scripts = skill / "skills" / "digitone-2-modding-skill" / "scripts"
     if not (scripts / "hwrules.py").exists():

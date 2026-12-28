@@ -3705,7 +3705,7 @@ def run_voice(L: Layout, read, t: int, mtype: int, mem=None):
 # wr_pvmix adds the preview's next 32 frames to both sides of the mix, then performs the
 # displaced call itself: its last three instructions are the stock's own, copied in by the
 # build over PVMIX_TAIL (dsp.pvmix_object), so the call, its pushes and its return are the
-# stock's. Every register it uses is saved first and restored after, ASTAT included.
+# stock's. Every register it uses is saved first and restored after; not ASTAT, dead at a call (F155: the save was assembled as MMASK's).
 PVMIX_TAIL = (0x5A5A0001, 0x5A5A0002, 0x5A5A0003)    # `R0 = TAIL[k];`: 48-bit placeholders
 PVMIX_SAVE = (0, 1, 2, 3, 12, 13)
 PVMIX_SAVE_TAPE = (4, 5, 6, 7, 8, 9, 10, 11)   # RIFT v0.56: MSTR DRIVE TAPE's (their words in SM.MDRV)
@@ -4425,7 +4425,6 @@ def pvmix_program(L: Layout, prefix: str = "pv") -> str:
     if CLIP and TAPE:                         # RIFT v0.56: TAPE's index registers and its subroutines' return
         p.e(f"DM({C['pvsi4']:#x}) = I4;")
         p.e(f"DM({C['pvsi12']:#x}) = I12;")
-    p.e(f"DM({C['pvsa']:#x}) = ASTAT;")
     pvmix(p, L)
     if p.subs:                                 # RIFT v0.56: TAPE's subroutines here, jumped over: the stock call and the
         over = p.label("subs")                 # JUMP back stay the object's last four (dsp.pvmix_object, the runner)
@@ -4433,7 +4432,6 @@ def pvmix_program(L: Layout, prefix: str = "pv") -> str:
         p.emit_subs()
         p.subs.clear()
         p.place(over)
-    p.e(f"ASTAT = DM({C['pvsa']:#x});")
     if CLIP and TAPE:
         p.e(f"I12 = DM({C['pvsi12']:#x});")
         p.e(f"I4 = DM({C['pvsi4']:#x});")

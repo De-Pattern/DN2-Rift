@@ -45,7 +45,7 @@ assert BLOCK == LV.SUB
 STW = ("magic", "clr", "w", "ph", "shA", "shB", "endA", "endB")
 ST = {n: 4 * i for i, n in enumerate(STW)}
 SAVE = ("R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14",
-        "R15", "I0", "I1", "I2", "I3", "I4", "I5", "I12", "M0", "M1", "M2", "M3", "M4", "ASTAT")
+        "R15", "I0", "I1", "I2", "I3", "I4", "I5", "I12", "M0", "M1", "M2", "M3", "M4")            # (not ASTAT: the flags are dead at a call, and selas wrote MMASK for it: the auditor's F155)
 
 
 def k(x) -> Kc:
