@@ -58,6 +58,10 @@ def main() -> int:
             short_count({"object_parcels_be": GOOD_SHIFT, "instruction_offsets": [0]}):
         print("  the control (0.62-t17's shift beside a store) was not told from stock's: this check sees nothing")
         bad = 1
+    if not short_count({"object_parcels_be": "8b7e0400f8c4", "instruction_offsets": [0]}) or \
+            short_count({"object_parcels_be": "8b7e7c00f8c4", "instruction_offsets": [0]}):
+        print("  the control (the same shift beside a load) was not told from stock's: this check sees nothing")
+        bad = 1
     for p in sorted((ROOT / "csrc/waverider/sharc").glob("*.json")):
         o = json.loads(p.read_text())
         if "object_parcels_be" not in o or "instruction_offsets" not in o:
