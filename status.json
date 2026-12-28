@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-28T07:51:56+00:00",
+ "updated": "2026-12-28T07:54:02+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t18, source 5147140).",
  "gates": [
   {
    "label": "v0.62-t18 \u00b7 full gate (laptop)",
-   "done": 27,
+   "done": 28,
    "total": 75,
-   "frac": 0.36,
+   "frac": 0.373,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
     "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SILT (on FASCIA's records): MACHI",
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo",
-    "ORGAN: MACHINE SEL, pages, p-locks, LFO names (ColdFire): ORGAN (on FASCIA's records): MACHINE SEL's co"
+    "ORGAN: MACHINE SEL, pages, p-locks, LFO names (ColdFire): ORGAN (on FASCIA's records): MACHINE SEL's co",
+    "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE S"
    ],
-   "log_written": "02:51"
+   "log_written": "02:53"
   }
  ]
 }
