@@ -40,6 +40,28 @@ LEFT, RIGHT = (1, 4), (1, 6)
 ENCODER_PUSH = [(5, b) for b in range(8)]      # A..H, codes 41..48
 
 
+class HeldKeys:
+    """digikit's `panelin` with the keys that are down remembered, row by row.
+
+    The panel sends a row of eight keys as one byte. `panelin.press` puts one key in it, so a second key pressed in
+    the same row let the first go: "RECORD held, PLAY" (codes 19 and 20) was never live recording, and trig keys
+    "held together" were held in turn (found by DN2 mk2, 2026-12-27). Everything else is `panelin`'s own."""
+
+    def __init__(self, panelin):
+        self._in, self.down = panelin, {}
+
+    def __getattr__(self, name):
+        return getattr(self._in, name)
+
+    def press(self, m, profile, channel, bit, held=0):
+        row = self.down[channel] = self.down.get(channel, 0) | (1 << bit)
+        return self._in.press(m, profile, channel, bit, held=held | row)
+
+    def release(self, m, profile, channel, bit, held=0):
+        row = self.down[channel] = self.down.get(channel, 0) & ~(1 << bit)
+        return self._in.release(m, profile, channel, bit, held=held | row)
+
+
 class Panel:
     """A `Machine` driven through its front panel."""
 
@@ -48,7 +70,7 @@ class Panel:
         from emu.dtim import restore_timers
 
         self.m = machine
-        self.panel, self.panelin = panel, panelin
+        self.panel, self.panelin = panel, HeldKeys(panelin)
         self.profile = symbols.resolve(open(config.main_image(), "rb").read())
         # Capture at `panel_diff` entry, the only moment the front buffer holds
         # a complete, untorn frame (digikit's `emu/panel.py`). `hook_at` is the
