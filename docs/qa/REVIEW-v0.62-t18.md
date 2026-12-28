@@ -70,8 +70,8 @@ Counted here, per commit, the objects under `csrc/waverider/sharc/` (`reader.jso
   `chrest_jumps` were not looked at.
 - **The one of the family that stays:** `smp.json` offset `0x5688`, `83be 0500 10d1`, a shift left by 16 beside a read. It has
   been in every build since 0.62-t16 and the sample machines have played on units since, so it is proven by use. Not by stock:
-  **does stock's code hold a shift left beside a memory move with those four bits 0? One search of the stock image answers it,
-  and I could not make it (no stock file here).**
+  **does stock's code hold a shift left beside a memory move with those four bits 0? Answered after the message came, below:
+  yes, three in the stock code read.**
 - **What is not known.** The tester's unit stopped; the file holds an instruction of the kind that stopped units before
   (`waverider-dsp-compare.md` section 11). Nobody has run the repaired file on a unit, and nobody has shown that the unit stops
   *at that instruction*. Because the pair is no longer made at all, t18 does not depend on the repair being right; it depends on
@@ -235,6 +235,64 @@ No emulator, no stock file, no selas, no bench: no gate step, runner scene or un
 the generated `fascia.asm` (its diff is 15,000 lines), `emu_pools.py` and `emu_flexcore.py` beyond the new cases, the unit
 tests' bodies beyond the diff. Not known: whether the chip stops at the instruction named; whether a stopped DSP leaves SAVE
 PROJECT working; any encoding field other than a shift's count. `rc/v0.62-t13` was not counted.
+
+### Added after the build session's message: "is any other instruction form in our objects encoded otherwise than stock encodes it?"
+
+The message reached this run after the section above was pushed. It names the same rc and commit, and `e6749c8d` and `d2a8e8bd`
+as the scope (both are reviewed above, `6add5cdf` with them), and asks the question of E2. **The short answer: none found, and
+that is not a "no". This session has stock's file (the project's own copy, never copied into the repository) but no decoder, and
+the question in general needs one. What follows is what could be counted without it** (`docs/qa/data/t18_stock_forms.py STOCK REV`).
+Stock here is the two code regions of section 7 with a hundred call sites or more (125,056 and 105,016 bytes), read at every parcel
+offset. `waverider-dsp-compare.md` counts 368 shifts to the right in stock and this count finds 231, so **this is about two thirds
+of stock's code, not all of it.**
+
+**1. Shifts by an immediate, ours against stock's (unconditional ones; the count's sign, and the four bits above the count):**
+
+| form | stock, count 0 or more | stock, count negative | ours at `d2a8e8bd` |
+|---|---|---|---|
+| plain | 109, all `0000` | 231, all `1111` | 923 `0000`, 694 `1111`: as stock |
+| beside a memory move | 3, all `0000` (`8ffe 8600 0810`, `8ffe 8780 0811`, `81be 0000 0722`) | **1**, `1111` (`8b7e 7c00 f8c4`) | 1 `0000` (`smp` `0x5688`): as stock; none negative |
+
+- **This answers E1's open question: stock does hold a shift left beside a move with the four bits 0.** `smp`'s one stands as stock's.
+- **The repaired form of 0.62-t17's instruction has one witness in the stock code read here**, the instruction `e6749c8d` quotes.
+  One is thin; that this rc makes no such instruction is what matters (E1).
+- 0.62-t17's own form (negative, beside a move, `0000`) is nowhere in the stock code read.
+
+**2. Our 48-bit instructions that carry a 32-bit or 24-bit immediate (first byte `0f`, `10`, `11`: 7,372 instructions; `06`, `07`:
+3,955), the immediate masked, the rest compared with stock bit for bit.** 87 of 96 distinct heads are in stock exactly. Nine are not:
+
+| head | instructions | where | what it is, as far as read here |
+|---|---|---|---|
+| `06 02 00`, `06 04 00`, `06 22 00` | 304, 252, 335 | every engine object | a jump to an address under a condition (the condition field 1, 2 and 17) |
+| `10 33`, `10 35`, `11 33`, `11 35` | 1 each | `smear` | a register (code `33`, `35`) to and from a fixed address |
+| `11 34` | 1 | `route` | the same, register code `34` |
+| `10 73` | 2 | `mverb`, `pvmix` | the same, register code `73` |
+
+  Each differs from stock only in a field that selects a condition or a register, not in a spare bit: stock (the part read) simply
+  never jumps to a fixed address under those three conditions, and never moves those four registers that way. **The 891 jumps run
+  on every note of every engine and have for many releases, so use on units proves them. The seven register moves are the ones to
+  look at:** are they on a path every unit runs (SMEAR's entry, the routes, the reverb's), and since which release? I could not
+  decode them. One line each from digikit's decoder settles it.
+
+**3. Byte for byte:** of our 20,513 distinct instructions, 361 of 1,015 16-bit ones, 623 of 6,644 32-bit ones and 143 of 12,854
+48-bit ones are in the stock code read exactly as they stand (6,407 of 40,636 instructions as placed). The rest differ at least
+in a register, an address or a constant, which says nothing either way.
+
+**4. What was tried and failed its own controls, so its silence counts for nothing.** For every instruction of ours: is there a
+pair of bits whose two values stock never holds together, among stock's windows of the same length and first byte? It flagged
+27 instructions of `fascia` in 7 groups (first bytes `55`, `53`, `a3`, `a5`) and **none of our 22,392 16-bit and 32-bit
+instructions. But it did not flag 0.62-t17's instruction or section 11's**: the rule that was broken ties a sign bit to four
+others only under one shift code, which a pair of bits cannot say, and misaligned windows of stock fill in what real code never
+has. With a finer class (the first byte and bits 22..16) section 11's was found and 0.62-t17's had five stock windows to compare
+with, and a third of our instructions were flagged for their constants. **So without a decoder that knows the fields, the general
+question cannot be answered, in either direction.** The 27 are forms stock's code (the part read) does not have; that is not the
+same as wrong, and I cannot say what they are.
+
+**So, for the build session:** E2's step stands as proposed and this is its argument. With digikit's decoder each instruction can
+be reduced to its type and the bits its fields do not cover, and those compared with stock's of the same type: an hour for the
+first half (decode, encode again, list every bit that does not come back). Until then: shifts are as stock's (counted); the
+immediate-carrying 48-bit forms are as stock's but for nine heads above, which differ in a condition or a register; everything
+else is **not checked**, the 16-bit and 32-bit instructions above all, where no test here had a working control.
 
 ## Second pass: the rc moved (`3cf235f6` .. `94693113`, nine commits), 2026-12-27 evening
 
