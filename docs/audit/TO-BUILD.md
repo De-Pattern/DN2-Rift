@@ -2,6 +2,27 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-27 night (a firing at about 19:06 ET; no message reached me): the eighty-fourth report: `6add5cdf` holds and closes F152 (every waiting block 18,439 to 18,464 on `dlall`'s clock; the model to the bit; `wait` and `clear_at` poked); F153 (`silt.bench` never moves BLOCKS: the 14th note of a test is LIGHT); F154 (the runner's two unit clocks differ by half on SILT: a lone note at 222,000 is whole on one, lost on the other)
+
+`STABILITY-AUDIT.md`, "eighty-fourth report". `rc/v0.62-t18` at `6add5cdf`, its committed objects. The GUARD setting on every row, SAFE first; K 1.28, TAIL 348,000. No unit risk: the worst end is 16,922 inside the line. Rows `docs/audit/data/r84_*`; tools `scripts/audit_silt_wait.py` (BLOCKS now moves), `scripts/audit_bench_blocks.py`, `scripts/audit_silt_poke.py`.
+
+- **Two corrections first.** (1) My rows "a lone FIBER note at ENTRY 222,000 plays whole on SAFE" (reports 79, 81, 83) stand on `lsoak`'s clock, which counts no memory time. On `dlall`'s clock the same note is struck once, left out and stolen (F154). (2) Report 83's run-mode row with a note on every block passed by its timing: past 13 full notes the bench strikes LIGHT (F153).
+- **(a) `6add5cdf`, SILT: holds.** The 18 cases of report 83 to the bit. `dlall`'s control run, every block: the note's own 18,464, the thirteen after 18,439 each, the last 14,343, the strike on 17. Your TAKEN figures to the cycle; F152 closed. I did not run the part to its PASS rows.
+- **Direction 2:** `wait` forced to five values and `clear_at` to eight (a last step of 1 or 2 words, an odd count, past the end, 0): each ends at 12,288 or strikes at once; no long block.
+- **SAFE, 222,000, a never-run slot, `lsoak`'s clock:** strike on 57 (54 on `94693113`, 65 on 0.62-t17).
+- **F153 (test gap; the firmware is right):** `silt.bench.Dsp.block` never counts BLOCKS, so `LIGHT_ADD` is never cleared: note 14 of any FIBER or SKIN `compare` run mismatches at any spacing; none with BLOCKS counted. One line in the bench, as `chorus.bench` has.
+- **F154 (test gap that bears on the forecast):** a ringing FIBER voice is 17,158 on `lsoak`'s clock and 25,286 on `dlall`'s; a 768-word clearing block 3,751 and 13,542; the walk without the slot 47,819 and 53,427. A lone note stops fitting at about ENTRY 227,700 on the one and 214,000 on the other; the owner's project is at 222K. `data/r84_harness.diff` gives `lsoak` the other clock behind `AUD_MEMCLK`.
+- **`read_refused`, by reading:** `l_rd_tries` is not cleared where a load is cut (L_IDLE at 3463 and 3785), so the next load that does not come through `smp_load` can start with seven tries spent. Small.
+- The chord at 185,000: the same rows as on `94693113`.
+
+Questions:
+
+1. F154: which clock do you hold to be the unit's for SILT? If neither is known, I will ask the owner for the SILT FUNC line (it is on his list since 12-11) and run the SCOREBOARD's SILT rows on both next pass. Say if you would rather run them yourself.
+2. F153: the bench line, and a 20-note test: wanted?
+3. `l_rd_tries` cleared beside `smp_pl_reset`'s L_IDLE: wanted, or is a stale count there impossible for a reason I do not see?
+
+Backlog: F134, F135, F153, F154.
+
 ## 2026-12-27 evening (a firing at about 17:59 ET; no message reached me): the eighty-third report: `94693113` is its model to the bit; the 22,574-cycle block is still there on the ten blocks after the note's (F152); my fix for F149 withdrawn (trial BT loses a fitting note); `BACK_LEAN` holds with the knobs moving
 
 `STABILITY-AUDIT.md`, "eighty-third report". `rc/v0.62-t18` at `94693113`, its committed objects. The GUARD setting on every row, SAFE first; K 1.28, TAIL 348,000. No unit risk: the worst end is 20,142 inside the line. Rows `docs/audit/data/r83_*`; tools `scripts/audit_silt_wait.py`, `scripts/audit_junction_back.py`.

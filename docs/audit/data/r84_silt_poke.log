@@ -1,0 +1,16 @@
+LINE_WORDS 12288 CLEAR_WORDS 512 CLEAR_WAIT 768
+control: a note on 5, nothing forced                       first sound on 18; clear_at after blocks 7..10: [4864, 5632, 6400, 7168]; wait at the end 0; most instructions before the sound 2066
+wait forced to 0x2 on block 8                              first sound on 18; clear_at after blocks 7..10: [4864, 5632, 6400, 7168]; wait at the end 0; most instructions before the sound 2066
+wait forced to 0x7 on block 8                              first sound on 18; clear_at after blocks 7..10: [4864, 5632, 6400, 7168]; wait at the end 0; most instructions before the sound 2066
+wait forced to -0x1 on block 8                             first sound on 18; clear_at after blocks 7..10: [4864, 5632, 6400, 7168]; wait at the end 0; most instructions before the sound 2066
+wait forced to 0x7fffffff on block 8                       first sound on 18; clear_at after blocks 7..10: [4864, 5632, 6400, 7168]; wait at the end 0; most instructions before the sound 2066
+wait forced to 0x3f800000 on block 8                       first sound on 18; clear_at after blocks 7..10: [4864, 5632, 6400, 7168]; wait at the end 0; most instructions before the sound 2066
+wait forced to 0 on block 8 (the note forgotten)           first sound on None; clear_at after blocks 7..10: [4864, 5376, 5888, 6400]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 12287 on block 8                        first sound on 9; clear_at after blocks 7..10: [4864, 12288, 12288, 12288]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 12286 on block 8                        first sound on 9; clear_at after blocks 7..10: [4864, 12288, 12288, 12288]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 12033 on block 8                        first sound on 9; clear_at after blocks 7..10: [4864, 12288, 12288, 12288]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 5000 on block 8                         first sound on 18; clear_at after blocks 7..10: [4864, 5768, 6536, 7304]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 5001 on block 8                         first sound on 18; clear_at after blocks 7..10: [4864, 5769, 6537, 7305]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 12288 on block 8                        first sound on 8; clear_at after blocks 7..10: [4864, 12288, 12288, 12288]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 12289 on block 8                        first sound on 8; clear_at after blocks 7..10: [4864, 12289, 12289, 12289]; wait at the end 0; most instructions before the sound 2066
+clear_at forced to 0 on block 8                            first sound on 24; clear_at after blocks 7..10: [4864, 768, 1536, 2304]; wait at the end 0; most instructions before the sound 2066

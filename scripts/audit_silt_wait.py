@@ -1,4 +1,4 @@
-"""attack on 94693113 (SILT: one clearing step on the note's own block, two after): program vs live.SlotVoice bit for bit
+"""attack on SILT's clearing while a note waits (report 83: 94693113, one step on the note's own block, two after; report 84: 6add5cdf, 768 words a block; BLOCKS now moves a block, see audit_bench_blocks.py): program vs live.SlotVoice bit for bit
 with notes, offs and material changes inside the wait; the first sounding block; instructions a block (report 83).
 
     cd TREE; PYTHONPATH=src python3 scripts/audit_silt_wait.py       # about 2 min
@@ -7,12 +7,13 @@ import random, sys
 import numpy as np
 from dnfw.silt import bench as B, live as L, program as P
 from dnfw.fascia import bench as FB
+from dnfw.perc import guard as GD
 def run(name, kn_of, events, blocks, offs=(), vels=None):
     dsp = B.Dsp(); v = L.SlotVoice(0); first=None; steps=[]; snd=[]
     for k in range(blocks):
         words = B.knobs_words(kn_of(k)); trig = k in events; note = events.get(k, 60.0); vel=(vels or {}).get(k,127); off = k in offs
         dsp.crowded(False); v.light=False
-        f = B.Frame(); f.silt(0, words, note, trig, vel, off)
+        f = B.Frame(); f.silt(0, words, note, trig, vel, off); f.w[GD.BLOCKS] = k + 1      # (the bench leaves BLOCKS still: LIGHT_ADD adds up and the 14th note is LIGHT)
         got = dsp.block(f,[0])[0]; want = v.dsp_block(B.knobs_seen(words), trig, FB.note_seen(note), vel, off)
         steps.append(dsp.steps); snd.append(bool(np.any(got)))
         if first is None and not np.array_equal(got.view(np.uint32), want.view(np.uint32)): first=k

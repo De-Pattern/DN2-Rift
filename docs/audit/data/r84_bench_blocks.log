@@ -1,0 +1,16 @@
+FIBER  a note every  8 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch 134 (note 14); LIGHT_ADD 340625
+FIBER  a note every  8 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+FIBER  a note every 64 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch 862 (note 14); LIGHT_ADD 340625
+FIBER  a note every 64 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+SKIN   a note every  8 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch 134 (note 14); LIGHT_ADD 340625
+SKIN   a note every  8 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+SKIN   a note every 64 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch 862 (note 14); LIGHT_ADD 340625
+SKIN   a note every 64 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+FLUID  a note every  8 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch None; LIGHT_ADD 434375
+FLUID  a note every  8 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+FLUID  a note every 64 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch None; LIGHT_ADD 434375
+FLUID  a note every 64 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+SILT   a note every  8 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch None; LIGHT_ADD 434375
+SILT   a note every  8 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000
+SILT   a note every 64 blocks, 20 notes; BLOCKS still (the bench as it is): first mismatch None; LIGHT_ADD 434375
+SILT   a note every 64 blocks, 20 notes; BLOCKS moving: first mismatch None; LIGHT_ADD 25000

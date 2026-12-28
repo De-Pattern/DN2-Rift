@@ -15606,3 +15606,112 @@ STRATA's EROD slew (`857bf604`, B5): not looked at. `mswitch` whole, the `juncti
 1. Carry proven fixes across: nothing drafted. Nothing new is gated and held; DN2 mk2 has no SILT or JUNCTION.
 2. The crossing ledger: not reread this pass (read this morning, nothing open).
 3. S1/S2: nothing new.
+
+## 2026-12-27 night (a firing at about 19:06 ET, after `rc/v0.62-t18` reached `6add5cdf`; no message text seen): the eighty-fourth report: SILT's "768 words a block while a note waits" is its model to the bit and closes F152 on `dlall`'s own clock (every waiting block 18,439 to 18,464); `wait` and `clear_at` recover from any forced value; F153 (the run-mode bench never moves BLOCKS, so the 14th full note of any SILT test is LIGHT in the program and full in the model); F154 (the runner's two unit clocks disagree by 47 % on a SILT voice, and a lone SILT note at ENTRY 222,000 on SAFE plays whole on one and is lost on the other)
+
+Tree: **`rc/v0.62-t18` at `6add5cdf`** (the same commit as `wip/t18` and `wip/t20`), its committed DSP objects. **The GUARD setting is named on every row; SAFE first.** K 1.28, TAIL 348,000: the line 318,667, HARD 292,710, an unstruck slot's LIMIT 235,418. Three instruments: the run mode against `live.SlotVoice` (no clock, no guard); the build's own part `dlall`, SILT's control run, with one print added; the runner's `lsoak` step with a replay of mine and every block's ENTRY given, on its own clock (K x instructions) and, new this pass, on `dlall`'s clock (`AUD_MEMCLK=1`: 1.28 x (instructions + 0.95 x (4 L2 + 10 DDR)), the memory counted from our entry on; the harness only, `data/r84_harness.diff`). Nothing was built for a unit. **Nothing here is a unit risk: no block ended past the line on either clock; the worst was 16,922 inside it** (301,745, SAFE, the memory clock).
+
+**Corrections to my own earlier reports.**
+
+- **Reports 79, 81 and 83 said a lone FIBER note on SILT at ENTRY 222,000 "plays whole" on SAFE.** That is true on the `lsoak` step's clock only, which counts instructions and no memory time. On `dlall`'s clock, which counts SILT's DDR lines, the same note is struck once and then left out and stolen (section 3, F154). I gave those rows without saying which of the runner's two clocks they stood on, and that the two differ by half for this machine. Every `lsoak` row of mine since report 78 is on the instruction clock.
+- **Report 83's run-mode row "a note every block 5..30: no mismatch" passed by its timing, not by its merit.** The bench has a limit I had not seen (F153): past 13 full notes the program strikes LIGHT. That row had fewer strikes than that on `94693113`; on `6add5cdf`, where the note is struck sooner, the same row mismatched on block 30 until I moved BLOCKS in the bench's frame. The verdicts of report 83 stand (rerun here with BLOCKS moving: all to the bit).
+
+### In short
+
+- **(a) `6add5cdf`, SILT: holds, and F152 is closed by it.** Run mode, the same 18 cases as report 83 (notes, releases and material changes inside the wait, six random sessions), BLOCKS moving: **the program is the model to the bit** (`scripts/audit_silt_wait.py`, `data/r84_silt_wait.log`). A fresh slot, the note on block 5: first sound on 18 (13 blocks; 13 or 14 on `94693113`). A material change on block 40: the fade, sixteen clearing blocks, the note on 57 (17 blocks; 14 before).
+- **On `dlall`'s clock, the control run, every block** (no GUARD setting applies: the part holds the frame itself): block 2 (the note's own) **18,464**; blocks 3 to 15 **18,439 each**; block 16 (the last 512 words) 14,343; the strike on 17 (37,381, seven clock reads). All sixteen clearing blocks are inside P/32 (20,833) by 2,369 or more. TAKEN's figures to the cycle. The part's two new rows ("waiting", blocks 3 and 8) ask the right blocks; I stopped my run of the part after its first three cut runs to free the bench, so their PASS is the gate's to give, not mine.
+- **Direction 2, the two words forced** (the program alone, run mode; `scripts/audit_silt_poke.py`): `wait` set to 2, 7, -1, 0x7fffffff or a float's bits while a note waits: the same blocks, the same first sound, `wait` 0 at the end. `clear_at` set to 12,287, 12,286 or 12,033 (a last step of 1, 2 or 255 words): one block, then the note; to 5,000 or 5,001 (not a multiple of anything): it ends exactly at 12,288; to 12,289: the note at once, nothing cleared; to 0: sixteen blocks again. No count of 0 reaches the loop, no instruction count above a normal waiting block's 2,066.
+- **SAFE in the walk, a never-run slot at ENTRY 222,000 throughout, the note on block 40, instruction clock:** left out on 40, clearing on 41 to 56, **the strike on 57** (54 on `94693113`, 53 on `3ef4605a`, 65 on 0.62-t17), whole from 58. So against 0.62-t17 the first note on a full frame is 8 blocks sooner; against this afternoon's tree it is 3 blocks (2 ms) later, which is the price of P/32 on every waiting block. GUARD OFF: never struck (F144, unchanged).
+- **F153 (test gap, small; the firmware is right).** `silt.bench.Dsp` never moves `BLOCKS` (0x2DE118), so `guard.if_crowded`'s `LIGHT_ADD`, cleared when `BLOCKS` differs from `LIGHT_AT`, adds 25,000 for every full note of a run. **The 14th note of any `bench.compare` run on FIBER or SKIN is struck LIGHT by the program and full by the model, whatever the spacing** (8 or 64 blocks: mismatch on note 14; with BLOCKS moving a block: none in 20 notes). FLUID and SILT at the default panel show no difference though `LIGHT_ADD` passes LIMIT. A unit test with 14 notes would fail for no fault of the firmware, and a longer one cannot be written. The fix is in the bench only: one line in `Dsp.block` (BLOCKS counted up, as `chorus.bench` and `contact.bench` already do). No DSP byte. Section 2.
+- **F154 (test gap, and it decides whether SILT's lost notes at the owner's ENTRY are cured): the runner's two unit clocks disagree on SILT by about half.** The same blocks of the same slot (`6add5cdf`, SAFE):
+
+  | | `lsoak`'s clock (K x instructions) | `dlall`'s clock (memory counted) |
+  |---|---|---|
+  | a clearing block, 512 words | 2,775 (report 83's row) | 9,444 |
+  | a clearing block, 768 words | 3,751 | 13,542 |
+  | the strike (FIBER) | 18,234 | 26,940 |
+  | ringing (FIBER) | 17,158 | 25,286 |
+  | the walk with this slot left out, from our entry | 47,819 | 53,427 |
+  | **a lone FIBER note at ENTRY 222,000** | struck on 57, **whole** | struck on 57 (ends 301,657: 8,947 past HARD, 17,010 inside the line), left out on 58 and 59, **stolen on 60; nothing heard** |
+  | the same at ENTRY 205,000 | whole | whole (struck on 56, ends 284,657) |
+  | **where a lone FIBER note stops fitting (HARD less the walk less the ring)** | about ENTRY 227,700 | about ENTRY 214,000 |
+
+  The owner's busy project stands at ENTRY 222K, between the two. The SCOREBOARD's own line gives a third figure for SILT while sounding (20,670). Which is the unit's? Only the unit can say: the FUNC line with a SILT track selected, already asked of the owner (CLAUDE.md, "Waiting on the owner"), reads the voice's cost on the real clock; **17K, 21K or 25K on that line picks the clock**. Until then every `lsoak` verdict of the form "a SILT note fits at 222,000" is unproven, mine included, and the forecast of lost notes in SCOREBOARD.md is as good as the clock under it. Section 3.
+- **(c) The 8-track chord at 185,000 (direction 1; instruction clock):** unchanged from `94693113` to the figure. SAFE: JUNCTION track 2 and SILT lost, stolen at +7, worst end 298,525 (20,142 inside the line). OFF: SILT stolen at +6, FASCIA 1 heard eleven blocks then left out without being stolen (F150's family, deferred), worst end 293,416.
+- **`link.c read_refused` (the review's P1), by reading only (no ColdFire emulator here):** right for the load it was written for. One residue: `l_rd_tries` is cleared in `smp_load` and on a read that succeeds, and nowhere else. A load cut short while a read is being asked again (`smp_pl_reset` at 3463, the image change at 3785 set L_IDLE) leaves the count where it was, and the next entry to L_READ that does not come through `smp_load` (3473, 2038, 2510, 2990) starts with it: its first refusals have fewer than eight tries left, at worst one, which is 0.62-t17's behaviour once. Small; `l_rd_tries = 0` beside the L_IDLE at 3463 would close it (not built, not run).
+- Backlog: F134, F135 (no decision), F153, F154 (new): 4. F152 is taken; F149, F150, F151 deferred.
+
+### 1. `6add5cdf` on `dlall`'s clock (the control run; the print of report 83)
+
+`AUD_DLALL_CTL=2 DLALL_ONLY=SILT ... --steps dlall` in the scratch tree. SILT alone on track 0, the default panel (FIBER), struck on block 2, a slot never run.
+
+| block | what the slot does | cycles, admission to the walk's end | clock reads | against P/32 (20,833) |
+|---|---|---|---|---|
+| 0 | the fresh voice, 512 words | 17,357 | 3 | 3,476 inside |
+| 1 | 512 words (no note waits) | 14,342 | 3 | 6,491 inside |
+| 2 | the note's own block, 768 words | **18,464** | 3 | 2,369 inside |
+| 3 to 15 | the note waits, 768 words | **18,439 each** | 3 | 2,394 inside |
+| 16 | the last 512 words | 14,343 | 3 | 6,490 inside |
+| 17 | the strike | 37,381 | 7 | (its own checks) |
+| 18 on | ringing | 35,691 to 37,758 | 7 | (its own checks) |
+
+On `94693113` blocks 3 to 12 were 22,574. A 768-word step is 12,290 cycles on this clock (16 a word), the rest of a waiting block 6,150. `data/r84_dlall_silt_blocks.log`.
+
+Not asked by the part and not run by me: a waiting block with fifteen slots behind it (sixteen SILT tracks struck together on never-run slots). Each is admitted on its own; by `hard_margin` (26,041) a waiting block that begins just under HARD ends 7,577 inside the line.
+
+### 2. F153: the bench's BLOCKS (`scripts/audit_bench_blocks.py`, `data/r84_bench_blocks.log`; run mode: no GUARD setting, no clock)
+
+| material | a note every | BLOCKS in the frame | first mismatch | `LIGHT_ADD` at the end |
+|---|---|---|---|---|
+| FIBER | 8 blocks | still (the bench as it is) | block 134, **note 14** | 340,625 |
+| FIBER | 8 blocks | counted up | none in 20 notes | 25,000 |
+| FIBER | 64 blocks | still | block 862, **note 14** | 340,625 |
+| FIBER | 64 blocks | counted up | none | 25,000 |
+| SKIN | 8 and 64 blocks | still | **note 14** | 340,625 |
+| SKIN | 8 and 64 blocks | counted up | none | 25,000 |
+| FLUID, SILT | 8 and 64 blocks | still | none | 434,375 |
+
+- **Why:** `if_crowded` clears `LIGHT_ADD` on "this frame's first" note, which it knows by `BLOCKS != LIGHT_AT`. `Dsp.crowded(False)` sets LIMIT to 400,000 and nothing ever writes BLOCKS, so every note is the same frame's: 13 notes x 25,000 plus the 14th's own passes LIMIT less `LIGHT_SPARE`.
+- **On a unit this cannot happen:** `block_count.asm` counts every block.
+- **Severity:** test gap. It bounds every run-mode SILT test at 13 full notes on a slot, silently; the model-equality soak in the runner is not touched (the real walk counts BLOCKS).
+- **The fix:** `self.mem.put(GD.BLOCKS, (self.mem.get(GD.BLOCKS) or 0) + 1)` at the top of `silt.bench.Dsp.block`, as `chorus.bench` line 109. `strata.bench` has the same gap, harmless while `strata.program.LIGHT` is off. 0 DSP bytes.
+- **The scene that would hold it:** a `test_silt_program` case of 20 notes 8 blocks apart on FIBER, equal to the model.
+
+### 3. F154: SILT in the walk on both clocks (track 4, nothing else of ours; `6add5cdf`; GUARD SAFE unless said)
+
+| GUARD | clock | ENTRY | scene | clearing | strike on block (cost) | what is heard | worst end (of the line) | kills |
+|---|---|---|---|---|---|---|---|---|
+| SAFE | instructions | 222,000 | first note on 40, slot never run | left out on 40; 41 to 56 (3,751 each) | 57 (18,234) | from 58 on, whole | 287,829 (-30,838) | 0 |
+| SAFE | memory | 222,000 | the same | left out on 40; 41 to 56 (13,542 each) | 57 (26,940) | **nothing: left out on 58, 59, stolen on 60** | 301,657 (-17,010) | 0 |
+| SAFE | memory | 205,000 | the same | 40 to 55 (the note's own block too) | 56 (26,940) | from 57 on, whole (ring 25,286) | 284,657 (-34,010) | 0 |
+| SAFE | memory | 150,000 | the slot cleared before the note (blocks 0 to 23 at 9,444) | none | 40 (26,926) | whole | 229,157 | 0 |
+| OFF | memory | 222,000 | first note on 40, slot never run | none | never | nothing (F144) | 275,543 | 0 |
+| SAFE | instructions | 150,000 to 39, then 222,000 | FIBER on 40, MAT SILT on 80 | fade 81; 82 to 97 | 41; 98 (95 before) | the second note: block 98, then left out, stolen at 101 (F149, unchanged) | 294,928 (-23,739) | 0 |
+| SAFE | memory | 150,000 to 39, then 222,000 | the same | none | 40 only | the first note is lost on its own block (it does not fit at 222,000); one deadline cut on 81 | 301,745 (-16,922) | 1 |
+
+- **Harness limits, plainly.** Neither clock is the unit. `lsoak`'s K 1.28 was set for the walk as a whole; `dlall`'s weights (4 an L2 access, 10 a DDR one, 0.95) are `stress`'s fit to one silent frame. SILT is the machine with the most DDR traffic a voice (its lines), so it is where the two part furthest. `AUD_MEMCLK` counts memory from our entry on (stock's part before it is the ENTRY given), with the runner's own compare hooks off the clock as in `dlall`.
+- **What it changes if `dlall`'s clock is the nearer one:** SILT's Q-R-13 fades and Q-R-20's dropped note on the owner's project (ENTRY 222K) are not cured by anything since 0.62-t13: a FIBER voice needs about 78,700 from our entry (53,427 and 25,286), which fits to ENTRY 214,000; the other materials (42 to 47 % dearer by report 81) less. And `FULL_NOTE` (25,000, "the auditor's 24,972") is then about right for FIBER and low for the rest.
+- **What it changes if `lsoak`'s is the nearer one:** `dlall` is stricter than the unit for SILT by half, and `CLEAR_WAIT` could be 1,024 again.
+- **The check that settles it (the owner's unit, no build needed):** RIFT SETTINGS, [FUNC] held, a SILT track selected and ringing on FIBER with nothing else of ours playing: the voice's cost on the FUNC line. On his list since 2026-12-11 (item kept, sharpened in my to-do for him).
+- **The scene that would hold it, either way:** `lsoak` given `dlall`'s clock behind a switch (the 20 lines of `data/r84_harness.diff` are that), and the SCOREBOARD's SILT rows run on both until the photo comes.
+
+`data/r84_silt_*`, `r84_siltmat_*`.
+
+### 4. The chord rows (tracks 0 to 7 = FASCIA, FASCIA, JUNCTION, JUNCTION, SILT, SPALL, STRATA, CONTOUR, struck on block 40; `6add5cdf`; instruction clock)
+
+| GUARD | ENTRY | who is lost | worst end (of the line) | kills |
+|---|---|---|---|---|
+| SAFE | 185,000, held | JUNCTION (2), SILT (4), stolen at +7 | 298,525 (-20,142) | 0 |
+| OFF | 185,000, held | SILT (4) stolen at +6; FASCIA (1) left out after +12, not stolen in the row | 293,416 (-25,251) | 0 |
+
+The same as on `94693113`. Not run on the memory clock (the chord's other machines have their own shares of memory time; one clock question at a time).
+
+### Not run, not checked
+
+`dlall` whole, and its two "waiting" rows to their PASS. The 8-track chord on the memory clock, 12 tracks, the released chord. A waiting block with fifteen behind. `pools` 7c and anything else on the ColdFire (no emulator here): `read_refused` by reading only. STRATA's EROD slew (D1's wording is the build's; the cure deferred). The image's room on this tree (no address or free word is named in this report). F134, F135. A stock note on an FM TONE track's change block (report 82's "next").
+
+### Standing asks
+
+1. Carry proven fixes across: nothing drafted. F153's kind of gap (a bench that never counts BLOCKS under a guard rule that reads it) is worth a line to DN2 mk2 only if it has `if_crowded`; it does not that I know of.
+2. The crossing ledger: not reread this pass (read this morning, nothing open).
+3. S1/S2: nothing new.
