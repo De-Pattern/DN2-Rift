@@ -1,4 +1,4 @@
-# Release review: v0.62-t18 (`rc/v0.62-t18`, `3cf235f6`; second pass at `94693113`)
+# Release review: v0.62-t18 (`rc/v0.62-t18`, `3cf235f6`; second pass at `94693113`; third pass at `d2a8e8bd`)
 
 Reviewer's pass of 2026-12-27, before the gate. Advisory: the build session decides every item.
 
@@ -30,6 +30,210 @@ Read whole: the diffs of `guard.py`, `fascia/program.py`, `sampler/program.py`, 
 `mswitch`'s new check in the runner; `TAKEN-v0.62-t18.md`; in the second part `strata/live.py` and `strata/program.py`'s diffs, `link.c`'s
 `next_range`, `range_held` and `smp_load`, and `smp_page.c`'s wave label. Not read: `stock_prof.py`, `chrest_proof.py`, `emu_pools.py`'s 7b,
 `emu_settings.py`, the generated objects, the unit tests' bodies.
+
+## Third pass: the rc moved again (`94693113` .. `d2a8e8bd`, three commits), 2026-12-28
+
+The task fired again; no message reached this run. The reading taken, as the second pass's: `rc/v0.62-t18` has a review, but of
+`94693113`, and three commits came after it: `6add5cdf` (SILT's clearing, the pool's refused read), `e6749c8d` (the STRATA stop of
+0.62-t17) and `d2a8e8bd` (the RECORDER's own settings). **This section reviews those three and nothing else.** By reading, with two
+small runs of my own that need no emulator and no stock file: a count of every immediate shift in the DSP objects of six commits
+(`docs/qa/data/t18_shift_census.py`), and `fix_shift_imm` run on ten instructions. No gate step, runner scene or unit test ran. The
+bench repository is not in this session: the users' reports are from QA's assessment of 2026-12-27 and `TAKEN-v0.62-t18.md`, by id.
+
+### Headline
+
+**Nothing here could harm a unit. The released 0.62-t17 stops all sound at a STRATA note until a power cycle; the cause the build
+session names is in the file, and it is gone from this rc: I counted it.** 0.62-t17's objects hold exactly one shift to the right
+beside a memory move with its count's upper bits 0 (`fascia.json` offset `0x1bd8a`, `83be 8180 f898`); `94693113`, which this
+review passed twice by reading, still held it (`0x1bf5e`); `d2a8e8bd` holds none of that form at all, and all 694 of its shifts to
+the right carry the sign. **Two things remain open, and both are the owner's to know: the cause is inferred from the file and no
+unit has confirmed it, and the gate could not see it and still cannot see the next one of its kind (E2).** This review did not
+see it either, in two passes over STRATA's diff: a reading of source cannot, and that is E2's point.
+
+### E1 (B on the released build; the fix read and counted: right). The STRATA stop
+
+Counted here, per commit, the objects under `csrc/waverider/sharc/` (`reader.json`'s four old ones apart, E4):
+
+| commit | shifts right, plain, sign set | shifts right beside a move, sign missing | shifts left beside a move |
+|---|---|---|---|
+| `rc/v0.61` | 412 | 0 | 0 |
+| `rc/v0.62-t15` | 622 | 0 | 0 |
+| `rc/v0.62-t16` | 687 | 0 | 1 |
+| `b25b5fe9` (0.62-t17, released) | 691 | **1** (`fascia`, `0x1bd8a`) | 1 |
+| `94693113` (the second pass's) | 693 | **1** (`fascia`, `0x1bf5e`) | 1 |
+| `d2a8e8bd` (this rc) | 694 | 0 | 1 |
+
+- So `TAKEN`'s "one instance in all our objects; none in t13, t15 or t16" holds for t15, t16 and t17 (t13 not counted here).
+- **The bytes checked are the bytes placed:** all 19 objects of `sharc_code.json` that carry code are byte for byte their
+  `csrc/waverider/sharc/*.json` (compared here). Its eight six-byte stubs (seven jumps, `I5 = 0x2dee04`, `MODIFY(I7, -16)`) have
+  no file there, so `check_widths` never reads them; none is a shift.
+- **The one of the family that stays:** `smp.json` offset `0x5688`, `83be 0500 10d1`, a shift left by 16 beside a read. It has
+  been in every build since 0.62-t16 and the sample machines have played on units since, so it is proven by use. Not by stock:
+  **does stock's code hold a shift left beside a memory move with those four bits 0? One search of the stock image answers it,
+  and I could not make it (no stock file here).**
+- **What is not known.** The tester's unit stopped; the file holds an instruction of the kind that stopped units before
+  (`waverider-dsp-compare.md` section 11). Nobody has run the repaired file on a unit, and nobody has shown that the unit stops
+  *at that instruction*. Because the pair is no longer made at all, t18 does not depend on the repair being right; it depends on
+  this having been the only cause. **So the first test of 0.62-t18 on a unit, before anything else: a STRATA note, held a few
+  seconds, then a chord.** If it stops again the cause is elsewhere in `INT_PHASE`, and `strata.live`'s switch for it is the
+  way back. The post should tell every 0.62-t17 user to move on, with or without STRATA in the project.
+- A player on 0.62-t17 until then: the first STRATA note ends all sound; power off and on. Whether SAVE PROJECT still works with
+  the DSP stopped was not tried by anyone I can find; the known-issue line on `main` should say to save first if it does.
+
+### E2 (B, the gate). This is the second illegal instruction the emulator ran; the new check covers one field of one type
+
+Section 11 was the plain shift; this is the same field one type over. Both times every part passed, because the emulator does not
+read bits the chip does. `check_widths.short_count` now holds that field in both types. Nothing holds any other field, and since
+0.62-t16 an optimizer writes instruction forms no person chose (this pair was its first of the kind). The questions:
+
+- **Which other bits does the emulator's decoder not read?** Nobody has the list. Until there is one, "every part passed" means
+  "on a chip that forgives what this one does not".
+- **Proposed, as a gate step with its control (2 to 4 hours of the build session; it needs the emulator's decoder and the stock
+  image, so not done here):** for every instruction of ours, the bits the decoder did not use must be what stock has in some
+  instruction of the same type and form. Stock's DSP code is the only body of instructions known to run on this chip. Controls:
+  0.62-t17's instruction and section 11's must both fail it. A cheaper first half, an hour: decode each instruction, encode it
+  again from what was decoded, and list every bit that does not come back; that list is the answer to the first question.
+- **And for the optimizer:** each kind of pair it may make (a compute beside a move, by type) listed once, each with stock's
+  example beside it, and `pair()` refusing any kind not on the list. Today it refuses the one kind that failed.
+
+### E3 (C). The repair is narrower than the check, and its new half has nothing to run on
+
+`fix_shift_imm` run here on ten instructions (the function's text from this rc, nothing else):
+
+| instruction | in | out |
+|---|---|---|
+| LSHIFT by -8 beside a store (0.62-t17's) | `83be8180f898` | `83bef980f898` repaired |
+| stock's form with the bits cleared | `8b7e0400f8c4` | `8b7e7c00f8c4` repaired, stock's own bytes |
+| ASHIFT by -8 beside a store | `83be8181f898` | unchanged |
+| OR LSHIFT, OR ASHIFT by -8 beside a store | `83be8188f898`, `83be8189f898` | unchanged |
+| plain ASHIFT by -16 | `023e0001f00b` | unchanged |
+| plain LSHIFT by -16 under a condition | `021e0000f00b` | unchanged |
+
+`short_count` takes all four shift codes and any condition, so each unrepaired one **fails the gate rather than reaching a unit**:
+the right way round. But the count above shows no ASHIFT, no OR form and no conditional shift by an immediate in any object, and,
+since `pair()` now refuses it, **no instruction in the tree goes through the repair's new branch.** It is code with no caller's
+case and no test (`test/` names neither `fix_shift_imm` nor `short_count`). A unit test of the table above costs nothing and needs
+no emulator; and the repair should cover what the check covers, or say in its text that the rest is the check's to refuse.
+
+### E4 (C). `check_widths`: an exemption by name, and one control for four cases
+
+- `reader.json` is skipped by its name; its four shifts are the only ones in the tree with the sign missing (counted). No build
+  places it (it is not in `sharc_code.json`: confirmed), but `sharc_waverider_render.py` and `sharc_waverider_voice.py` still read
+  it. Assemble it again through the repair, or remove it; a named exemption is how a check comes to see less.
+- The control is one instruction, the type 6a LSHIFT. The plain form, ASHIFT and the two OR forms are judged by the same lines but
+  have no control of their own; section 11's `023e 0000 f00b` is the natural second one.
+- Instructions that are not six bytes are passed over. Has SHARC+ a short form of a shift by an immediate? Not known here.
+
+### E5 (B to ask). `dtail`'s rule was loosened in the commit that fixes the stop
+
+`sharc_waverider_m5.py:10645`: a drum just struck may now miss two turns where it could miss one, for every type and every case,
+because one case (seven drums at once at K 6.5) moved when JUNCTION's write-back got cheaper: the TOM, given up at block 9 before,
+now misses blocks 4-5 and 8 and plays on. For the player that is better (a note kept). For the gate it is a rule widened to fit
+the build, in a commit about something else, with no render: the charter's "nothing was widened or loosened". **Three of the
+TOM's first nine blocks are silent or faded, about 2 ms of its first 6 ms: its attack. Nobody has listened to it.** Narrow the
+allowance to the case that needs it (that scene, the TOM), or keep it and send the owner the two renders (0.62-t17's TOM given
+up, this one's) for his ear.
+
+### E6 (C). SILT: 768 words a block while a note waits (`6add5cdf`)
+
+Read: `silt/live.py:249-255` and `:331`, `silt/program.py:945-964`. The program takes the smaller of the step and what is left,
+writes `clear_at` and then loops on a count that is never 0 (called only under `LINE_WORDS`; `loop_r` asserts it in the model's
+run); `wait` is tested as a whole number. The first fix's `wait == 2` state is gone and nothing else reads it. Right as read.
+
+- **The figure the step was sized by (18,464 of 20,833) is on `dlall`'s clock, the one that counts SILT's memory time, not the
+  instruction clock that reads about half for this machine (the auditor's F154).** That is the right clock to size it on. It is
+  still a model's figure; the firmware's own line is 26,041, so there are 7,577 cycles between this block and a cut note if the
+  model is low. The owner's FUNC line with a SILT ringing is what settles it, and it is still owed.
+- From the player's seat: the first SILT note after power-on or after another machine used the slot comes 16 blocks late (about
+  11 ms; 24 blocks, 16 ms, in 0.62-t17). Nothing shows it and nothing needs to.
+
+### E7 (C). The pool's refused read (`link.c:1450-1465`, P1 taken)
+
+Right as read: nine tries over two seconds, then the load stops and the SRC page says NOT LOADED for what did not come in
+(`smp_page.c:1310`: `loading` is false at state 0), so the failure has a sign. Two small things: `l_rd_tries` is cleared by a
+good read and by `smp_load` only, so when a range is dropped mid-wait (`!range_held()`, `:1545`) the next range starts with the
+tries already spent; and after the ninth refusal nothing asks again until a power cycle or a project change, where the link's own
+retry (`l_retries_left`) would. `emu_pools` 7c has its control (refused for good: nine, state 0).
+
+### E8 (C, two to ask). The RECORDER's own settings (`d2a8e8bd`)
+
+Read: `rec.c:719-753`, `:849-859`, `rectrig.c:159-172`, `:989-998`, `emu_flexcore.py:404-459`. Sequenced recorder trigs read the
+track's own words (`fx_get`), not these four, so putting the RECORDER's back does not change a FLEX track's takes. Right as read.
+
+- **The comment says the four come back "from the poll and before a command goes" (`rec.c:721`). Only the poll calls
+  `rec_own_back` (`:859`).** A YES handled before the next poll after leaving a FLEX track would send FLEX's SRC, CHAN, R.LEN and
+  GAIN. One frame wide; either call it at the top of `send()` or correct the comment. The gate's case polls first, so it cannot
+  see this.
+- **To ask:** `bn_active()` is false whenever `rec_phase` is not 0, also on a FLEX track. Does FLEX REC ever leave phase 0 while it
+  is up (a take being saved, its name)? If so the four flip to the RECORDER's and back, and the meter's monitor is sent again
+  twice with another source between. Not followed here.
+- `rt_quantised()` is now 0 unless FLEX REC is up, and FLEX's YES goes by `rt_flex_req`: is the quantised branch of `send()`
+  (`rec.c:327-335`) still reachable at all? If not it is dead code with a command builder in it.
+- PLEN with no master length: the test writes `PAT_LENGTH` 1 itself. `docs/jump.md:110` has "1 or less is INF" from stock, so the
+  value is not the test's invention; `master_len()` already read it so.
+- The RECORDER's four are not saved with a project (no reader outside `rec.c`, `rectrig.c`, `smp_page.c`), so a project change
+  while FLEX REC is up cannot bring back a stale set.
+
+### The gate, for these three
+
+- `e6749c8d` brought its check in the same commit, with a control that fails (the charter's rule): kept. It also changed
+  `asmopt.py`, so `smp.asm`'s header moved and every DSP part runs again: right.
+- **Loosened: `dtail` (E5).** `jstrike`'s CYMBAL figure moved 19,000 -> 18,000 against a strike of 12,827 x 1.28 = 16,419: tighter,
+  fine.
+- `flexcore` and `pools` 7c each state a control. Neither was run here.
+
+### Time and memory, these three
+
+Counted from `sharc_code.json`: `fascia` 127,400 -> 127,318 bytes (-82), the others unchanged. No cycle measured by the review.
+Quoted: SILT's waiting block 18,439 to 18,464 (`TAKEN`); CYMBAL's strike 12,827 (`e6749c8d`).
+
+### What nobody asked, in this pass
+
+**The subsystem taken, by where the trouble was reported: the way from the assembler to the chip** (E1 to E4). Next in turn stays
+as the second pass left it.
+
+- **Does stock already have this?** Yes, and it is the whole of the cure: stock's code is the reference for every encoding, and
+  both repairs were made by copying what stock writes. Nothing yet compares ours with stock's as a rule (E2).
+- **Measured or assumed?** That the chip stops on this instruction: assumed from section 11, by likeness. That the repaired form
+  runs: stock's own bytes. That nothing else of the kind is in the build: unknown.
+- **What fails with no sign?** This one had the loudest sign there is, and the gate none. The gate's "identical on the emulator"
+  says nothing about bits the emulator does not read.
+- **Never tested because the session that built it wrote its test:** the repair's new branch (E3); `dtail`'s new allowance (E5).
+- **A simpler way?** Yes, here: not making the pair (`pair()`) is simpler than repairing it, and is what protects t18.
+- **The first five minutes** of 0.62-t17 for anyone who picks STRATA: one note and silence. The regression check every tester is
+  asked to run (`FIRMWARE.md`, step 3) plays stock machines only. **One note on each RIFT machine belongs in it.**
+
+**The users' reports and their causes, these three commits:**
+
+| report | cause |
+|---|---|
+| STRATA stops all sound on 0.62-t17 (a tester, 2026-12-27) | named: the shift at `fascia` `0x1bd8a` (E1). **Not confirmed on a unit.** |
+| the RECORDER on a normal track waits and a second YES cancels (the owner's unit) | named: FLEX REC's Q.REC left in the RECORDER's words (`d2a8e8bd`). His unit confirms or not. |
+| a sample does not trigger for a while | one possible cause closed (P1, `6add5cdf`); **unexplained** until a tester meets it or not on t18. |
+| Q-R-47 (c), EROD's clicks | named in the second pass (D1); the cure deferred. |
+| Q-R-48, a heavy STRATA note crackles but its recording does not | **unexplained**; the FUNC photo is owed. |
+
+### Optimizations
+
+None made, none proposed in this pass.
+
+### For the build session, these three
+
+1. The test list of 0.62-t18: a STRATA note first (E1). The post: every t17 user moves on.
+2. Search stock for a shift left beside a memory move with the four bits 0 (E1), one line in `TAKEN`.
+3. A unit test of `fix_shift_imm` and `short_count` from E3's table; the repair to cover ASHIFT and the OR forms, or say it does not.
+4. `reader.json`: assemble again or remove; a second control for the plain form (E4).
+5. `dtail`: narrow the allowance or send the two TOM renders (E5).
+6. `rec.c:721`: the call or the comment (E8). `l_rd_tries` cleared where a range is dropped (E7).
+7. The stock-forms step (E2): deferred to a named build, not dropped.
+8. One note on each RIFT machine in `FIRMWARE.md`'s regression check.
+
+### Not checked, in this pass
+
+No emulator, no stock file, no selas, no bench: no gate step, runner scene or unit test was run, and no cycle measured. Not read:
+the generated `fascia.asm` (its diff is 15,000 lines), `emu_pools.py` and `emu_flexcore.py` beyond the new cases, the unit
+tests' bodies beyond the diff. Not known: whether the chip stops at the instruction named; whether a stopped DSP leaves SAVE
+PROJECT working; any encoding field other than a shift's count. `rc/v0.62-t13` was not counted.
 
 ## Second pass: the rc moved (`3cf235f6` .. `94693113`, nine commits), 2026-12-27 evening
 
