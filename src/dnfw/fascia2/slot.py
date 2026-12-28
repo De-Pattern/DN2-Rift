@@ -31,6 +31,7 @@ FLOOR_COLOURS = ("BUZZ", "CLIK", "TREM", "FOLD", "LPG", "DUST", "WATR", "BEND") 
 LIGHT = True                               # False: every note in full
 FULL_NOTE = 20_000                         # a full note's block in the guard's cycles: what guard.if_crowded asks room for before a note is LIGHT
 #                                           (measured in the runner's dlall, 2026-12-24, a ringing block: TUBE and STRING 12,500, TINE 13,600, BAR 14,600, MODAL 16,200, COUPLED 22,200)
+CARRY_LEAN = True                          # only what a block needs and what it changed goes between L2 and L1 (False: every word both ways, to 0.62-t18)
 MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
@@ -306,6 +307,89 @@ class Slot(P.V2):
         G.if_crowded(self.p, lambda: self.iset(self.i("light"), 1), self.L.t_word, self.L.cost, FULL_NOTE)
 
     def carry(self, out: bool) -> None:
+        if CARRY_LEAN:
+            return self.carry_lean(out)
+        return self.carry_whole(out)
+
+    def carry_lean(self, out: bool) -> None:
+        """carry_whole, less what need not go: a body of modes has no string (GUIDE's words but the two MORPH shares), and going back a mode's words
+        but MODE_MOVES are as they came, unless the block struck or MORPH moved (`full`). The same words in L2 after it as carry_whole would leave,
+        but a string's words of a body of modes. Four words a turn"""
+        p, C, L = self.p, self.L.C, self.L
+        n_at, b_at = HOME + P.STATE.index("nm"), HOME + P.STATE.index("body")
+        src, dst = (4, 1) if out else (1, 4)                 # (I4 the L1 side, I1 the L2 side, both ways)
+        some, all_ = P.STATE.index("gn") + 2, len(P.STATE)
+        assert P.STATE[some - 2:some] == ("gn", "gi") and all_ - some == 2 * len(P.GUIDE) - 2
+
+        def ends():
+            p.ld(12, C["vba"])
+            p.iconst(13, 4 * HOME)
+            p.iop(12, 12, "+", 13)
+            p.seti(1, 12)
+            p.iconst(13, L.base)
+            p.seti(4, 13)
+
+        def words(n):                                        # N words, known here
+            def four():
+                for _ in range(4):
+                    p.ldpost(0, src)
+                    p.stpost(dst, 0)
+            p.loop_par(10, n // 4, four, one=11)
+            for _ in range(n % 4):
+                p.ldpost(0, src)
+                p.stpost(dst, 0)
+
+        def past(n):                                         # both on to N words past their starts (R12, R13)
+            p.iconst(11, 4 * n)
+            p.iop(12, 12, "+", 11)
+            p.iop(13, 13, "+", 11)
+            p.seti(1, 12)
+            p.seti(4, 13)
+        self.home()
+        if out:
+            p.ld(8, C["nm"])
+            p.ld(9, C["body"])
+        else:
+            p.ldi(8, n_at, 2)
+            p.ldi(9, b_at, 2)
+        p.iconst(12, 0)
+        p.iop(8, 8, "MAX", 12)
+        p.iconst(12, P.NMODES)
+        p.iop(8, 8, "MIN", 12)
+        p.iconst(12, P.COUPLED)
+        p.if_(9, "EQ", 12, lambda: p.iconst(8, 2 * P.NCOUP), kind="i")    # (both sets' room: LIGHT's second starts there too)
+        ends()
+
+        def modes():
+            words(some)
+            past(all_)
+
+            def whole():
+                p.ipass(10, 8)
+                p.loop_par(10, None, lambda: [(p.ldpost(0, src), p.stpost(dst, 0)) for _ in range(P.MODE_WORDS)], one=11)
+
+            def lean():
+                p.iconst(14, 4 * P.MODE_WORDS)
+
+                def one():
+                    for w in P.MODE_MOVES:
+                        p.ldi(0, w, 4)
+                        p.sti(w, 1, 0)
+                    p.iop(12, 12, "+", 14)
+                    p.iop(13, 13, "+", 14)
+                    p.seti(1, 12)
+                    p.seti(4, 13)
+                p.ipass(10, 8)
+                p.loop_par(10, None, one, one=11)
+            if out:
+                self.icmp(self.i("full"), "NE", 0, whole, lean)
+            else:
+                whole()
+            p.iconst(12, P.COUPLED)                          # (its back block, after both sets: the pointers are there)
+            p.if_(9, "EQ", 12, lambda: words(BLOCK), kind="i")
+        p.ifz(8, "NE", modes, lambda: words(all_))
+
+    def carry_whole(self, out: bool) -> None:
         """the voice's words between L2 and L1: STATE and the modes it has (two sets for COUPLED; the count bounded, so a
         damaged word copies no further than its room)"""
         p, C, L = self.p, self.L.C, self.L
@@ -425,6 +509,7 @@ class Slot(P.V2):
 
         def sounding():
             self.rt("f2_knobs", self.read_knobs)
+            self.iset(self.i("full"), 0)
             self.icmp(S("on"), "NE", 0, lambda: self.carry(False))
 
             def fade():
@@ -454,6 +539,7 @@ class Slot(P.V2):
                         p.ld(0, L.light)
                         p.st(C["light"], 0)
                     self.rt("f2_strike", self.strike)
+                    self.icmp(self.i("nm"), "NE", 0, lambda: self.iset(self.i("full"), 1))
                     self.home()
                     self.iset(S("on"), 1)
                 self.icmp(S("pending"), "NE", 0, strike)

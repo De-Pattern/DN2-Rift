@@ -545,8 +545,9 @@ class Voice:
         self.fb_lv = F(0.0)
         for j in range(BLOCK):
             self.t = t0 + j
-            self.fbh = fl(F(M.FB_R) * (self.fbh + self.fb - self.fb2))   # the feedback without its DC
-            self.fb2 = self.fb
+            if self.k["FDBK"] > F(0.0):                          # (2026-12-28: it stands while FDBK is 0, as the program's always has)
+                self.fbh = fl(F(M.FB_R) * (self.fbh + self.fb - self.fb2))   # the feedback without its DC
+                self.fb2 = self.fb
             y = sat(self._body(self._excite() * self.in_gain))
             self._heard(y)
             self.fb_lv = max(self.fb_lv, abs(y))

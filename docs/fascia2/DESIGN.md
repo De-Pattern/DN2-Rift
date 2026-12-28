@@ -326,3 +326,10 @@ A plain BAR rings at 6,776, STRING 5,910, MODAL 7,600; BAR with every colour 16,
 VARY, AIR and CHAR (already up on the default panel) nothing; BEND 420, WATR 425, DUST 2,050. TREM worked out a table sine every sample for a 5.5 Hz wobble: `live.TREM_LINE`
 takes it at the block's two ends. BAR with every colour: 14,899 (-1,228), strike 23,632 -> 22,404. DUST ran the whole exciter a sample to draw a number:
 `program.GRAINS` is a loop of its own once the strike and its comb are over, bit for bit: 370 where it was 2,050. BAR with every colour now 13,218 (-18 % on 0.62-t18's), 368 bytes of code more.
+
+## The walk's copy (2026-12-28, `slot.CARRY_LEAN`)
+
+A third of a ringing COUPLED bell was its voice going from L2 to L1 and back: 490 words a block. A body of modes no longer carries the string's words, and going back a mode's words
+but A1, Y1 and Y2 stay (all go on a strike's block and on one that moved MORPH); four words a turn. The tubular bell: 10,615 -> 9,631 cycles a block (`fprof`), its strike 17,985 ->
+17,698. The slot's tests now trash L1's copy between blocks, as the other voices do; that found the model running the bowed feedback's DC filter while FDBK is 0, which the program never
+has (one 0.1 % step when FDBK comes up on a bowed note): the model follows the program.

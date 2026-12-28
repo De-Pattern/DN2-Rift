@@ -30,6 +30,7 @@ F = np.float32
 
 A1, A2, B, Y1, Y2, FQ, TR, LR = range(8)   # a mode's words; FQ its frequency, TR 2 r, LR its ratio's log2
 MODE_WORDS = 8
+MODE_MOVES = (0, 3, 4)                     # A1 (a retune), Y1, Y2: all that a ringing block writes of them
 UNROLL = 8
 assert BLOCK % UNROLL == 0 and UNROLL % 2 == 0
 
@@ -184,6 +185,9 @@ SHARED = {"tb_in": "fb", "tb_na": "fb2", "tb_rel": "fbh", "tb_lv": "bvel", "tb_d
 # MORPH live (live.MORPH_LIVE), in the string's guide words, which a body of modes never has: the note's material, and where MORPH stood when its modes
 # were last set
 SHARED.update({"mt": "gn", "mo": "gi"})
+# a body of modes, this block: more of its modes than A1, Y1 and Y2 was written (a strike, MORPH moved), so slot.carry takes them whole. In a string's
+# word that is not carried for such a body
+SHARED.update({"full": "glap"})
 
 
 def k(x) -> Kc:
@@ -581,6 +585,7 @@ class V2(FP_.Gen):
         c, q, md, L = self.c, self.q, self.md, self.L
         self.set(c("m"), q("MORPH") - c("mo"))
         self.set(c("mo"), q("MORPH"))
+        self.iset(self.i("full"), 1)
 
         def one():
             self.entry("ta", "x")

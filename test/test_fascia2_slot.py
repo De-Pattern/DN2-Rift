@@ -41,6 +41,9 @@ class Rig:
         self.mem.put(FP.OFF_WORD, (1 << t) if off else 0)
 
     def dsp(self):
+        # the other slots' voices come through the same words in L1 between this one's blocks (2026-12-28): whatever is not carried is lost
+        for at in range(self.L.base, self.L.state_end, 4):
+            self.mem.put(at, 0x7FC0BAD0)
         S.run_voice(self.L, self.t, self.mem)
         at = FB.BUF0 + 128 * self.t
         return np.array([flt(self.mem.get(at + 4 * j)) for j in range(32)], np.float32)
@@ -88,6 +91,26 @@ def test_the_knobs_move_while_it_sounds():
     ks = [panel(BODY="MODAL", FDBK=f, LPG=g, FOLD=o, TREM=r, LEV=100) for f, g, o, r in
           ((0, 0, 0, 0), (60, 0, 0, 0), (60, 80, 0, 50), (0, 80, 60, 50), (0, 0, 60, 0))]
     play([(ks[j // 2], j == 0, False, 52, 110) for j in range(10)])
+
+
+MOVING = [dict(), dict(BEND=90), dict(BEND=90, WATR=80), dict(MORPH=70), dict(MORPH=20, WATR=50), dict(), dict(FDBK=70), dict(FDBK=70, MORPH=60), dict(BEND=60)]
+
+
+@pytest.mark.parametrize("body", M.BODIES)
+@pytest.mark.parametrize("exct", ("HAMMER", "BOW"))
+def test_only_what_changed_is_carried(body, exct):
+    """slot.carry_lean: every control that writes a mode's words, up and back while a note sounds, and a note over it"""
+    ks = [panel(BODY=body, EXCT=exct, LEV=100, SPRD=80, **m) for m in MOVING]
+    a = play([(ks[j // 3 % len(ks)], j in (0, 40), j == 50, 52 if j < 40 else 66, 110) for j in range(60)])
+    assert np.isfinite(a).all() and np.abs(a).max() > 1e-3
+
+
+@pytest.mark.parametrize("left", P.MODE_MOVES)
+def test_a_word_not_carried_is_heard(left, monkeypatch):
+    """the control: one of MODE_MOVES left behind, or MORPH's block taken for one that moved nothing, and the note is another"""
+    monkeypatch.setattr(P, "MODE_MOVES", tuple(w for w in P.MODE_MOVES if w != left))
+    with pytest.raises(AssertionError):
+        test_only_what_changed_is_carried("MODAL", "HAMMER")
 
 
 def test_an_idle_slot_is_silent_and_reads_nothing():
