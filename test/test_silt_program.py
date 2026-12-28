@@ -204,3 +204,36 @@ def test_a_pass_that_reads_the_wrong_row_is_heard(monkeypatch):
     kn = B.panel_knobs(MAT="FIBER", VOICES=90, SPREAD=40)
     _a, _b, first = B.compare(lambda k: kn, {26: 48.0}, 40)
     assert first is not None
+
+
+def _cls(name):
+    return next(c for c in vars(P).values() if isinstance(c, type) and name in vars(c))
+
+
+def test_the_lean_string_is_taken_and_is_live_after_another_material(monkeypatch):
+    """2026-12-28 (program.LEAN_STRING): SKIN moves one line's index alone; the lines' clear puts both back, so FIBER after it takes the lean loop, bit for bit"""
+    cls, n = _cls("string_lean"), [0, 0]
+    lean, either = cls.string_lean, cls.string_or
+    monkeypatch.setattr(cls, "string_lean", lambda self, pulse: (n.__setitem__(0, n[0] + 1), lean(self, pulse)))
+    monkeypatch.setattr(cls, "string_or", lambda self, each, pulse: (n.__setitem__(1, n[1] + 1), either(self, each, pulse)))
+    kn, _ev = _fiber_solo(1)
+    skin = list(kn)
+    skin[M.CONTROLS.index("MAT")] = M.CHOICES["MAT"].index("SKIN")
+    _a, _b, first = B.compare(lambda k: skin if k < 45 else kn, {26: 50.0, 90: 47.0, 120: 80.0}, 150, offs=(140,))
+    assert first is None, first
+    assert n[1] > 80 and n[0] > 0.9 * n[1], n
+
+
+def test_a_lean_string_with_a_wrong_state_is_heard(monkeypatch):
+    """the control: one of the string's states a ten-thousandth off after the block"""
+    monkeypatch.setattr(P, "LEAN_STRING", True)
+    cls = _cls("string_lean")
+    was = cls.string_lean
+
+    def wrong(self, pulse):
+        was(self, pulse)
+        self.set(self.V("lp"), self.V("lp") * P.k(1.0001))
+    monkeypatch.setattr(cls, "string_lean", wrong)
+    kn = B.panel_knobs(MAT="FIBER", VOICES=0)
+    _a, _b, first = B.compare(lambda k: kn, {26: 48.0}, 40)
+    assert first is not None

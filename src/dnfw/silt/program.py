@@ -159,6 +159,8 @@ TAIL_L1 = True      # 2026-12-28: the passes on a row of 32 in L1, the slot's bu
 SPLIT = True        # 2026-12-28 (engines-lean.md, SILT's loop in passes): FIBER in SOLO: the sample loop is the string alone, its y, exv, nz and bow kept in
 #                     rows; the high-passes, the air, the follower and the players follow as passes over the block, their states in registers. The same
 #                     operations on the same operands. False, and for every other material and mode: all of it a sample at a time
+LEAN_STRING = True  # 2026-12-28 (engines-lean.md, step 4): SPLIT's string: the noise, bow, grit, pulse and crackle as passes before it, its states in registers, no
+#                     test a sample. Not with the squeal, nor a crackle during a pulse, nor (F) lines at two indices: those blocks take SPLIT's loop. The same words
 KNOB_REGS = True    # 2026-12-23: the 32 knobs' loop with its pointers and count in registers; the same words. False: as before
 LINE_PTRS = True    # 2026-12-23: FIBER's two lines by their words' addresses, one word on a sample, not worked out afresh. False: as before
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
@@ -967,6 +969,9 @@ class SG(OP.OG):
         p.iop(9, 9, "+", 10)
         self.st(V("clear_at"), 9)
         p.loop_r(10, None, lambda: p.stpost(4, 5), one=11)
+        if LEAN_STRING:                         # (the lines are silent: where they are written next is not heard. SKIN and FLUID move wb alone)
+            self.st(V("wb"), 5)
+            self.st(V("wk"), 5)
 
     def zeros(self) -> None:
         OP.OG.zeros(self)
@@ -1732,7 +1737,9 @@ class SG(OP.OG):
             self.icmp(self.ci("dead"), "EQ", 0, one)
         if SPLIT:
             assert TAIL_L1 and LINE_PTRS and DEADLINE
-            self.icmp(mat, "EQ", 0, lambda: self.icmp(mode, "EQ", 0, lambda: (p.loop(C["cnt0"], BLOCK, string), self.split_passes()),
+            each = lambda: p.loop(C["cnt0"], BLOCK, string)        # noqa: E731
+            whole = (lambda: self.string_or(each, pulse)) if LEAN_STRING else each
+            self.icmp(mat, "EQ", 0, lambda: self.icmp(mode, "EQ", 0, lambda: (whole(), self.split_passes()),
                                                       lambda: p.loop(C["cnt0"], BLOCK, sample)), lambda: p.loop(C["cnt0"], BLOCK, sample))
         else:
             p.loop(C["cnt0"], BLOCK, sample)
@@ -2869,6 +2876,296 @@ class SG(OP.OG):
             self.icmp(mode, "EQ", 0, solo_mix, ens_mix)
         p.ld(0, C["nsec"])
         p.ifz(0, "NE", any_)
+
+    def string_or(self, each, pulse) -> None:
+        """LEAN_STRING's loop, or EACH (SPLIT's, a sample at a time) for the blocks it leaves out"""
+        p, C = self.p, self.L.C
+        V, c = self.V, self.c
+        self.iset(c("lean"), 1)
+        self.ld(0, V("wb"))
+        self.ld(1, V("wk"))
+        p.if_(0, "NE", 1, lambda: self.iset(c("lean"), 0), kind="i")
+        self.cmp(V("sq"), "GT", k(0.01), lambda: self.iset(c("lean"), 0))
+
+        def crk():
+            self.ld(0, V("p_i"))
+            self.ld(1, V("p_n"))
+            p.if_(0, "LT", 1, lambda: self.iset(c("lean"), 0), kind="i")
+        self.cmp(c("crk"), "GT", k(0.0), crk)
+        self.icmp(self.ci("lean"), "NE", 0, lambda: self.string_lean(pulse), each)
+
+    def string_lean(self, pulse) -> None:
+        """the rows (L1): Y holds the grit's noise, then y; EX the pulse x 0.9 or the crackle, then exv; NZ the noise; BW the bow"""
+        p, C, A = self.p, self.L.C, self.L.A
+        V, c = self.V, self.c
+        VO = VOICE
+        Y = A["wb"]
+        EX, NZ, BW = 1 * BLOCK, 2 * BLOCK, 3 * BLOCK   # from Y, words
+
+        def at(i: int, a: int) -> None:
+            p.iconst(12, a)
+            p.seti(i, 12)
+
+        # 1. the noise and the bow
+        at(1, Y)
+        p.ldi(15, VO["rs1"], 2)
+        p.ldi(8, VO["bow"], 2)
+        p.ld(9, C["tgt"])
+        p.ld(10, C["ar"])
+        p.fconst(6, 0.0)
+        p.iconst(11, -31)
+
+        def noise():
+            for sh in (13, -17, 5):
+                p.lsh(14, 15, sh)
+                p.xor(15, 15, 14, 13)
+            p.float_(0, 15, 11)
+            p.fop(1, 9, "-", 8)
+            p.fop(1, 1, "*", 10)
+            p.fop(8, 8, "+", 1)
+            p.sti(BW, 1, 8)
+            p.sti(NZ, 1, 0)
+            p.sti(EX, 1, 6)
+            p.stpost(1, 0)
+        p.loop_r(7, BLOCK, noise, one=12)
+        p.sti(VO["rs1"], 2, 15)
+        p.sti(VO["bow"], 2, 8)
+
+        # 2. the grit: a noise held for ghold samples
+        def grit():
+            at(1, Y)
+            p.ldi(3, VO["g_cnt"], 2)
+            p.ldi(2, VO["g_hold"], 2)
+            p.ld(4, C["ghold"])
+            p.fconst(5, 1.4)
+
+            def one():
+                p.dec(3)
+
+                def hold():
+                    p.ldi(2, 0, 1)
+                    p.fpass(3, 4)
+                p.ifz(3, "LE", hold)
+                p.fop(0, 2, "*", 5)
+                p.stpost(1, 0)
+            p.loop_r(7, BLOCK, one, one=12)
+            p.sti(VO["g_cnt"], 2, 3)
+            p.sti(VO["g_hold"], 2, 2)
+        p.ld(3, C["ghold"])
+        p.iconst(4, 1)
+        p.if_(3, "GT", 4, grit, kind="i")
+
+        # 3. the pulse, or the crackle, into EX (never both: string_or)
+        def row(body) -> None:
+            """BODY for each sample, its pointer from the Y row in I4 at the start and again in c("spn")"""
+            p.iconst(0, Y)
+            p.st(C["spn"], 0)
+
+            def one():
+                p.ld(12, C["spn"])
+                p.seti(4, 12)
+                body()
+                p.ld(12, C["spn"])
+                p.iconst(13, 4)
+                p.iop(12, 12, "+", 13)
+                p.st(C["spn"], 12)
+            p.loop(C["cnt0"], BLOCK, one)
+
+        def out(reg: int) -> None:
+            p.ld(12, C["spn"])
+            p.seti(4, 12)
+            p.sti(EX, 4, reg)
+
+        def pulses():
+            def one():
+                p.ldi(0, NZ, 4)
+                p.st(C["nz"], 0)
+
+                def on():
+                    pulse()
+                    p.ld(0, C["pv"])
+                    p.fconst(1, 0.9)
+                    p.fop(0, 0, "*", 1)
+                    out(0)
+                self.ld(0, V("p_i"))
+                self.ld(1, V("p_n"))
+                p.if_(0, "LT", 1, on, kind="i")
+            row(one)
+        self.ld(0, V("p_i"))
+        self.ld(1, V("p_n"))
+        p.if_(0, "LT", 1, pulses, kind="i")
+
+        def crackles():
+            def one():
+                p.ldi(0, BW, 4)
+                p.st(C["bwt"], 0)
+
+                def hit():
+                    self.set(c("pv"), (bi2() * k(0.35)) * c("crk"))
+                    p.ld(0, C["pv"])
+                    out(0)
+                self.cmp(c("bwt"), "NE", k(0.0), lambda: self.cmp(u2(), "LT", (c("crk") * c("crk")) * k(0.004), hit))
+            row(one)
+        self.cmp(c("crk"), "GT", k(0.0), crackles)
+
+        # 4. the string. Block constants: -lossm, and what makes the contact's min(1, |bow| 60 + kcon) exactly 1 under a held bow
+        p.ld(0, C["lossm"])
+        p.fconst(1, -1.0)
+        p.fop(0, 0, "*", 1)
+        p.st(C["nloss"], 0)
+        p.fconst(0, 1.0)
+        p.ld(1, C["ckone"])
+        p.ifz(1, "EQ", lambda: p.fconst(0, 0.0))
+        p.st(C["kcon"], 0)
+        p.iconst(0, 0)
+        p.st(C["si"], 0)
+
+        def turn():
+            p.ld(0, C["si"])
+            p.iconst(1, BLOCK)
+            p.if_(0, "LT", 1, lambda: self.icmp(self.ci("dead"), "EQ", 0, look), kind="i")
+
+        def look():
+            if DEADLINE and not p.run:          # after 8, 16 and 24 samples, as deadline()
+                p.ld(0, C["si"])
+                p.iconst(1, 7)
+                p.iop(1, 0, "AND", 1)
+                p.ifz(1, "EQ", lambda: p.ifz(0, "NE", self.clock_check))
+                self.icmp(self.ci("dead"), "EQ", 0, go)
+            else:
+                go()
+
+        def go():
+            # this run's length: to the next look or the first of the three addresses' line ends (R15; each at least 1)
+            p.ld(9, C["si"])
+            p.iconst(12, 7)
+            p.iop(15, 9, "AND", 12)
+            p.iconst(12, 8)
+            p.iop(15, 12, "-", 15)
+            for a, en in (("rpb", "enb"), ("wpb", "enb"), ("rpk", "enk")):
+                p.ld(8, C[a])
+                p.ld(12, C[en])
+                p.iop(8, 12, "-", 8)
+                p.lsh(8, 8, -2)
+                p.iop(15, 15, "MIN", 8)
+            p.lsh(12, 9, 2)
+            p.iconst(13, Y)
+            p.iop(14, 12, "+", 13)              # the rows' word
+            p.iop(9, 9, "+", 15)
+            p.st(C["si"], 9)
+            p.st(C["slf"], 15)
+            p.ldi(3, VO["lp"], 2)
+            p.ldi(5, VO["f_ax"], 2)
+            p.ldi(7, VO["f_ay"], 2)
+            p.ld(10, C["cb0"])
+            p.ld(11, C["cn0"])
+            for i, a in ((1, "wpb"), (4, "rpk"), (2, "rpb")):
+                p.ld(8, C[a])
+                p.seti(i, 8)
+            p.iconst(13, 4)
+            p.ld(8, C["stiff"])
+            p.fconst(9, 0.0)
+            p.if_(8, "GT", 9, lambda: p.loop_r(15, None, lambda: core(True), one=12), lambda: p.loop_r(15, None, lambda: core(False), one=12))
+            p.ld(12, C["vcur"])
+            p.seti(2, 12)
+            p.sti(VO["lp"], 2, 3)
+            p.sti(VO["f_ax"], 2, 5)
+            p.sti(VO["f_ay"], 2, 7)
+            p.st(C["cb0"], 10)
+            p.st(C["cn0"], 11)
+            p.ld(15, C["slf"])
+            p.lsh(15, 15, 2)
+            for a, en in (("rpb", "enb"), ("wpb", "enb"), ("rpk", "enk"), ("wpk", "enk")):
+                p.ld(8, C[a])
+                p.iop(8, 8, "+", 15)
+                p.ld(12, C[en])
+                p.iconst(13, 4 * LV.NBR)
+                p.if_(8, "GE", 12, lambda: p.iop(8, 8, "-", 13), kind="i")
+                p.st(C[a], 8)
+
+        def core(stiff: bool):
+            """a sample. F3 lp, F5 f_ax, F7 f_ay, F10 and F11 the lines' last reads, R13 4, R14 the rows' word, R15 the count"""
+            p.seti(3, 14)
+            p.iop(14, 14, "+", 13)
+            for cache, i, fr, d in ((10, 2, "frb", 0), (11, 4, "frk", 1)):
+                p.ldpost(9, i)
+                p.ld(8, C[fr])
+                p.fop(cache, cache, "-", 9)
+                p.fop(cache, cache, "*", 8)
+                p.fop(d, 9, "+", cache)         # a0, a1
+                p.fpass(cache, 9)
+            p.ld(8, C["lpc"])
+            p.fop(2, 0, "-", 3)
+            p.fop(2, 2, "*", 8)
+            p.fop(3, 3, "+", 2)                 # lp
+            if stiff:
+                p.ld(8, C["fapc"])
+                p.fop(2, 8, "*", 3)
+                p.fop(2, 2, "+", 5)
+                p.fop(4, 8, "*", 7)
+                p.fop(7, 2, "-", 4)             # f_ay
+                p.fpass(5, 3)                   # f_ax
+            p.ld(8, C["nloss"])
+            p.fop(2, 7 if stiff else 3, "*", 8)  # brr
+            p.fop(4, 2, "-", 1)                 # sv
+            p.ldi(6, BW, 3)
+            p.fop(4, 6, "-", 4)                 # dv
+            p.st(C["a0"], 0)
+            p.st(C["a1"], 1)
+            # the bow table
+            p.ld(8, C["slope"])
+            p.fop(8, 4, "*", 8)
+            p.iconst(9, 0x7FFFFFFF)
+            p.iop(6, 6, "AND", 9)               # |bow|
+            p.iop(8, 8, "AND", 9)
+            p.ld(9, C["offset"])
+            p.fop(8, 8, "+", 9)
+            p.fop(8, 8, "*", 8)
+            p.fop(8, 8, "*", 8)
+            p.fconst(0, 1.0)
+            p.if_(8, "GT", 0, lambda: FP_._recip_body(p, 8, 0, 9))   # bt
+            p.ld(8, C["b06"])
+            p.ldi(9, NZ, 3)
+            p.fop(8, 8, "*", 9)
+            p.fconst(9, 1.0)
+            p.fop(8, 9, "+", 8)                 # the breakup: 1 with b06 0
+            p.fop(0, 0, "*", 8)
+            p.fop(8, 9, "-", 0)                 # slip
+            p.ldi(1, 0, 3)                      # the grit's noise
+            p.ld(9, C["scr"])
+            p.fop(1, 1, "*", 9)
+            p.fop(1, 1, "*", 8)
+            p.fconst(9, 0.06)
+            p.fop(1, 1, "*", 9)
+            p.ld(9, C["p4"])
+            p.fop(1, 1, "*", 9)
+            p.fop(4, 4, "*", 0)
+            p.fop(4, 4, "+", 1)                 # nv
+            p.fconst(9, 60.0)
+            p.fop(6, 6, "*", 9)
+            p.ld(9, C["kcon"])
+            p.fop(6, 6, "+", 9)
+            p.fconst(9, 1.0)
+            p.fop(6, 6, "MIN", 9)
+            p.fop(4, 4, "*", 6)
+            p.ldi(9, EX, 3)
+            p.fop(4, 4, "+", 9)
+            p.sti(EX, 3, 4)                     # exv
+            p.ld(0, C["a0"])
+            p.sti(0, 3, 0)                      # y
+            p.ld(1, C["a1"])
+            p.fconst(8, -2.0)
+            p.fconst(9, 2.0)
+            p.fop(2, 2, "+", 4)
+            p.fop(2, 2, "MAX", 8)
+            p.fop(2, 2, "MIN", 9)
+            p.sti(LV.NBR, 1, 2)
+            p.fop(1, 4, "-", 1)
+            p.fop(1, 1, "MAX", 8)
+            p.fop(1, 1, "MIN", 9)
+            p.stpost(1, 1)
+        # 4 looks and one wrap of each address: seven runs at most
+        p.loop(C["cnt2"], 7, turn)
 
     def split_passes(self) -> None:
         """SPLIT: what follows the string, each part over the block's c("nsmp") samples (8, 16, 24 or 32). I1, I2, I4 post-modify only (I0, I3 and
