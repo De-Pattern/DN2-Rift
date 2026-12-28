@@ -160,7 +160,7 @@ SPLIT = True        # 2026-12-28 (engines-lean.md, SILT's loop in passes): FIBER
 #                     rows; the high-passes, the air, the follower and the players follow as passes over the block, their states in registers. The same
 #                     operations on the same operands. False, and for every other material and mode: all of it a sample at a time
 LEAN_STRING = True  # 2026-12-28 (engines-lean.md, step 4): SPLIT's string: the noise, bow, grit, pulse and crackle as passes before it, its states in registers, no
-#                     test a sample. Not with the squeal, nor a crackle during a pulse, nor (F) lines at two indices: those blocks take SPLIT's loop. The same words
+#                     test a sample. Not with the squeal, nor a crackle during a pulse, nor (F) lines at two indices: those blocks take the general loop. The same words
 KNOB_REGS = True    # 2026-12-23: the 32 knobs' loop with its pointers and count in registers; the same words. False: as before
 LINE_PTRS = True    # 2026-12-23: FIBER's two lines by their words' addresses, one word on a sample, not worked out afresh. False: as before
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
@@ -1737,10 +1737,11 @@ class SG(OP.OG):
             self.icmp(self.ci("dead"), "EQ", 0, one)
         if SPLIT:
             assert TAIL_L1 and LINE_PTRS and DEADLINE
-            each = lambda: p.loop(C["cnt0"], BLOCK, string)        # noqa: E731
-            whole = (lambda: self.string_or(each, pulse)) if LEAN_STRING else each
-            self.icmp(mat, "EQ", 0, lambda: self.icmp(mode, "EQ", 0, lambda: (whole(), self.split_passes()),
-                                                      lambda: p.loop(C["cnt0"], BLOCK, sample)), lambda: p.loop(C["cnt0"], BLOCK, sample))
+            # (one test, so the general loop is in the code once: twice took 10 KB of the DSP's image)
+            whole = (lambda: self.string_lean(pulse)) if LEAN_STRING else lambda: p.loop(C["cnt0"], BLOCK, string)
+            self.iset(c("lean"), 0)
+            self.icmp(mat, "EQ", 0, lambda: self.icmp(mode, "EQ", 0, lambda: (self.iset(c("lean"), 1), self.lean_or_not() if LEAN_STRING else None)))
+            self.icmp(self.ci("lean"), "NE", 0, lambda: (whole(), self.split_passes()), lambda: p.loop(C["cnt0"], BLOCK, sample))
         else:
             p.loop(C["cnt0"], BLOCK, sample)
         if LINE_PTRS:
@@ -2877,11 +2878,10 @@ class SG(OP.OG):
         p.ld(0, C["nsec"])
         p.ifz(0, "NE", any_)
 
-    def string_or(self, each, pulse) -> None:
-        """LEAN_STRING's loop, or EACH (SPLIT's, a sample at a time) for the blocks it leaves out"""
+    def lean_or_not(self) -> None:
+        """the blocks string_lean leaves out: they take the general loop, a sample at a time"""
         p, C = self.p, self.L.C
         V, c = self.V, self.c
-        self.iset(c("lean"), 1)
         self.ld(0, V("wb"))
         self.ld(1, V("wk"))
         p.if_(0, "NE", 1, lambda: self.iset(c("lean"), 0), kind="i")
@@ -2892,7 +2892,6 @@ class SG(OP.OG):
             self.ld(1, V("p_n"))
             p.if_(0, "LT", 1, lambda: self.iset(c("lean"), 0), kind="i")
         self.cmp(c("crk"), "GT", k(0.0), crk)
-        self.icmp(self.ci("lean"), "NE", 0, lambda: self.string_lean(pulse), each)
 
     def string_lean(self, pulse) -> None:
         """the rows (L1): Y holds the grit's noise, then y; EX the pulse x 0.9 or the crackle, then exv; NZ the noise; BW the bow"""
@@ -2955,7 +2954,7 @@ class SG(OP.OG):
         p.iconst(4, 1)
         p.if_(3, "GT", 4, grit, kind="i")
 
-        # 3. the pulse, or the crackle, into EX (never both: string_or)
+        # 3. the pulse, or the crackle, into EX (never both: lean_or_not)
         def row(body) -> None:
             """BODY for each sample, its pointer from the Y row in I4 at the start and again in c("spn")"""
             p.iconst(0, Y)

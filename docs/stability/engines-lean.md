@@ -201,7 +201,7 @@ Judged by both clocks: `fprof` (memory charged) and lsoak's (instructions only).
 all passes; the passes themselves run unlooked, over the samples kept (dlall and dtail judge that). `fprof` SILT, block 39: 20,045 -> **18,121** cycles, instructions 16,348 -> **14,424**. Bit for bit: SILT's own
 cases, 8 random patches in the unit step, 60 more once.
 **Step 4 (`LEAN_STRING`):** nothing in the noise, the bow, the grit, the pulse or the crackle hears the string, so they are passes before it; the string keeps lp, f_ax, f_ay and its lines' last reads in registers and
-runs to the next deadline look (8, 16, 24) or line end without a test. Two conditions became arithmetic that is exact: the breakup x (1 + 0 nz) and the contact min(1, |bow| 60 + 1). Left on SPLIT's loop: a block with the
+runs to the next deadline look (8, 16, 24) or line end without a test. Two conditions became arithmetic that is exact: the breakup x (1 + 0 nz) and the contact min(1, |bow| 60 + 1). Left on the general loop: a block with the
 squeal, or with a crackle and a pulse at once (2 to 3 % of blocks over random patches). The lines' clear now puts both write indices at 0 (SKIN and FLUID move one alone), which silent lines do not hear.
 `fprof` SILT, block 39: 18,121 -> **16,064** cycles, instructions 14,424 -> **12,367** (this morning 20,045 and 16,348). Bit for bit: SILT's cases, 105 random patches, FIBER after each other material.
 

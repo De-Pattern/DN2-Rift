@@ -213,9 +213,9 @@ def _cls(name):
 def test_the_lean_string_is_taken_and_is_live_after_another_material(monkeypatch):
     """2026-12-28 (program.LEAN_STRING): SKIN moves one line's index alone; the lines' clear puts both back, so FIBER after it takes the lean loop, bit for bit"""
     cls, n = _cls("string_lean"), [0, 0]
-    lean, either = cls.string_lean, cls.string_or
+    lean, either = cls.string_lean, cls.lean_or_not
     monkeypatch.setattr(cls, "string_lean", lambda self, pulse: (n.__setitem__(0, n[0] + 1), lean(self, pulse)))
-    monkeypatch.setattr(cls, "string_or", lambda self, each, pulse: (n.__setitem__(1, n[1] + 1), either(self, each, pulse)))
+    monkeypatch.setattr(cls, "lean_or_not", lambda self: (n.__setitem__(1, n[1] + 1), either(self)))
     kn, _ev = _fiber_solo(1)
     skin = list(kn)
     skin[M.CONTROLS.index("MAT")] = M.CHOICES["MAT"].index("SKIN")
