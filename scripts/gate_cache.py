@@ -88,7 +88,11 @@ def inputs(trace_dir: pathlib.Path, work: pathlib.Path, logs: pathlib.Path) -> d
                 reads.add(str(src))
     out = {}
     lg = str(logs)
-    for r in sorted(reads - written):
+    # 2026-12-28: a source of this checkout (outside out/) stays an input even if it is noted as written too: at worst a step
+    # that rewrites one runs again; left out, a change to it would go unseen
+    top = str(pathlib.Path(__file__).resolve().parents[1]) + os.sep
+    keep = {r for r in reads & written if r.startswith(top) and not r.startswith(top + "out" + os.sep) and not r.endswith(".pyc")}
+    for r in sorted((reads - written) | keep):
         if r.startswith(SKIP) or r.startswith(lg) or not os.path.isfile(r):
             continue
         h = _sha(r)
@@ -105,6 +109,12 @@ def inputs(trace_dir: pathlib.Path, work: pathlib.Path, logs: pathlib.Path) -> d
         h = _sha(path) if path else None
         out[_norm(path or x, work)] = "x:" + (h or "missing")
     return out
+
+
+def missing(ins: dict[str, str], needed) -> list[str]:
+    """the files of this checkout in NEEDED (relative) that INS, a step's inputs, does not hold"""
+    top = pathlib.Path(__file__).resolve().parents[1]
+    return [n for n in needed if str(top / n) not in ins]
 
 
 def _cache(root: pathlib.Path, name: str) -> pathlib.Path:

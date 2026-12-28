@@ -183,7 +183,7 @@ TESTS = ["test/test_lock_order.py", "test/test_shift_fix.py", "test/test_guard_c
          "test/test_gran_live.py", "test/test_perc_live.py", "test/test_sampler.py",
          "test/test_sources.py", "test/test_md_ui.py", "test/test_patcher.py",
          "test/test_sampler_relatch.py", "test/test_pools.py",
-         "test/test_gate_out_reuse.py", "test/test_gate_cache_foreign.py",                 # v0.48: the cache's cross-worktree guard and its control
+         "test/test_gate_out_reuse.py", "test/test_gate_cache_foreign.py", "test/test_gate_trace_reads.py",                 # v0.48: the cache's cross-worktree guard and its control
          "test/test_slides.py",
          "test/test_libtree.py", "test/test_web_tool.py",   # v0.40: nested folders (the model, the page's levels)
          "test/test_fascia_coldfire.py",                    # v0.45: FASCIA on the ColdFire (type 18)
@@ -530,7 +530,7 @@ def main() -> int:
         # runner's sharc_waverider_m5.py among them) was never traced: an edit to it reused the old pass
         # (found when a dcrush case added to the runner was reported "reused"). The marker in the key
         # retires every record made without them
-        key = [gate_cache.norm_cmd(c, work) for c in cmds] + [["inputs: argv scripts (v0.52)"]]
+        key = [gate_cache.norm_cmd(c, work) for c in cmds] + [["inputs: argv scripts (v0.52); reads under PyPy (2026-12-28)"]]
 
         def argv_hashes():
             out = {}
@@ -565,6 +565,12 @@ def main() -> int:
                 return False, (f"ship_gate imported {sorted(late)} after its setup: its own inputs would "
                                "differ between a full and an --only run; import it in the setup")
             ins = gate_cache.inputs(tdir, work, logs)
+            # 2026-12-28: a DSP part's record without the DSP code or the runner's script cannot tell when either changes. The
+            # marker in the key above retires the records made so (98 on the laptop, 89 of them without the DSP code)
+            if name.startswith("SHARC runner: "):
+                lost = gate_cache.missing(ins, ("scripts/sharc_waverider_m5.py", "src/dnfw/waverider/sharc_code.json"))
+                if lost:
+                    return False, f"the trace of this part does not show it reading {lost}: its pass could be reused wrongly"
             ins.update(own_inputs(own))
             # 0.62-t15 (DN2 mk2's 68411a22): a file a command names is hashed again AFTER the step: the runner's --out record is both
             # named and written by it, so its hash (or absence) from before made the next lookup miss, and every DSP part's first

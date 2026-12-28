@@ -55,8 +55,13 @@ if _dir:
                 path = os.path.abspath(str(path))
                 if path.startswith(_dir):
                     return
-                writes = (mode is not None and any(c in str(mode) for c in "wax+")) or \
-                    (flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC))
+                # 2026-12-28 (DN2 mk2's 08865ef2): the mode decides where there is one. PyPy passes flags 1 (O_WRONLY) with every
+                # open(), mode "r" included, so each file a DSP part opened was noted as written and left out of its record:
+                # the DSP code, the runner's script, the stock file. The flags speak only for os.open, which has no mode
+                if mode is not None:
+                    writes = any(c in str(mode) for c in "wax+")
+                else:
+                    writes = flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)
                 _note("w" if writes else "r", path)
             elif event in ("os.listdir", "os.scandir"):
                 path = args[0] if args else "."
