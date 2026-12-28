@@ -10910,7 +10910,9 @@ def step_dlall(init, sound, machines) -> dict:
         res = {}
         # (the auditor's F137: and a note struck over a ringing one: the block it arrives on, FASCIA 2's fade of the old note, and the one after)
         over = (("struck over", again), ("struck over, the block after", again + 1)) if name in ("F2 BAR", "CONTOUR", "SPALL", "ORGAN", "STRATA") else ()
-        for what, at in (("ringing", ring), ("strike", 2), *over):
+        # (F152: blocks on which SILT's note waits for its lines, after the note's own; it reads all its knobs on each)
+        wait_ = (("waiting", 3), ("waiting, later", 8)) if name == "SILT" else ()
+        for what, at in (("ringing", ring), ("strike", 2), *wait_, *over):
             till = nb if at >= again else again
             tm = when[at]                            # each read, then the walk's end
             n = len(tm) - 1                     # 1: the guard lets it in; the last two: its cost measured, the walk's end; between: the voice's own

@@ -594,6 +594,20 @@ def run(cx):
         facts["7b a track given its sample mid-load: its slot goes next (control: its old turn, last)"] = (
             notes["7b"]["live"][:1] == [0] and notes["7b"]["live"].index(3) < 3 and sorted(notes["7b"]["live"]) == [0, 1, 2, 3]
             and notes["7b"]["control"] == [0, 1, 2, 3])
+    # 7c. REVIEW-v0.62-t18 P1: the +Drive refuses reads mid-load: the same read again, up to eight times more, and the pool whole; the control: it
+    # refuses for good, and the load stops
+    def refused(n):                                          # a power-on load (after another, the frames are still the DSP's: nothing is read)
+        ent = dsp_entry(2)
+        sec = STORE_SECTOR + 1 + (ent[0] - base) // 512 + 1  # inside slot 3's frames
+        was = i32("smp_rd_refused")
+        io["refuse_times"] = {sec: n}
+        power_cycle(7)
+        return {"slots": sorted(dsp_pool()), "refused": i32("smp_rd_refused") - was, "left": io.pop("refuse_times")[sec], "state": i32("smp_lstate")}
+    if kit:
+        notes["7c"] = {"3 refused": refused(3), "for good": refused(1000)}
+        facts["7c the +Drive refuses three reads mid-load: read again, the pool whole (control: refused for good, nine tries, the load stops)"] = (
+            notes["7c"]["3 refused"]["slots"] == [0, 1, 2, 3] and notes["7c"]["3 refused"]["refused"] == 3 and notes["7c"]["3 refused"]["state"] == 4
+            and notes["7c"]["for good"]["refused"] == 9 and notes["7c"]["for good"]["state"] == 0 and len(notes["7c"]["for good"]["slots"]) < 4)
     r9 = switch(os_load, 9)
     facts["7 a power cycle: 7's pool loads (its kit's sample first); 9's change kept"] = (
         case == 9 and notes["7"]["dsp"] == {0: "KICK", 1: "SNARE", 2: "HAT", 3: "LIBX ON"}

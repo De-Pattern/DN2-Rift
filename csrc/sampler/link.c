@@ -1447,10 +1447,28 @@ static u32 l_retry_due __attribute__((section(".data"))) = 0;    /* RIFT v0.35: 
 static u32 l_retry_at __attribute__((section(".data"))) = 0;
 static u32 l_retries_left __attribute__((section(".data"))) = 3;
 u32 smp_load_retries __attribute__((section(".data"))) = 0;      /* (the gate reads it) */
+/* 2026-12-27 (REVIEW-v0.62-t18 P1): the +Drive refuses a read of the pool (it is busy): the same read again, eight times at most, a quarter
+ * of a second apart, then the load stops, as it did at the first refusal until now (every sample not yet in silent until the next power-on) */
+static u32 l_rd_tries __attribute__((section(".data"))) = 0;
+static u32 l_rd_at __attribute__((section(".data"))) = 0;
+u32 smp_rd_refused __attribute__((section(".data"))) = 0;        /* (the gate reads it) */
+
+static void read_refused(void)
+{
+    smp_rd_refused++;
+    if (++l_rd_tries > 8) {
+        l_rd_tries = 0;
+        smp_lstate = L_IDLE;
+        return;
+    }
+    l_rd_at = periods + 375u;                   /* (smp_lstate stays L_READ, l_off where it was) */
+}
+
 int smp_load_owed(void) { return l_retry_due != 0; }            /* RIFT v0.36: a load is owed (the page's LOADING) */
 
 void smp_load(void)                             /* load (again) whatever the image holds */
 {
+    l_rd_tries = 0;
     l_retry_due = 0;                            /* RIFT v0.35 (K-B5): a load started is the retry's */
     smp_hi = header_read();
     dir_ok = smp_hi != 0;
@@ -1522,6 +1540,8 @@ static void load_poll(void)
         return;
     }
     if (smp_lstate == L_READ) {
+        if (l_rd_tries && (int)(periods - l_rd_at) < 0)
+            return;                                         /* (refused) a quarter of a second between two tries */
         if (!range_held()) {                                /* its slot was emptied: not over a new take */
             smp_dropped++;
             l_entry = -1;
@@ -1537,9 +1557,10 @@ static void load_poll(void)
         if (l_kind == K_AREA) {                             /* v0.23: from the copy */
             if (l_area_read) {
                 if (image_read(l_off, n, STAGE(0)) != 0) {
-                    smp_lstate = L_IDLE;
+                    read_refused();
                     return;
                 }
+                l_rd_tries = 0;
                 for (u32 k = 0; k < n; k++)
                     SLAREA[l_off - SLICE_AREA + k] = STAGE(0)[k];
                 slices_add(l_off, n, STAGE(0));
@@ -1574,9 +1595,10 @@ static void load_poll(void)
             }
         } else if (l_kind == K_FRAMES) {
             if (image_read(l_off, n, STAGE(0)) != 0) {
-                smp_lstate = L_IDLE;                            /* the +Drive refused: stop */
+                read_refused();
                 return;
             }
+            l_rd_tries = 0;
             overview_add(l_off, n, STAGE(0));
             slices_add(l_off, n, STAGE(0));
         } else {                                            /* the directory page's: from DIR */

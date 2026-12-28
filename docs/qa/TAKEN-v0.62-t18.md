@@ -64,10 +64,21 @@ tail falls as much (the FUNC line's `T`).
 - **`if_crowded` after `sample_hand`:** one block's stale cost at most, one note's LIGHT or full. Left.
 - **CONTACT and CHORUS** keep no last sample: CONTACT is out of the build; CHORUS to be looked at with F151.
 
-## Found by our own part `dlall` before the gate (2026-12-27, 17:45 ET), fixed
+## Found by our own part `dlall` before the gate (2026-12-27), fixed at the second try
 
-- **SILT's strike block with `CLEAR_WAIT` 2 took 22,592 cycles from its admission to the walk's end; the part allows 20,833 (P/32) for a block with no deadline check of its own** (0.62-t17: 14,222). The firmware keeps 26,041 there
-  (`hard_margin`), so it would not have passed the line; the part's limit is kept as it is. The note's own block now clears one step (its knobs and the note are that block's work), two from the block after: **14,382**. The first note
-  sounds one block (0.67 ms) later than with two at once: 13 or 14 blocks, 24 or 25 in 0.62-t17. The model has the same rule, bit for bit. F149's figure (1,992 past HARD) was taken before this.
+- **SILT's clearing blocks while a note waits (F147's `CLEAR_WAIT`) took 22,574 to 22,592 cycles from the slot's admission to the walk's end; the part allows 20,833 (P/32) for a block with no deadline check of its own.** The firmware keeps
+  26,041 there (`hard_margin`), so no block would have passed the line; the part's limit is kept as it is. The first fix (`94693113`: one step on the note's own block, two after it) was wrong: it moved the cost to the ten blocks after, which
+  the part did not time (**the auditor's F152, right**; REVIEW D3 asked the same). Now a waiting note clears 768 words a block on every block, its own too: **18,439 to 18,464**, and `dlall` times two waiting blocks besides the note's own.
+  The first note after a change to SILT waits 16 blocks where 0.62-t17 has 24 (12 with the costlier step). The model has the same rule, bit for bit. F149's figures were taken before this.
 - **JUNCTION's `BACK_LEAN` and `COPY_TWO`** (docs/junction2-plan.md, 1g, 1h) go into this build: the DSP code changed and every part runs again in any case. Bit for bit; a held voice costs 1,136 cycles less a block. The lost-note forecast above is
   from before them (docs/stability/SCOREBOARD.md).
+
+## The auditor's report 83 and the review's second pass (`3bf07927`, `8b5eb5b4`; decided 2026-12-27, 19:10 ET)
+
+- **F152, D3: taken**, above. Not by naming the part's limit `hard_margin` (the auditor's first choice): a smaller step keeps the stricter one.
+- **P1, taken.** One read the +Drive refused ended the pool's load, every sample not yet in silent until the next power-on or project change. The same read is now asked for again, eight times at most, a quarter of a second apart, then the load stops
+  as before (`link.c read_refused`; gate step `pools`, 7c, with a sector refused for good as the control). In 0.62-t17 too; a possible cause of the report "a sample does not trigger for a while".
+- **D1, the wording taken, the cure deferred:** EROD's clicks are lower only after a partial's attack; on a slow BRTH they stay during the swell. The post says so. The review's sketch (a slew from the switch until the level arrives) is for the next build.
+- **D4, taken:** `test_back_lean` moves the knobs while the drum rings; the CYMBAL 2 count asserted.
+- **D2:** SMEAR to a stock machine and FASCIA to ONESHOT were run by the auditor (report 82: exact lines); SMEAR to a synth machine as a pair in `mswitch`: deferred.
+- **Report 81's fix for F149: withdrawn by the auditor;** the deferral stands.

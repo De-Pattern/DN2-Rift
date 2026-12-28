@@ -900,18 +900,6 @@ class SG(OP.OG):
         def not_fading():
             def clearing():
                 self.clear_step()
-
-                def more():                      # F147: a note waits (wait: 1 on the note's own block, 2 after it: dlall's SILT strike, 22,592 cycles
-                    #                              with two steps on that block, past P/32)
-                    self.icmp(V("wait"), "EQ", 2, steps, lambda: self.iset(V("wait"), 2))
-
-                def steps():
-                    for _ in range(LV.CLEAR_WAIT - 1):
-                        self.ld(0, V("clear_at"))
-                        p.iconst(1, LV.LINE_WORDS)
-                        p.if_(0, "LT", 1, self.clear_step, kind="i")
-                if LV.CLEAR_WAIT > 1:
-                    self.icmp(V("wait"), "NE", 0, more)
                 self.zeros()
 
             def ready():
@@ -955,7 +943,7 @@ class SG(OP.OG):
         self.strike(self.V("wnote"), self.V("wvel"))
 
     def clear_step(self) -> None:
-        """live.Voice._clear_step: 512 words of the lines from clear_at"""
+        """live.Voice._clear_step: 512 words of the lines from clear_at, CLEAR_WAIT while a note waits, to the lines' end at most"""
         p, C = self.p, self.L.C
         V = self.V
         self.ld(9, V("clear_at"))
@@ -964,11 +952,16 @@ class SG(OP.OG):
         p.iop(12, 11, "+", 12)
         p.seti(4, 12)
         p.fconst(5, 0.0)
-        p.loop_r(10, LV.CLEAR_WORDS, lambda: p.stpost(4, 5), one=11)
+        self.ld(0, V("wait"))
+        p.iconst(10, LV.CLEAR_WORDS)
+        p.ifz(0, "NE", lambda: p.iconst(10, LV.CLEAR_WAIT))
         self.ld(9, V("clear_at"))
-        p.iconst(12, LV.CLEAR_WORDS)
-        p.iop(9, 12, "+", 9)
+        p.iconst(12, LV.LINE_WORDS)
+        p.iop(12, 12, "-", 9)                   # (called only while clear_at is under LINE_WORDS: 1 or more)
+        p.iop(10, 10, "MIN", 12)
+        p.iop(9, 9, "+", 10)
         self.st(V("clear_at"), 9)
+        p.loop_r(10, None, lambda: p.stpost(4, 5), one=11)
 
     def zeros(self) -> None:
         OP.OG.zeros(self)

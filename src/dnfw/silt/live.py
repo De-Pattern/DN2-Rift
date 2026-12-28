@@ -72,7 +72,8 @@ TUNE_ZERO = 0x4000
 FADE = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / SUB))) for i in range(SUB)], F)   # a block's fade out
 CLEAR_WORDS = 512                      # cleared a block when the slot becomes SILT: 24 blocks
 assert LINE_WORDS % CLEAR_WORDS == 0
-CLEAR_WAIT = 2                         # 2026-12-27 (the Stability Auditor's F147, trial BS): clear steps a block while a note waits for the lines; 1: as before
+CLEAR_WAIT = 768                       # 2026-12-27 (the Stability Auditor's F147, F152): the words cleared a block while a note waits: 16 blocks, not 24. The most
+#                                        that keeps such a block inside dlall's P/32 (no deadline check of its own); 1,024 took 22,574 of 20,833. 512: as before
 QN_MASS = (2, 3, NSEC_DEEP)
 QN_SOLO = (1, 2, 4)
 LOG2_10 = F(3.32192809488736)
@@ -245,13 +246,13 @@ class Voice:
         if c is not None:
             c[self.slot] = 0
 
-    def _clear_step(self):
+    def _clear_step(self, words=CLEAR_WORDS):
         a = self.clear_at
         for buf, off in zip(self.lines(), (0, NBR, *[2 * NBR + k * NSL for k in range(NSEC)])):
-            lo, hi = max(a, off), min(a + CLEAR_WORDS, off + len(buf))
+            lo, hi = max(a, off), min(a + words, off + len(buf))
             if lo < hi:
                 buf[lo - off:hi - off] = F(0.0)
-        self.clear_at = a + CLEAR_WORDS
+        self.clear_at = min(a + words, LINE_WORDS)
 
     # -- a note: the gesture starts again --------------------------------------------------
     def note(self, P, note, vel):
@@ -260,13 +261,11 @@ class Voice:
         mat = int(P[24])
         if s.clear_at < LINE_WORDS or s.fade:  # the lines are clearing (or about to): the note waits
             s.waiting = (note, vel)
-            s.waited = False
             s.w_off = False
             return
         if not s.rest and mat != s.L4[0]:      # another material: the old one fades over a block,
             s.fade = True                      # the lines clear, then this note
             s.waiting = (note, vel)
-            s.waited = False
             s.w_off = False
             return
         s.f0 = F(440.0) * exp2((F(note) - F(69.0)) * F(1.0 / 12.0))
@@ -329,12 +328,7 @@ class Voice:
             s._check(out)
             return out
         if s.clear_at < LINE_WORDS:
-            s._clear_step()
-            if s.waiting is not None:
-                for _ in range(CLEAR_WAIT - 1 if s.waited else 0):     # (not on the note's own block: its knobs and the note are that block's work)
-                    if s.clear_at < LINE_WORDS:
-                        s._clear_step()
-                s.waited = True
+            s._clear_step(CLEAR_WAIT if s.waiting is not None else CLEAR_WORDS)
             out[:] = F(0.0)
             return out
         c = getattr(s, "clean", None)

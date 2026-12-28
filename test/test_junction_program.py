@@ -423,6 +423,8 @@ def test_back_lean(ty, monkeypatch):
         note = rnd.choice([36.0, 60.0, 84.0])
         for k in range(36):
             f = B.Frame()
+            if c and k not in (1, 20):          # (REVIEW-v0.62-t18 D4: the knobs move while it rings; the type stays)
+                kn = kn[:1] + [rnd.randint(0, 127) for _ in range(31)]
             f.dd(0, B.knobs_words(kn), note + (12.0 if k >= 20 else 0.0), k in (1, 20), rnd.randint(20, 127))
             was = [d.mem.get(d.L.state + 4 * i) for i in at]
             d.block(f, [0])

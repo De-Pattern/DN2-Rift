@@ -158,6 +158,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 io["refused"] = io.get("refused", 0) + 1
                 return
             once = {x for x in io.get("refuse_once", ()) if sector <= x < sector + n // 512}
+            for x, left in io.get("refuse_times", {}).items():      # 2026-12-27 (emu_pools 7c): this sector's next LEFT reads
+                if left > 0 and sector <= x < sector + n // 512:
+                    io["refuse_times"][x] = left - 1
+                    io["refuse_now"] = True
+                    return
             if once:                            # 2026-12-27 (emu_pools 16c): refused once, then read
                 io["refuse_once"] -= once
                 io["refuse_now"] = True

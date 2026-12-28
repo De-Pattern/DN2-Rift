@@ -555,7 +555,7 @@ class JG(OP.OG):
             p.ldpost(13, 4)
             p.stpost(1, 0)
         if two_:                                # (an even count of words, or one odd word before the turns)
-            assert VOICE_WORDS % 2 == 0 and BACK_WORDS % 2 == 0
+            assert VOICE_WORDS % 2 == 0 and BACK_WORDS % 2 == 0 and (NM_.CYMBAL_V1 or _cy_words() < VOICE_WORDS)
         if fewer is not None:                   # (FEWER may lower the count, R10, before the pointers are set)
             p.iconst(10, VOICE_WORDS // 8 if lw else VOICE_WORDS)     # (LW_COPY: turns of 8 words; the odd words after them always)
             fewer()
