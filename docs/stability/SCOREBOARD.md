@@ -140,3 +140,15 @@ Seed 1, 998 blocks, the effects in use, stock's tail set 22,000 less, as 0.62-t1
 | 8 with two sample tracks | 3 of 48 (FASCIA 3) | 3 of 48 (FASCIA 3) |
 
 One note, one run: too little to call a gain. `COPY_TWO` (a055d204) is not in this count. (09417f7e also has the changes 0.62-t18 took after its forecast.) FASCIA now loses as many as JUNCTION on 12 tracks, and all three on the mixed pattern: it is next.
+
+## 2026-12-28, `wip/t21` 9e564eae beside 0.62-t18 (51471404)
+The same settings, run side by side: seed 1, 998 blocks, the effects in use, stock's tail set 22,000 less (LSOAK_TAIL 326000). wip/t21 has FASCIA's cheaper TREM and DUST (not in these patterns) and the
+walk's lean copy (the bell 10,615 -> 9,631).
+
+| pattern | 0.62-t18 | wip/t21 |
+|---|---|---|
+| 12 tracks | 12 of 72, 3 kills, worst end 317,736 | 10 of 72, 3 kills, worst end 319,483 |
+| 8 with two sample tracks | 3 of 48 | 3 of 48 |
+| 8 tracks | 0 of 48 | 0 of 48 |
+
+One seed: two notes are a small gain, not yet a proven one. No block over the runs' line, nothing non-finite.
