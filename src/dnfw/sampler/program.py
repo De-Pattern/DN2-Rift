@@ -2365,6 +2365,7 @@ SMP_FIT = True                               # ... asked 30,000 on a strike and 
 SMP_FLOOR = 30_000 if SMP_FIT else 64_000    # RIFT v0.28 (64,000): a sample voice's least cost on its trigger block. rprof's worst single render:
                                              # ONESHOT 30,827, GRID 30,711, REPITCH 31,094, SLICE 30,719, STRETCH 12,411; a note on a
                                              # voice still sounding renders twice (the old note's fade, then the new: QA's addendum, B1)
+SMP_SLOW = 25_000                            # 2026-12-29: a sounding voice's sample-by-sample block (~20,000 at the unit's memory prices, F160) x 1.25
 REC_AUTO_FLOOR = 33.0 / 32767.0           # never under -60 dB (v0.30's floor)
 REC_AUTO_MARGIN = 4.0                     # 12 dB over the quietest recent block's peak
 REC_AUTO_RISE = 1.0005                    # how fast the floor creeps up: +6.5 dB a second at 1500 blocks
@@ -3926,7 +3927,28 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
         p.iconst(12, SM.TYPE_OF["WERP"])
         p.if_(0, "NE", 12, end, kind="i")
 
+    def sounds(p):
+        """R11: the slot's voice is on (guard.around; keeps R8, R9, I5). A SMEAR slot is its glue: 0"""
+        p.ld(10, L.C["t"])
+        p.lsh(12, 10, 7)
+        p.iconst(11, L.state)
+        p.iop(12, 11, "+", 12)
+        p.seti(2, 12)
+        v(p, 11, "on")
+        p.ld(10, L.C["type"])
+        p.iconst(12, SM.TYPE_OF["WERP"])
+        p.if_(10, "EQ", 12, lambda: p.iconst(11, 0), kind="i")
+
     def expect(p):
+        if READ_BLOCK:
+            # 2026-12-29: a ringing voice costs a quarter of what it did, but the block that reaches its loop or its end still goes sample by sample: one
+            # that sounds asks for that much (as its last cost x 1.25 did until now), so such a block never begins where it does not fit
+            sounds(p)
+
+            def slow():
+                p.iconst(10, SMP_SLOW)
+                p.iop(9, 9, "MAX", 10)
+            p.ifz(11, "NE", slow)
         # RIFT (the same report): the glue is expected to cost SMEAR_GLUE, not a voice's FLOOR. It was
         # held to 60,000 free cycles for about a thousand instructions (the latch and fifteen words),
         # so with the frame short it was left out: its block zeroed, and a note on that block lost
@@ -3945,7 +3967,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     # (expect) and is never stopped
     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
              struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0,
-             twice=L.C["add"] if SMP_TWICE else None)
+             twice=L.C["add"] if SMP_TWICE else None, sounds=sounds if READ_BLOCK else None)
     if G.CHANGE_LINE:
         G.sample_keep(p, L.C["t"], L.C["type"], PP.BUFFERS)
     p.jump("", nxt)

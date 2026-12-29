@@ -10207,6 +10207,7 @@ def step_lsoak(init, sound, machines) -> dict:
                                  "strikes": [w_(FSC_L.strikes + 4 * t_) for t_ in range(16)],
                                  "stolen": [w_(FSC_L.stolen + 4 * t_) for t_ in range(16)],
                                  "whole": [w_(FSC_L.whole + 4 * t_) for t_ in range(16)],
+                                 "son": [w_(dsp.SMP_STATE_DM + 128 * t_) for t_ in range(16)],     # a sample voice's "on"
                                  "words": {"HARD": w_(G.HARD), "LASTBITS": w_(G.LASTBITS), "TRIGPREV": w_(G.TRIGPREV), "LASTSTRIKE": w_(G.LASTSTRIKE)},
                                  "struck": [[t_, events[b_][2].get(t_, ("stock",))[0]] for t_ in events[b_][0]],
                                  "offs": list(events[b_][1]),

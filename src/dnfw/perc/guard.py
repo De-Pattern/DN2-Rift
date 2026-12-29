@@ -982,7 +982,8 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
-           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0, twice: int | None = None) -> None:
+           stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0, twice: int | None = None,
+           sounds=None) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -1107,6 +1108,17 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     p.sti(0, 5, 8)
     p.jump("", done)
     p.place(skip)
+    if sounds is not None:
+        # 2026-12-29: a ringing sample costs under AUDIBLE_COST since read_block: left out it was no voice with sound to make, so it lost its CPU mark and
+        # its turn in the next block (LASTSKIP). SOUNDS() (R11: not 0 if it sounds; keeps I5): its cost word is AUDIBLE_COST at least here
+        sounds(p)
+
+        def loud():
+            p.ldi(9, 0, 5)
+            p.iconst(10, AUDIBLE_COST)
+            p.iop(9, 9, "MAX", 10)
+            p.sti(0, 5, 9)
+        p.ifz(11, "NE", loud)
     skipped(p, t_word, cost, buffers, rests, rest_blocks, strikes, steal_at, struck, stop, stamped=stamp is not None,
             trig=trig)
     p.place(done)

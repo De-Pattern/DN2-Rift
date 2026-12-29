@@ -6,6 +6,9 @@ import json
 import sys
 
 VOICE = 1500
+SAMPLES = ("oneshot", "grid", "slice", "stretch", "repitch", "flex")
+SAMPLE = 3000       # 2026-12-29: a finished sample track cost 1,800 to 2,120 (so it counted as playing) and a ringing one 13,000 and more, until
+#                     sampler.program.READ_BLOCK and REST_FAST. A trace that has them is read by the voice's own "on" word instead (lsoak's "son")
 
 
 def ran(bl, i, t):
@@ -13,7 +16,12 @@ def ran(bl, i, t):
     the skip mask passes it over), keeps its last cost there: a FASCIA note stolen two blocks after its strike counted as playing to its end.) Not
     stolen, and not left out: its counter, cleared at a strike, did not go up."""
     b = bl[i]
-    if b["skipmask"] >> t & 1 or b["cost"][t] <= VOICE or b["stolen"][t]:
+    kind = str((b.get("kinds") or {}).get(str(t), ""))
+    if "son" in b and kind in SAMPLES:
+        sounds = bool(b["son"][t])
+    else:
+        sounds = b["cost"][t] > (SAMPLE if kind in SAMPLES else VOICE)
+    if b["skipmask"] >> t & 1 or not sounds or b["stolen"][t]:
         return False
     now, was = b["strikes"][t], bl[i - 1]["strikes"][t] if i else 0
     return now == 0 if any(int(u) == t for u, _ in b["struck"]) else now <= was
