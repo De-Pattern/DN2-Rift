@@ -74,7 +74,8 @@ writes, whatever the track:
 - F_NONE: the write is thrown away (the old value returned). F_CHOICE: the control moves one choice the knob's way,
   whatever value was written. F_OCT, F_BIP: the value is bent to the knob's rule.
 - A FUNC + turn is not one 100 ms window: every click renews it, so the window is as long as the gesture.
-- Who writes through that setter besides the knobs was **not run here**. Candidates to try in the emulator: a MIDI CC
+- The hook sits in stock's general parameter setter (`hooks.S:25`: 0x40037b74), not in a knob's path. Who calls that
+  setter besides the knobs was **not run here**. Candidates to try in the emulator: a MIDI CC
   arriving for a RIFT control while FUNC + a knob is turned; stock's page reload (FUNC + NO), paste and randomize
   pressed right after a FUNC + turn. The gate's own FUNC-held panel found the first; it will find the others if asked.
 - The cure that ends the class: `smp_ui_pop` already keeps which knob (`smp_knob_code`); `func_kind` should return F_OFF
@@ -193,7 +194,7 @@ one scene that pokes its conditions.
 
 **Is there a simpler way?** Two, both proposals, not started:
 
-- **A project switch waits for the copies** (a 30 s take is 5.8 MB: seconds), as it already waits elsewhere, in place of
+- **A project switch waits for the copies** (a 30 s take is 5.8 MB: seconds; whether a switch can be held I did not check), in place of
   failing them with why 14, `rs_qo`, `rs_own` and `s_owner`. Nothing is then left in another project to explain. An hour
   or two, and it removes code.
 - The first pass's one status word a slot (saved, reloaded, copied, moved) stands, and is worth more now: this pass's
