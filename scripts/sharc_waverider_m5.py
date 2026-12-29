@@ -10125,10 +10125,20 @@ def step_lsoak(init, sound, machines) -> dict:
         return mem_p[0] * mem_c["DDR"] + mem_p[1] * mem_s["fills"] if mem_p else 0
     ck = [int(x) for x in os.environ["LSOAK_CLOCK"].split("-")] if os.environ.get("LSOAK_CLOCK") else None
     seen_cost = {}
+    prof_b, prof_s = int(os.environ.get("LSOAK_PROF", "-1")), {}
+
+    # 2026-12-29: ENTRY on a unit is MARK - MARK0, read as our part begins: stock's share before it is in it. Until today stock's instructions of the
+    # block (about 24,000, 31,000 cycles) came on top: at LSOAK_ENTRY 150,000 the guard read 181,044. LSOAK_OLDENTRY=1: as then
+    n0_ = {"n": 0}
 
     def clock(r):
+        if prof_b == cur["b"] and mem_p and "mhist" in mem_c:          # LSOAK_PROF=B (2026-12-29): what our part does in block B before its first voice
+            h_ = mem_c.pop("mhist")
+            print(f"      prof b{cur['b']}: {getattr(r, 'steps_n', 0) - prof_s['n0']} instructions, DDR {mem_c['DDR']}, L2 {mem_c['L2']}, line fills {mem_s['fills']}", flush=True)
+            for (pc_, g_), n_ in sorted(h_.items(), key=lambda x: -x[1])[:60]:
+                print(f"      prof pc {pc_ or 0:#x} {g_} {n_}", flush=True)
         base = (cur["b"] + 1) * P + (entry_of.get(cur["b"], cur["E"]) if unit else 0)       # (our entry: the tick is regular)
-        now = int(base + cur["K"] * getattr(r, "steps_n", 0) + waited())
+        now = int(base + cur["K"] * (getattr(r, "steps_n", 0) - n0_["n"]) + waited())
         if ck and ck[0] <= cur["b"] <= ck[1]:
             cw = [(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) & 0xFFFFF for t_ in range(16)]
             chg_ = {t_: v_ for t_, v_ in enumerate(cw) if seen_cost.get(t_) != v_}
@@ -10143,7 +10153,12 @@ def step_lsoak(init, sound, machines) -> dict:
         if mem_p:
             mem_c.update(DDR=0, L2=0, L1=0, on=True)
             mem_s.update(sets={}, fills=0)
-        m2.poke(r.state, G.MARK, int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            if prof_b == cur["b"]:
+                mem_c["mhist"], prof_s["n0"] = {}, getattr(r, "steps_n", 0)
+                print(f"      prof entry b{cur['b']}: {prof_s['n0']} instructions before our part, MARK - MARK0 will read {e_ + cur['K'] * prof_s['n0']:.0f}, the entry asked for {e_}", flush=True)
+        if not os.environ.get("LSOAK_OLDENTRY"):
+            n0_["n"] = getattr(r, "steps_n", 0)
+        m2.poke(r.state, G.MARK, int(base + cur["K"] * (getattr(r, "steps_n", 0) - n0_["n"])) & 0xFFFFFFFF)
         if TAILP:
             m2.poke(r.state, G.TAIL, TAILP)
         if fxr:
