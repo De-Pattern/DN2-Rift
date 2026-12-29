@@ -9966,7 +9966,10 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
             "strata": (STRP.TYPE, STB.knobs_words, STB.RIDES)}
     # 2026-12-26: the sample machines and SMEAR, by a replayed pattern only (LSOAK_KINDS, the seeded runs, stays as it was)
     smp = {"oneshot": (SM.TYPE_OF["ONESHOT"], smp_words({SM.SAMP_REC: 1})), "grid": (SM.TYPE_OF["GRID"], smp_words({SM.SAMP_REC: 4})),
-           "smear": (SMR, smr_words(dict(BLND=64))), "smeargrn": (SMR, smr_words(dict(BLND=127, DENS=127, OVLP=127)))}
+           "smear": (SMR, smr_words(dict(BLND=64))), "smeargrn": (SMR, smr_words(dict(BLND=127, DENS=127, OVLP=127))),
+           # 2026-12-29 (the owner's goal: 8 RIFT machines beside 8 sample machines; pat_8x8): FLEX on a pool sample, as no buffer is recorded here
+           "stretch": (SM.TYPE_OF["STRETCH"], smp_words()), "repitch": (SM.TYPE_OF["REPITCH"], smp_words()),
+           "slice": (SM.TYPE_OF["SLICE"], smp_words({SM.SAMP_REC: 4})), "flex": (SM.TYPE_OF["FLEX"], smp_words())}
     k0 = tracks.get(0, ("stock",))[0]
     t0 = FSM.TYPE if k0 == "fascia" else walk[k0][0] if k0 in walk else smp[k0][0] if k0 in smp else 5
     f = base_frame(sound, machines, t0=t0, trigger=False)
@@ -9994,9 +9997,12 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
         f.trigger(t, masks=(34,))
     for t in offs:
         f.trigger(t, masks=(36,))
+    if any(v[0] in ("stretch", "repitch", "slice", "flex") for v in tracks.values()):
+        f.put(SP.TEMPO_OFFSET, 120 * 120)            # (they follow the tempo; the older patterns' frames stay as they were)
     return f.to_bytes()
 
 
+LSOAK_SMP = ("oneshot", "grid", "stretch", "repitch", "slice", "flex")
 LSOAK_KINDS = tuple(k for k in ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
                     if k != "ligature" or __import__("dnfw.ligature.machines", fromlist=["x"]).ON_DSP)   # (2026-12-20: ON_DSP)
 
@@ -10094,12 +10100,35 @@ def step_lsoak(init, sound, machines) -> dict:
     entry_of = {}                                   # block -> ENTRY (unit)
 
     # LSOAK_CLOCK=A-B: every read of the clock in the blocks A..B, its time from the frame's start, the instruction and the cost words changed since
+    # LSOAK_MEM=A,F (2026-12-29; F160): the unit's memory on the clock: A cycles a DDR access and F a line fill of a data cache of 128 sets of 2 ways of 64
+    # bytes, cold at each block, from our entry on (ENTRY and TAIL are the unit's own figures). 34,160 fit the owner's three photos of 0.62-t18; a fit, no proof
+    mem_p = [float(x) for x in os.environ["LSOAK_MEM"].split(",")] if os.environ.get("LSOAK_MEM") else None
+    mem_c, mem_undo, mem_s = None, None, {"sets": {}, "fills": 0}
+    if mem_p:
+        mem_c, mem_undo = _count_memory()
+
+        def csim_(a):
+            if a < 0x80000000:
+                return
+            ln = a >> 6
+            ws = mem_s["sets"].setdefault(ln % 128, [])
+            if ln in ws:
+                ws.remove(ln)
+            else:
+                mem_s["fills"] += 1
+            ws.append(ln)
+            if len(ws) > 2:
+                ws.pop(0)
+        mem_c["csim"] = csim_
+
+    def waited():
+        return mem_p[0] * mem_c["DDR"] + mem_p[1] * mem_s["fills"] if mem_p else 0
     ck = [int(x) for x in os.environ["LSOAK_CLOCK"].split("-")] if os.environ.get("LSOAK_CLOCK") else None
     seen_cost = {}
 
     def clock(r):
         base = (cur["b"] + 1) * P + (entry_of.get(cur["b"], cur["E"]) if unit else 0)       # (our entry: the tick is regular)
-        now = int(base + cur["K"] * getattr(r, "steps_n", 0))
+        now = int(base + cur["K"] * getattr(r, "steps_n", 0) + waited())
         if ck and ck[0] <= cur["b"] <= ck[1]:
             cw = [(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) & 0xFFFFF for t_ in range(16)]
             chg_ = {t_: v_ for t_, v_ in enumerate(cw) if seen_cost.get(t_) != v_}
@@ -10111,6 +10140,9 @@ def step_lsoak(init, sound, machines) -> dict:
         base = (cur["b"] + 1) * P + (entry_of.get(cur["b"], cur["E"]) if unit else 0)       # (our entry: the tick is regular)
         e_ = entry_of.get(cur["b"], cur["E"]) if unit else 0
         m2.poke(r.state, G.MARK0, (base - e_) & 0xFFFFFFFF)
+        if mem_p:
+            mem_c.update(DDR=0, L2=0, L1=0, on=True)
+            mem_s.update(sets={}, fills=0)
         m2.poke(r.state, G.MARK, int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
         if TAILP:
             m2.poke(r.state, G.TAIL, TAILP)
@@ -10168,7 +10200,7 @@ def step_lsoak(init, sound, machines) -> dict:
                     trace[b_] = {"entry": entry_of.get(b_, 0), "end": ends[b_], "tail": w_(G.TAIL), "limit": w_(G.LIMIT),
                                  "reserve": w_(G.RESERVE), "skipmask": w_(G.SKIPMASK), "kills": w_(G.KILLS),
                                  "skips": w_(G.SKIPS),
-                                 "cost": [w_({"oneshot": G.COST_SMP, "grid": G.COST_SMP, "smear": dsp.SMEAR_MBOX + 16 * 128,
+                                 "cost": [w_({**{k_: G.COST_SMP for k_ in LSOAK_SMP}, "smear": dsp.SMEAR_MBOX + 16 * 128,
                                               "smeargrn": dsp.SMEAR_MBOX + 16 * 128}.get(events[b_][2].get(t_, ("stock",))[0], FSC_L.cost) + 4 * t_)
                                           & 0xFFFFF for t_ in range(16)],
                                  "costw": [w_(FSC_L.cost + 4 * t_) for t_ in range(16)],
@@ -10229,7 +10261,7 @@ def step_lsoak(init, sound, machines) -> dict:
                     blk = rc["fsc"][b] if b < len(rc.get("fsc", [])) else {}
                     if t in blk and V.peak(blk[t]["out"]) > 1e-6:
                         heard[t] = True
-                    if tr_last[t][0] in ("oneshot", "grid", "smear", "smeargrn") and max(abs(float(x)) for x in rc["buffers"][b][t]) > 1e-4:
+                    if tr_last[t][0] in (*LSOAK_SMP, "smear", "smeargrn") and max(abs(float(x)) for x in rc["buffers"][b][t]) > 1e-4:
                         heard[t] = True
         coda = {"ok": rc["ok"], "heard": heard}
         print(f"    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {heard}", flush=True)
@@ -12641,10 +12673,11 @@ def step_fprof(init, sound, machines) -> dict:
         def mk(tr):
             return fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=tr)
     else:
-        mk = _prof_frames(sound, machines)[mach]
+        # 2026-12-29: lsoak's kinds too (FPROF_MACH=oneshot with FPROF_ASM=smp: the sample machines' own code)
+        mk = _prof_frames(sound, machines).get(mach) or (lambda tr: lsoak_frame(sound, machines, {0: (mach, None, 60.0)}, trig=tr))
         fpn = mach
     n = int(os.environ.get("FPROF_N", 10))
-    reg = _asm_regions("fascia")
+    reg = _asm_regions(os.environ.get("FPROF_ASM", "fascia"))
     res = {}
     # F160: 128 sets of 2 ways of 64 bytes, the oldest out, cold at each block: fills and distinct lines of DDR, a block
     cs = {"sets": {}, "fills": 0, "lines": set()}
@@ -12717,13 +12750,13 @@ def step_fprof(init, sound, machines) -> dict:
             if os.environ.get("FPROF_DUMP") and b == n - 1:       # 2026-12-18: the last block's PC counts (fascia.asm sw -> count)
                 pathlib.Path(os.environ["FPROF_DUMP"]).write_text(json.dumps({str(k_): v_ for k_, v_ in note_hist[-1].items()}))
             if os.environ.get("FPROF_MEM") and b == n - 1:        # 2026-12-28: the lines that wait for DDR (FPROF_MEM=DDR) or L2, their accesses
-                txt = _asm_lines("fascia")
+                txt = _asm_lines(os.environ.get("FPROF_ASM", "fascia"))
                 for (pc, g), c_ in sorted(note_mem[-1].items(), key=lambda kv: -kv[1])[:4000]:
                     if (g == "L2") == (os.environ["FPROF_MEM"] == "L2") and pc in txt and c_ >= 8:
                         print(f"      {c_:6d}  {g}  {reg.get(pc)}  {pc:#x}  {txt[pc][:110]}", flush=True)
             if os.environ.get("FPROF_LINES") and b == n - 1:      # 2026-12-16 (fascia lean): the hottest lines of one routine
                 want = os.environ["FPROF_LINES"]
-                txt = _asm_lines("fascia")
+                txt = _asm_lines(os.environ.get("FPROF_ASM", "fascia"))
                 agg = {}
                 for pc, c_ in note_hist[-1].items():
                     if reg.get(pc) == want:

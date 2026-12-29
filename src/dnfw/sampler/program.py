@@ -63,8 +63,8 @@ TEMPO_OFFSET = 216                        # the frame's tempo word: BPM x 120 (d
 
 
 class Layout:
-    def __init__(self, state: int, scratch: int, pool: int, exp2: int, tables: int = 0, dec: int = 0):
-        self.state, self.pool, self.exp2, self.dec = state, pool, exp2, dec
+    def __init__(self, state: int, scratch: int, pool: int, exp2: int, tables: int = 0, dec: int = 0, fast: int = 0):
+        self.state, self.pool, self.exp2, self.dec, self.fast = state, pool, exp2, dec, fast     # FAST: READ_WORDS words of L1 (read_block)
         self.C = {w: scratch + 4 * k for k, w in enumerate(SC_WORDS)}
         self.C.update(SM.MDRV_AT)                 # RIFT v0.56: MSTR DRIVE's words (and pvmix's extra saves) in L2
         # PM.exp2 reads the table through L.T; v0.18: the DT2 reader's tables (tables_bytes)
@@ -363,15 +363,11 @@ def voice(p: Prog, L: Layout, t: int | None = None) -> None:
             p.iconst(12, SM.TYPE_OF["REPITCH"])
             # REPITCH: the region in BARS, no TUNE, no note (as the DT2's)
             p.if_(0, "EQ", 12, lambda: (p.ld(4, C["sr"]), p.st(C["rate"], 4)), kind="i")
+            # (2026-12-29: until now a WERP latch had a second copy of `render` here, the same code: 319 instructions)
             v(p, 0, "mach")
-            p.iconst(12, SM.TYPE_OF["WERP"])
+            p.iconst(12, SM.TYPE_OF["STRETCH"])
             p.e("COMP(R0, R12);")
-
-            def not_werp():
-                p.iconst(12, SM.TYPE_OF["STRETCH"])
-                p.e("COMP(R0, R12);")
-                p._branch(lambda: p.r[0] == p.r[12], "EQ", lambda: render_stretch(p, L), lambda: render(p, L))
-            p._branch(lambda: p.r[0] == p.r[12], "EQ", lambda: render(p, L), not_werp)
+            p._branch(lambda: p.r[0] == p.r[12], "EQ", lambda: render_stretch(p, L), lambda: render(p, L))
         p.loop(C["lp"], 2, a_pass)
     p.if_(0, "EQ", 12, lambda: smear_glue(p, L), rest, kind="i")
 
@@ -1397,6 +1393,201 @@ def dec_at(p: Prog, L: Layout) -> None:
     p.seti(5, 5)
 
 
+# 2026-12-29 (the owner's goal, 8 RIFT machines beside 8 sample machines): the reader a block at a time. A ringing ONESHOT took 8,300 instructions and
+# 224 DDR reads a block (six taps each from DDR for each of 64 points, and a leaf's setup every time). Here the block's frames are read from DDR
+# once, as floats, into L1; then the 64 points; then the decimator over lines with their history before them (no shifting). The same operations in
+# the same order: the same samples, bit for bit. Only for a block that plays forward inside its window, that no note or end fades and that adds to
+# nothing: any other goes through `sample` below, as before. False: always `sample`
+READ_BLOCK = True
+READ_FRAMES = 136                         # the frames a block may span: 64 points at up to 2 frames each (TUNE up two octaves at 48 kHz)
+READ_WORDS = READ_FRAMES + 2 + 2 * 36 + 36     # frames (and a pair's spare half), the points with 4 pairs before them, the all-pass's outputs with 4
+
+
+def read_block(p: Prog, L: Layout, slow) -> None:
+    """render's 32 output samples, C['tmp'] their gain, C['rate'] frames a point, I4 the slot's buffer: here if they can be, else SLOW()."""
+    C = L.C
+    X = L.fast + 4 * (READ_FRAMES + 2)
+    H = X + 4 * 72
+    # -- may it? R11 = the frames it will read; R13 stays 0 if so
+    p.iconst(13, 0)
+    v(p, 0, "on")
+    p.ifz(0, "EQ", lambda: p.iconst(13, 1))
+    for w in ("fade", "fin"):
+        v(p, 0, w)
+        p.iop(13, 13, "OR", 0)
+    p.ld(0, C["add"])
+    p.iop(13, 13, "OR", 0)
+    v(p, 0, "mode")
+    p.iconst(12, 2)
+    p.if_(0, "LT", 12, lambda: p.iconst(13, 1), kind="i")
+    p.ld(0, C["rate"])
+    p.fconst(12, 64.0)
+    p.fop(0, 0, "*", 12)
+    p.fconst(12, float(READ_FRAMES))
+    p.fop(0, 0, "MIN", 12)                    # (a rate past any int is past the room too)
+    p.trunc(11, 0)
+    p.iconst(12, 8)
+    p.iop(11, 11, "+", 12)
+    p.iconst(12, READ_FRAMES)
+    p.if_(11, "GT", 12, lambda: p.iconst(13, 1), kind="i")
+    v(p, 9, "pos")
+    p.ld(12, C["b"])
+    p.if_(9, "LT", 12, lambda: p.iconst(13, 1), kind="i")
+    p.iop(12, 11, "+", 9)
+    p.ld(0, C["c"])
+    p.if_(12, "GT", 0, lambda: p.iconst(13, 1), kind="i")
+
+    def fast():
+        # -- the frames, once: R3 = where s[pos] lies in L1
+        v(p, 10, "base")
+        v(p, 8, "fmt")
+        p.iconst(3, L.fast)
+        p.seti(3, 3)
+
+        def f32():
+            p.lsh(12, 9, 2)
+            p.iop(12, 10, "+", 12)
+            p.seti(1, 12)
+            p.ipass(10, 11)
+            p.ldpost(0, 1)
+            p.loop_par(10, None, lambda: p.stpost(3, 0), one=12, tail=("ld", 0, 1))
+
+        def i16():
+            p.lsh(12, 9, 1)
+            p.iop(12, 10, "+", 12)            # s[pos]'s byte address
+            p.iconst(13, 2)
+            p.iop(13, 12, "AND", 13)          # 2: a word's upper half, one float on
+            p.lsh(13, 13, 1)
+            p.iop(3, 13, "+", 3)
+            p.iconst(14, -4)
+            p.iop(12, 12, "AND", 14)
+            p.seti(1, 12)
+            p.iconst(12, 2)
+            p.iop(11, 11, "+", 12)
+            p.lsh(10, 11, -1)                 # words: the frames, and one for the half before
+            p.iconst(8, -31)
+            p.iconst(14, 0xFFFF0000 - (1 << 32))
+
+            def two():
+                p.ldpost(0, 1)
+                p.lsh(1, 0, 16)
+                p.float_(1, 1, 8)
+                p.stpost(3, 1)
+                p.iop(0, 0, "AND", 14)
+                p.float_(0, 0, 8)
+                p.stpost(3, 0)
+            p.loop_par(10, None, two, one=12)
+        p.ifz(8, "NE", i16, f32)
+        # -- the 64 points: _tick and advance
+        p.iconst(0, X + 32)
+        p.seti(0, 0)
+        v(p, 14, "frac")
+        p.ld(7, C["rate"])
+        p.fconst(5, 256.0)
+        p.fconst(6, 32768.0)
+        p.iconst(9, L.T["poly"])
+        p.iconst(15, 24)
+        p.iconst(2, 0)
+        p.ipass(13, 3)
+        p.seti(1, 13)
+
+        def point():
+            p.fop(1, 14, "*", 5)
+            p.trunc(1, 1)
+            p.mul_ssi(1, 1, 15)               # the row: 24 bytes each
+            p.iop(1, 9, "+", 1)
+            p.seti(3, 1)
+            p.ldpost(0, 1)
+            p.ldpost(4, 3)
+            p.par(("*", 8, 0, 4), ("ld", 0, 1))
+            p.ldpost(4, 3)
+            p.par(("*", 12, 0, 4), ("ld", 0, 1))
+            for _ in range(3):
+                p.ldpost(4, 3)
+                p.par(("*", 12, 0, 4), ("+", 8, 8, 12), ("ld", 0, 1))
+            p.ldpost(4, 3)
+            p.par(("*", 12, 0, 4), ("+", 8, 8, 12))
+            p.fop(8, 8, "+", 12)
+            p.fop(8, 8, "*", 6)
+            p.trunc(1, 8)
+            p.float_(3, 1, 2)
+            p.if_(8, "LT", 3, lambda: p.dec(1))
+            p.iconst(3, -15)
+            p.float_(1, 1, 3)
+            p.stpost(0, 1)
+            p.fop(14, 14, "+", 7)
+            p.trunc(1, 14)
+            p.float_(3, 1, 2)
+            p.fop(14, 14, "-", 3)
+            p.lsh(1, 1, 2)
+            p.iop(13, 13, "+", 1)
+            p.seti(1, 13)
+        p.ipass(12, 13)
+        p.st(C["x"], 12)                      # (where it began)
+        p.loop_par(10, 64, point, one=11)
+        vs(p, "frac", 14)
+        p.ld(1, C["x"])
+        p.iop(13, 13, "-", 1)
+        p.lsh(13, 13, -2)
+        v(p, 9, "pos")
+        p.iop(9, 9, "+", 13)
+        vs(p, "pos", 9)
+        # -- the decimator: _decimate over lines. I5: its twelve words (dec_at), e1..e4, h1..h4, r0..r3, the newest first
+        p.iconst(0, X)
+        p.seti(1, 0)
+        p.iconst(0, H)
+        p.seti(3, 0)
+        for k in range(4):
+            p.ldi(0, 3 - k, 5)
+            p.stpost(1, 0)
+            p.ldi(0, 11 - k, 5)
+            p.stpost(1, 0)
+            p.ldi(0, 7 - k, 5)
+            p.stpost(3, 0)                    # (I3 ends at the first output's place)
+        p.iconst(0, X)
+        p.seti(1, 0)
+        p.iconst(12, L.T["decim"])
+        p.seti(0, 12)
+        for k in range(4):
+            p.ldi(4 + k, k, 0)
+        p.fconst(15, 0.5)
+        p.ld(9, C["tmp"])
+
+        def one():
+            p.ldi(0, 8, 1)                    # xe
+            p.fop(8, 0, "*", 7)
+            p.ldi(0, 6, 1)                    # e1
+            p.fop(12, 0, "*", 6)
+            p.ldi(0, 4, 1)                    # e2
+            p.par(("*", 12, 0, 5), ("+", 8, 8, 12))
+            p.ldi(0, 2, 1)                    # e3
+            p.par(("*", 12, 0, 4), ("+", 8, 8, 12), ("ld", 14, 1))       # e4
+            p.ldi(0, -1, 3)                   # h1
+            p.par(("*", 12, 0, 4), ("+", 8, 8, 12), ("ld", 13, 1))       # the odd sample four outputs back
+            p.ldi(1, -2, 3)
+            p.fop(8, 8, "+", 14)
+            p.ldi(2, -3, 3)
+            p.par(("*", 12, 1, 5), ("-", 8, 8, 12))
+            p.ldi(3, -4, 3)
+            p.par(("*", 12, 2, 6), ("-", 8, 8, 12))
+            p.par(("*", 12, 3, 7), ("-", 8, 8, 12))
+            p.fop(8, 8, "-", 12)
+            p.stpost(3, 8)
+            p.fop(8, 8, "+", 13)
+            p.fop(8, 8, "*", 15)
+            p.fop(8, 8, "*", 9)
+            p.stpost(4, 8)
+        p.loop_par(10, 32, one, one=11)
+        for k in range(4):                    # (I1 at the last four pairs, I3 past the last output)
+            p.ldi(0, 6 - 2 * k, 1)
+            p.sti(k, 5, 0)
+            p.ldi(0, 7 - 2 * k, 1)
+            p.sti(8 + k, 5, 0)
+            p.ldi(0, -1 - k, 3)
+            p.sti(4 + k, 5, 0)
+    p.ifz(13, "EQ", fast, slow)
+
+
 def render(p: Prog, L: Layout) -> None:
     """ONESHOT, REPITCH and GRID (v0.18): the DT2's reader. Each output sample is two
     96 kHz samples of the six-tap interpolator (`tick`), stepping half the block's rate,
@@ -1457,7 +1648,10 @@ def render(p: Prog, L: Layout) -> None:
             vs(p, "fig", 6)
         p.ifz(5, "NE", fade_in)
         out(p, L, 0)
-    p.loop(C["count"], 32, sample)
+    if READ_BLOCK and L.fast:
+        read_block(p, L, lambda: p.loop(C["count"], 32, sample))
+    else:
+        p.loop(C["count"], 32, sample)
     p.iconst(0, 0)
     vs(p, "fin", 0)
     v(p, 0, "fade")

@@ -19,7 +19,7 @@ def layout() -> P.Layout:
     from ..perc import live as PL
     from ..waverider import dsp
     return P.Layout(state=dsp.SMP_STATE_DM, scratch=dsp.SMP_SCRATCH_DM, pool=dsp.SMP_POOL_DDR,
-                    exp2=PL.layout().T["exp2"], tables=dsp.SMP_TABLES_L2, dec=dsp.SMP_DEC_DM)   # RIFT v0.49: L2
+                    exp2=PL.layout().T["exp2"], tables=dsp.SMP_TABLES_L2, dec=dsp.SMP_DEC_DM, fast=dsp.SMP_FAST_DM)   # RIFT v0.49: L2
 
 
 def pool_bytes(samples, base: int, rates=None, fmts=None, names=None, slices=None, hole=None) -> bytes:
