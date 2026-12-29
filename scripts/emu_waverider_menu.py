@@ -1433,6 +1433,39 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             run_(lambda: False, 6000)
             same2_ = all(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) == bytes(machine.read(SM.MIRROR + 512 * k_, 512)) for k_ in range(nd_))
             facts["the +Drive refuses the slot list for a minute: said (15); written once it can be, and not said again"] = said_ and same2_ and told() == 0
+            # while the +Drive refuses the slot list, what goes to the DSP still goes (0.62-t19 held it): a slot emptied is empty there too
+            ent_ = (8 + 16 * 64) // 4
+            io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)
+            call("smp_rename", 64, SENTINEL + 0x3000)
+            run_(lambda: long("smp_dir_tries") >= 1, 3000)
+            was_dsp = pool.get(ent_ + 1, 0)
+            call("smp_discard", 64)
+            facts["a slot emptied while the +Drive refuses: the DSP knows within 2 s"] = was_dsp != 0 and run_(
+                lambda: pool.get(ent_ + 1, 0) == 0, 3000) and long("smp_dir_tries") >= 1
+            io.pop("refuse_w", None)
+            told()
+            machine.write(ent64, was64)
+            run_(lambda: False, 6000)
+            # the long names' write refused once: written again (DN2 mk2, 2026-12-29)
+            if "smp_name_set" in syms:
+                machine.write(SENTINEL + 0x3100, b"A LONG NAME FOR IT\0")
+                mo_, mn_ = (long("smp_hi") + 511) // 512 * 512, SM.META_BYTES      # (a pool with long names, as the import tool leaves it)
+                ptr_ = bytes(machine.read(SM.MIRROR + SM.META_PTR, 12))
+                machine.write(SM.MIRROR + SM.META_PTR, struct.pack("<III", SM.META_PTR_MAGIC, mo_, mn_))
+                machine.write(SM.MIRROR + 0x80000, struct.pack("<III", SM.META_MAGIC, 1, 0) + bytes(SM.META_BYTES - 12))
+                machine.write(syms["smp_meta_ok"], struct.pack(">I", 1))
+                io["refused_w"] = 0
+                io["refuse_w"] = range(STORE_SECTOR + 1 + mo_ // 512, STORE_SECTOR + 1 + (mo_ + mn_ + 511) // 512)
+                call("smp_name_set", 64, SENTINEL + 0x3100)
+                run_(lambda: io.get("refused_w", 0) >= 1, 6000)
+                n1_ = io.get("refused_w", 0)
+                io.pop("refuse_w", None)
+                run_(lambda: False, 6000)
+                on_ = b"".join(disk.get(STORE_SECTOR + 1 + mo_ // 512 + k_, bytes(512)) for k_ in range((mn_ + 511) // 512))
+                out["diag_meta"] = [mo_, mn_, n1_]
+                machine.write(SM.MIRROR + SM.META_PTR, ptr_)
+                machine.write(syms["smp_meta_ok"], bytes(4))
+                facts["the +Drive refuses the long names once: written again"] = n1_ >= 1 and b"A LONG NAME FOR IT" in on_
             # DN2 mk2's hazard (2026-12-29): a +Drive that refuses the slot list for good must not hold a project switch: idle within 9 s
             machine.write(syms["smp_dir_tries"], bytes(4))
             io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)

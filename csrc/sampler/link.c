@@ -2534,14 +2534,25 @@ int smp_slices_set(int k, const u32 *t, int n)
 
 /* the directory to the +Drive, and a changed entry to the DSP, once nothing else runs */
 u32 smp_dir_tries __attribute__((section(".data"))) = 0;     /* the slot list, refused by the +Drive this often in a row */
+static u32 dir_no __attribute__((section(".data"))) = 0;    /* 0.62-t19: when the +Drive last refused one of the writes below: tried again, not forgotten */
+static int wr_refused(void)                         /* -> 1: to be tried again (0: ERASE MOD DATA, or no store: never) */
+{
+    if (smp_er_lock || !store_ok())
+        return 0;
+    dir_no = periods | 1u;
+    extern void smp_rec_tell(int slot, int why);
+    if (++smp_dir_tries == 20u)
+        smp_rec_tell(-1, 15);                       /* a minute of refusals: said, once */
+    return 1;
+}
+
 static void edits_poll(void)
 {
     if (sstate || (smp_lstate != L_DONE && smp_lstate != L_IDLE))
         return;
-    static u32 dir_no __attribute__((section(".data"))) = 0;    /* 0.62-t19: when the +Drive last refused the directory: tried again, not forgotten */
-    if (dir_due && dir_no && periods - dir_no < (smp_dir_tries < 20u || smp_pl_busy() ? 4500u : 45000u))
-        return;                                     /* (every 3 s for a minute, then every 30 s) */
-    if (dir_due) {
+    /* every 3 s for a minute, then every 30 s; meanwhile what goes to the DSP goes on below (0.62-t19 held that too) */
+    int wait = dir_no && periods - dir_no < (smp_dir_tries < 20u || smp_pl_busy() ? 4500u : 45000u);
+    if (dir_due && !wait) {
         dir_due = 0;
         dir_no = 0;
         u32 bytes = smp_hi;
@@ -2559,28 +2570,26 @@ static void edits_poll(void)
             smp_dir_tries = 0;
             smp_hi = bytes;
             smp_pl_changed();                       /* v0.38: into the project's list, at once */
-        } else if (!smp_er_lock && store_ok()) {
-            if (smp_dir_tries && smp_pl_busy())
+        } else if (wr_refused()) {
+            if (smp_dir_tries > 1u && smp_pl_busy())
                 smp_pl_changed();                   /* a project switch waits for this (smp_pl_idle): at a second refusal it goes into the */
             else                                    /* project's own list instead, which the switch writes first, and says if it cannot */
                 dir_due = 1;                        /* in 3 s (a copy into RECORDED waits for it, and says so) */
-            dir_no = periods | 1u;
-            extern void smp_rec_tell(int slot, int why);
-            if (++smp_dir_tries == 20u)
-                smp_rec_tell(-1, 15);               /* a minute of refusals: said, once */
         }
         return;
     }
-    if (meta_due && meta_ok && le32(DIR + META_PTR) == META_PTR_MAGIC) {   /* v0.46: the long names */
+    if (meta_due && !wait && meta_ok && le32(DIR + META_PTR) == META_PTR_MAGIC) {   /* v0.46: the long names */
         meta_due = 0;
         u32 mo = le32(DIR + META_PTR + 4), mn = (le32(DIR + META_PTR + 8) + 511u) & ~511u;
-        image_write(mo, mn, META);
+        meta_due = image_write(mo, mn, META) != 0 && wr_refused();     /* (DN2 mk2, 2026-12-29: forgotten until now) */
+        if (!meta_due && !dir_due)
+            smp_dir_tries = 0;
         return;
     }
     if (area_slot_due >= 0) {                       /* v0.23: the slot's table's sectors */
         u32 a0 = (SLICE_AREA + SLICE_TB * (u32)area_slot_due) & ~511u;
         u32 a1 = (SLICE_AREA + SLICE_TB * (u32)(area_slot_due + 1) + 511u) & ~511u;
-        image_write(a0, a1 - a0, SLAREA + (a0 - SLICE_AREA));
+        image_write(a0, a1 - a0, SLAREA + (a0 - SLICE_AREA));      /* (refused: the project's list takes the table, below, and has its own tries) */
         if (smp_hi < SLICE_AREA + SLAREA_BYTES && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
             smp_hi = SLICE_AREA + SLAREA_BYTES;
         if (!smp_pl_busy())
