@@ -10131,7 +10131,7 @@ def step_lsoak(init, sound, machines) -> dict:
     # block (about 24,000, 31,000 cycles) came on top: at LSOAK_ENTRY 150,000 the guard read 181,044. LSOAK_OLDENTRY=1: as then
     n0_ = {"n": 0}
 
-    def clock(r):
+    def clock(r, at_=0):
         if prof_b == cur["b"] and mem_p and "mhist" in mem_c:          # LSOAK_PROF=B (2026-12-29): what our part does in block B before its first voice
             h_ = mem_c.pop("mhist")
             print(f"      prof b{cur['b']}: {getattr(r, 'steps_n', 0) - prof_s['n0']} instructions, DDR {mem_c['DDR']}, L2 {mem_c['L2']}, line fills {mem_s['fills']}", flush=True)
@@ -10143,7 +10143,7 @@ def step_lsoak(init, sound, machines) -> dict:
             cw = [(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) & 0xFFFFF for t_ in range(16)]
             chg_ = {t_: v_ for t_, v_ in enumerate(cw) if seen_cost.get(t_) != v_}
             seen_cost.update(chg_)
-            print(f"      clock b{cur['b']} {now - ((m2.word(r.state, G.MARK0) or 0) & 0xFFFFFFFF)} pc {getattr(r, 'pc', 0) or 0:#x} limit {m2.word(r.state, G.LIMIT)} cost {chg_}", flush=True)
+            print(f"      clock b{cur['b']} {now - ((m2.word(r.state, G.MARK0) or 0) & 0xFFFFFFFF)} at {at_:#x} limit {m2.word(r.state, G.LIMIT)} cost {chg_}", flush=True)
         r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(now & 0xFFFFFFFF)
 
     def at_perc(r):
@@ -10171,7 +10171,7 @@ def step_lsoak(init, sound, machines) -> dict:
         m2.poke(r.state, sets, SMg.SETS_MAGIC)
         m2.poke(r.state, sets + 4, gmode)           # SAFE (LSOAK_GMODE)
     hooks = {dsp.PERC_SW: at_perc}
-    hooks.update({s_: clock for s_ in sites})
+    hooks.update({s_: (lambda r, s_=s_: clock(r, s_)) for s_ in sites})
     state, i7 = init, m2.word_reg(init, "I7")
     tot = {"om": 0, "sm": 0, "nonfinite": 0, "worst_end": 0, "over": 0, "blocks": 0, "halt": None}
     # 2026-12-19 (the fresh-eyes session's F2): the model has no guard, so a slot the guard left out (SKIPMASK, read as
