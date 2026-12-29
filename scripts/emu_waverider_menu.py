@@ -1360,6 +1360,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             machine.write(SENTINEL + 0x3000, b"TAKE\0")
             take(64, 12 << 20)
             facts["the take saves"] = run_(lambda: sv() != 0) and sv() == 1
+            before_ = [long("rec_fail_why"), long("rec_fail_slot"), long("rec_fail_pend") if "rec_fail_pend" in syms else None]
             told()
             # 0.62-t19 (the owner, 2026-12-28: no samples were loading; "check that each of those ends in a message"): the copy into RECORDED of a
             # take whose slot is empty, or another project's, or another sample's by then; and the user's own drop, which says nothing
@@ -1389,8 +1390,10 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             queue64()
             machine.write(ent64, bytes(16))
             settled()
+            p0_ = long("rec_fail_pend") if "rec_fail_pend" in syms else 0
             call("smp_rec_tell", 61, 4)
-            facts["a second failure while one is told: both kept"] = long("rec_fail_why") == 11 and "rec_fail_pend" in syms and long("rec_fail_pend") == 1
+            out["diag_pend"] = [before_, p0_, long("rec_fail_pend") if "rec_fail_pend" in syms else None, long("rec_fail_why"), long("rec_fail_slot")]
+            facts["a second failure while one is told: both kept"] = long("rec_fail_why") == 11 and "rec_fail_pend" in syms and long("rec_fail_pend") == p0_ + 1
             if "rec_fail_pend" in syms:
                 machine.write(syms["rec_fail_why"], bytes(4))
                 call("smp_rec_tell", 61, 0)
