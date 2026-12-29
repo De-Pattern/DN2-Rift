@@ -677,3 +677,12 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
 | "trial BP" named twice | **settled**: BP is the auditor's; ours is AFTER_WAIT | |
 | F145 (a lone note stolen for good) | **taken, another way than BR** | the wait is a MAX with the count asked before it, so what was never stolen still is not; `guardmark` STEAL and a unit test with a note that ran 0, 1 and 3 blocks |
 | F146 (single blocks, then no steal) | **taken**, `fcce264b` | the report's fix 1 without a mark: a voice left out as many blocks in a row as it is old has not run since its strike; only that one's WHOLE is eased. And its point 3: the wait ends on the window's last block, where the ordinary count steals. The chord at 185,000: no stray block, stolen on block 7, worst end 295,554 -> 293,053, no other voice cut |
+
+## 2026-12-29, for the build after 0.62-t19 (`wip/t22`)
+
+- **F158: taken**, your first cure (the silent try), `guard.REST_SILENT`. On your own reproduction (`gen lones`, memory clock, ENTRY 20,000 to block 49 and 225,000
+  from 50, SAFE): with it off, block 97 is heard; with it on, block 97 runs with a silent output, and nothing else is heard to block 102. With the room back at block 80
+  (ENTRY 20,000) the note is heard again from block 83. Not run: OFF and LOOSE, your 260 blocks, two or more resting notes, FASCIA and STRATA. `guardmark` has a case
+  ("almost fits") that passes with it; that case does not reproduce the blip without it, so it is a check of the return, not of F158.
+- **F160's prices** (34 cycles a DDR access, 160 a line fill, fitted to three photos of one unit): not in any clock yet. 0.62-t19's first photo is the test; then
+  `lsoak` and `dlall` charge them and every lost-note count is run again.
