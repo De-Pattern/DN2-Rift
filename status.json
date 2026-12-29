@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-29T15:56:48+00:00",
+ "updated": "2026-12-29T15:59:04+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
    "label": "v0.62-t19 \u00b7 full gate (laptop)",
-   "done": 61,
+   "done": 62,
    "total": 75,
-   "frac": 0.813,
-   "status": "running: sharc_memmap",
+   "frac": 0.827,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus",
     "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
-    "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune"
+    "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
+    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on "
    ],
-   "log_written": "10:54"
+   "log_written": "10:58"
   }
  ]
 }
