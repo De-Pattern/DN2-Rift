@@ -236,6 +236,30 @@ def tofloat(p: Prog, d: int, a: int, scale: float = 1.0) -> None:
         p.fop(d, d, "*", 12)
 
 
+# 2026-12-29 (8 RIFT beside 8 samples): a sample track with nothing sounding and no note this block writes its 32 zeros and is done. Until now it worked
+# out its note, TUNE, level and machine first, every block (about 1,800 cycles a silent track): scratch words, written again before anything reads them.
+# SMEAR (rendered elsewhere) and a WERP run (its clock counts while it rests) take the whole way. False: every track does
+REST_FAST = True
+
+
+def resting(p: Prog, L: Layout, full) -> None:
+    """after relatch (C['trig'] is this block's): the zeros alone, or FULL()"""
+    p.ld(13, L.C["trig"])
+    v(p, 0, "on")
+    p.iop(13, 13, "OR", 0)
+    p.iconst(12, SM.TYPE_OF["WERP"])
+    p.ld(0, L.C["type"])
+    p.if_(0, "EQ", 12, lambda: p.iconst(13, 1), kind="i")
+    v(p, 0, "mach")
+    p.if_(0, "EQ", 12, lambda: p.iconst(13, 1), kind="i")
+
+    def zeros():
+        buffer(p, L)
+        p.iconst(6, 0)
+        p.loop_par(10, 8, lambda: [p.stpost(4, 6) for _ in range(4)], one=12)
+    p.ifz(13, "EQ", zeros, full)
+
+
 def voice(p: Prog, L: Layout, t: int | None = None) -> None:
     C = L.C
     if p.run:
@@ -255,6 +279,15 @@ def voice(p: Prog, L: Layout, t: int | None = None) -> None:
     p.iop(0, 0, "AND", 1)
     p.st(C["trig"], 0)
     relatch(p, L)                            # v0.28: a SLICE/GRID note whose slice came a block late
+    if REST_FAST:
+        resting(p, L, lambda: controls(p, L))
+    else:
+        controls(p, L)
+
+
+def controls(p: Prog, L: Layout) -> None:
+    """voice, past its trigger: a voice that sounds, or starts"""
+    C = L.C
     # the controls this block
     p.ld(9, C["t"])
     PP.t146(p, 10, 9)
