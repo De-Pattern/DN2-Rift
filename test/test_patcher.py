@@ -76,3 +76,22 @@ def test_the_page_saves_only_the_cleared_sha():
     assert "got === b.sha256" in page and "$(\"#save\").disabled = false" in page
     worker = (ROOT / "tools" / "web" / "patcher-worker.js").read_text()
     assert "zipSha" in worker and "pyodide/v0.27.7" in worker
+
+
+def test_an_official_release_must_be_in_the_manuals_history(tmp_path):
+    """2026-12-29: web_bundle stops an official release that the manual's VERSIONS does not start with; a TEST build goes past that check"""
+    import hashlib
+    import json
+    import pathlib
+    import subprocess
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    b = tmp_path / "x.syx"
+    b.write_bytes(b"not a build")
+    pathlib.Path(str(b) + ".gate.json").write_text(json.dumps({"sha256": hashlib.sha256(b.read_bytes()).hexdigest(), "gates": {"a": "PASS"}}))
+    sys.path.insert(0, str(root / "scripts"))
+    import web_bundle
+    newest = web_bundle.manual_newest((root / "scripts/gen_rift_manual.py").read_text())
+    assert newest and newest[0].isdigit()
+    r = subprocess.run([sys.executable, str(root / "scripts/web_bundle.py"), str(b), "9.99", "X", str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 1 and "version history" in r.stdout and newest in r.stdout

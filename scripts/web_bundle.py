@@ -103,6 +103,15 @@ def browser_packer(stock: pathlib.Path) -> str:
     return ""
 
 
+def manual_newest(text: str) -> str:
+    """the newest release in the manual's version history (scripts/gen_rift_manual.py, VERSIONS' first entry)"""
+    import ast
+    for n in ast.parse(text).body:
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "VERSIONS":
+            return n.value.elts[0].elts[0].value
+    return ""
+
+
 def main() -> int:
     test = "--test" in sys.argv
     build, version, name, outdir = [a for a in sys.argv[1:] if a != "--test"][:4]
@@ -113,6 +122,10 @@ def main() -> int:
     if gate.get("sha256") != want or not gate.get("gates") or \
             not all(str(v).startswith(("PASS", "n/a")) for v in gate["gates"].values()):   # n/a: a data-only chunk
         print("not a gated build: its .gate.json does not clear this sha256")
+        return 1
+    newest = manual_newest((ROOT / "scripts/gen_rift_manual.py").read_text())
+    if not test and newest != version:           # (owner, 2026-12-29: the history must not miss an official release; a TEST build has no entry)
+        print(f"the manual's version history ends at {newest}: add {version} to VERSIONS in scripts/gen_rift_manual.py first")
         return 1
     touched: set[str] = set()
 
