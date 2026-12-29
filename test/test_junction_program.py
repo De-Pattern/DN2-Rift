@@ -362,12 +362,22 @@ def test_v052_tom_layer_at_0_is_as_before():
     assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
 
 
+def _mid(c, n):
+    """a knob in the middle of option N's span, as a unit sends it (F164: the span's lowest reaches the DSP one step down, and PICK EDGE's row ran FLUX)"""
+    ks = [k for k in range(128) if L.option(c, k) == L.CHOICES[c].index(n)]
+    k = ks[len(ks) // 2]
+    i = 24 + L.STRUCT.index(c)
+    kn = [int(x) for x in L.knobs("KICK", **{c: k})]
+    assert L.option(c, int(B.knobs_seen(B.knobs_words(kn))[i])) == L.CHOICES[c].index(n), (c, n, k)
+    return k
+
+
 @pytest.mark.parametrize("ty,inj,behv", [("KICK", "OPPOS", "AUTO"), ("KICK", "SCATTER", "AUTO"), ("KICK", "OPPOS", "COLL"), ("TOM", "OPPOS", "AUTO"),
                                          ("TOM", "SCATTER", "AUTO"), ("TOM", "DUAL", "COLL"), ("KICK", "DUAL", "AUTO"), ("SNARE", "OPPOS", "AUTO")])
 def test_v062_bus_is_never_silent(ty, inj, behv):
     """2026-12-23 (live.BUS_LEAN): PICK BUS over injections that cancel was exactly silent on KICK and TOM. Every one is heard, bit for bit live.Voice;
     one that sounded before (KICK DUAL) and another type's (SNARE) are as with BUS_LEAN off"""
-    at = lambda c, n: next(k for k in range(128) if L.option(c, k) == L.CHOICES[c].index(n))          # noqa: E731
+    at = _mid
     kn = [int(x) for x in L.knobs(ty, INJ=at("INJ", inj), PICK=at("PICK", "BUS"), BEHV=at("BEHV", behv))]
     a, b, first = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 30, vel=110)
     assert first is None, (ty, first)
@@ -389,7 +399,7 @@ def test_v062_bus_is_never_silent(ty, inj, behv):
 def test_scatter_and_coll_are_heard(ty, pick, behv):
     """2026-12-29 (live.EVEN_PUSH): INJ SCATTER with BEHV COLL pushes every node alike, and a pickup of the difference between two nodes heard nothing.
     Each is heard, bit for bit live.Voice, a second hit with another note too; a panel out of EVEN_TYPES is as with EVEN_PUSH off"""
-    at = lambda c, n: next(k for k in range(128) if L.option(c, k) == L.CHOICES[c].index(n))          # noqa: E731
+    at = _mid
     kn = [int(x) for x in L.knobs(ty, INJ=at("INJ", "SCATTER"), PICK=at("PICK", pick), BEHV=at("BEHV", behv))]
     a, b, first = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 30, vel=110)
     assert first is None, (ty, first)
@@ -405,6 +415,27 @@ def test_scatter_and_coll_are_heard(ty, pick, behv):
     assert np.array_equal(old, new) != changed
     if changed:
         assert float(np.max(np.abs(old))) < 0.15 * float(np.max(np.abs(new)))
+
+
+@pytest.mark.parametrize("ty,inj,pick,behv,vel", [("SNARE", "SINGLE", "EDGE", "AUTO", 110), ("TOM", "AUTO", "EDGE", "AUTO", 110), ("CLAP", "AUTO", "EDGE", "DISCH", 32),
+                                                  ("SNARE", "OPPOS", "BUS", "AUTO", 110), ("SNARE", "DUAL", "BUS", "COLL", 110), ("TOM", "SCATTER", "EDGE", "COLL", 110),
+                                                  ("HAT", "SINGLE", "EDGE", "AUTO", 110), ("SNARE", "SINGLE", "VOLT", "AUTO", 110)])
+def test_lam_at_eco_is_heard(ty, inj, pick, behv, vel):
+    """2026-12-29 (live.LAM_JOIN; the auditor's F163): TOPO LAM at QUAL ECO is two chains, and PICK EDGE (SNARE's BUS too) heard nothing of a hit into the first.
+    Heard, bit for bit live.Voice; HAT and any other PICK are as with LAM_JOIN off"""
+    kn = [int(x) for x in L.knobs(ty, TOPO=_mid("TOPO", "LAM"), QUAL=_mid("QUAL", "ECO"), INJ=_mid("INJ", inj), PICK=_mid("PICK", pick), BEHV=_mid("BEHV", behv))]
+    a, b, first = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 30, vel=vel)
+    assert first is None, (ty, first)
+    ren = lambda: (lambda v: np.concatenate([v.block(kn, trig=k == 1, note=60.0, vel=vel / 127) for k in range(20)]))(L.Voice(0))      # noqa: E731
+    new, keep = ren(), L.LAM_JOIN
+    L.LAM_JOIN = False
+    try:
+        old = ren()
+    finally:
+        L.LAM_JOIN = keep
+    assert np.array_equal(old, new) == (ty == "HAT" or pick == "VOLT")
+    assert float(np.max(np.abs(a))) > 0.01, (ty, pick, float(np.max(np.abs(a))))
+    print(ty, inj, pick, behv, vel, float(np.max(np.abs(old))), float(np.max(np.abs(new))))
 
 
 @pytest.mark.skipif(not P.RENOTE, reason="RENOTE is off")

@@ -4580,6 +4580,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         bootstream.write_span(plain, dsp.sw_to_load(site), stock_j)
     plain_img = Image(dk, bytes(plain))
 
+    bpm120 = struct.unpack_from("<H", base_frame(sound, machines, t0=0).to_bytes(), TEMPO_OFFSET)[0]      # (the tempo every other frame here carries)
+    assert bpm120 > 60 * 120, bpm120
+
     def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None):
         """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next. TEMPO: (from this block on, the frame's
         tempo word a block, BPM x 120)"""
@@ -4591,7 +4594,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
             if move and b >= move[0]:
                 struct.pack_into("<H", f, PLATE_FRAME_PRE + 2 * (move[1] - 41), move[2])
             if tempo:
-                struct.pack_into("<H", f, TEMPO_OFFSET, tempo[1](b) if b >= tempo[0] else 120 * 120)
+                struct.pack_into("<H", f, TEMPO_OFFSET, tempo[1](b) if b >= tempo[0] else bpm120)
             row = {"ran": set(), "out": {}}
 
             def at_first(r, b=b):
@@ -4651,10 +4654,10 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     mv, _ = play(settled, n=9, rest_at=1, move=(5, 34, 0x5000), hit=())
     ag, _ = play(settled, n=8, rest_at=1, less=3, hit=())
 # the tempo, at rest (the auditor's F134 read further, 2026-12-29: the word fxrest.asm calls TEMPO, 0x26C3B8, is the first entry of a table of stock's
-    # that nothing writes, so it woke nobody. The delay's time follows the frame's tempo, 0x2414DC): one that stands, a clock's wander (0.05 BPM), a jump to 90
+    # that nothing writes, so it woke nobody. The delay's time follows the frame's tempo, 0x2414DC): one that stands, a clock's wander (0.05 BPM), a jump to three quarters
     still, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(99, None))
-    wander, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: 120 * 120 + (b % 3 - 1) * 6))
-    jump, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: 90 * 120))
+    wander, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: bpm120 + (b % 3 - 1) * 6))
+    jump, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: bpm120 * 3 // 4))
     woke = {n_a: [sorted(x["ran"]) for x in q_] for n_a, q_ in (("still", still), ("wander", wander), ("jump", jump))}
     print("    fxrest tempo, what ran a block:", woke, flush=True)
     level = {E3[k].name: [round(rms(outs(x[HIT:], k)), 8) for x in (n_, r_)] for k in range(3)}

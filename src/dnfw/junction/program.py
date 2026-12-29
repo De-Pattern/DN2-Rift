@@ -1671,6 +1671,8 @@ class JG(OP.OG):
                 p.iop(12, 12, "+", 0)
                 p.seti(4, 12)
                 self.set(Mv("i", 4, 0), c("amt"))
+                if LV.LAM_JOIN:
+                    self.lam_eco(LV.LAM_TYPES, lambda: self.set(self.ar("pj", 1), c("amt")))
 
             def bus():
                 self.ld(0, Vi("N"))
@@ -1754,7 +1756,28 @@ class JG(OP.OG):
                 p.iconst(1, TYPES.index(LV.LEAN_TYPES[0]))
                 p.if_(0, "EQ", 1, lambda: self.rt("j_lean", lean), lambda: (
                     p.iconst(1, TYPES.index(LV.LEAN_TYPES[1])), p.if_(0, "EQ", 1, lambda: self.rt("j_lean", lean), kind="i")), kind="i")
+                if LV.LAM_JOIN:
+                    self.lam_eco(("SNARE",), lambda: self.rt("j_lean", lean))
             self.icmp(ci("o"), "EQ", 6, low_type)
+
+    def lam_eco(self, types, then) -> None:
+        """THEN() on one of TYPES at TOPO LAM and QUAL ECO (live.LAM_JOIN); ci('o') is another option after it"""
+        p = self.p
+
+        def of_type():
+            self.ld(0, self.e(0))
+            p.trunc(0, 0)
+            for t in types:
+                p.iconst(1, TYPES.index(t))
+                p.if_(0, "EQ", 1, lambda: p.iconst(0, -1), kind="i")
+            p.iconst(1, -1)
+            p.if_(0, "EQ", 1, then, kind="i")
+
+        def eco():
+            self.opt(6)
+            self.icmp(self.ci("o"), "EQ", 1, of_type)
+        self.opt(0)
+        self.icmp(self.ci("o"), "EQ", 6, eco)
 
     def _node_at(self, setter) -> None:
         """pv[N // 2] (the PICK DIFF's minus)"""
