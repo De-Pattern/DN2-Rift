@@ -397,6 +397,10 @@ GAP_OLD = True                    # F100, its trial U: see after()'s gap test. F
 WAIT_STRUCK = True                # F101, F115 (2): a slot whose note waits (its `pending` word: the block after a retrigger's fade, a note whose
 #                                   lines clear) is asked as a struck one, its floor, no rest's hold: the strike block carries no trigger bit. False: it is not
 CLICKLESS = True
+# 2026-12-28 (the Stability Auditor's F158, F150): a voice back from a whole rest is let in without its cost being asked; where it did not fit, its one block
+# was heard (a 0.7 ms piece every 48 blocks) and it was left out again. True: that block runs and is measured, and if it ended past max(HARD, LIMIT)
+# it is silent (its buffer zeroed) and counts as not run, so the next one fades in. Inside: it fades in as before. False: as 0.62-t19
+REST_SILENT = True
 assert CLICKLESS or not REST_HOLD, "the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)"
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
@@ -1823,6 +1827,39 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             p.iop(10, 11, "-", 10)
                             p.ifz(10, "GT", lambda: p.sti(0, 4, 11))
                         p.ifz(12, "NE", recent)
+                    if REST_SILENT and REST_HOLD and KEEP_TESTED and CUT_FADES and DEAD_COST and strikes is not None:
+                        def rested():          # (R12: its left-out blocks since it last ran)
+                            p.ld(9, t_word)
+                            p.lsh(9, 9, 2)
+                            p.iconst(10, cost + WHOLE_OFF)
+                            p.iop(10, 10, "+", 9)
+                            p.seti(4, 10)
+                            p.ldi(10, 0, 4, "what this block cost (after() stored it)")
+                            p.iconst(11, COST_MASK)
+                            p.iop(10, 10, "AND", 11)
+                            p.ld(11, START)
+                            p.iop(10, 10, "+", 11)
+                            p.ld(11, MARK0)
+                            p.iop(10, 10, "-", 11)     # where in the frame it ended
+                            p.ld(11, HARD)
+                            p.ld(13, LIMIT)
+                            p.iop(11, 11, "MAX", 13)
+
+                            def silent():
+                                p.iconst(10, _PPg.BUFFERS)
+                                p.iop(10, 10, "+", 9)
+                                p.seti(4, 10)
+                                p.ldi(10, 0, 4)
+                                p.seti(4, 10, "the slot's buffer")
+                                p.iconst(10, 0)
+                                p.loop(COUNT, 16, lambda: [p.stpost(4, 10) for _ in range(2)], one=13)
+                                p.ld(10, KILL0)        # mark(): as a cut block (KILL0 is KILLS again at the end)
+                                p.iconst(11, 1)
+                                p.iop(10, 10, "-", 11)
+                                p.st(KILL0, 10)
+                            p.if_(10, "GT", 11, silent, kind="i")
+                        p.iconst(11, REST_HOLD)
+                        p.if_(12, "GE", 11, rested, kind="i")
                     p.ld(9, t_word)
                     p.lsh(9, 9, 2)
                     p.iconst(10, _PPg.BUFFERS)
