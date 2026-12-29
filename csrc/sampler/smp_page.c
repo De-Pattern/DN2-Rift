@@ -17,6 +17,8 @@
  * labels at y 27 and 0.
  */
 #include "wr_gen.h"
+const char smp_version[] = MOD_VERSION;           /* link.c: HELLO's; no version, no build */
+_Static_assert(sizeof smp_version > 1 && sizeof smp_version <= 25, "HELLO's version: 1 to 24 bytes");
 
 typedef unsigned int u32;
 typedef unsigned char u8;

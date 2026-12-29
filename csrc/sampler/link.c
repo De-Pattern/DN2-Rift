@@ -30,7 +30,8 @@
  *
  * SysEx: F0 00 20 3C 7D 01 <pack7 body> F7, over USB only.
  *   request  <u16 seq, u8 cmd, args>        reply  <u16 seq, u8 cmd|0x80, u8 status, data>
- *   1 HELLO   -> u16 proto (3), u32 image bytes the +Drive can hold, u32 pool's DSP address
+ *   1 HELLO   -> u16 proto (3), u32 image bytes the +Drive can hold, u32 pool's DSP address, u32 and u32 the recordings' hole
+ *                (yours again from, to), u32 the RAM check; 0.62-t20: at byte 22, u8 N (1..24), then N ASCII bytes, the version
  *   2 WRITE   u32 offset, data -> into the image being sent (after BEGIN, in order)
  *   3 STATUS  -> u32 image bytes, u32 load state, u32 bytes loaded, u32 chunks retried,
  *                u32 fast link (1 on, 0 set aside), u32 frames, u32 the RAM check; v0.62: then the
@@ -3913,6 +3914,12 @@ static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
         put32(rp + r, REC_END); r += 4;         /* v0.22 (link 4): yours again from here */
         put32(rp + r, POOL_BYTES); r += 4;      /*   to here */
         put32(rp + r, (u32)smp_ram); r += 4;    /*   the RAM check: 1 passed (all loads) */
+        extern const char smp_version[];        /* 0.62-t20: the exact version, for a backup's record (TRANSMIT; DN2 mk2 the same): smp_page.c */
+        u32 vn = 0;
+        for (; vn < 24u && smp_version[vn]; vn++)
+            rp[r + 1u + vn] = (u8)smp_version[vn];
+        rp[r] = (u8)vn;
+        r += 1u + vn;
     } else if (cmd == 2) {                      /* WRITE, in order, after BEGIN */
         u32 at = n >= 7 ? get32(rq + 3) : 0, k = n >= 7 ? n - 7 : 0;
         if (!up_bytes || n < 7 || at > up_bytes || k > up_bytes - at || at + k > POOL_BYTES

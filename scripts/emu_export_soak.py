@@ -644,6 +644,10 @@ def finish(u, p, out, name):
     hello = p.query(1)
     st = p.query(3)
     out["hello_after"] = bool(hello and hello[0] == 0)
+    if hello and len(hello[1]) > 22:            # 0.62-t20: byte 22, the length, then the exact version (an older build: 22 bytes, none)
+        out["hello_version"] = bytes(hello[1][23:23 + hello[1][22]]).decode("latin-1")
+        out["hello_after"] = out["hello_after"] and hello[1][22] == len(hello[1]) - 23 == len(out["hello_version"]) \
+            and out["hello_version"] == (pathlib.Path(__file__).resolve().parents[1] / "VERSION").read_text().strip()
     if not out["hello_after"]:                  # dead: does the cable out and in bring it back, as on the unit?
         out["words_dead"] = words(u)
         u.replug()
