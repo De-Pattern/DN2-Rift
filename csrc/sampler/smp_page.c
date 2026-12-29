@@ -3289,6 +3289,20 @@ static void work_draw(void *c)
         fill(c, 25, 21, 25 + (pct > 100 ? 100 : pct) * 77 / 100, 25);
 }
 
+/* 0.62-t19: a take that was not saved, or not copied into RECORDED: said here (rec.c PH_FAIL) */
+static void fail_draw(void *c)
+{
+    extern int rec_fail_why, rec_fail_slot, rec_fail_again(void);
+    int w = rec_fail_why, copy = w >= 10;
+    LABEL(c, 64, 52, "%s", w == 12 ? "NOT ON +DRIVE YET" : copy ? "TAKE NOT ON +DRIVE" : "TAKE NOT SAVED");
+    LABEL(c, 64, 40, "%s", w == 1 ? "NO +DRIVE FOR SAMPLES" : w == 2 ? "THE LAST TAKE WAS SAVING" : w == 3 ? "NOTHING RECORDED"
+          : w == 4 ? "+DRIVE WRITE ERROR" : w == 6 ? "NO ANSWER FROM THE DSP" : w == 7 || w == 13 ? "POWER OFF AND ON FIRST"
+          : w == 9 ? "THE SAVE STOPPED MOVING" : w == 10 ? "+DRIVE LIBRARY FULL" : w == 12 ? "WAITING FOR THE +DRIVE" : "THE COPY FAILED");
+    if (rec_fail_slot >= 0 && !smp_slot_empty(rec_fail_slot))
+        LABEL(c, 64, 28, "IN PROJECT RAM, SLOT %d", rec_fail_slot + 1);
+    LABEL(c, 64, 10, "%s", rec_fail_again() ? "YES:SAVE AGAIN  NO:CLOSE" : "YES:OK");
+}
+
 /* v0.25: the DT2's screen while it records: the meter, the waveform as it comes in, the
  * time and YES: STOP */
 extern u8 rec_wave[];
@@ -3588,6 +3602,8 @@ void rec_screen_draw(void *c)
             name_draw(c);
         else if (rec_phase == 3)
             assign_draw(c);
+        else if (rec_phase == 6)
+            fail_draw(c);
         else
             work_draw(c);
         return;

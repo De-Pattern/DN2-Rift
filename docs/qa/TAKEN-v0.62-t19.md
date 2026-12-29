@@ -18,3 +18,19 @@
   Published builds: v0.61, 0.62-t10 and 0.62-t18 reused nothing. 0.62-t17 reused three DSP parts from a pass on the same DSP code and runner, so reuse is not how its STRATA stop got through. 0.62-t9, t15 and t16 reused 72, 80 and 53 DSP parts and are superseded; their passes have not been compared.
 - **A normalised take never went back to the DSP** (Q-R-50, NO WAVEFORM after a take that saves and plays): **fixed**. `range_held` (a960445f, 2026-12-25; in 0.62-t16, t17 and t18, not t15) drops a reload whose slot was emptied and leaves the slot being saved out of the count; the reload after normalising is that slot's, so it was always dropped: the take played as recorded until its frames were next loaded, and its overview, just cleared, stayed blank, while the save said it had worked. The +Drive's copy was right throughout. Now the slot counts in state 4, and the overview is not cleared there (the normalised one draws over it). `link16`'s `norm` compares the DSP's frames and the picture with the saved take (it read the save's state out of a mixed word before, and passed); on the old code all three normalised takes fail it. A reload refused for good keeps the save's picture.
 - `guardmark`'s MARK (16 FASCIA notes at three times the instructions) left nothing out any more, FASCIA being lighter: six times now, 10 left out, the mask exactly those. `dhold`'s three blocks in a row expect SILT's rest and return.
+
+## 2026-12-28, evening: a take named and "saved" on 0.62-t18, and nowhere on the +Drive (the owner; before anything else)
+
+The cause on that unit is not known. The road itself (five takes, normalised, named, kept or dropped at ASSIGN) works in the
+emulator on the old code and the new. Taken, every way found that loses a take without a word:
+
+- A refused save left the answer of the take before it ("saved"), so TRIM and FILE NAME opened on a take never saved. Now -1 and a reason
+  (`smp_save_why`). The gate's own `norm` scenario had been fooled by it: its silent take lay outside the area and was never saved.
+- A failed save opened TRIM as a success. Now TAKE NOT SAVED and why, on the screen until answered; YES saves again from the DSP's frames.
+- **A computer's send to the +Drive that stopped halfway held the library until power-off, and every recording's copy into RECORDED
+  waited behind it.** It gives way after 20 s without a packet.
+- A copy into RECORDED that fails, finds the library full, or waits 20 s with nothing moving is said on whatever page is up.
+- After ERASE MOD DATA the copy waited for good. Now it says POWER OFF AND ON FIRST.
+
+Gate: link16's `notsaved`, and the step `recfail` (the screens). Open: a take whose save failed and was closed with NO is in the project's
+RAM only; if the directory is saved later, its slot names frames the +Drive does not have.

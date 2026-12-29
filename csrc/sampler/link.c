@@ -1880,10 +1880,29 @@ int smp_rec_held(int dest)
 
 /* from rec.c when a recording is done: into slot SLOT, its frames at OFF bytes into the
  * recordings' area, FRAMES of them */
+/* 0.62-t19 (the owner, 2026-12-28: a take "saved" that was nowhere on the +Drive): why the last save asked for did not
+ * happen; 0 it did, or is under way. A refusal used to leave smp_saved at the take before's 1, and rec.c opened TRIM on
+ * a take never saved. 1 no +Drive, 2 a save under way, 3 nothing recorded, 4 the +Drive refused, 6 no answer from the
+ * DSP, 7 ERASE MOD DATA was used (nothing of ours writes until power-off). rec.c says it (PH_FAIL) */
+int smp_save_why __attribute__((section(".data"))) = 0;
+static void save_fail(int why)
+{
+    rx_dest = 0;
+    sstate = 0;
+    smp_saved = -1;
+    smp_save_why = why == 4 && smp_er_lock ? 7 : why;
+}
+
 void smp_save_recording(int slot, u32 off, u32 frames)
 {
-    if (!store_ok() || frames == 0 || sstate || slot < 0 || slot >= POOL_SLOTS - 1 || off >= REC_BYTES)
+    if (!store_ok() || frames == 0 || sstate || slot < 0 || slot >= POOL_SLOTS - 1 || off >= REC_BYTES) {
+        smp_save_why = sstate ? 2 : !store_ok() ? 1 : 3;
+        if (!sstate)
+            smp_saved = -1;                          /* (a save under way keeps its own answer to come) */
+        smp_save_keep = 0;                           /* this take's, not the next one's */
         return;
+    }
+    smp_save_why = 0;
     if (frames > (REC_BYTES - off) / 2u)
         frames = (REC_BYTES - off) / 2u;
     s_slot = (u32)slot;
@@ -1950,8 +1969,7 @@ static void norm_chunk(void)
         n = CHUNK;
     u8 *b = STAGE(1);
     if (image_read(s_off, n, b) != 0) {
-        sstate = 0;
-        smp_saved = -1;
+        save_fail(4);
         return;
     }
     u32 g = (NORM_PEAK << 16) / s_peak;               /* the gain, 16 fractional bits */
@@ -1966,8 +1984,7 @@ static void norm_chunk(void)
         b[x - s_off + 1] = (u8)((u32)w >> 8);
     }
     if (image_write(s_off, n, b) != 0) {
-        sstate = 0;
-        smp_saved = -1;
+        save_fail(4);
         return;
     }
     s_off += n;
@@ -2055,8 +2072,7 @@ static void save_poll(void)
         if (window_whole()) {
             rx_dest = 0;
             if (image_write(s_off, s_n * 4u, STAGE(1)) != 0) {
-                sstate = 0;
-                smp_saved = -1;
+                save_fail(4);
                 return;
             }
             overview_add(s_off, s_n * 4u, STAGE(1));
@@ -2081,8 +2097,7 @@ static void save_poll(void)
                 put_le32(DIR + 4, s_slot + 1);
             u32 bytes = smp_hi > s_end ? smp_hi : s_end;
             if (image_write(0, DIR_BYTES, DIR) != 0 || header_write(bytes) != 0) {
-                sstate = 0;
-                smp_saved = -1;
+                save_fail(4);
                 return;
             }
             smp_hi = bytes;
@@ -2097,15 +2112,24 @@ static void save_poll(void)
             smp_saved = 1;
         } else if (periods - s_since > 3000u) {               /* two seconds: ask again */
             if (++s_tries > 3) {
-                rx_dest = 0;
-                sstate = 0;
-                smp_saved = -1;                              /* the link back is not there */
+                save_fail(6);                                /* the link back is not there */
                 return;
             }
             smp_command(CMD_SEND, s_off / 4u, s_n, 0, 0);
             s_since = periods;
         }
     }
+}
+
+/* 0.62-t19: the failed save of slot K once more, from the DSP's own frames (its entry holds their place) -> 1 begun */
+int smp_save_again(int k)
+{
+    if (sstate || smp_save_why < 4 || k != (int)s_slot || smp_slot_empty(k)
+        || le32(ENTRY(k)) != SMP_POOL_DDR + REC_OFFSET + s_place || le32(ENTRY(k) + 4) != s_frames)
+        return 0;
+    smp_save_keep = s_keep;
+    smp_save_recording(k, s_place, s_frames);
+    return smp_save_why == 0;
 }
 
 /* -- v0.22: after a recording, the DT2's TRIM and NAME (rec.c) -------------------------------- */
@@ -3211,12 +3235,23 @@ static void rs_result(int k, int r)
     smp_rs_last = r;
 }
 
+/* 0.62-t19: a copy that did not happen is said on whatever page is up (rec.c), not only on the RECORDER's line */
+extern void smp_rec_tell(int slot, int why);
+static void rs_fail(int k, int r)
+{
+    if (smp_rs_for == k)
+        rs_result(k, r);
+    if (!smp_slot_empty(k))                          /* (dropped by the user meanwhile: nothing to say) */
+        smp_rec_tell(k, smp_er_lock ? 13 : r == 2 ? 10 : 11);
+}
+
 void smp_rec_store_named(int k, const char *name)   /* rec.c: recording K is named NAME */
 {
     if (k < 0 || k >= REC_FIRST)
         return;
     if (rs_head - rs_tail >= RSQ) {
-        rs_result(k, 3);                             /* the queue full: not saved, and said */
+        smp_rs_for = k;
+        rs_fail(k, 3);                               /* the queue full: not saved, and said */
         return;
     }
     rs_result(k, 0);
@@ -3228,8 +3263,32 @@ void smp_rec_store_named(int k, const char *name)   /* rec.c: recording K is nam
     rs_q[rs_head++ % RSQ] = (signed char)k;
 }
 
+static u32 rs_mark __attribute__((section(".data"))) = 0, rs_still __attribute__((section(".data"))) = 0;
+static int rs_told __attribute__((section(".data"))) = 0;
 static void rs_poll(void)
 {
+    if (smp_er_lock && rs_slot < 0 && rs_head != rs_tail) {     /* nothing of ours writes until power-off: said, not SAVING for good */
+        rs_fail(rs_q[rs_tail++ % RSQ], 3);
+        return;
+    }
+    if (rs_slot < 0 && rs_head == rs_tail)
+        rs_told = 0;
+    else {                                           /* waiting, and nothing it waits for has moved for 20 s: said once */
+        extern u32 smp_lib_host_at(void);
+        extern void smp_lib_host_drop(void);
+        u32 mk = (rs_at + rs_tail * 7u) ^ smp_lib_host_at() * 40503u ^ s_off ^ l_off * 2654435761u ^ (u32)smp_lstate << 20 ^ (u32)sstate << 28
+                 ^ (u32)dir_due << 16 ^ (u32)(lp_head - lp_tail) << 12;
+        if (mk != rs_mark || !rs_still) {
+            rs_mark = mk;
+            rs_still = periods | 1u;
+        } else if (periods - rs_still > 30000u && smp_lib_host_at()) {
+            smp_lib_host_drop();                     /* a computer's send that stopped 20 s ago: the recording goes in */
+            rs_still = 0;
+        } else if (!rs_told && periods - rs_still > 30000u) {
+            rs_told = 1;
+            smp_rec_tell(rs_slot >= 0 ? rs_slot : rs_q[rs_tail % RSQ], 12);
+        }
+    }
     if (smp_pl_busy() || sstate || dir_due || lp_k >= 0 || lp_head != lp_tail
         || (smp_lstate != L_DONE && smp_lstate != L_IDLE) || smp_pv_state == 1 || smp_pv_state == 2 || smp_er_lock)
         return;
@@ -3242,8 +3301,11 @@ static void rs_poll(void)
         int k = rs_q[rs_tail % RSQ];
         if (!dir_ok || !store_ok() || smp_slot_empty(k) || le32(LIBID(k)) != 0) {
             rs_tail++;                               /* gone, or already a library sample's */
-            if (smp_rs_for == k)
-                rs_result(k, !smp_slot_empty(k) && le32(LIBID(k)) != 0 ? 1 : 3);
+            if (!smp_slot_empty(k) && le32(LIBID(k)) != 0) {
+                if (smp_rs_for == k)
+                    rs_result(k, 1);
+            } else
+                rs_fail(k, 3);
             return;
         }
         const u8 *e = ENTRY(k);
@@ -3251,8 +3313,7 @@ static void rs_poll(void)
         u32 bytes = frames * (fmt ? 2u : 4u);
         if (addr < SMP_POOL_DDR || addr - SMP_POOL_DDR + bytes > POOL_BYTES || !frames || fmt > 1u) {
             rs_tail++;
-            if (smp_rs_for == k)
-                rs_result(k, 3);
+            rs_fail(k, 3);
             return;
         }
         const char *name = rs_nm[rs_tail % RSQ];        /* as named on the naming screen */
@@ -3261,8 +3322,7 @@ static void rs_poll(void)
             return;                                  /* the computer started a send: later */
         rs_tail++;
         if (r) {
-            if (smp_rs_for == k)
-                rs_result(k, r == 2 ? 2 : 3);
+            rs_fail(k, r == 2 ? 2 : 3);
             return;
         }
         rs_slot = k;
@@ -3275,8 +3335,7 @@ static void rs_poll(void)
     const u8 *e = ENTRY(rs_slot);
     if (smp_slot_empty(rs_slot) || le32(e) != rs_addr || le32(e + 4) != rs_frames) {
         smp_lib_put_abort();                         /* the slot changed: stop */
-        if (smp_rs_for == rs_slot)
-            rs_result(rs_slot, 3);
+        rs_fail(rs_slot, 3);
         rs_slot = -1;
         return;
     }
@@ -3287,8 +3346,7 @@ static void rs_poll(void)
     u32 lo = src & ~511u, hi = (src + n + 511u) & ~511u;
     if (hi > POOL_BYTES || image_read(lo, hi - lo, STAGE(0)) != 0 || smp_lib_put(STAGE(0) + (src - lo), n) != 0) {
         smp_lib_put_abort();
-        if (smp_rs_for == rs_slot)
-            rs_result(rs_slot, 3);
+        rs_fail(rs_slot, 3);
         rs_slot = -1;
         return;
     }
@@ -3309,9 +3367,8 @@ static void rs_poll(void)
         }
         if (smp_rs_for == rs_slot)
             rs_result(rs_slot, 1);
-    } else if (smp_rs_for == rs_slot) {
-        rs_result(rs_slot, 3);
-    }
+    } else
+        rs_fail(rs_slot, 3);
     rs_slot = -1;
 }
 
@@ -3487,11 +3544,8 @@ int smp_pl_idle(int force)
         return 1;
     if (!force)
         return 0;
-    if (sstate) {
-        rx_dest = 0;
-        sstate = 0;
-        smp_saved = -1;
-    }
+    if (sstate)
+        save_fail(6);
     if (smp_tables != 1 && smp_lstate != L_DONE && smp_lstate != L_IDLE) {
         job_data = 0;
         smp_lstate = L_IDLE;

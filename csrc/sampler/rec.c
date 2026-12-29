@@ -118,7 +118,7 @@ extern unsigned char smp_rec_fate[127];               /* RIFT v0.47: below (smp_
 
 /* v0.22: after a recording, the DT2's steps (manual 13.2, 9..11): TRIM, then NAME, then
  * ASSIGN (a [TRIG] key: that track plays it; NO: none). rec_phase 0 is the RECORDER. */
-enum { PH_REC, PH_TRIM, PH_NAME, PH_ASSIGN, PH_WORK, PH_SNAME };   /* v0.25: WORK, NORMALIZING; v0.54: SNAME, the stock NAME screen up */
+enum { PH_REC, PH_TRIM, PH_NAME, PH_ASSIGN, PH_WORK, PH_SNAME, PH_FAIL };   /* v0.25: WORK, NORMALIZING; v0.54: SNAME, the stock NAME screen up */
 int rec_phase __attribute__((section(".data"))) = PH_REC;
 int trim_slot __attribute__((section(".data"))) = -1;
 u32 trim_n __attribute__((section(".data"))) = 0;           /* its frames, as recorded */
@@ -145,6 +145,7 @@ int rec_overlay __attribute__((section(".data"))) = 0;      /* the screen is up 
 int rec_src __attribute__((section(".data"))) = 0;          /* SMP_REC_SOURCES choices */
 int rec_thres __attribute__((section(".data"))) = 0;        /* 0..120 */
 int rec_dest __attribute__((section(".data"))) = -1;        /* slot 0..126 (SAMP 1..127); -1 not chosen */
+int rec_save_watch __attribute__((section(".data"))) = 0;  /* 0.62-t19: a save asked for: its answer to come (fail_poll) */
 static u32 work_at __attribute__((section(".data"))) = 0;   /* v0.33: when the save last moved */
 static u32 work_mark __attribute__((section(".data"))) = 0;
 int trim_zoom __attribute__((section(".data"))) = 0;      /* v0.33: TRIM's zoom, 0..3: 1x..8x */
@@ -579,6 +580,7 @@ void bn_save(void)
     if (slot >= 0 && slot < 127)
         smp_rec_fate[slot] = 0;                 /* RIFT v0.47: a new take: kept until ASSIGN says otherwise */
     smp_save_recording(slot, place, frames);
+    rec_save_watch = 1;
     smp_push_slot(slot);
     rec_saved_slot = slot;
     {                                                /* RIFT v0.46 (the v0.46 review's F-B2): the room now, */
@@ -803,6 +805,68 @@ static void combo_poll(void)
         combo_open();
 }
 
+/* 0.62-t19 (the owner, 2026-12-28: a take named and "saved" that was nowhere on the +Drive): a save or a copy into RECORDED
+ * that did not happen says so in the middle of the screen, on whatever page, and stays until YES or NO. WHY: link.c's
+ * smp_save_why; 9 no progress; of the copy: 10 the +Drive full, 11 it failed, 12 still waiting, 13 ERASE MOD DATA was used */
+int rec_fail_why __attribute__((section(".data"))) = 0;      /* on the screen, or waiting for it */
+int rec_fail_slot __attribute__((section(".data"))) = -1;
+static int fail_was __attribute__((section(".data"))) = 0;   /* the RECORDER was up under it */
+extern int smp_save_why, smp_save_again(int k);
+int smp_question_up(void);
+int rec_fail_again(void) { return rec_fail_why == 4 || rec_fail_why == 6; }
+
+void smp_rec_tell(int slot, int why)
+{
+    if (rec_fail_why && rec_fail_why < 10 && why >= 10)
+        return;                                 /* a lost save is said before a copy */
+    rec_fail_slot = slot;
+    rec_fail_why = why;
+    smp_overlay_dirty = 1;
+}
+
+static void fail_close(int yes)
+{
+    int k = rec_fail_slot, again = yes && rec_fail_again() && smp_save_again(k);
+    rec_fail_why = 0;
+    smp_overlay_dirty = 1;
+    if (again) {
+        rec_overlay = 1;
+        rec_phase = PH_WORK;
+        work_at = FRAMES | 1u;
+        rec_save_watch = 1;
+        trim_slot = k;
+        trim_n = smp_frames(k);
+        trim_s = 0;
+        trim_e = trim_n;
+        rec_saved_slot = k;
+        return;
+    }
+    rec_phase = PH_REC;
+    rec_overlay = fail_was;
+}
+
+static void fail_poll(void)
+{
+    if (rec_save_watch && (smp_saved != 0 || smp_save_why)) {
+        rec_save_watch = 0;
+        if (smp_save_why) {
+            int k = rec_saved_slot;
+            if (k >= 0 && smp_slot_empty(k))
+                rec_saved_slot = -1;            /* no slot holds it: none is shown */
+            if (rec_phase == PH_WORK)
+                rec_phase = PH_REC;             /* never TRIM on a take that is not saved */
+            smp_rec_tell(k, smp_save_why);
+        }
+    }
+    if (rec_fail_why && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
+        && !smp_question_up()) {
+        fail_was = rec_overlay;
+        rec_overlay = 1;
+        rec_phase = PH_FAIL;
+        smp_overlay_dirty = 1;
+    }
+}
+
 void rec_poll(void)
 {
     combo_poll();
@@ -917,6 +981,7 @@ void rec_poll(void)
                 if (rec_taken < 127)
                     smp_rec_fate[rec_taken] = 0;    /* RIFT v0.47: a new take: kept until ASSIGN says otherwise */
                 smp_save_recording(rec_taken, rec_off, rec_frames);
+                rec_save_watch = 1;
                 rec_saved_slot = rec_taken;
                 {                                   /* RIFT v0.46 (F-B2): the room as it is now, for CUT */
                     u32 room;
@@ -935,6 +1000,7 @@ void rec_poll(void)
             }
         }
     }
+    fail_poll();
     if (rec_phase == PH_WORK && smp_saved == 0) {
         /* v0.33: a save that has stopped moving for 20 s: the RECORDER again, not
          * NORMALIZING for good. Only when it does not move: a long take's save takes long
@@ -946,7 +1012,7 @@ void rec_poll(void)
             work_at = FRAMES | 1u;
         } else if ((int)(FRAMES - work_at) > 30000) {   /* v0.40: signed (FRAMES unchanged since: -1) */
             rec_phase = PH_REC;
-            smp_overlay_dirty = 1;
+            smp_rec_tell(trim_slot, 9);
         }
     }
     if (rec_phase == PH_WORK && smp_saved != 0) {   /* v0.25: saved (and normalised): TRIM */
@@ -2131,6 +2197,16 @@ static void rpt_poll(void)
 
 static u32 after_pop(u8 *it, u32 code, u32 flags)
 {
+    if (rec_phase == PH_FAIL) {                 /* 0.62-t19: YES saves again (or closes), NO closes; the rest is stock's */
+        if (it[0] != IT_KEY || (code != K_YES && code != K_NO))
+            return (u32)it;
+        it[0] = IT_DROP;
+        if ((flags & F_PRESS) && !(flags & F_RELEASE)) {
+            eaten |= 1u << code;
+            fail_close(code == K_YES);
+        }
+        return (u32)it;
+    }
     if (it[0] == IT_KNOB) {
         int delta = (signed char)it[8];
         if (code >= 1 && code <= 9) {                /* A..H, and LEVEL/DATA (9) */

@@ -261,6 +261,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("unused", "SELECT UNUSED (ColdFire)"),
        ("hooks", "overlays let go (ColdFire)"),
        ("recflow", "recorder flow (ColdFire)"),
+       ("recfail", "recorder failure (ColdFire)"),
        ("stockname", "stock NAME screen: NO, and its fallback (ColdFire)"),
        ("slice", "SLICE menus and SLICES keys (ColdFire)"),
        ("samplist", "sample list, browser, playhead (ColdFire)"),
@@ -981,7 +982,7 @@ def main() -> int:
                    "DNFW_HEAPTRAP": "1"}  # RIFT v0.54 (DN2 mk2's dc01bed): and bad frees (emulib/heaptrap.py)
         if "smp_tdm_sent" in lay:
             syms = work / "link16_syms.json"
-            syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith("smp_")}))
+            syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith(("smp_", "rec_"))}))
             scen = ("save", "fast", "dead", "high", "lowram") if "smp_ram" in lay else ("save", "fast", "dead")
             scen += ("savemax", "saverace")     # 2026-12-21: a take ending on the area's last byte, saved, normalised (the owner's reboot)
             if "smp_drop_on" in lay:
@@ -997,6 +998,7 @@ def main() -> int:
             if "smp_rs_done" in lay:
                 scen += ("recstore",)           # v0.46: a recording into +DRIVE > RECORDED: exact, power cuts, no room
             if "smp_saved" in lay:
+                scen += ("notsaved",) if "smp_save_why" in lay else ()   # 0.62-t19: a save or copy that did not happen is said
                 scen += ("norm",)              # v0.41: takes normalised to full scale (last: it leaves takes in the pool)
             # v0.31: "dead" (every packet lost: the RAM check's four seconds, then seven tries
             # three seconds apart before the loader stops) takes about an hour in the emulator
@@ -1024,7 +1026,7 @@ def main() -> int:
 
             def l16_body(tdir):
                 rc, out = run("link16", l16_cmd, logs, env=EMU_ENV, trace=tdir)
-                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|norm): .*\"ok\": (true|false)", out)
+                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|notsaved|norm): .*\"ok\": (true|false)", out)
                 good = rc == 0 and len(oks) == len(scen) and all(v == "true" for _, v in oks)
                 return good, ("save, fast (a lost packet resent); every byte loaded and saved; the frame's routing words stock's in "
                               "every period; v0.22: the RAM check first, past 128 MB loaded only when it "
@@ -1045,6 +1047,9 @@ def main() -> int:
                                  "the slots: the loader leaves the slot being saved (saverace)" if "savemax" in scen else "")
                               + ("; a slot emptied while its frames load: a take recorded in its room is whole (dropload), and with the old "
                                  "loader it is not (dropload0)" if "dropload" in scen else "")
+                              + ("; 0.62-t19: a refused or failed save never answers as the take before it, is saved again from the DSP's "
+                                 "frames, a copy that cannot go is said, a computer's send that stopped gives way after 20 s (notsaved)"
+                                 if "notsaved" in scen else "")
                               + ("; v0.41: takes at 4,000, 32,000 and 10 (-70 dBFS) normalised to full scale, every frame "
                                  "exact, none clipped; an all-zero take stays zero (norm)" if "norm" in scen else "")
                               if good else out[-800:])
@@ -1300,6 +1305,32 @@ def main() -> int:
                               "FILE NAME, the stock NAME screen (spelt AB with its keys), YES on to ASSIGN, "
                               "a [TRIG] key twice (v0.34: the first only asks, REPLACE TRK 3 MACHINE?, nothing changed) makes track 3 ONESHOT on the slot" if good else why)
             later("recflow", "recorder flow (ColdFire)", "recorder flow (ColdFire)", [flow_cmd, sorted(EMU_ENV.items())], flow_body)
+
+        # 0.62-t19 (the owner, 2026-12-28: a take named and "saved" that was nowhere on the +Drive): a save that failed never opens
+        # TRIM: TAKE NOT SAVED in the middle of the screen, NO closes it; a copy into RECORDED that did not go is said over a
+        # normal page, YES closes it and the page is as it was. (Why and when: link16's notsaved)
+        if "rec_save_watch" in lay:
+            q = {k: hex(lay[k]) for k in ("rec_overlay", "rec_phase", "smp_saved", "smp_save_why", "rec_save_watch", "rec_fail_why")}
+            ph, ov, fw = q["rec_phase"], q["rec_overlay"], q["rec_fail_why"]
+            fsteps = (f"wait:5,png:page0,poke:{ov}:00000001,poke:{ph}:00000004,poke:{q['smp_saved']}:00000000,poke:{q['rec_save_watch']}:00000001,"
+                      f"wait:5,poke:{q['smp_saved']}:ffffffff,poke:{q['smp_save_why']}:00000004,wait:10,mem:{ph}:4,png:f4,no,wait:10,"
+                      f"mem:{ph}:4,mem:{fw}:4,poke:{q['smp_save_why']}:00000000,poke:{ov}:00000000,wait:10,poke:{fw}:0000000a,wait:10,"
+                      f"mem:{ph}:4,png:f10,yes,wait:10,mem:{ph}:4,mem:{ov}:4,png:page1")
+            fjs = work / "recfail.json"
+            fail_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
+                        "--steps", fsteps, "--png-dir", work / "recfail", "--json", fjs]
+
+            def fail_body(tdir):
+                rc, out = run("recorder failure", fail_cmd, logs, env=EMU_ENV, trace=tdir)
+                if rc or not fjs.exists():
+                    return False, out[-800:]
+                m = list(json.loads(fjs.read_text())["memory"].values())
+                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1")}
+                good = ([int(v, 16) for v in m] == [6, 0, 0, 6, 0, 0] and pic["page0"] == pic["page1"]
+                        and len({pic["page0"], pic["f4"], pic["f10"]}) == 3)
+                return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, NO closes it; a copy that did not go is said over a "
+                              "normal page, YES gives the page back" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
+            later("recfail", "recorder failure (ColdFire)", "recorder failure (ColdFire)", [fail_cmd, sorted(EMU_ENV.items())], fail_body)
 
         # 6d2. v0.54: the stock NAME screen (docs/name-screen.md). After TRIM's YES the DN2's
         # own NameView is up (phase 5, opened once, drawn); its NO closes it without a name:

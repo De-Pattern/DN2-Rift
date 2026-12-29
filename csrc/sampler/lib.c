@@ -1149,6 +1149,14 @@ void smp_lib_put_abort(void)
 }
 
 u8 *smp_lib_stage(void) { return LSTAGE; }      /* link.c's LOAD TO PROJECT copies through it */
+/* 0.62-t19: how far a computer's send is (0 none), and the end of one that stopped halfway: it held the library until power-off,
+ * and every recording's copy into RECORDED waited behind it. No entry names what it wrote; its next packet is refused */
+u32 smp_lib_host_at(void) { return w_idx >= 0 && w_own == 0 ? w_at + 1u : 0u; }
+void smp_lib_host_drop(void)
+{
+    if (w_own == 0)
+        w_idx = -1;
+}
 int smp_lib_busy(void) { return w_idx >= 0; }   /* a send from the computer is using it */
 
 void smp_lib_refresh(void) { if (smp_lib_state == 2) used_all(); }   /* the index changed in RAM */
