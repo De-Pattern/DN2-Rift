@@ -146,3 +146,7 @@ FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a
 ## 0.62-t19 (the review of 2026-12-29, by reading)
 
 No cycle figure was measured by this review. Counted from the objects under `csrc/waverider/sharc/`: all objects 201,290 bytes on `rc/v0.62-t18`, 205,334 on `rc/v0.62-t19` (`e427d5a7`): `fascia.json` +4,068, `mverb.json` -12, `pvmix.json` -12.
+
+## 0.62-t19, second pass (the review of 2026-12-29, 09:25 UTC, by reading)
+
+No cycle figure was measured. `f43bdf54` against `e427d5a7`: the DSP objects under `csrc/waverider/sharc/` are unchanged (205,334 bytes, no file in the diff); the ColdFire C text (`c_text_end - c_load` in `waverider_code.json`) is 177,672 bytes, 175,900 before: +1,772.
