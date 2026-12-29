@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T17:51:55+00:00",
+ "updated": "2026-12-29T17:54:10+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
    ],
-   "log_written": "12:49"
+   "log_written": "12:53"
   }
  ]
 }
