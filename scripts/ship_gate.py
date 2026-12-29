@@ -1232,6 +1232,7 @@ def main() -> int:
                                                   "smp_saved", "trim_head_x", "sn_opens", "sn_results", "as_confirm")}
             kit = 0x4210C08C                    # the snapshot's live kit ([0x800052a0])
             snd = hex(kit + 52 + 1163 * 2)      # track 3's sound
+            road = "smp_rs_for" in lay and "trim_slot" in lay
             steps = (f"wait:3,mem:0x800052a0:4,mem:{snd}:256,poke:{g['trim_slot']}:00000004,"
                      f"poke:{g['trim_n']}:00017700,poke:{g['trim_s']}:00000000,poke:{g['trim_e']}:00017700,"
                      f"poke:{g['smp_saved']}:00000000,poke:{g['rec_overlay']}:00000001,"
@@ -1247,8 +1248,12 @@ def main() -> int:
                      # v0.54: FILE NAME is the DN2's own NAME screen (NameView, docs/name-screen.md),
                      # spelt with its own keys: UP gives A, RIGHT, UP twice gives B
                      f"mem:{g['sn_opens']}:4,up,wait:5,right,wait:5,up,wait:5,up,wait:5,"
-                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,wait:5,png:a2,mem:{g['rec_phase']}:4,mem:{g['as_confirm']}:4,mem:{snd}:256,tap:27,"
+                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8," + (f"mem:{lay['smp_rs_for']:#x}:4," if road else "") + f"png:a1,tap:27,wait:5,png:a2,mem:{g['rec_phase']}:4,mem:{g['as_confirm']}:4,mem:{snd}:256,tap:27,"
                      f"wait:20,mem:{g['rec_phase']}:4,mem:{snd}:256,png:r1,mem:{lay['trim_zoom']:#x}:4")
+            if road:                            # (the owner's lost take, 2026-12-28) NO on FILE NAME and NO on ASSIGN: the take still goes into RECORDED
+                steps += (f",poke:{lay['smp_rs_for']:#x}:ffffffff,poke:{g['rec_overlay']}:00000001,poke:{g['rec_phase']}:00000001,wait:5,yes,wait:10,"
+                          f"mem:{g['rec_phase']}:4,no,wait:10,mem:{g['rec_phase']}:4,mem:{lay['smp_rs_for']:#x}:4,no,wait:10,mem:{g['rec_phase']}:4,mem:{lay['smp_rs_for']:#x}:4,"
+                          f"mem:{lay['trim_slot']:#x}:4")
             js = work / "recflow.json"
             flow_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT,
                                             "--build", bdir, "--snapshot", snap, "--steps", steps,
@@ -1297,6 +1302,9 @@ def main() -> int:
                              "the name (UP, RIGHT, UP UP: AB); its YES names the recording and goes on to ASSIGN":
                              int(m[g["sn_opens"]], 16) == 1 and int(m[g["sn_results"]], 16) == 1
                              and name == b"AB\0\0" and nshot["n0"] != nshot["pr"] and nshot["n1"] != nshot["n0"],
+                             "0.62-t20: naming it asks its copy into RECORDED; NO on FILE NAME does too, and NO on ASSIGN leaves it asked for":
+                             not road or ([int(m[nth(ph, k)], 16) for k in (6, 7, 8)] == [5, 3, 0]
+                                          and {int(m[nth(f"{lay['smp_rs_for']:#x}", k)], 16) for k in range(3)} == {int(m[f"{lay['trim_slot']:#x}"], 16)}),
                              "oneshot": before[0xDE] != 8 and after[0xDE] == 8,
                              "samp": after[0x6A] == 5,
                              "frames": r["screen_frames"] > 0,
