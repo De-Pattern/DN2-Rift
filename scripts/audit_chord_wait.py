@@ -18,6 +18,10 @@ Scenes (the strike on block --at, 8 by default; use 40: a fresh SILT track clear
   siltmat  one held SILT note on track 4 (block at), then a note of another material on block at + 40 (the old one fades, the lines clear, the note waits)
   siltnN   N SILT tracks (siltn16, siltn4 ...: tracks 0..N-1, a half step apart from note 48), all struck on block at and again on at + 48
            (report 85: a waiting block with fifteen behind it; Q-R-20's four tracks)
+  kind:K[:NOTE]  one held note of machine K (fascia, organ, silt, junction, contour, spall, strata, ligature) on track 4 (report 88)
+  siltm:M[:NOTE] one held SILT note on track 4 on material M (0 FIBER, 1 SILT, 2 SKIN, 3 FLUID) (report 88)
+  siltk:NAME=V,...[:NOTE] the same with any panel words by number (siltk:MAT=0,MODE=2: FIBER in MASS-8) (report 88)
+  each8    those eight machines on tracks 0..7, one held note each, struck four blocks apart from block at (report 88)
   pad      a held STRATA pad struck on block at - 18 (track 6), then tracks 0-5 struck on block at
 
 Run (one at a time; about 2.5 s a block):
@@ -36,6 +40,7 @@ import sys
 
 KINDS8 = ["fascia", "fascia", "junction", "junction", "silt", "spall", "strata", "contour"]
 NOTES8 = [36.0, 60.0, 60.0, 43.0, 48.0, 60.0, 36.0, 60.0]
+EACH8 = ["fascia", "organ", "junction", "contour", "silt", "spall", "strata", "ligature"]
 
 PATCH_ENTRY = (
     '                if os.environ.get("LSOAK_PARKED"):',
@@ -96,6 +101,20 @@ def gen(scene: str, blocks: int, at: int = 8) -> dict:
         from dnfw.silt import bench as SIB            # (run with PYTHONPATH=src in a tree)
         tracks = {"4": ["silt", SIB.panel_knobs(MAT=0), 48.0]}
         tracks2 = {"4": ["silt", SIB.panel_knobs(MAT=1), 55.0]}
+    elif scene.startswith("kind:"):                   # report 88: one held note of a machine on track 4 (kind:silt, kind:organ:60 ...)
+        pr = scene.split(":")
+        tracks = {"4": [pr[1], None, float(pr[2]) if len(pr) > 2 else 48.0]}
+    elif scene.startswith("siltm:"):                  # report 88: SILT on track 4 on material M (0 FIBER, 1 SILT, 2 SKIN, 3 FLUID), siltm:M[:NOTE]
+        from dnfw.silt import bench as SIB            # (run with PYTHONPATH=src in a tree)
+        pr = scene.split(":")
+        tracks = {"4": ["silt", SIB.panel_knobs(MAT=int(pr[1])), float(pr[2]) if len(pr) > 2 else 48.0]}
+    elif scene.startswith("siltk:"):                  # report 88: SILT on track 4 with panel words, siltk:MAT=0,MODE=2[:NOTE]
+        from dnfw.silt import bench as SIB
+        pr = scene.split(":")
+        kw = {a.split("=")[0]: int(a.split("=")[1]) for a in pr[1].split(",")}
+        tracks = {"4": ["silt", SIB.panel_knobs(**kw), float(pr[2]) if len(pr) > 2 else 48.0]}
+    elif scene == "each8":                            # report 88: eight machines, one held note each, struck four blocks apart from block at
+        tracks = {str(t): [k, None, 48.0] for t, k in enumerate(EACH8)}
     else:
         raise SystemExit(f"no scene {scene}")
     for b in range(blocks):
@@ -116,6 +135,10 @@ def gen(scene: str, blocks: int, at: int = 8) -> dict:
             trig = list(range(int(scene[5:]))) if b in (at, at + 48) else []
         if scene == "pad":
             trig = [6] if b == at - 18 else [0, 1, 2, 3, 4, 5] if b == at else []
+        if scene.split(":")[0] in ("kind", "siltm", "siltk") and b == at:
+            trig = [4]
+        if scene == "each8" and b >= at and (b - at) % 4 == 0 and (b - at) // 4 < 8:
+            trig = [(b - at) // 4]
         if scene == "siltmat":
             trig = [4] if b in (at, at + 40) else []
             ev.append([trig, offs, tracks2 if b >= at + 40 else tracks])

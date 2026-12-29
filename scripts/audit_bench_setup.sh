@@ -78,4 +78,8 @@ if [[ ! -x /root/selache-target/release/selas ]]; then
   (cd selache && CARGO_TARGET_DIR=/root/selache-target cargo build -q --release)
 fi
 ls -la /root/selache-target/release/selas
+say "the start-up snapshot of this tree (4 to 18 minutes when it is not cached; every runner step stops in two seconds without it)"
+(cd rift && DT2_SECTIONS=../sec111 PYTHONPATH=src ../pypy-venv/bin/python -u scripts/sharc_waverider_voice.py \
+   --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu --blocks 2 2>&1 | tail -3)
+ls rift/out/waverider/m2_init_*.snap
 say "ready: cd $DN2/rift; DT2_SECTIONS=../sec111 PYTHONPATH=src ../pypy-venv/bin/python -u scripts/..."

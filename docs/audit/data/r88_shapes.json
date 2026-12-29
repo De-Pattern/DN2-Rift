@@ -1,0 +1,1902 @@
+{
+"t18_silt_d": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21762,
+"instr": 17002,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 110,
+"l2_miss": 18
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21762,
+"instr": 17002,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 118,
+"l2_miss": 32
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 21762,
+"instr": 17002,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 79,
+"l2_miss": 20
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21762,
+"instr": 17002,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 16
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21762,
+"instr": 17002,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 16
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 21762,
+"instr": 17002,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 550,
+"l2_miss": 490
+}
+}
+}
+},
+"t18_fascia_d": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "fascia",
+"cost": 11510,
+"instr": 8992,
+"l2": 503,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 3,
+"l2_miss": 19
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "fascia",
+"cost": 11510,
+"instr": 8992,
+"l2": 503,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 4,
+"l2_miss": 35
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "fascia",
+"cost": 11510,
+"instr": 8992,
+"l2": 503,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 2,
+"l2_miss": 20
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "fascia",
+"cost": 11510,
+"instr": 8992,
+"l2": 503,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 2,
+"l2_miss": 19
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "fascia",
+"cost": 11510,
+"instr": 8992,
+"l2": 503,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 2,
+"l2_miss": 19
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "fascia",
+"cost": 11510,
+"instr": 8992,
+"l2": 503,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 32,
+"l2_miss": 503
+}
+}
+}
+},
+"t21_silt_d": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16211,
+"instr": 12665,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 20,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16211,
+"instr": 12665,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 34,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 16211,
+"instr": 12665,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 22
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16211,
+"instr": 12665,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 18
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16211,
+"instr": 12665,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 16211,
+"instr": 12665,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 230,
+"l2_miss": 492
+}
+}
+}
+},
+"t21_each8_d": {
+"block": 80,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"0": {
+"kind": "fascia",
+"cost": 10846,
+"instr": 8474,
+"l2": 387,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 15
+},
+"1": {
+"kind": "organ",
+"cost": 10777,
+"instr": 8420,
+"l2": 152,
+"ddr": 226,
+"ddr_lines": 15,
+"ddr_miss": 14,
+"l2_miss": 5
+},
+"2": {
+"kind": "junction",
+"cost": 11784,
+"instr": 9207,
+"l2": 496,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 2,
+"l2_miss": 20
+},
+"3": {
+"kind": "contour",
+"cost": 10759,
+"instr": 8406,
+"l2": 47,
+"ddr": 33,
+"ddr_lines": 4,
+"ddr_miss": 3,
+"l2_miss": 3
+},
+"4": {
+"kind": "silt",
+"cost": 16660,
+"instr": 13016,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 14
+},
+"5": {
+"kind": "spall",
+"cost": 8431,
+"instr": 6587,
+"l2": 61,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 2,
+"l2_miss": 2
+},
+"6": {
+"kind": "strata",
+"cost": 12239,
+"instr": 9562,
+"l2": 516,
+"ddr": 58,
+"ddr_lines": 6,
+"ddr_miss": 6,
+"l2_miss": 24
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"0": {
+"kind": "fascia",
+"cost": 10846,
+"instr": 8474,
+"l2": 387,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 2,
+"l2_miss": 29
+},
+"1": {
+"kind": "organ",
+"cost": 10777,
+"instr": 8420,
+"l2": 152,
+"ddr": 226,
+"ddr_lines": 15,
+"ddr_miss": 25,
+"l2_miss": 9
+},
+"2": {
+"kind": "junction",
+"cost": 11784,
+"instr": 9207,
+"l2": 496,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 3,
+"l2_miss": 39
+},
+"3": {
+"kind": "contour",
+"cost": 10759,
+"instr": 8406,
+"l2": 47,
+"ddr": 33,
+"ddr_lines": 4,
+"ddr_miss": 4,
+"l2_miss": 4
+},
+"4": {
+"kind": "silt",
+"cost": 16660,
+"instr": 13016,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 33,
+"l2_miss": 27
+},
+"5": {
+"kind": "spall",
+"cost": 8431,
+"instr": 6587,
+"l2": 61,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 3,
+"l2_miss": 4
+},
+"6": {
+"kind": "strata",
+"cost": 12239,
+"instr": 9562,
+"l2": 516,
+"ddr": 58,
+"ddr_lines": 6,
+"ddr_miss": 8,
+"l2_miss": 44
+}
+},
+"16 KB, 1 way, 64": {
+"0": {
+"kind": "fascia",
+"cost": 10846,
+"instr": 8474,
+"l2": 387,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 15
+},
+"1": {
+"kind": "organ",
+"cost": 10777,
+"instr": 8420,
+"l2": 152,
+"ddr": 226,
+"ddr_lines": 15,
+"ddr_miss": 13,
+"l2_miss": 5
+},
+"2": {
+"kind": "junction",
+"cost": 11784,
+"instr": 9207,
+"l2": 496,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 21
+},
+"3": {
+"kind": "contour",
+"cost": 10759,
+"instr": 8406,
+"l2": 47,
+"ddr": 33,
+"ddr_lines": 4,
+"ddr_miss": 2,
+"l2_miss": 4
+},
+"4": {
+"kind": "silt",
+"cost": 16660,
+"instr": 13016,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 14
+},
+"5": {
+"kind": "spall",
+"cost": 8431,
+"instr": 6587,
+"l2": 61,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 2
+},
+"6": {
+"kind": "strata",
+"cost": 12239,
+"instr": 9562,
+"l2": 516,
+"ddr": 58,
+"ddr_lines": 6,
+"ddr_miss": 4,
+"l2_miss": 25
+}
+},
+"16 KB, 4 ways, 64": {
+"0": {
+"kind": "fascia",
+"cost": 10846,
+"instr": 8474,
+"l2": 387,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 15
+},
+"1": {
+"kind": "organ",
+"cost": 10777,
+"instr": 8420,
+"l2": 152,
+"ddr": 226,
+"ddr_lines": 15,
+"ddr_miss": 13,
+"l2_miss": 5
+},
+"2": {
+"kind": "junction",
+"cost": 11784,
+"instr": 9207,
+"l2": 496,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 20
+},
+"3": {
+"kind": "contour",
+"cost": 10759,
+"instr": 8406,
+"l2": 47,
+"ddr": 33,
+"ddr_lines": 4,
+"ddr_miss": 2,
+"l2_miss": 2
+},
+"4": {
+"kind": "silt",
+"cost": 16660,
+"instr": 13016,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 14
+},
+"5": {
+"kind": "spall",
+"cost": 8431,
+"instr": 6587,
+"l2": 61,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 2
+},
+"6": {
+"kind": "strata",
+"cost": 12239,
+"instr": 9562,
+"l2": 516,
+"ddr": 58,
+"ddr_lines": 6,
+"ddr_miss": 4,
+"l2_miss": 24
+}
+},
+"128 KB, 2 ways, 64": {
+"0": {
+"kind": "fascia",
+"cost": 10846,
+"instr": 8474,
+"l2": 387,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 15
+},
+"1": {
+"kind": "organ",
+"cost": 10777,
+"instr": 8420,
+"l2": 152,
+"ddr": 226,
+"ddr_lines": 15,
+"ddr_miss": 13,
+"l2_miss": 5
+},
+"2": {
+"kind": "junction",
+"cost": 11784,
+"instr": 9207,
+"l2": 496,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 20
+},
+"3": {
+"kind": "contour",
+"cost": 10759,
+"instr": 8406,
+"l2": 47,
+"ddr": 33,
+"ddr_lines": 4,
+"ddr_miss": 2,
+"l2_miss": 2
+},
+"4": {
+"kind": "silt",
+"cost": 16660,
+"instr": 13016,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 18,
+"l2_miss": 14
+},
+"5": {
+"kind": "spall",
+"cost": 8431,
+"instr": 6587,
+"l2": 61,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 1,
+"l2_miss": 2
+},
+"6": {
+"kind": "strata",
+"cost": 12239,
+"instr": 9562,
+"l2": 516,
+"ddr": 58,
+"ddr_lines": 6,
+"ddr_miss": 4,
+"l2_miss": 24
+}
+},
+"no cache: every access": {
+"0": {
+"kind": "fascia",
+"cost": 10846,
+"instr": 8474,
+"l2": 387,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 32,
+"l2_miss": 387
+},
+"1": {
+"kind": "organ",
+"cost": 10777,
+"instr": 8420,
+"l2": 152,
+"ddr": 226,
+"ddr_lines": 15,
+"ddr_miss": 226,
+"l2_miss": 152
+},
+"2": {
+"kind": "junction",
+"cost": 11784,
+"instr": 9207,
+"l2": 496,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 32,
+"l2_miss": 496
+},
+"3": {
+"kind": "contour",
+"cost": 10759,
+"instr": 8406,
+"l2": 47,
+"ddr": 33,
+"ddr_lines": 4,
+"ddr_miss": 33,
+"l2_miss": 47
+},
+"4": {
+"kind": "silt",
+"cost": 16660,
+"instr": 13016,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 230,
+"l2_miss": 492
+},
+"5": {
+"kind": "spall",
+"cost": 8431,
+"instr": 6587,
+"l2": 61,
+"ddr": 32,
+"ddr_lines": 3,
+"ddr_miss": 32,
+"l2_miss": 61
+},
+"6": {
+"kind": "strata",
+"cost": 12239,
+"instr": 9562,
+"l2": 516,
+"ddr": 58,
+"ddr_lines": 6,
+"ddr_miss": 58,
+"l2_miss": 516
+}
+}
+}
+},
+"t18_siltm1": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 24379,
+"instr": 19046,
+"l2": 479,
+"ddr": 358,
+"ddr_lines": 4,
+"ddr_miss": 3,
+"l2_miss": 15
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 24379,
+"instr": 19046,
+"l2": 479,
+"ddr": 358,
+"ddr_lines": 4,
+"ddr_miss": 3,
+"l2_miss": 27
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 24379,
+"instr": 19046,
+"l2": 479,
+"ddr": 358,
+"ddr_lines": 4,
+"ddr_miss": 1,
+"l2_miss": 15
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 24379,
+"instr": 19046,
+"l2": 479,
+"ddr": 358,
+"ddr_lines": 4,
+"ddr_miss": 1,
+"l2_miss": 15
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 24379,
+"instr": 19046,
+"l2": 479,
+"ddr": 358,
+"ddr_lines": 4,
+"ddr_miss": 1,
+"l2_miss": 15
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 24379,
+"instr": 19046,
+"l2": 479,
+"ddr": 358,
+"ddr_lines": 4,
+"ddr_miss": 358,
+"l2_miss": 479
+}
+}
+}
+},
+"t21_siltm1": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 24414,
+"instr": 19073,
+"l2": 481,
+"ddr": 38,
+"ddr_lines": 4,
+"ddr_miss": 3,
+"l2_miss": 17
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 24414,
+"instr": 19073,
+"l2": 481,
+"ddr": 38,
+"ddr_lines": 4,
+"ddr_miss": 3,
+"l2_miss": 29
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 24414,
+"instr": 19073,
+"l2": 481,
+"ddr": 38,
+"ddr_lines": 4,
+"ddr_miss": 1,
+"l2_miss": 17
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 24414,
+"instr": 19073,
+"l2": 481,
+"ddr": 38,
+"ddr_lines": 4,
+"ddr_miss": 1,
+"l2_miss": 17
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 24414,
+"instr": 19073,
+"l2": 481,
+"ddr": 38,
+"ddr_lines": 4,
+"ddr_miss": 1,
+"l2_miss": 17
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 24414,
+"instr": 19073,
+"l2": 481,
+"ddr": 38,
+"ddr_lines": 4,
+"ddr_miss": 38,
+"l2_miss": 481
+}
+}
+}
+},
+"t18_siltm2": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 28985,
+"instr": 22644,
+"l2": 495,
+"ddr": 516,
+"ddr_lines": 15,
+"ddr_miss": 14,
+"l2_miss": 18
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 28985,
+"instr": 22644,
+"l2": 495,
+"ddr": 516,
+"ddr_lines": 15,
+"ddr_miss": 23,
+"l2_miss": 32
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 28985,
+"instr": 22644,
+"l2": 495,
+"ddr": 516,
+"ddr_lines": 15,
+"ddr_miss": 72,
+"l2_miss": 18
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 28985,
+"instr": 22644,
+"l2": 495,
+"ddr": 516,
+"ddr_lines": 15,
+"ddr_miss": 12,
+"l2_miss": 16
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 28985,
+"instr": 22644,
+"l2": 495,
+"ddr": 516,
+"ddr_lines": 15,
+"ddr_miss": 12,
+"l2_miss": 16
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 28985,
+"instr": 22644,
+"l2": 495,
+"ddr": 516,
+"ddr_lines": 15,
+"ddr_miss": 516,
+"l2_miss": 495
+}
+}
+}
+},
+"t21_siltm2": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 29019,
+"instr": 22671,
+"l2": 497,
+"ddr": 196,
+"ddr_lines": 15,
+"ddr_miss": 14,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 29019,
+"instr": 22671,
+"l2": 497,
+"ddr": 196,
+"ddr_lines": 15,
+"ddr_miss": 23,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 29019,
+"instr": 22671,
+"l2": 497,
+"ddr": 196,
+"ddr_lines": 15,
+"ddr_miss": 72,
+"l2_miss": 20
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 29019,
+"instr": 22671,
+"l2": 497,
+"ddr": 196,
+"ddr_lines": 15,
+"ddr_miss": 12,
+"l2_miss": 18
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 29019,
+"instr": 22671,
+"l2": 497,
+"ddr": 196,
+"ddr_lines": 15,
+"ddr_miss": 12,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 29019,
+"instr": 22671,
+"l2": 497,
+"ddr": 196,
+"ddr_lines": 15,
+"ddr_miss": 196,
+"l2_miss": 497
+}
+}
+}
+},
+"t18_siltm3": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 25351,
+"instr": 19805,
+"l2": 469,
+"ddr": 448,
+"ddr_lines": 8,
+"ddr_miss": 7,
+"l2_miss": 15
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 25351,
+"instr": 19805,
+"l2": 469,
+"ddr": 448,
+"ddr_lines": 8,
+"ddr_miss": 11,
+"l2_miss": 27
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 25351,
+"instr": 19805,
+"l2": 469,
+"ddr": 448,
+"ddr_lines": 8,
+"ddr_miss": 5,
+"l2_miss": 17
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 25351,
+"instr": 19805,
+"l2": 469,
+"ddr": 448,
+"ddr_lines": 8,
+"ddr_miss": 5,
+"l2_miss": 15
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 25351,
+"instr": 19805,
+"l2": 469,
+"ddr": 448,
+"ddr_lines": 8,
+"ddr_miss": 5,
+"l2_miss": 15
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 25351,
+"instr": 19805,
+"l2": 469,
+"ddr": 448,
+"ddr_lines": 8,
+"ddr_miss": 448,
+"l2_miss": 469
+}
+}
+}
+},
+"t21_siltm3": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 25385,
+"instr": 19832,
+"l2": 471,
+"ddr": 128,
+"ddr_lines": 8,
+"ddr_miss": 7,
+"l2_miss": 17
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 25385,
+"instr": 19832,
+"l2": 471,
+"ddr": 128,
+"ddr_lines": 8,
+"ddr_miss": 11,
+"l2_miss": 29
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 25385,
+"instr": 19832,
+"l2": 471,
+"ddr": 128,
+"ddr_lines": 8,
+"ddr_miss": 5,
+"l2_miss": 19
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 25385,
+"instr": 19832,
+"l2": 471,
+"ddr": 128,
+"ddr_lines": 8,
+"ddr_miss": 5,
+"l2_miss": 17
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 25385,
+"instr": 19832,
+"l2": 471,
+"ddr": 128,
+"ddr_lines": 8,
+"ddr_miss": 5,
+"l2_miss": 17
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 25385,
+"instr": 19832,
+"l2": 471,
+"ddr": 128,
+"ddr_lines": 8,
+"ddr_miss": 128,
+"l2_miss": 471
+}
+}
+}
+},
+"t18_siltn36": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21764,
+"instr": 17003,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 110,
+"l2_miss": 18
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21764,
+"instr": 17003,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 118,
+"l2_miss": 32
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 21764,
+"instr": 17003,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 79,
+"l2_miss": 21
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21764,
+"instr": 17003,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 16
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21764,
+"instr": 17003,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 16
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 21764,
+"instr": 17003,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 20,
+"ddr_miss": 550,
+"l2_miss": 490
+}
+}
+}
+},
+"t21_siltn36": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16212,
+"instr": 12666,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 20,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16212,
+"instr": 12666,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 34,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 16212,
+"instr": 12666,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 23
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16212,
+"instr": 12666,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 18
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16212,
+"instr": 12666,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 19,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 16212,
+"instr": 12666,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 20,
+"ddr_miss": 230,
+"l2_miss": 492
+}
+}
+}
+},
+"t18_siltn60": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 19,
+"ddr_miss": 109,
+"l2_miss": 19
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 19,
+"ddr_miss": 116,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 19,
+"ddr_miss": 79,
+"l2_miss": 22
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 19,
+"ddr_miss": 18,
+"l2_miss": 16
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 19,
+"ddr_miss": 18,
+"l2_miss": 16
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 19,
+"ddr_miss": 550,
+"l2_miss": 490
+}
+}
+}
+},
+"t21_siltn60": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 19,
+"ddr_miss": 19,
+"l2_miss": 21
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 19,
+"ddr_miss": 32,
+"l2_miss": 36
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 19,
+"ddr_miss": 18,
+"l2_miss": 24
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 19,
+"ddr_miss": 18,
+"l2_miss": 18
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 19,
+"ddr_miss": 18,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 19,
+"ddr_miss": 230,
+"l2_miss": 492
+}
+}
+}
+},
+"t18_siltn67": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 18,
+"ddr_miss": 106,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 18,
+"ddr_miss": 115,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 18,
+"ddr_miss": 78,
+"l2_miss": 21
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 18,
+"ddr_miss": 17,
+"l2_miss": 16
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 18,
+"ddr_miss": 17,
+"l2_miss": 16
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 21721,
+"instr": 16970,
+"l2": 490,
+"ddr": 550,
+"ddr_lines": 18,
+"ddr_miss": 550,
+"l2_miss": 490
+}
+}
+}
+},
+"t21_siltn67": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 18,
+"ddr_miss": 18,
+"l2_miss": 22
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 18,
+"ddr_miss": 31,
+"l2_miss": 36
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 18,
+"ddr_miss": 17,
+"l2_miss": 23
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 18,
+"ddr_miss": 17,
+"l2_miss": 18
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 18,
+"ddr_miss": 17,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 16210,
+"instr": 12664,
+"l2": 492,
+"ddr": 230,
+"ddr_lines": 18,
+"ddr_miss": 230,
+"l2_miss": 492
+}
+}
+}
+},
+"t21_siltmode1": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 27511,
+"instr": 21493,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 115,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 27511,
+"instr": 21493,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 127,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 27511,
+"instr": 21493,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 84,
+"l2_miss": 22
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 27511,
+"instr": 21493,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 20
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 27511,
+"instr": 21493,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 27511,
+"instr": 21493,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 298,
+"l2_miss": 515
+}
+}
+}
+},
+"t21_siltmode2": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 27104,
+"instr": 21175,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 115,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 27104,
+"instr": 21175,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 127,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 27104,
+"instr": 21175,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 84,
+"l2_miss": 22
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 27104,
+"instr": 21175,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 20
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 27104,
+"instr": 21175,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 27104,
+"instr": 21175,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 298,
+"l2_miss": 515
+}
+}
+}
+},
+"t21_siltmode3": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 28856,
+"instr": 22544,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 115,
+"l2_miss": 20
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 28856,
+"instr": 22544,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 127,
+"l2_miss": 34
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 28856,
+"instr": 22544,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 84,
+"l2_miss": 22
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 28856,
+"instr": 22544,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 20
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 28856,
+"instr": 22544,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 18
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 28856,
+"instr": 22544,
+"l2": 515,
+"ddr": 298,
+"ddr_lines": 25,
+"ddr_miss": 298,
+"l2_miss": 515
+}
+}
+}
+},
+"t18_siltmode2": {
+"block": 50,
+"shapes": {
+"16 KB, 2 ways, 64-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 27065,
+"instr": 21145,
+"l2": 513,
+"ddr": 618,
+"ddr_lines": 25,
+"ddr_miss": 115,
+"l2_miss": 18
+}
+},
+"16 KB, 2 ways, 32-byte lines": {
+"4": {
+"kind": "silt",
+"cost": 27065,
+"instr": 21145,
+"l2": 513,
+"ddr": 618,
+"ddr_lines": 25,
+"ddr_miss": 127,
+"l2_miss": 32
+}
+},
+"16 KB, 1 way, 64": {
+"4": {
+"kind": "silt",
+"cost": 27065,
+"instr": 21145,
+"l2": 513,
+"ddr": 618,
+"ddr_lines": 25,
+"ddr_miss": 84,
+"l2_miss": 20
+}
+},
+"16 KB, 4 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 27065,
+"instr": 21145,
+"l2": 513,
+"ddr": 618,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 18
+}
+},
+"128 KB, 2 ways, 64": {
+"4": {
+"kind": "silt",
+"cost": 27065,
+"instr": 21145,
+"l2": 513,
+"ddr": 618,
+"ddr_lines": 25,
+"ddr_miss": 24,
+"l2_miss": 16
+}
+},
+"no cache: every access": {
+"4": {
+"kind": "silt",
+"cost": 27065,
+"instr": 21145,
+"l2": 513,
+"ddr": 618,
+"ddr_lines": 25,
+"ddr_miss": 618,
+"l2_miss": 513
+}
+}
+}
+}
+}

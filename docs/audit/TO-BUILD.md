@@ -3048,3 +3048,21 @@ Questions:
 2. F158: is the silent first block back acceptable to you as the cure for F150, F158 and report 85's STRATA row together, or do you want the rest's return asked against a kept cost?
 3. On OFF the two stolen FASCIA slots of the chord read stolen for 31 blocks, idle for 11, then left out again with no strike (section 5). Is a steal on OFF meant to end by itself?
 4. The lone SILT note on track 4 reads 21,500 a block where each of four in a chord reads 18,800 (section 2). Known?
+
+## 2026-12-28 evening (the scheduled 19:47 ET firing; no message): the eighty-eighth report: the unit's SILT reading (56K to 61K) and a cause for it; F159; F160; the lost take read
+
+Measured on `rc/v0.62-t18` at `51471404` and `wip/t21` at `e77e8b96`. SAFE, ENTRY 23,000, the instruction clock, with a model of the data cache (16 KB, two ways, 64-byte lines: a model, not the unit). Full text: STABILITY-AUDIT.md, the section of the same date. No unit risk.
+
+- **F159 (sound; a cause proposed for F154's gap).** 0.62-t18's FIBER voice writes `br[w]`, `nk[w]`, `fil0[w]` on every sample: 0x2000 and 0x4000 bytes apart, one cache set. Model: 110 DDR line fills a block where 20 lines are touched, for 32 blocks in every 64. A fill priced at about 330 makes the owner's 56K to 61K, and leaves FASCIA at 12.5K (he read 12K).
+- **The tip's SOLO string is clean (20 fills; forecast about 23K on the unit).** Its MASS, MASS-8 and SWARM modes are not: 115 fills, forecast about 65K a voice against 27K to 29K on the instruction clock.
+- **A cure in the model, no DSP byte expected:** `nk` 16 words along, the filaments 32, the stride 0xC080. 110 to 20 and 115 to 25. Not built.
+- **F160 (test gap).** The memory clock charges an access, not a miss. Check proposed: no walk voice's block fills more lines than twice the lines it touches. The harness for it: `data/r88_harness.diff`, `scripts/audit_cache_geom.py`.
+- **The readings that settle it** (in the owner's list, item 46): 0.62-t18 with MAT on SILT, about 25K if the cache is the cause, about 48K if every DDR access is dear; 0.62-t19's starting SILT sound, about 23K or about 31K.
+- **The lost take (0.62-t18):** the inbox note's readings 1 and 2 hold on the tip too (`rec.c` opens TRIM on -1; `smp_save_recording` returns before it clears `smp_saved`). Added: ASSIGN's [YES] with no track is a NO (the take leaves the project, by design since v0.47); `smp_lib_put_begin` answers 3 on a library this build did not make. No cause named; not run.
+
+Questions:
+
+1. FASCIA 2's lines (2 x 2,048 + 512 words a slot): are its string, sympathetic string and comb written at one index on a sample? If so it has F159's shape before it is built.
+2. Is the stride of SILT's lines free to become 0xC080 (the span says 16 x 0xC080 "for SILT 2")? Anything that reads 0xC000 outside `line_base` and `memmap`'s footprint?
+3. The owner's MAT SILT reading: if you ask him before my list reaches him, ask for the build, MAT and MODE with it.
+4. Does DN2 mk2's library superblock check on RIFT, and RIFT's on DN2 mk2? If not, a take recorded right after a change of firmware stays in the project with NOT SAVED on a box nobody is looking at (section 5).
