@@ -1432,8 +1432,11 @@ def dec_at(p: Prog, L: Layout) -> None:
 # the same order: the same samples, bit for bit. Only for a block that plays forward inside its window, that no note or end fades and that adds to
 # nothing: any other goes through `sample` below, as before. False: always `sample`
 READ_BLOCK = True
+# ... and the block a note starts on, a retrigger's two and an end's fade too: rendered into a line, then the ramps and the sum over it
+# (ramped_out), in `sample`'s order. False: those go sample by sample
+READ_RAMPS = True
 READ_FRAMES = 136                         # the frames a block may span: 64 points at up to 2 frames each (TUNE up two octaves at 48 kHz)
-READ_WORDS = READ_FRAMES + 2 + 2 * 36 + 36     # frames (and a pair's spare half), the points with 4 pairs before them, the all-pass's outputs with 4
+READ_WORDS = READ_FRAMES + 2 + 2 * 36 + 36 + 32     # frames (and a pair's spare half), the points with 4 pairs before them, the all-pass's outputs with 4, a line for the ramps
 
 
 def read_frames(p: Prog, L: Layout) -> None:
@@ -1480,6 +1483,45 @@ def read_frames(p: Prog, L: Layout) -> None:
     p.ifz(8, "NE", i16, f32)
 
 
+def ramped_out(p: Prog, L: Layout, line: int) -> None:
+    """LINE's 32 samples into the slot's buffer: x V['fg'] (1 -> 0 when V['fade']), x V['fig'] (0 -> 1 when V['fin']), + the buffer when C['add']: faded,
+    render's fade_in and out over a block. A ramp that is not on is 1 with a step of 0. Clobbers R0-R15, I1, I4."""
+    buffer(p, L)
+    p.iconst(0, line)
+    p.seti(1, 0)
+    p.fconst(14, 0.0)
+    p.fconst(15, 1.0)
+    p.fconst(13, 1.0 / 31.0)
+
+    def ramp(gain: int, step: int, on: str, at: str):
+        p.fpass(gain, 15)
+        p.fpass(step, 14)
+        v(p, 0, on)
+        p.ifz(0, "NE", lambda: (v(p, gain, at), p.fpass(step, 13)))
+    ramp(5, 7, "fade", "fg")
+    ramp(6, 8, "fin", "fig")
+    p.iconst(9, 0)
+    p.ld(0, L.C["add"])
+    p.ifz(0, "NE", lambda: p.iconst(9, -1))
+
+    def one():
+        p.ldpost(0, 1)
+        p.fop(0, 0, "*", 5)
+        p.fop(0, 0, "*", 6)
+        p.ldi(1, 0, 4)
+        p.iop(1, 1, "AND", 9)
+        p.fop(0, 0, "+", 1)
+        p.stpost(4, 0)
+        p.fop(5, 5, "-", 7)
+        p.fop(5, 5, "MAX", 14)
+        p.fop(6, 6, "+", 8)
+        p.fop(6, 6, "MIN", 15)
+    p.loop_par(10, 32, one, one=11)
+    vs(p, "fg", 5)
+    v(p, 0, "fin")
+    p.ifz(0, "NE", lambda: vs(p, "fig", 6))
+
+
 def read_block(p: Prog, L: Layout, slow) -> None:
     """render's 32 output samples, C['tmp'] their gain, C['rate'] frames a point, I4 the slot's buffer: here if they can be, else SLOW()."""
     C = L.C
@@ -1489,11 +1531,15 @@ def read_block(p: Prog, L: Layout, slow) -> None:
     p.iconst(13, 0)
     v(p, 0, "on")
     p.ifz(0, "EQ", lambda: p.iconst(13, 1))
+    p.iconst(14, 0)                           # R14: a ramp or a sum, over the block's line
     for w in ("fade", "fin"):
         v(p, 0, w)
-        p.iop(13, 13, "OR", 0)
+        p.iop(14, 14, "OR", 0)
     p.ld(0, C["add"])
-    p.iop(13, 13, "OR", 0)
+    p.iop(14, 14, "OR", 0)
+    if not READ_RAMPS:
+        p.iop(13, 13, "OR", 14)
+    p.st(C["y"], 14)
     v(p, 0, "mode")
     p.iconst(12, 2)
     p.if_(0, "LT", 12, lambda: p.iconst(13, 1), kind="i")
@@ -1589,6 +1635,9 @@ def read_block(p: Prog, L: Layout, slow) -> None:
         for k in range(4):
             p.ldi(4 + k, k, 0)
         p.fconst(15, 0.5)
+        if READ_RAMPS:
+            p.ld(0, C["y"])
+            p.ifz(0, "NE", lambda: (p.iconst(0, H + 4 * 36), p.seti(4, 0)))
         p.ld(9, C["tmp"])
 
         def one():
@@ -1623,6 +1672,9 @@ def read_block(p: Prog, L: Layout, slow) -> None:
             p.sti(8 + k, 5, 0)
             p.ldi(0, -1 - k, 3)
             p.sti(4 + k, 5, 0)
+        if READ_RAMPS:
+            p.ld(0, C["y"])
+            p.ifz(0, "NE", lambda: ramped_out(p, L, H + 4 * 36))
     p.ifz(13, "EQ", fast, slow)
 
 
