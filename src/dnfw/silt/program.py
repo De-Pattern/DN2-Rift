@@ -2131,7 +2131,7 @@ class SG(OP.OG):
             self.line_wr(1, "brr")
             self.line_wr(0, "nr")
         else:
-            self.wrc(NBR, V("wk"), "brr", "nv")
+            self.wrc(LV.NK_AT, V("wk"), "brr", "nv")
             self.wrc(0, V("wb"), "nr", "nv")
             self.bump_ptr(V("wb"), NBR)
             self.bump_ptr(V("wk"), NBR)
@@ -3158,7 +3158,7 @@ class SG(OP.OG):
             p.fop(2, 2, "+", 4)
             p.fop(2, 2, "MAX", 8)
             p.fop(2, 2, "MIN", 9)
-            p.sti(LV.NBR, 1, 2)
+            p.sti(LV.NK_AT, 1, 2)                   # nk's word beside br's (wb == wk here)
             p.fop(1, 4, "-", 1)
             p.fop(1, 1, "MAX", 8)
             p.fop(1, 1, "MIN", 9)
