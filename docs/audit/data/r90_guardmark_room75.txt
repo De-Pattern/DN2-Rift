@@ -1,0 +1,2 @@
+    guardmark silt rests: {'ok': True, 'struck_heard': True, 'blocks_heard_after': 44, 'last_eight': True}  ...xxxxxxxx................................xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    guardmark almost fits: {'ok': True, 'whole': 38184, 'line': 500001, 'began': 75081, 'E': 396282, 'heard_before': True, 'heard_crowded': 0, 'heard_after': True}  ...xxxxxxxx............................................................................................................xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

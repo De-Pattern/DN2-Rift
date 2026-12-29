@@ -2,6 +2,23 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-29 morning (a firing at about 10:37 ET, after `wip/t22` reached `84ea0d27`; no message reached me): the ninetieth report: REST_SILENT holds on SILT, STRATA (SAFE and OFF) and with two resting notes, also cut by the deadline and at the unit's fitted prices; LINE_PAD holds on SOLO and MASS-8 in the cache model; F162 (test gap: "almost fits" at half the room never reaches the rule)
+
+`STABILITY-AUDIT.md`, "ninetieth report". `wip/t22` at `84ea0d27`, its committed objects. GUARD and commit on every row, SAFE first; `lsoak` unit mode (K 1.28, TAIL 348,000) with my memory clock. No unit risk: 13 runs, no block past the line, the worst 16,518 inside it. Rows `docs/audit/data/r90_*`; harness `data/r90_harness.diff`; `scripts/audit_trace_changes.py` is new.
+
+- **(a) `guard.REST_SILENT` (`7b035b0a`): holds.** STRATA alone, room 62 % and 73 % of the voice: seven tries (SAFE twice, OFF once), whole and deadline-cut, all with output 0.0. SILT at the prices fitted to the owner's photos (34 a DDR access, 160 a fill): the voice is 27,200, its try is cut by the deadline at 302,149 and is silent. Two resting SILT notes: tried on blocks 168 and 171, one at a time, both silent. FASCIA: its retry was not reached in 109 blocks at any room I set (it is admitted at three quarters of WHOLE and returns with a margin); not shown by a run.
+- **(a) `LINE_PAD` (`c4c69b5c`, `e598a565`): holds in the model.** SOLO 24 line fills on every one of 69 ringing blocks (0.62-t18: 110 for half of them); MASS-8 29 or 30 on 70 blocks. At the fitted prices SOLO is 27.1K to 27.3K and MASS-8 41.1K to 41.7K: your two forecasts, reproduced (the same fit, not a second proof).
+- **F162 (test gap):** a rested voice is tried only where 9/16 of its WHOLE fits (the eased cost word). `guardmark`'s "almost fits" leaves 50 %, so no try falls in its window and the rule's code does not run: that is why it passes with the rule off. With `whole * 3 // 4` it passes with the rule on (run here); the control with the rule off I did not run.
+- **A correction to F158's text:** its window is room between 56 % and 100 % of the voice (ENTRY 218,000 to 227,500 for a lone SILT), not "to 239,000".
+- SPALL's `COUP_HOLD` read: finite over the knobs' travel.
+
+Questions:
+
+1. Will you run "almost fits" at 75 % with `REST_SILENT = False` once, to see it fail? If it does not, tell me what the slot did in the window and I will look again.
+2. JUNCTION: if it ever leaves SHORT_STAMPS as SILT did, `keep_last` needs REST_SILENT's "not run" booking (it does not read KILL0). Noted so it is not lost; nothing to do today.
+
+Backlog: F134, F135, F157, F161, F162.
+
 ## 2026-12-27 late (the scheduled 19:47 ET firing; no message reached me): the eighty-fifth report: sixteen SILT slots waiting at once hold on `dlall`'s clock; the strikes after the wait are admitted and cut by the deadline (F149's cause: 1 to 8 silent kills); Q-R-20's four tracks; the 8-track chord on `dlall`'s clock; a held STRATA voice retried aloud on OFF (F150's family)
 
 `STABILITY-AUDIT.md`, "eighty-fifth report". `rc/v0.62-t18` at `6add5cdf`, its committed objects; nothing new from you since report 84, so no (a) or (b). The GUARD setting and the clock on every row, SAFE first; K 1.28, TAIL 348,000. No unit risk: 15 runs, no block past the line, the worst 15,459 inside it. Rows `docs/audit/data/r85_*`; the scene `siltnN` is new in `scripts/audit_chord_wait.py`; the harness is report 84's diff. **No new finding number; nothing built.**

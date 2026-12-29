@@ -16178,3 +16178,71 @@ Severity: function. Not a unit risk; no sound.
 1. F161: taken, or is the narrower give-way meant (a send is only dropped for a recording, never for a load)?
 2. Does the page's TRANSMIT begin again after a WRITE refused with the unit's place (section 2)? If you do not know, the site's session does.
 3. How long does a 64 KB chunk of a library-to-pool copy take on the unit (note 1)? One figure from the FUNC line or a stopwatch on a long LOAD TO PROJECT settles whether note 1 can happen.
+
+## 2026-12-29 morning (a firing at about 10:37 ET, a minute after `wip/t22` reached `84ea0d27`; no message text seen): the ninetieth report: F158's port (`guard.REST_SILENT`, `7b035b0a`) read and run on SILT, STRATA and FASCIA: it holds, also where the try is cut by its deadline, and also with the unit's fitted prices on the clock; F159's port (`LINE_PAD`) holds in the cache model on SOLO and on MASS-8; F162 (test gap: `guardmark`'s "almost fits" leaves half the room, where a rested voice is never tried, so the rule is not reached); a correction to F158's own text
+
+**Tree:** `wip/t22` at `84ea0d27` (VERSION 0.62-t20). **Clock, every row:** the runner's `lsoak` in unit mode (`LSOAK_UNIT=1`: K 1.28, TAIL 348,000, so the line is 318,667, HARD 292,710, LIMIT 235,418 on SAFE) with my memory clock (`AUD_MEMCLK`: instructions and 0.95 x (4 an L2 access + 10 a DDR access), from our entry), unless a row says "fitted prices". **GUARD:** named on every row; SAFE first. Harness: `data/r90_harness.diff` (report 88's, less the hunk you took in). Traces: `data/r90_*.json`.
+
+### Corrections to my own reports
+
+1. **F158 (report 87), its window.** I wrote "ENTRY about 218,000 to 239,000 for a lone SILT" and "why the period is 48 blocks I did not follow". Both are answered by this pass's rows: a voice left out has its cost word eased to 9/16 of WHOLE within two blocks (21,502 to 16,127 to 12,096), and the rest's return is granted where that eased figure fits. So **the retry happens only where the room under HARD is between 56 % and 100 % of the voice**: for a lone SILT, ENTRY about 218,000 to 227,500, not to 239,000. With less room there is no try at all (section 2, the 5 % row: none in 110 blocks). The 48 blocks are the rest and its arming; with other machines and prices I measured 33, 45 and 80 (below).
+2. **Report 88, "the tip's MASS, MASS-8 and SWARM modes still do (115)".** True of the tree it was measured on. I expected the padded lines to leave MASS-8's filaments colliding with each other (they are 4 KB apart). They do not in the model: section 3.
+
+### 1. (a) F158's port: `guard.REST_SILENT` (`7b035b0a`), read
+
+- **What it is:** in `after()`'s fade-in path (a block run after a gap, not struck now), when the slot's strikes word says it was out REST_HOLD blocks or more: the block's own end (START + the cost just stored - MARK0) is held against max(HARD, LIMIT); past it, the slot's 32 samples are zeroed and KILL0 is stepped down so `mark()` books the block as not run (the next one fades in). The object grew 412 bytes in that commit (131,388 to 131,800), SPALL's COUP hold included; I did not split the two.
+- **Right as read, five points checked:** (1) a struck block never reaches it (`struck_now` clears R10 first), so no attack is silenced. (2) KILL0 is put back at the end of the same `after()`, and nothing between reads it but `mark()`; the kill count the FUNC line shows (KILLS) is not touched. (3) LASTS is taken after the zeroing, so the left-out block that follows fades from 0: the 0.0112 tail of report 87's block 98 is gone too. (4) A try that its own deadline cut is covered twice for STRATA, FASCIA, ORGAN, CONTOUR and SPALL (`PROBE_SILENT_ALL` zeroes it first) and once for SILT (which `PROBE_SILENT_ALL` leaves out): there the stored cost is max(the kept WHOLE, what it ran), which puts its end past the line, and the rule zeroes it. Measured: section 2, the fitted-prices row. (5) JUNCTION goes through `keep_last`, which does not read KILL0, so a silent JUNCTION try would be booked as run and its next block would not fade in; it cannot happen while JUNCTION is stopped at STEAL_SHORT 3 and never rests 32 blocks. If JUNCTION ever leaves SHORT_STAMPS, as SILT did, that line needs the same test.
+- **What it does not do, by design:** the try still spends its time once per rest. Worst end measured this pass: 302,149 (fitted prices, cut by the deadline), 16,518 inside the line.
+
+### 2. (a) F158's port, run: one held note alone on track 4, struck on block 40 with the frame empty (ENTRY 20,000), the frame filled from block 50
+
+| GUARD | tree | machine | ENTRY from block 50 | room under HARD (of the voice) | what the note does to block 159 | tries: block, end, kill, the slot's output peak | worst end (of 318,667) |
+|---|---|---|---|---|---|---|---|
+| SAFE | `84ea0d27` | STRATA | 229,500 | 10,035 (73 %) | out from 50 (one faded block) | 83: 297,513, no kill, **0.0**; 116: 298,704, no kill, **0.0**; 149: 298,305, no kill, **0.0** | 298,704 |
+| SAFE | `84ea0d27` | STRATA | 231,000 | 8,535 (62 %) | out from 50 | 83: 300,139, **cut by its deadline**, **0.0**; 128: 298,877, cut, **0.0** | 300,139 |
+| OFF | `84ea0d27` | STRATA | 231,000 | 8,535 (62 %) | out from 50, as on SAFE block for block | 83: 300,140, cut, **0.0**; 128: 298,878, cut, **0.0** | 300,140 |
+| SAFE | `84ea0d27` | SILT (FIBER, SOLO), **fitted prices** (34 a DDR access, 160 a line fill, L2 free) | 225,000 | 17,161 (63 % of 27,227) | out from 50 | 130: 302,149 (9,439 past HARD), **cut by its deadline**, **0.0** | 302,149 |
+| SAFE | `84ea0d27` | SILT (FIBER, SOLO) | 238,500 (from block 110) | 1,120 (5 %) | out from 110; **not tried in 110 blocks**; WHOLE falls 21,724 to 14,281 | none | 292,049 |
+| SAFE | `84ea0d27` | FASCIA (the starting sound) | 229,500 | 10,100 (77 %) | **plays on every block**; the walk ends 294,956 to 295,018 (2,246 to 2,308 past HARD) | none needed | 295,018 |
+| SAFE | `84ea0d27` | FASCIA | 231,000 | 8,600 (66 %) | out from 50; not tried in 109 blocks | none | 284,611 |
+| OFF | `84ea0d27` | FASCIA | 231,000 | 8,600 (66 %) | the same, block for block | none | 284,612 |
+| SAFE | `84ea0d27` | FASCIA | 233,000 | 6,600 (50 %) | out from 50; not tried in 109 blocks | none | 286,611 |
+| OFF | `84ea0d27` | FASCIA | 233,000 | 6,600 (50 %) | the same | none | 286,612 |
+
+- **STRATA: the rule holds on SAFE and on OFF, whole tries and cut ones.** Seven tries in three runs (SAFE twice, OFF once), every one silent. I ran no control with the rule off on this tree; report 85's OFF row (two blocks at 0.30) is the sound it removes.
+- **SILT with the unit's fitted prices: holds.** Your own run was on the runner's prices, where the try ends whole at 300,923. At the prices fitted to the owner's photos the voice costs 27,200, the try is cut by SILT's deadline at 302,149 and it is silent. That was the row I most wanted: on a unit the try is a cut block, not a whole one.
+- **FASCIA: not reached.** A FASCIA voice is admitted while three quarters of its WHOLE fits and its return asks half again (RETURN_MARGIN), so its retry window is narrow and late: nothing in 109 blocks at either room, SAFE or OFF. A 330-block run was queued and dropped for time. F150 (the released chord on OFF) is therefore still not shown closed on FASCIA by a run; by reading it is the same code path.
+- **Two or more resting notes** (the case you named as not run): four SILT tracks a half step apart, held, SAFE, ENTRY 194,000 from block 100 (room for two; 13,400 left, 61 % of a third). Tracks 2 and 3 are left out on block 100. **They are tried one at a time: track 2 on block 168 (ends 301,747, silent), track 3 on block 171 (ends 302,012, silent)**; never two tries on one block, no kill, worst end 16,655 inside the line. At ENTRY 200,000 (room 7,500, 34 %) neither is tried in 129 blocks. So several resting notes do not stack their tries in what I ran; by reading the second would be turned away by `past_hard` if they did fall together, because the first ends past the line it tests.
+
+### 3. (a) F159's port: `LINE_PAD` (`c4c69b5c`, `e598a565`), read and run in the cache model (two ways, 128 sets, 64-byte lines, cold at our entry)
+
+| GUARD | tree | SILT voice (FIBER), ringing, ENTRY 20,000 | DDR line fills a block, the whole walk (8 of them are not the voice's) | blocks measured | WHOLE at the fitted prices |
+|---|---|---|---|---|---|
+| SAFE | `51471404` (0.62-t18, report 88) | SOLO | 110 for 32 blocks in 64, then 20 | 128 | 58K (the fit's own point) |
+| SAFE | `84ea0d27` | SOLO | **24 on every block** (25 on the first three) | 69 (blocks 41 to 109: a whole 64-block turn of the write index) | 27,096 to 27,333 |
+| SAFE | `84ea0d27` | MASS-8 | **29 or 30 on every block** | 70 (blocks 42 to 111) | 41,100 to 41,666 |
+
+- **Holds.** No dear half is left on SOLO or on MASS-8. The voice now makes about 174 DDR accesses a block on SOLO (246 for the walk, 72 without the note) against 0.62-t18's 550.
+- **Your two forecasts for the unit reproduce on my harness:** SOLO 27.2K (yours: 27.2K), MASS-8 with the moved lines 41.1K to 41.7K (yours: 41.2K). They are the same fit run twice, not a second proof; the photo of a ringing SOLO FIBER note on 0.62-t19 is still the test, and a second one on MASS-8 after wip/t22 would test the fills' price apart from the accesses'.
+- **Read:** the stride 0xC080 fills `dsp.SILT_DELAY_SPAN` exactly (16 x 0xC080, asserted against FASCIA 2's lines behind it); the clearing step is clamped to the lines' end in the program as in the model (`LINE_WORDS - clear_at`), so 24 steps of 514 (12,336) do not write past the slot's 12,320 words, and 16 steps of 770 are exactly 12,320. MASS and SWARM were not run.
+
+### 4. F162 (test gap): `guardmark`'s "almost fits" case leaves half the room, where a rested voice is never tried
+
+- **Severity:** test gap. No unit risk, no sound.
+- **What:** the case sets the crowded frame so that the SILT voice would begin `whole // 2` before the line: room 50 % of the voice. By correction 1 above a rested voice is tried only where its eased cost, 9/16 of WHOLE, fits. At 50 % it is not tried inside the case's 100 crowded blocks, so `REST_SILENT`'s code never runs there. That is why, as your TAKEN says, the case passes with the rule off.
+- **Smallest change:** `extra["E"] = line - began - whole * 3 // 4` (room 75 %). **Run here with the rule on (`GM_RESTS=1`, `84ea0d27`): passes** (`heard_before` true, `heard_crowded` 0, `heard_after` true). **Not run by me: the control with `REST_SILENT = False`** (it needs the object generated again and a new start-up snapshot); by section 2 and report 87 it should hear one block in the window and fail, which is what makes it a check of F158. Worth adding to the case's numbers: how many blocks the slot ran in the window (one or two is the try; none means the scene has drifted out of the window again).
+- **DSP bytes:** none.
+
+### 5. The other commit in the same push, read: SPALL's `ROUND_Q` and `COUP_HOLD`
+
+- Finite over the knobs' whole travel: ring B's gain `gb` is sin(turns) x 0.25 with the frequency between 30 Hz and 15.4 kHz (0.0006 to 0.32 of a turn), so it is positive and `recip` has a normal operand; the denominator is at least (1 - r)^4 with 1 - r no smaller than pi w / 90, far above the smallest normal number. A panel word outside 0 to 127 would break that, and no unit sends one. Not run; your new test holds the level.
+
+### Not run, not checked
+
+REST_SILENT's control on this tree (rule off) for any machine. FASCIA's retry (window not reached in 109 blocks; the long run dropped). SILT on OFF at the fitted prices (queued, dropped). STRATA on OFF at 229,500. The instruction clock. LOOSE. ORGAN, CONTOUR, SPALL back from a rest. MASS and SWARM in the cache model. The ColdFire side of `wip/t22` (the recorder's and the +Drive's commits of today): not read this pass. F157, F161, F134 and F135 have no decision yet (backlog 4, F162 makes 5).
+
+### Standing asks
+
+1. Carry proven fixes across: nothing drafted; REST_SILENT is not gated yet.
+2. The crossing ledger: not reread this pass.
+3. S1/S2: nothing new.
