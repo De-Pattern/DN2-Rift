@@ -818,14 +818,42 @@ static void combo_poll(void)
 int rec_fail_why __attribute__((section(".data"))) = 0;      /* on the screen, or waiting for it */
 int rec_fail_slot __attribute__((section(".data"))) = -1;
 static int fail_was __attribute__((section(".data"))) = 0;   /* the RECORDER was up under it */
-extern int smp_save_why, smp_save_again(int k);
+extern int smp_save_why, smp_save_again(int k), smp_save_mine(int k);
 int smp_question_up(void);
-int rec_fail_again(void) { return rec_fail_why == 4 || rec_fail_why == 6 || rec_fail_why == 8 || rec_fail_why == 9; }
+int rec_fail_again(void) { return 0x350 >> rec_fail_why & 1; }      /* 4, 6, 8, 9 (why is 0..14) */
+
+/* 0.62-t19: one message a slot waits while another is up (until then a second failure took the first's place, or was not said) */
+int rec_fail_any __attribute__((section(".data"))) = 0;     /* 12 has waited 2 minutes: on any page */
+#define PEND 8                                  /* (as many as copies can wait: link.c RSQ) */
+static signed char pend_slot[PEND] __attribute__((section(".data"))) = {0};
+u8 rec_fail_pend[PEND] __attribute__((section(".data"))) = {0};     /* why, 0 none */
+#define pend_why rec_fail_pend
+static void pend_set(int slot, int why)
+{
+    int at = -1;
+    for (int j = 0; j < PEND; j++)
+        if (pend_why[j] && pend_slot[j] == slot) {
+            at = j;
+            break;
+        } else if (!pend_why[j])
+            at = j;
+    if (at >= 0) {
+        pend_slot[at] = (signed char)slot;
+        pend_why[at] = (u8)why;
+    }
+}
 
 void smp_rec_tell(int slot, int why)
 {
-    if (rec_fail_why && rec_fail_why < 10 && why >= 10)
-        return;                                 /* a lost save is said before a copy */
+    if (rec_fail_why && rec_fail_slot != slot) {
+        if (rec_fail_why != 12 || why == 12 || rec_phase == PH_FAIL) {
+            pend_set(slot, why);
+            return;
+        }
+        pend_set(rec_fail_slot, 12);            /* (a copy still waiting is not lost: after what is) */
+    } else if (rec_fail_why && rec_fail_why < 10 && why >= 10)
+        return;                                 /* the same take: its lost save says it */
+    pend_set(slot, 0);
     rec_fail_slot = slot;
     rec_fail_why = why;
     smp_overlay_dirty = 1;
@@ -834,28 +862,36 @@ void smp_rec_tell(int slot, int why)
 /* the copy that was waiting has gone in: nothing to say any more */
 void smp_rec_untell(int slot)
 {
+    for (int j = 0; j < PEND; j++)
+        if (pend_why[j] == 12 && pend_slot[j] == slot)
+            pend_why[j] = 0;
     if (rec_fail_why != 12 || rec_fail_slot != slot)
         return;
     rec_fail_why = 0;
-    if (rec_phase == PH_FAIL)
+    if (rec_phase == PH_FAIL) {
         rec_phase = PH_REC;
+        rec_overlay = fail_was;                 /* the page it came up over */
+    }
     smp_overlay_dirty = 1;
 }
 
 static void fail_close(int yes)
 {
+    rec_fail_any = 0;
     int k = rec_fail_slot, why = rec_fail_why, could = rec_fail_again(), again = yes && could && smp_save_again(k);
     rec_fail_why = 0;
     smp_overlay_dirty = 1;
-    if (!again && why == 8) {                   /* on the +Drive already: TRIM, as after any save */
+    if (!again && why == 8 && smp_save_mine(k)) {       /* on the +Drive already: TRIM, as after any save (never another project's slot) */
         smp_save_why = 0;
         again = 1;
     } else if (could && !yes) {
         extern void smp_save_drop(int k);
         smp_save_drop(k);
+    } else if (could && yes && !again) {        /* asked for again, and it cannot be: said, not closed as if it were */
+        rec_fail_why = 5;
+        return;
     }
-    if (again) {
-        rec_overlay = 1;
+    if (again) {                                /* (the overlay is up: fail_poll put this screen on it) */
         rec_phase = PH_WORK;
         work_at = FRAMES | 1u;
         rec_save_watch = 1;
@@ -870,6 +906,15 @@ static void fail_close(int yes)
     rec_overlay = fail_was;
 }
 
+/* 0.62-t19 (DN2 mk2's F91): into +DRIVE > RECORDED under the name it has: a take whose screen closed before FILE NAME, or that ended
+ * with the RECORDER closed, stayed in the project only, and nothing said so */
+static void __attribute__((noinline)) store_own(int k)
+{
+    extern const char *smp_long_name(int k);
+    extern void smp_rec_store_named(int k, const char *name);
+    smp_rec_store_named(k, smp_long_name(k));
+}
+
 static void fail_poll(void)
 {
     if (rec_save_watch && (smp_saved != 0 || smp_save_why)) {
@@ -881,9 +926,18 @@ static void fail_poll(void)
             if (rec_phase == PH_WORK)
                 rec_phase = PH_REC;             /* never TRIM on a take that is not saved */
             smp_rec_tell(k, smp_save_why);
-        }
+        } else if (rec_phase != PH_WORK)        /* (the RECORDER was closed: no TRIM, no FILE NAME) */
+            store_own(rec_saved_slot);
     }
-    if (rec_fail_why && (rec_fail_why != 12 || rec_overlay) && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
+    if (!rec_fail_why) {
+        int at = -1;
+        for (int j = 0; j < PEND; j++)          /* (a copy still waiting last: 12 is not always drawn, and hid what is behind it) */
+            if (pend_why[j] && (at < 0 || pend_why[at] == 12))
+                at = j;
+        if (at >= 0)
+            smp_rec_tell(pend_slot[at], pend_why[at]);          /* (it leaves the queue there) */
+    }
+    if (rec_fail_why && (rec_fail_why != 12 || rec_overlay || rec_fail_any > 1) && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
         && !smp_question_up()) {
         fail_was = rec_overlay;
         rec_overlay = 1;
@@ -1166,8 +1220,9 @@ __attribute__((optimize("no-jump-tables"))) static void knob(int index, int delt
 
 static int closes(u32 code)
 {
-    return (code >= K_TRIG && code <= K_MOD) || code == K_PRESET || code == K_SETTINGS
-           || code == K_TRK || code == K_PTN || code == K_SONG;
+    /* TRIG .. MOD, PRESET, SETTINGS (1..8), TRK, PTN, SONG */
+    _Static_assert(K_TRIG == 1 && K_SETTINGS == 8 && K_SONG == 24, "the mask");
+    return code < 32 && (0x1FEu | 1u << K_TRK | 1u << K_PTN | 1u << K_SONG) >> code & 1;
 }
 
 /* -- v0.22: TRIM, NAME, ASSIGN ------------------------------------------------------------- */
@@ -1264,6 +1319,8 @@ static void flex_fresh(u32 track)
  * (hooks.S fsc_clear_hook): a FASCIA or ORGAN track gets its machine's own instead */
 void fsc_cleared(u32 track)
 {
+    extern int smp_knob_d;
+    smp_knob_d = 0;                             /* 0.62-t19: nor SMEAR's, FLEX's and LEN's below: what follows is not the last knob's turn (fmt.c func_kind) */
     const wr_mach_t *M = track < 16 && KIT ? wr_mach_type(SOUND_TYPE(track)) : 0;
     if (M)
         fsc_write_defaults(M, track);
@@ -1799,8 +1856,7 @@ static void name_cancel(void)
         as_done = -1;
         rec_phase = PH_ASSIGN;
         as_confirm = -1;
-        extern const char *smp_long_name(int k);   /* v0.46: into +DRIVE > RECORDED, under it */
-        smp_rec_store_named(trim_slot, smp_long_name(trim_slot));
+        store_own(trim_slot);                   /* v0.46: into +DRIVE > RECORDED, under it */
     }
 }
 
@@ -2261,6 +2317,8 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
     if (!ours) {
         if (press && closes(code) && rec_phase != PH_WORK) {
             preview(0);
+            if (rec_phase == PH_TRIM || (rec_phase == PH_NAME && !nm_only))
+                store_own(trim_slot);
             rec_overlay = 0;
             rec_phase = PH_REC;
         }
@@ -2426,15 +2484,15 @@ int smp_trig_held(void)
     return 0;
 }
 u32 smp_held_hi __attribute__((section(".data"), aligned(4))) = 0;
-u32 smp_tempo_at __attribute__((section(".data"), aligned(4))) = 0;
 
 /* v0.30 (the owner, 2026-11-27: TEMPO + YES must not open a SLICE track's menus): TEMPO held
  * now, by the same rule as a [TRIG]: down, and pressed in the last 10 s (its release may go to
  * the TEMPO view, leaving the bit set) */
 int smp_tempo_held(void)
 {
-    u32 now = *(volatile u32 *)0x4058E8D4u;
-    return ((smp_held_lo >> 9) & 1u) && now - smp_tempo_at < 15000u;
+    /* 0.62-t19: stock's own answer to "is it held" (jump.c's KEY_HELD). Our bit stayed set when the TEMPO view took the release, so for 10 s
+     * after TEMPO + YES a plain YES did not open a SLICE track's menu */
+    return ((int (*)(u32))0x4011F7E4u)(9) != 0;
 }
 
 #ifndef SAMP_EDGE
@@ -2456,6 +2514,7 @@ int smp_knob_code __attribute__((section(".data"))) = 0;     /* v0.48: which kno
 #define SUSTAIN ((void (*)(u32, u32))0x40126D4Au)            /* (track, on): stock's CC 64 */
 u32 kh_on __attribute__((section(".data"))) = 0;
 static u32 kh_pend __attribute__((section(".data"))) = 0;
+static u32 kh_key __attribute__((section(".data"))) = 0;     /* 0.62-t19 (DN2 mk2's 834d912b): the KEYBOARD press that made the combo, still down */
 static u8 kh_press[KH_ITEM] __attribute__((section(".data")));
 
 void kh_set(u32 on)                             /* PTN + KEYBOARD */
@@ -2522,8 +2581,6 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
         *h = down ? *h | bit : *h & ~bit;
         if (down && code >= 25 && code <= 40)   /* v0.33: when each [TRIG] went down */
             smp_trig_at[code - 25] = *(volatile u32 *)0x4058E8D4u;
-        if (down && code == 9)                  /* v0.30: and TEMPO (TEMPO + YES is stock's) */
-            smp_tempo_at = *(volatile u32 *)0x4058E8D4u;
         if (down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS))   /* RIFT v0.34: the combo's hold */
             smp_pm_at[code == K_PLUS] = FRAMES;
     }
@@ -2539,6 +2596,15 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             kh_set(!kh_on);
             jmp_hold_say(kh_on);
             kh_close = 1;
+            kh_key = 1;
+            it[0] = IT_DROP;
+            return (u32)it;
+        }
+        /* and that KEYBOARD's repeats and its release, which stock saw without the press: the release closed the PTN view under a PTN still
+         * held, the NO below went to the screen behind it and kh_close stayed 2 */
+        if (code == 18 && kh_key) {
+            if (!down)
+                kh_key = 0;
             it[0] = IT_DROP;
             return (u32)it;
         }

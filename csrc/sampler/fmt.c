@@ -268,6 +268,8 @@ enum { F_OFF, F_KEEP, F_CHOICE, F_NONE, F_TUNE, F_OCT, F_BIP };
 
 static int func_kind(u8 *s, int slot, u32 id)
 {
+    if (fsc_q_off)                              /* 0.62-t19: a machine's own defaults being written (MACHINE SEL, TRK + CLEAR) are no knob's turn: with FUNC held within */
+        return F_OFF;                           /* 100 ms of a turn they were held at what stock's clear had left */
     if (!smp_func_held || !smp_knob_d || *(volatile u32 *)0x4058E8D4u - smp_knob_at > KNOB_FRESH)
         return F_OFF;
     int ty = (signed char)s[SOUND_TYPE];

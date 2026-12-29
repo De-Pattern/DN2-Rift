@@ -52,3 +52,41 @@ Gate: link16's `notsaved`, and the step `recfail` (the screens).
 | QA on Q-R-49: a limit before the outputs | Deferred, not declined: DSP code, so a full round; first in line for the next build's stability work |
 | F158 (auditor): a lone held SILT note that nearly fits is heard one block in 48, SAFE and OFF | Known issue in t19; the return is to ask its cost first, next build |
 
+
+## The first gate, and the second pass on lost takes (2026-12-28 and 29)
+
+- **The first full gate (1b0af8e3's parent) failed at the machine screens:** a track cleared within 100 ms of a knob turn with FUNC held kept
+  the machine's old values. In released builds too. Fixed in 1b0af8e3. Every ColdFire step now runs before a gate is asked for.
+- **The owner's lost take:** he had loaded no samples, so A1 is not shown to be its cause and the report stays open. A second reading of the
+  save path found five more ways to fail in silence, all closed in ef7cab70 with link16's `notcopied`: a copy whose slot is empty, a project changed
+  before the copy, a second failure while one is told, the slot list's write refused once, and YES = SAVE AGAIN when it cannot be. A copy
+  still waiting after 2 minutes is said on any page.
+- **C5** (one message at a time) is now taken: up to eight wait their turn.
+- **PTN + KEYBOARD** (DN2 mk2's 834d912b) and **TEMPO + YES** on a SLICE track: real faults the steps showed once the emulator held two keys of
+  one row. Fixed. `tempoyes` now reads stock's own held key, the word the code asks.
+- The manual's version history from v0.54 to v0.61 (af97d188) is in.
+- **DN2 mk2's question (its F91): takes closed before FILE NAME.** RIFT had the same gap: a take whose screen was closed at TRIM or FILE NAME
+  by a page key, or that ended with the RECORDER closed, stayed in the project and never went into RECORDED, unsaid. Taken: it goes in under
+  the name it has, with the same messages. In the step `recfail`, by [TRK] on the panel, with two controls.
+
+## The release review, second pass (`qa/v0.62-t19`, c3866264, on f43bdf54)
+
+| item | decision |
+|---|---|
+| **B2** a landed copy is untold only for the take named last | Taken (`rs_in`), with a fact in `notcopied` |
+| **C1** the RECORDER left open when a message goes by itself | Taken, in `recfail` |
+| **C2** a waiting copy hides a real failure behind it | Taken: 12 comes last, in `recfail`. A ninth message is still dropped: eight copies can wait at most |
+| **C3** the slot list refused for ever, never said | Taken: SAMPLES NOT SAVED after a minute, then a try every 30 s; in `notcopied` |
+| **B4** 14 says the take is gone; 9 after a whole save says NOT SAVED | Taken: IN ITS OWN PROJECT; 9 in the reload is SAVED, NOT RELOADED. That screen's NO goes to TRIM only while the slot is that take's (`smp_save_mine`, in `norm`) |
+| **B1** NO on TAKE NOT SAVED drops a take that still plays | Deferred: the label says DROP, and YES can be pressed for as long as he likes. Kept in RAM it needs the slot left out of the slot list's write: next build |
+| **B3** FUNC within 100 ms of a knob: any write through the setter | Deferred to the next build, first in the emulator: who else writes through it. In every released build |
+| **B5** the owner's lost take | Open. Both questions asked (TODO) |
+| C4 `kh_key` if KEYBOARD's release never comes; two word sizes | Deferred: no way for the release to be lost was found |
+| C5 scenes | 5, 14 and 15 drawn now; `untell` and the order have facts. A project changed during a copy: not run yet |
+| Proposals: a switch that waits for the copies; one status word a slot | Next build's stability work |
+
+Room for it: CONTACT's and LIGATURE's logos are out of the ColdFire page (neither is in any list). LIGATURE's comes back with it in January.
+
+**DN2 mk2's reply of 2026-12-29 04:57 (taken, reproduced):** the slot list's retry had no limit, and a project switch waits for that write: a
++Drive that refused for good held every switch, unsaid (new in this build; not in 0.62-t18). While a switch waits, the second refusal now puts
+the change into the project's own list, which the switch writes first and reports if it cannot. In `notcopied`, with its control.

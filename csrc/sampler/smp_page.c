@@ -3294,11 +3294,13 @@ static void fail_draw(void *c)
 {
     extern int rec_fail_why, rec_fail_slot, rec_fail_again(void);
     int w = rec_fail_why, copy = w >= 10;
-    LABEL(c, 64, 52, "%s", w == 12 ? "NOT ON +DRIVE YET" : w == 8 ? "SAVED, NOT RELOADED" : copy ? "TAKE NOT ON +DRIVE" : "TAKE NOT SAVED");
-    LABEL(c, 64, 40, "%s", w == 1 ? "NO +DRIVE FOR SAMPLES" : w == 2 ? "STILL SAVING ANOTHER" : w == 3 ? "NOTHING RECORDED"
-          : w == 4 ? "+DRIVE WRITE ERROR" : w == 6 ? "NO ANSWER FROM THE DSP" : w == 7 || w == 13 ? "POWER OFF AND ON FIRST"
-          : w == 8 ? "IT PLAYS AS RECORDED" : w == 9 ? "THE SAVE STOPPED" : w == 10 ? "+DRIVE LIBRARY FULL" : w == 12 ? "WAITING FOR THE +DRIVE" : "THE COPY FAILED");
-    if (rec_fail_slot >= 0 && !smp_slot_empty(rec_fail_slot))
+    LABEL(c, 64, 52, "%s", w == 12 ? "NOT ON +DRIVE YET" : w == 8 ? "SAVED, NOT RELOADED" : w == 15 ? "SAMPLES NOT SAVED" : copy ? "TAKE NOT ON +DRIVE" : "TAKE NOT SAVED");
+    LABEL(c, 64, 40, "%s", w == 1 ? "NO +DRIVE FOR SAMPLES" : w == 2 ? "SAVING ANOTHER" : w == 3 ? "NOTHING RECORDED"
+          : w == 5 ? "CANNOT TRY AGAIN" : w == 14 ? "PROJECT CHANGED" : w == 4 || w == 15 ? "+DRIVE ERROR" : w == 6 ? "NO ANSWER FROM DSP" : w == 7 || w == 13 ? "POWER OFF AND ON FIRST"
+          : w == 8 ? "IT PLAYS AS RECORDED" : w == 9 ? "THE SAVE STOPPED" : w == 10 ? "+DRIVE LIBRARY FULL" : w == 12 ? "WAITING ON +DRIVE" : "THE COPY FAILED");
+    if (w == 14)
+        LABEL(c, 64, 28, "%s", "IN ITS OWN PROJECT");
+    else if (w != 5 && rec_fail_slot >= 0 && !smp_slot_empty(rec_fail_slot))
         LABEL(c, 64, 28, "IN PROJECT, SLOT %d", rec_fail_slot + 1);
     LABEL(c, 64, 10, "%s", w == 8 ? "YES:TRY AGAIN  NO:OK" : rec_fail_again() ? "YES:SAVE AGAIN NO:DROP" : "YES:OK");
 }

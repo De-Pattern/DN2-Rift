@@ -999,6 +999,7 @@ def main() -> int:
                 scen += ("recstore",)           # v0.46: a recording into +DRIVE > RECORDED: exact, power cuts, no room
             if "smp_saved" in lay:
                 scen += ("loadrace",) if "smp_save_why" in lay else ()   # 0.62-t19: a load and a recording never share a slot
+                scen += ("notcopied",) if "rec_fail_pend" in lay else ()   # 0.62-t19: a copy into RECORDED that is not made says so, whatever became of its slot
                 scen += ("notsaved",) if "smp_save_why" in lay else ()   # 0.62-t19: a save or copy that did not happen is said
                 scen += ("norm",)              # v0.41: takes normalised to full scale (last: it leaves takes in the pool)
             # v0.31: "dead" (every packet lost: the RAM check's four seconds, then seven tries
@@ -1027,7 +1028,7 @@ def main() -> int:
 
             def l16_body(tdir):
                 rc, out = run("link16", l16_cmd, logs, env=EMU_ENV, trace=tdir)
-                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|loadrace|notsaved|norm): .*\"ok\": (true|false)", out)
+                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|loadrace|notsaved|notcopied|norm): .*\"ok\": (true|false)", out)
                 good = rc == 0 and len(oks) == len(scen) and all(v == "true" for _, v in oks)
                 return good, ("save, fast (a lost packet resent); every byte loaded and saved; the frame's routing words stock's in "
                               "every period; v0.22: the RAM check first, past 128 MB loaded only when it "
@@ -1322,6 +1323,28 @@ def main() -> int:
                       # 8: saved, not reloaded: NO goes on to TRIM; 12 (still waiting) never comes up over a page; 2 is drawn
                       f"poke:{fw}:0000000c,wait:10,mem:{ph}:4,poke:{fw}:00000002,wait:10,mem:{ph}:4,png:f2,yes,wait:10,mem:{ph}:4,"
                       f"poke:{q['smp_saved']}:ffffffff,poke:{q['smp_save_why']}:00000008,poke:{fw}:00000008,wait:10,png:f8,no,wait:10,mem:{ph}:4")
+            # a take whose screen closes before FILE NAME ([TRK] on TRIM and on the grid's FILE NAME), or that ended with the RECORDER
+            # closed, is asked into RECORDED (smp_rs_for: its slot); controls: ASSIGN closed (asked already), and a save that goes on to TRIM
+            q2 = {k: hex(lay[k]) for k in ("smp_rs_for", "trim_slot", "rec_saved_slot")} if "smp_rs_for" in lay else None
+            if q2:
+                rf = q2["smp_rs_for"]
+                clean = (f"poke:{rf}:ffffffff,poke:{fw}:00000000,poke:{q['smp_save_why']}:00000000,poke:{q['rec_save_watch']}:00000000,")
+                for ph0 in (1, 2, 3):
+                    fsteps += (f",{clean}poke:{q2['trim_slot']}:00000005,poke:{ov}:00000001,poke:{ph}:{ph0:08x},wait:5,tap:16,wait:1,mem:{rf}:4,"
+                               f"wait:10,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5")
+                for ph0 in (0, 4):
+                    fsteps += (f",{clean}poke:{q2['rec_saved_slot']}:00000007,poke:{q2['trim_slot']}:00000007,poke:{ov}:{ph0 // 4:08x},poke:{ph}:{ph0:08x},"
+                               f"poke:{q['smp_saved']}:00000001,poke:{q['rec_save_watch']}:00000001,wait:3,mem:{rf}:4,"
+                               f"wait:10,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5")
+                # the review's second pass: a real failure is shown before a copy still waiting (C2); a message that goes by itself gives
+                # the page back, not the RECORDER (C1); 5, 14 and 15 are drawn, each its own screen
+                pq, fa, fs = hex(lay["rec_fail_pend"]), hex(lay["rec_fail_any"]), hex(lay["rec_fail_slot"])
+                fsteps += (f",{clean}poke:{fs}:00000009,poke:{fw}:00000003,wait:10,call:{lay['smp_rec_tell']:#x}:2:11,call:{lay['smp_rec_tell']:#x}:1:12,yes,wait:10,mem:{fw}:4,"
+                           f"yes,wait:10,mem:{fw}:4,poke:{pq}:00000000,poke:{lay['rec_fail_pend'] + 4:#x}:00000000,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5"
+                           f",poke:{fs}:00000009,poke:{fa}:00000002,poke:{fw}:0000000c,wait:5,mem:{ph}:4,call:{lay['smp_rec_untell']:#x}:9,wait:5,"
+                           f"mem:{ph}:4,mem:{ov}:4,mem:{fw}:4,poke:{fa}:00000000,wait:5")
+                for w_ in (5, 14, 15):
+                    fsteps += f",poke:{fw}:{w_:08x},wait:10,png:f{w_},yes,wait:10,mem:{ph}:4"
             fjs = work / "recfail.json"
             fail_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
                         "--steps", fsteps, "--png-dir", work / "recfail", "--json", fjs]
@@ -1331,11 +1354,14 @@ def main() -> int:
                 if rc or not fjs.exists():
                     return False, out[-800:]
                 m = list(json.loads(fjs.read_text())["memory"].values())
-                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8")}
-                good = ([int(v, 16) for v in m] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 1] and pic["page0"] == pic["page1"]
-                        and len({pic[k] for k in ("page0", "f4", "f10", "f2", "f8")}) == 5)
+                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8") + (("f5", "f14", "f15") if q2 else ())}
+                asked = [int(v, 16) for v in m[10:]]
+                good = ([int(v, 16) for v in m[:10]] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 0 if q2 else 1]      # (8's NO: no TRIM on a slot no save of ours was for; norm has the real one)
+                        and asked == ([5, 5, 0xFFFFFFFF, 7, 0xFFFFFFFF, 11, 12, 6, 0, 0, 0, 0, 0, 0] if q2 else []) and pic["page0"] == pic["page1"]
+                        and len({v for k, v in pic.items() if k != "page1"}) == len(pic) - 1)
                 return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, NO closes it; a copy that did not go is said over a "
-                              "normal page, YES gives the page back" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
+                              "normal page, YES gives the page back; a take whose screen closed before FILE NAME, or that ended with the RECORDER closed, goes "
+                              "into RECORDED too" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
             later("recfail", "recorder failure (ColdFire)", "recorder failure (ColdFire)", [fail_cmd, sorted(EMU_ENV.items())], fail_body)
 
         # 6d2. v0.54: the stock NAME screen (docs/name-screen.md). After TRIM's YES the DN2's
@@ -2255,11 +2281,11 @@ def main() -> int:
         # held; a plain YES still opens the menu, NO closes it
         if "smp_tempo_held" in lay:
             kit = 0x4210C08C
-            H, S = lay["smp_held_lo"], lay["slc_state"]
+            S = lay["slc_state"]
             # a plain YES first (the menu opens: the page is up), NO; then TEMPO + YES (no menu);
             # let go, back on the page, YES opens it again
             ts = (f"wait:3,poke:{kit + 52 + 0xDE:#x}:0c,wait:4,tap:2,wait:6,yes,wait:6,mem:{S:#x}:4,no,wait:6,"
-                  f"mem:{S:#x}:4,press:9,wait:2,yes,wait:4,mem:{S:#x}:4,release:9,wait:6,mem:{H:#x}:4,"
+                  f"mem:{S:#x}:4,press:9,wait:2,yes,wait:4,mem:{S:#x}:4,release:9,wait:6,call:0x4011F7E4:9,"
                   f"tap:2,wait:6,yes,wait:6,mem:{S:#x}:4,no,wait:6")
             tjs = work / "tempoyes.json"
             t_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
@@ -2269,12 +2295,13 @@ def main() -> int:
                 rc, out = run("tempo yes", t_cmd, logs, env=EMU_ENV, trace=tdir)
                 if rc != 0 or not tjs.exists():
                     return False, out[-800:]
-                m = json.loads(tjs.read_text())["memory"]
+                r_ = json.loads(tjs.read_text())
+                m, held_ = r_["memory"], r_["direct_calls"][0]["d0"]          # (2026-12-29: stock's own answer, what smp_tempo_held asks now)
                 facts = {"a plain YES opens the menu (the control), NO closes it":
                          int(m[hex(S)], 16) != 0 and int(m[f"{hex(S)}@1"], 16) == 0,
                          "TEMPO + YES: stock's, no menu": int(m[f"{hex(S)}@2"], 16) == 0,
-                         "let go: TEMPO not held": (int(m[hex(H)], 16) >> 9) & 1 == 0,
-                         "back on the page, a plain YES opens it again": int(m[f"{hex(S)}@4"], 16) != 0}
+                         "let go: TEMPO not held": held_ == 0,
+                         "back on the page, a plain YES opens it again": int(m[f"{hex(S)}@3"], 16) != 0}
                 good = all(facts.values())
                 return good, ("TEMPO + YES is stock's (no slice menu); a plain YES still opens it" if good
                               else f"{facts} mem={m}")
@@ -4374,7 +4401,7 @@ def main() -> int:
                                     o[y, 6 * i + x] = c == "#"
                         return o
                     same = lambda u, v: u is not None and v is not None and np.array_equal(u, v)   # noqa: E731
-                    per = {18: "fascia", 19: "organ", 20: "silt", 21: "ligature", 22: "junction"}
+                    per = {t: n for t, n in {18: "fascia", 19: "organ", 20: "silt", 21: "ligature", 22: "junction"}.items() if n in GL.ORDER}
                     facts = {f"type {t}: the {n.upper()} logo": same(pic(f"t{t}"), want[n]) for t, n in per.items()}
                     facts["JUNCTION's label reads DRUM (DIGIDRUM's slot)"] = same(lbl("t22"), word("DRUM"))
                     facts["FLEX: its own logo, and REC"] = same(pic("t17"), want["flex"]) and same(sh["t17"][44:52, 16:33] if "t17" in sh else None, word("REC")[:, :17])
