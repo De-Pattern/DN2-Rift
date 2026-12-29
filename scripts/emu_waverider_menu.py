@@ -1230,6 +1230,99 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         machine.write(BLK_SECTORS, struct.pack(">I", 0x3A00000))
         uc.hook_del(hs)
         out["ok"] = bool(ok and out["small_refused"])
+    elif scenario == "loadrace":
+        # 0.62-t19 (the t19 review's A1; the owner's take of 2026-12-28, "saved" and nowhere on the +Drive): LOAD TO PROJECT and a
+        # recording both took the first empty slot, and neither marked it. A save begun while a load copies into that slot: both
+        # are in the project afterwards, in two slots, and the take is in RECORDED. Then the other order: a load that begins while
+        # a recording runs into the first empty slot goes elsewhere
+        rng_ = __import__('random').Random(23)
+
+        def sgn():
+            v = returned_d0()
+            return v - (1 << 32) if v >= 1 << 31 else v
+
+        def run_(cond, n=6000):
+            for _ in range(n):
+                period()
+                call("smp_boot")
+                if cond():
+                    return True
+            return False
+
+        def entry(k):
+            return struct.unpack("<IIII", machine.read(SM.MIRROR + 8 + 16 * k, 16))
+
+        def take(slot, place, n):
+            ws = [rng_.randrange(1 << 32) for _ in range(n // 2)]
+            for k, w_ in enumerate(ws):
+                pool[(SM.REC_OFFSET + place) // 4 + k] = w_
+            call("smp_save_recording", slot, place, n)
+            return struct.pack(f"<{n // 2}I", *ws)
+
+        def lib_find(name):
+            for k in range(64):
+                e_ = disk.get(0x700001 + k // 8, bytes(512))[64 * (k % 8):64 * (k % 8) + 64]
+                if e_[24:60].split(b"\0")[0] == name:
+                    at, fr = struct.unpack_from("<II", e_)
+                    return k, b"".join(disk.get(at + j, bytes(512)) for j in range((2 * fr + 511) // 512))[:2 * fr]
+            return -1, b""
+
+        def peak1(raw):                          # (normalised or not: compare shapes by sign, enough for noise)
+            v = struct.unpack(f"<{len(raw) // 2}h", raw)
+            return [x > 0 for x in v[:4000]]
+        run_(lambda: long("smp_booted") == 2, 200)
+        facts, NAME_AT = {}, SENTINEL + 0x3000
+        # a library sample, long enough to load over many passes: a recording named, copied, dropped from the project
+        take(90, 2 << 20, 200000)
+        run_(lambda: long("smp_saved") != 0)
+        machine.write(NAME_AT, b"LONGONE\0")
+        call("smp_rec_store_named", 90, NAME_AT)
+        run_(lambda: long("smp_rs_last") != 0)
+        run_(lambda: False, 1500)
+        call("smp_discard", 90)
+        run_(lambda: False, 600)
+        lk, _ = lib_find(b"LONGONE")
+        facts["a long sample in the library, not in the project"] = lk >= 0 and (call("smp_lib_slot_of", lk), sgn())[1] < 0
+        first = next(k for k in range(123) if entry(k)[1] == 0)
+        done0 = long("smp_lp_done")
+        call("smp_lib_load", lk)
+        run_(lambda: False, 2)                   # it copies now, into the first empty slot; the take is saved there
+        busy = (call("smp_lib_pending"), returned_d0())[1]
+        raw = take(first, 6 << 20, 4000)
+        saved = run_(lambda: long("smp_saved") != 0) and long("smp_saved") == 1
+        run_(lambda: long("smp_lp_done") > done0)
+        run_(lambda: False, 600)
+        machine.write(NAME_AT, b"MYTAKE\0")
+        call("smp_rec_store_named", first, NAME_AT)
+        run_(lambda: long("smp_rs_last") != 0)
+        said = long("smp_rs_last")
+        run_(lambda: False, 1500)
+        k_t, there = lib_find(b"MYTAKE")
+        where = (call("smp_lib_slot_of", lk), sgn())[1]
+        out["diag_race"] = {"first": first, "busy": busy, "saved": saved, "rs_last": said, "entry": list(entry(first)), "take_in_library": k_t, "sample_in": where}
+        facts["the save began while the load copied"] = busy >= 1 and saved
+        facts["the take is in its slot"] = entry(first)[1] == 4000
+        facts["the take is in RECORDED, its own frames"] = k_t >= 0 and len(there) == 8000 and peak1(there) == peak1(raw)
+        facts["the loaded sample is in the project too, in another slot"] = where >= 0 and where != first
+        # the other order
+        if "rec_taken" in syms:
+            call("smp_discard", where)
+            run_(lambda: False, 600)
+            free = next(k for k in range(123) if entry(k)[1] == 0)
+            machine.write(syms["rec_taken"], struct.pack(">i", free))
+            machine.write(syms["rec_state"], struct.pack(">i", 2))
+            done0 = long("smp_lp_done")
+            call("smp_lib_load", lk)
+            run_(lambda: long("smp_lp_done") > done0)
+            call("smp_lib_slot_of", lk)
+            got = sgn()
+            out["diag_other"] = [free, got]
+            facts["a load while a recording runs into the first empty slot: another slot"] = got >= 0 and got != free and entry(free)[1] == 0
+            machine.write(syms["rec_state"], bytes(4))
+        else:
+            facts["a load while a recording runs into the first empty slot: another slot"] = False
+        out["facts"] = facts
+        out["ok"] = all(facts.values())
     elif scenario == "notsaved":
         # 0.62-t19 (the owner, 2026-12-28: a take named and "saved" that was nowhere on the +Drive). Each refusal and failure of a
         # save, after a take that saved: smp_saved is never the take before's 1, and smp_save_why names it; a failed save is
@@ -1289,6 +1382,24 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         facts["saved again: 1, no reason"] = again and returned_d0() == 1 and run_(lambda: sv() != 0) and sv() == 1 and why() == 0
         call("smp_save_again", 64) if again else None
         facts["and not a third time (it is saved)"] = again and returned_d0() == 0
+        # NO on TAKE NOT SAVED: the slot is emptied (the +Drive never had its frames); never a slot that is not that take's
+        io["refuse_w"] = range(sec_, sec_ + 16)
+        take(64, 12 << 20)
+        run_(lambda: sv() != 0)
+        io.pop("refuse_w", None)
+        if "smp_save_drop" in syms:
+            ent = SM.MIRROR + 8 + 16 * 64
+            was = machine.read(ent, 16)
+            machine.write(ent + 4, struct.pack("<I", 4242))     # (another project's sample there now)
+            call("smp_save_drop", 64)
+            kept = struct.unpack("<I", machine.read(ent + 4, 4))[0] == 4242
+            machine.write(ent, bytes(was))
+            call("smp_save_drop", 64)
+            facts["NO empties the failed take's slot, and never another's"] = kept and struct.unpack("<I", machine.read(ent + 4, 4))[0] == 0
+        else:
+            facts["NO empties the failed take's slot, and never another's"] = False
+        take(64, 12 << 20)
+        run_(lambda: sv() != 0)
         # ERASE MOD DATA used: the save, then a copy already asked for
         run_(lambda: False, 300)
         machine.write(syms["smp_er_lock"], struct.pack(">I", 1))
@@ -2080,11 +2191,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 break
         io.pop("refuse", None)
         kept = overview(nslot)
-        lost = {"refused_at": refused_at, "refused": io.get("refused", 0), "saved": struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
+        lost = {"refused_at": refused_at, "why": long("smp_save_why") if "smp_save_why" in syms else None, "refused": io.get("refused", 0), "saved": struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
                 "kept": bool(kept), "as_saved": kept == drawn(fr)}
         out["overview"] = lost
         out["norm"] = norms
-        ok_norm = (lost["refused"] >= 1 and lost["saved"] == -1 and lost["as_saved"]
+        ok_norm = (lost["refused"] >= 1 and lost["saved"] == -1 and lost["why"] in (8, None) and lost["as_saved"]
                    and all(n["exact"] and n["saved"] == 1 and n["dsp_has_it"] and n["drawn"] for n in norms)
                    and all(n["peak_out"] in (32767, 32768) and not n["clipped"] for n in norms[:3])
                    and norms[3]["peak_out"] == 0

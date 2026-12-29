@@ -998,6 +998,7 @@ def main() -> int:
             if "smp_rs_done" in lay:
                 scen += ("recstore",)           # v0.46: a recording into +DRIVE > RECORDED: exact, power cuts, no room
             if "smp_saved" in lay:
+                scen += ("loadrace",) if "smp_save_why" in lay else ()   # 0.62-t19: a load and a recording never share a slot
                 scen += ("notsaved",) if "smp_save_why" in lay else ()   # 0.62-t19: a save or copy that did not happen is said
                 scen += ("norm",)              # v0.41: takes normalised to full scale (last: it leaves takes in the pool)
             # v0.31: "dead" (every packet lost: the RAM check's four seconds, then seven tries
@@ -1026,7 +1027,7 @@ def main() -> int:
 
             def l16_body(tdir):
                 rc, out = run("link16", l16_cmd, logs, env=EMU_ENV, trace=tdir)
-                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|notsaved|norm): .*\"ok\": (true|false)", out)
+                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|loadrace|notsaved|norm): .*\"ok\": (true|false)", out)
                 good = rc == 0 and len(oks) == len(scen) and all(v == "true" for _, v in oks)
                 return good, ("save, fast (a lost packet resent); every byte loaded and saved; the frame's routing words stock's in "
                               "every period; v0.22: the RAM check first, past 128 MB loaded only when it "
@@ -1047,6 +1048,8 @@ def main() -> int:
                                  "the slots: the loader leaves the slot being saved (saverace)" if "savemax" in scen else "")
                               + ("; a slot emptied while its frames load: a take recorded in its room is whole (dropload), and with the old "
                                  "loader it is not (dropload0)" if "dropload" in scen else "")
+                              + ("; 0.62-t19: a take saved while a sample loads into the first empty slot: both in the project, the take in "
+                                 "RECORDED, either order (loadrace)" if "loadrace" in scen else "")
                               + ("; 0.62-t19: a refused or failed save never answers as the take before it, is saved again from the DSP's "
                                  "frames, a copy that cannot go is said, a computer's send that stopped gives way after 20 s (notsaved)"
                                  if "notsaved" in scen else "")
@@ -1315,7 +1318,10 @@ def main() -> int:
             fsteps = (f"wait:5,png:page0,poke:{ov}:00000001,poke:{ph}:00000004,poke:{q['smp_saved']}:00000000,poke:{q['rec_save_watch']}:00000001,"
                       f"wait:5,poke:{q['smp_saved']}:ffffffff,poke:{q['smp_save_why']}:00000004,wait:10,mem:{ph}:4,png:f4,no,wait:10,"
                       f"mem:{ph}:4,mem:{fw}:4,poke:{q['smp_save_why']}:00000000,poke:{ov}:00000000,wait:10,poke:{fw}:0000000a,wait:10,"
-                      f"mem:{ph}:4,png:f10,yes,wait:10,mem:{ph}:4,mem:{ov}:4,png:page1")
+                      f"mem:{ph}:4,png:f10,yes,wait:10,mem:{ph}:4,mem:{ov}:4,png:page1,"
+                      # 8: saved, not reloaded: NO goes on to TRIM; 12 (still waiting) never comes up over a page; 2 is drawn
+                      f"poke:{fw}:0000000c,wait:10,mem:{ph}:4,poke:{fw}:00000002,wait:10,mem:{ph}:4,png:f2,yes,wait:10,mem:{ph}:4,"
+                      f"poke:{q['smp_saved']}:ffffffff,poke:{q['smp_save_why']}:00000008,poke:{fw}:00000008,wait:10,png:f8,no,wait:10,mem:{ph}:4")
             fjs = work / "recfail.json"
             fail_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
                         "--steps", fsteps, "--png-dir", work / "recfail", "--json", fjs]
@@ -1325,9 +1331,9 @@ def main() -> int:
                 if rc or not fjs.exists():
                     return False, out[-800:]
                 m = list(json.loads(fjs.read_text())["memory"].values())
-                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1")}
-                good = ([int(v, 16) for v in m] == [6, 0, 0, 6, 0, 0] and pic["page0"] == pic["page1"]
-                        and len({pic["page0"], pic["f4"], pic["f10"]}) == 3)
+                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8")}
+                good = ([int(v, 16) for v in m] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 1] and pic["page0"] == pic["page1"]
+                        and len({pic[k] for k in ("page0", "f4", "f10", "f2", "f8")}) == 5)
                 return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, NO closes it; a copy that did not go is said over a "
                               "normal page, YES gives the page back" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
             later("recfail", "recorder failure (ColdFire)", "recorder failure (ColdFire)", [fail_cmd, sorted(EMU_ENV.items())], fail_body)

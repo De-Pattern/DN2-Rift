@@ -182,7 +182,7 @@ static u32 sent_at __attribute__((section(".data"))) = 0;
 static int mon_known __attribute__((section(".data"))) = 0;
 static int mon_src __attribute__((section(".data"))) = -1;
 static u16 st[16] __attribute__((section(".data")));
-static int rec_taken __attribute__((section(".data"))) = -1;   /* the slot the recording goes into */
+int rec_taken __attribute__((section(".data"))) = -1;   /* the slot the recording goes into */
 static u32 rec_off __attribute__((section(".data"))) = 0;      /* .. its place in the area */
 static int was_recording __attribute__((section(".data"))) = 0;
 static u32 eaten __attribute__((section(".data"))) = 0;        /* keys whose press we took: their release too */
@@ -250,11 +250,18 @@ u32 rec_wanted_frames(void)
 
 /* v0.41: SAMP 1..123 (slots 0..122): the four recorder slots past them are the REC
  * buffers' (rectrig.c); a recording put there (v0.33..v0.40, a full pool) turned them off */
+/* 0.62-t19 (A1, link.c smp_slot_free): a take armed or running goes into K: a load must not take it */
+int smp_rec_holds(int k)
+{
+    return k >= 0 && k == rec_taken && (rec_state == 1 || rec_state == 2 || was_recording || FRAMES - sent_at < 1500u);
+}
+
 static int next_empty(int from)
 {
+    extern int smp_slot_free(int k);
     for (int j = 0; j < REC_FIRST; j++) {
         int k = (from + j) % REC_FIRST;
-        if (smp_slot_empty(k))
+        if (smp_slot_free(k) || (smp_slot_empty(k) && k == rec_taken))   /* (its own: a new take replaces the one armed) */
             return k;
     }
     return from % REC_FIRST;
@@ -813,7 +820,7 @@ int rec_fail_slot __attribute__((section(".data"))) = -1;
 static int fail_was __attribute__((section(".data"))) = 0;   /* the RECORDER was up under it */
 extern int smp_save_why, smp_save_again(int k);
 int smp_question_up(void);
-int rec_fail_again(void) { return rec_fail_why == 4 || rec_fail_why == 6; }
+int rec_fail_again(void) { return rec_fail_why == 4 || rec_fail_why == 6 || rec_fail_why == 8 || rec_fail_why == 9; }
 
 void smp_rec_tell(int slot, int why)
 {
@@ -824,11 +831,29 @@ void smp_rec_tell(int slot, int why)
     smp_overlay_dirty = 1;
 }
 
+/* the copy that was waiting has gone in: nothing to say any more */
+void smp_rec_untell(int slot)
+{
+    if (rec_fail_why != 12 || rec_fail_slot != slot)
+        return;
+    rec_fail_why = 0;
+    if (rec_phase == PH_FAIL)
+        rec_phase = PH_REC;
+    smp_overlay_dirty = 1;
+}
+
 static void fail_close(int yes)
 {
-    int k = rec_fail_slot, again = yes && rec_fail_again() && smp_save_again(k);
+    int k = rec_fail_slot, why = rec_fail_why, could = rec_fail_again(), again = yes && could && smp_save_again(k);
     rec_fail_why = 0;
     smp_overlay_dirty = 1;
+    if (!again && why == 8) {                   /* on the +Drive already: TRIM, as after any save */
+        smp_save_why = 0;
+        again = 1;
+    } else if (could && !yes) {
+        extern void smp_save_drop(int k);
+        smp_save_drop(k);
+    }
     if (again) {
         rec_overlay = 1;
         rec_phase = PH_WORK;
@@ -858,7 +883,7 @@ static void fail_poll(void)
             smp_rec_tell(k, smp_save_why);
         }
     }
-    if (rec_fail_why && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
+    if (rec_fail_why && (rec_fail_why != 12 || rec_overlay) && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
         && !smp_question_up()) {
         fail_was = rec_overlay;
         rec_overlay = 1;
@@ -1011,8 +1036,8 @@ void rec_poll(void)
             work_mark = mk;
             work_at = FRAMES | 1u;
         } else if ((int)(FRAMES - work_at) > 30000) {   /* v0.40: signed (FRAMES unchanged since: -1) */
-            rec_phase = PH_REC;
-            smp_rec_tell(trim_slot, 9);
+            extern void smp_save_stop(void);
+            smp_save_stop();                    /* (fail_poll says it, the next pass) */
         }
     }
     if (rec_phase == PH_WORK && smp_saved != 0) {   /* v0.25: saved (and normalised): TRIM */

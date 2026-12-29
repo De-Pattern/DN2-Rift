@@ -3294,13 +3294,13 @@ static void fail_draw(void *c)
 {
     extern int rec_fail_why, rec_fail_slot, rec_fail_again(void);
     int w = rec_fail_why, copy = w >= 10;
-    LABEL(c, 64, 52, "%s", w == 12 ? "NOT ON +DRIVE YET" : copy ? "TAKE NOT ON +DRIVE" : "TAKE NOT SAVED");
-    LABEL(c, 64, 40, "%s", w == 1 ? "NO +DRIVE FOR SAMPLES" : w == 2 ? "THE LAST TAKE WAS SAVING" : w == 3 ? "NOTHING RECORDED"
+    LABEL(c, 64, 52, "%s", w == 12 ? "NOT ON +DRIVE YET" : w == 8 ? "SAVED, NOT RELOADED" : copy ? "TAKE NOT ON +DRIVE" : "TAKE NOT SAVED");
+    LABEL(c, 64, 40, "%s", w == 1 ? "NO +DRIVE FOR SAMPLES" : w == 2 ? "STILL SAVING ANOTHER" : w == 3 ? "NOTHING RECORDED"
           : w == 4 ? "+DRIVE WRITE ERROR" : w == 6 ? "NO ANSWER FROM THE DSP" : w == 7 || w == 13 ? "POWER OFF AND ON FIRST"
-          : w == 9 ? "THE SAVE STOPPED MOVING" : w == 10 ? "+DRIVE LIBRARY FULL" : w == 12 ? "WAITING FOR THE +DRIVE" : "THE COPY FAILED");
+          : w == 8 ? "IT PLAYS AS RECORDED" : w == 9 ? "THE SAVE STOPPED" : w == 10 ? "+DRIVE LIBRARY FULL" : w == 12 ? "WAITING FOR THE +DRIVE" : "THE COPY FAILED");
     if (rec_fail_slot >= 0 && !smp_slot_empty(rec_fail_slot))
-        LABEL(c, 64, 28, "IN PROJECT RAM, SLOT %d", rec_fail_slot + 1);
-    LABEL(c, 64, 10, "%s", rec_fail_again() ? "YES:SAVE AGAIN  NO:CLOSE" : "YES:OK");
+        LABEL(c, 64, 28, "IN PROJECT, SLOT %d", rec_fail_slot + 1);
+    LABEL(c, 64, 10, "%s", w == 8 ? "YES:TRY AGAIN  NO:OK" : rec_fail_again() ? "YES:SAVE AGAIN NO:DROP" : "YES:OK");
 }
 
 /* v0.25: the DT2's screen while it records: the meter, the waveform as it comes in, the

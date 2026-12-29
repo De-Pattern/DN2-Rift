@@ -32,5 +32,23 @@ emulator on the old code and the new. Taken, every way found that loses a take w
 - A copy into RECORDED that fails, finds the library full, or waits 20 s with nothing moving is said on whatever page is up.
 - After ERASE MOD DATA the copy waited for good. Now it says POWER OFF AND ON FIRST.
 
-Gate: link16's `notsaved`, and the step `recfail` (the screens). Open: a take whose save failed and was closed with NO is in the project's
-RAM only; if the directory is saved later, its slot names frames the +Drive does not have.
+Gate: link16's `notsaved`, and the step `recfail` (the screens). 
+
+## The release review (`qa/v0.62-t19`, d24a03c8, on e427d5a7)
+
+| item | decision |
+|---|---|
+| **A1** a load and a recording share a slot | **Taken, and reproduced** (link16 `loadrace` on the code before: the take gone, its slot the loaded sample, the answer "saved"). One rule for both, `smp_slot_free`; the load's end looks again and takes the next free slot. It fits the owner's report; whether it is what happened there depends on a load having been under way |
+| B1 a failed reload opens TRIM without a word | Taken: asked again twice, then SAVED, NOT RELOADED (why 8); YES tries again, NO goes on to TRIM |
+| B2 "not yet" needless, stale, heavy | Taken: a load's own progress and a project switch count as movement; it goes when the copy is in; only over the RECORDER, never another page |
+| B3 the slot names frames the +Drive does not have | Taken: NO empties the slot (the screen says DROP), only while it still holds that take of that project. Left: between the failure and the answer a directory save can still write it |
+| C1 a second save over a good copy | Taken: from the reload on, "again" is the reload |
+| C2 REC dead after 9; 2 has no retry | Taken: a save that stopped moving is ended and can be saved again. 2 keeps YES:OK: the FLEX buffer still holds the take |
+| C3 a stalled send only gives way to a recording | Taken: 2 minutes without a packet when nothing waits, 20 s when a recording does. The sender in a hidden browser tab is not measured |
+| C4 ERASE MOD DATA in the middle of a copy | Taken |
+| C5 one message at a time | Deferred: a lost save is said before a copy; a queue later, with the one status word the review proposes |
+| C6 `recfail` has no control | Taken: five screens drawn, 12 must not come up over a page, 8's NO must open TRIM; no line is over 23 letters |
+| C7 FDBK raised from 0 inside a note; TREM renders | Deferred to the next build: a runner scene; the renders to the owner |
+| QA on Q-R-49: a limit before the outputs | Deferred, not declined: DSP code, so a full round; first in line for the next build's stability work |
+| F158 (auditor): a lone held SILT note that nearly fits is heard one block in 48, SAFE and OFF | Known issue in t19; the return is to ask its cost first, next build |
+
