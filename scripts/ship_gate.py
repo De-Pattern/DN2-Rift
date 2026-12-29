@@ -999,6 +999,7 @@ def main() -> int:
                 scen += ("recstore",)           # v0.46: a recording into +DRIVE > RECORDED: exact, power cuts, no room
             if "smp_saved" in lay:
                 scen += ("loadrace",) if "smp_save_why" in lay else ()   # 0.62-t19: a load and a recording never share a slot
+                scen += ("notcopied",) if "rec_fail_pend" in lay else ()   # 0.62-t19: a copy into RECORDED that is not made says so, whatever became of its slot
                 scen += ("notsaved",) if "smp_save_why" in lay else ()   # 0.62-t19: a save or copy that did not happen is said
                 scen += ("norm",)              # v0.41: takes normalised to full scale (last: it leaves takes in the pool)
             # v0.31: "dead" (every packet lost: the RAM check's four seconds, then seven tries
@@ -1027,7 +1028,7 @@ def main() -> int:
 
             def l16_body(tdir):
                 rc, out = run("link16", l16_cmd, logs, env=EMU_ENV, trace=tdir)
-                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|loadrace|notsaved|norm): .*\"ok\": (true|false)", out)
+                oks = re.findall(r"link16 (save|savemax|saverace|dropload|dropload0|fast|dead|high|lowram|slices|lib|live|nest|recstore|loadrace|notsaved|notcopied|norm): .*\"ok\": (true|false)", out)
                 good = rc == 0 and len(oks) == len(scen) and all(v == "true" for _, v in oks)
                 return good, ("save, fast (a lost packet resent); every byte loaded and saved; the frame's routing words stock's in "
                               "every period; v0.22: the RAM check first, past 128 MB loaded only when it "
@@ -2255,11 +2256,11 @@ def main() -> int:
         # held; a plain YES still opens the menu, NO closes it
         if "smp_tempo_held" in lay:
             kit = 0x4210C08C
-            H, S = lay["smp_held_lo"], lay["slc_state"]
+            S = lay["slc_state"]
             # a plain YES first (the menu opens: the page is up), NO; then TEMPO + YES (no menu);
             # let go, back on the page, YES opens it again
             ts = (f"wait:3,poke:{kit + 52 + 0xDE:#x}:0c,wait:4,tap:2,wait:6,yes,wait:6,mem:{S:#x}:4,no,wait:6,"
-                  f"mem:{S:#x}:4,press:9,wait:2,yes,wait:4,mem:{S:#x}:4,release:9,wait:6,mem:{H:#x}:4,"
+                  f"mem:{S:#x}:4,press:9,wait:2,yes,wait:4,mem:{S:#x}:4,release:9,wait:6,call:0x4011F7E4:9,"
                   f"tap:2,wait:6,yes,wait:6,mem:{S:#x}:4,no,wait:6")
             tjs = work / "tempoyes.json"
             t_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
@@ -2269,12 +2270,13 @@ def main() -> int:
                 rc, out = run("tempo yes", t_cmd, logs, env=EMU_ENV, trace=tdir)
                 if rc != 0 or not tjs.exists():
                     return False, out[-800:]
-                m = json.loads(tjs.read_text())["memory"]
+                r_ = json.loads(tjs.read_text())
+                m, held_ = r_["memory"], r_["direct_calls"][0]["d0"]          # (2026-12-29: stock's own answer, what smp_tempo_held asks now)
                 facts = {"a plain YES opens the menu (the control), NO closes it":
                          int(m[hex(S)], 16) != 0 and int(m[f"{hex(S)}@1"], 16) == 0,
                          "TEMPO + YES: stock's, no menu": int(m[f"{hex(S)}@2"], 16) == 0,
-                         "let go: TEMPO not held": (int(m[hex(H)], 16) >> 9) & 1 == 0,
-                         "back on the page, a plain YES opens it again": int(m[f"{hex(S)}@4"], 16) != 0}
+                         "let go: TEMPO not held": held_ == 0,
+                         "back on the page, a plain YES opens it again": int(m[f"{hex(S)}@3"], 16) != 0}
                 good = all(facts.values())
                 return good, ("TEMPO + YES is stock's (no slice menu); a plain YES still opens it" if good
                               else f"{facts} mem={m}")

@@ -1323,7 +1323,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             facts["a load while a recording runs into the first empty slot: another slot"] = False
         out["facts"] = facts
         out["ok"] = all(facts.values())
-    elif scenario == "notsaved":
+    elif scenario in ("notsaved", "notcopied"):
         # 0.62-t19 (the owner, 2026-12-28: a take named and "saved" that was nowhere on the +Drive). Each refusal and failure of a
         # save, after a take that saved: smp_saved is never the take before's 1, and smp_save_why names it; a failed save is
         # begun again from the DSP's frames; a copy into RECORDED that cannot go says so (rec_fail_why), never SAVING for good
@@ -1356,93 +1356,151 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             return v
         run_(lambda: long("smp_booted") == 2, 200)
         facts = {}
-        take(60, 4 << 20)
-        facts["a take saves: 1, no reason"] = run_(lambda: sv() != 0) and sv() == 1 and why() == 0
-        call("smp_save_recording", 61, 6 << 20, 0)
-        facts["nothing recorded, after a take that saved: -1 (not its 1), reason 3"] = sv() == -1 and why() == 3
-        take(60, 4 << 20)
-        run_(lambda: sv() != 0)
-        machine.write(syms["smp_save_keep"], struct.pack(">I", 1))
-        take(62, 8 << 20)                       # under way
-        machine.write(syms["smp_save_keep"], struct.pack(">I", 1))
-        call("smp_save_recording", 63, 10 << 20, 4000)
-        facts["a second while one is under way: reason 2, the first's answer still to come, keep cleared"] = (
-            why() == 2 and sv() == 0 and long("smp_save_keep") == 0)
-        facts["the first then saves"] = run_(lambda: sv() != 0) and sv() == 1
-        # the +Drive refuses the write: said; then again, from the DSP's frames, whole on the +Drive
-        sec_ = STORE_SECTOR + 1 + (SM.REC_OFFSET + (12 << 20)) // 512
-        io["refused_w"] = 0
-        io["refuse_w"] = range(sec_, sec_ + 16)
-        take(64, 12 << 20)
-        failed = run_(lambda: sv() != 0)
-        io.pop("refuse_w", None)
-        facts["the +Drive refuses a write: -1, reason 4"] = failed and io.get("refused_w", 0) >= 1 and sv() == -1 and why() == 4
-        again = "smp_save_again" in syms
-        call("smp_save_again", 64) if again else None
-        facts["saved again: 1, no reason"] = again and returned_d0() == 1 and run_(lambda: sv() != 0) and sv() == 1 and why() == 0
-        call("smp_save_again", 64) if again else None
-        facts["and not a third time (it is saved)"] = again and returned_d0() == 0
-        # NO on TAKE NOT SAVED: the slot is emptied (the +Drive never had its frames); never a slot that is not that take's
-        io["refuse_w"] = range(sec_, sec_ + 16)
-        take(64, 12 << 20)
-        run_(lambda: sv() != 0)
-        io.pop("refuse_w", None)
-        if "smp_save_drop" in syms:
-            ent = SM.MIRROR + 8 + 16 * 64
-            was = machine.read(ent, 16)
-            machine.write(ent + 4, struct.pack("<I", 4242))     # (another project's sample there now)
-            call("smp_save_drop", 64)
-            kept = struct.unpack("<I", machine.read(ent + 4, 4))[0] == 4242
-            machine.write(ent, bytes(was))
-            call("smp_save_drop", 64)
-            facts["NO empties the failed take's slot, and never another's"] = kept and struct.unpack("<I", machine.read(ent + 4, 4))[0] == 0
+        if scenario == "notcopied":
+            machine.write(SENTINEL + 0x3000, b"TAKE\0")
+            take(64, 12 << 20)
+            facts["the take saves"] = run_(lambda: sv() != 0) and sv() == 1
+            told()
+            # 0.62-t19 (the owner, 2026-12-28: no samples were loading; "check that each of those ends in a message"): the copy into RECORDED of a
+            # take whose slot is empty, or another project's, or another sample's by then; and the user's own drop, which says nothing
+            ent64 = SM.MIRROR + 8 + 16 * 64
+            was64 = bytes(machine.read(ent64, 16))
+            run_(lambda: False, 300)
+
+            def queue64():
+                call("smp_rec_store_named", 64, SENTINEL + 0x3000)
+
+            def settled(n=3000):
+                return run_(lambda: long("smp_rs_last") != 0, n)
+            queue64()
+            machine.write(ent64, bytes(16))
+            settled()
+            facts["the slot is empty when the copy starts: said (11), not saved"] = told() == 11 and long("smp_rs_last") == 3
+            machine.write(ent64, was64)
+            queue64()
+            sw_ = long("smp_pl_switches")
+            machine.write(syms["smp_pl_switches"], struct.pack(">I", sw_ + 1))
+            settled()
+            out["diag_switch"] = [sw_, long("smp_pl_switches"), long("rec_fail_why"), long("smp_rs_last"), long("smp_rs_for"), long("rec_fail_slot"), long("rec_fail_pend")]
+            facts["the project changed before the copy: said (14), and nothing is copied or called saved"] = told() == 14 and long("smp_rs_last") == 3
+            machine.write(syms["smp_pl_switches"], struct.pack(">I", sw_))
+            # two failures: both kept (the second waits its turn)
+            machine.write(ent64, was64)
+            queue64()
+            machine.write(ent64, bytes(16))
+            settled()
+            call("smp_rec_tell", 61, 4)
+            facts["a second failure while one is told: both kept"] = long("rec_fail_why") == 11 and "rec_fail_pend" in syms and long("rec_fail_pend") == 1
+            if "rec_fail_pend" in syms:
+                machine.write(syms["rec_fail_why"], bytes(4))
+                call("smp_rec_tell", 61, 0)
+                machine.write(syms["rec_fail_why"], bytes(4))
+            # the directory's write refused: tried again
+            machine.write(ent64, was64)
+            io["refused_w"] = 0
+            io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)
+            call("smp_rename", 64, SENTINEL + 0x3000)
+            run_(lambda: io.get("refused_w", 0) >= 1, 3000)
+            first = io.get("refused_w", 0)
+            io.pop("refuse_w", None)
+            run_(lambda: False, 6000)
+            nd_ = SM.DATA_OFFSET // 512
+            same_ = all(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) == bytes(machine.read(SM.MIRROR + 512 * k_, 512)) for k_ in range(nd_))
+            facts["the +Drive refuses the slot list once: it is written again"] = first >= 1 and same_
+            queue64()
+            call("smp_discard", 64)
+            run_(lambda: False, 3000)
+            facts["dropped by the user while its copy waited: nothing said"] = told() == 0
+            machine.write(ent64, was64)
+            run_(lambda: False, 300)
         else:
-            facts["NO empties the failed take's slot, and never another's"] = False
-        take(64, 12 << 20)
-        run_(lambda: sv() != 0)
-        # ERASE MOD DATA used: the save, then a copy already asked for
-        run_(lambda: False, 300)
-        machine.write(syms["smp_er_lock"], struct.pack(">I", 1))
-        take(65, 14 << 20)
-        facts["ERASE MOD DATA used: -1, reason 7"] = run_(lambda: sv() != 0) and sv() == -1 and why() == 7
-        told()
-        machine.write(SENTINEL + 0x3000, b"TAKE\0")
-        call("smp_rec_store_named", 64, SENTINEL + 0x3000)
-        run_(lambda: told(False) != 0, 400)
-        facts["its copy into RECORDED: said (13), not SAVING for good"] = told() == 13 and long("smp_rs_last") == 3
-        machine.write(syms["smp_er_lock"], bytes(4))
-        # a computer's send that stops halfway held the library until power-off, and the copy with it: after 20 s without a
-        # packet it gives way; one that still moves does not
-        sys.path.insert(0, str(HERE.parent / "tools"))
-        from dn2probe import pack7, unpack7     # noqa: PLC0415
-        buf, replies = SENTINEL + 0x1000, []
+            take(60, 4 << 20)
+            facts["a take saves: 1, no reason"] = run_(lambda: sv() != 0) and sv() == 1 and why() == 0
+            call("smp_save_recording", 61, 6 << 20, 0)
+            facts["nothing recorded, after a take that saved: -1 (not its 1), reason 3"] = sv() == -1 and why() == 3
+            take(60, 4 << 20)
+            run_(lambda: sv() != 0)
+            machine.write(syms["smp_save_keep"], struct.pack(">I", 1))
+            take(62, 8 << 20)                       # under way
+            machine.write(syms["smp_save_keep"], struct.pack(">I", 1))
+            call("smp_save_recording", 63, 10 << 20, 4000)
+            facts["a second while one is under way: reason 2, the first's answer still to come, keep cleared"] = (
+                why() == 2 and sv() == 0 and long("smp_save_keep") == 0)
+            facts["the first then saves"] = run_(lambda: sv() != 0) and sv() == 1
+            # the +Drive refuses the write: said; then again, from the DSP's frames, whole on the +Drive
+            sec_ = STORE_SECTOR + 1 + (SM.REC_OFFSET + (12 << 20)) // 512
+            io["refused_w"] = 0
+            io["refuse_w"] = range(sec_, sec_ + 16)
+            take(64, 12 << 20)
+            failed = run_(lambda: sv() != 0)
+            io.pop("refuse_w", None)
+            facts["the +Drive refuses a write: -1, reason 4"] = failed and io.get("refused_w", 0) >= 1 and sv() == -1 and why() == 4
+            again = "smp_save_again" in syms
+            call("smp_save_again", 64) if again else None
+            facts["saved again: 1, no reason"] = again and returned_d0() == 1 and run_(lambda: sv() != 0) and sv() == 1 and why() == 0
+            call("smp_save_again", 64) if again else None
+            facts["and not a third time (it is saved)"] = again and returned_d0() == 0
+            # NO on TAKE NOT SAVED: the slot is emptied (the +Drive never had its frames); never a slot that is not that take's
+            io["refuse_w"] = range(sec_, sec_ + 16)
+            take(64, 12 << 20)
+            run_(lambda: sv() != 0)
+            io.pop("refuse_w", None)
+            if "smp_save_drop" in syms:
+                ent = SM.MIRROR + 8 + 16 * 64
+                was = machine.read(ent, 16)
+                machine.write(ent + 4, struct.pack("<I", 4242))     # (another project's sample there now)
+                call("smp_save_drop", 64)
+                kept = struct.unpack("<I", machine.read(ent + 4, 4))[0] == 4242
+                machine.write(ent, bytes(was))
+                call("smp_save_drop", 64)
+                facts["NO empties the failed take's slot, and never another's"] = kept and struct.unpack("<I", machine.read(ent + 4, 4))[0] == 0
+            else:
+                facts["NO empties the failed take's slot, and never another's"] = False
+            take(64, 12 << 20)
+            run_(lambda: sv() != 0)
+            # ERASE MOD DATA used: the save, then a copy already asked for
+            run_(lambda: False, 300)
+            machine.write(syms["smp_er_lock"], struct.pack(">I", 1))
+            take(65, 14 << 20)
+            facts["ERASE MOD DATA used: -1, reason 7"] = run_(lambda: sv() != 0) and sv() == -1 and why() == 7
+            told()
+            machine.write(SENTINEL + 0x3000, b"TAKE\0")
+            call("smp_rec_store_named", 64, SENTINEL + 0x3000)
+            run_(lambda: told(False) != 0, 400)
+            facts["its copy into RECORDED: said (13), not SAVING for good"] = told() == 13 and long("smp_rs_last") == 3
+            machine.write(syms["smp_er_lock"], bytes(4))
+            # a computer's send that stops halfway held the library until power-off, and the copy with it: after 20 s without a
+            # packet it gives way; one that still moves does not
+            sys.path.insert(0, str(HERE.parent / "tools"))
+            from dn2probe import pack7, unpack7     # noqa: PLC0415
+            buf, replies = SENTINEL + 0x1000, []
 
-        def at_sender(uc_, address, size, user):
-            sp = uc.reg_read(K.UC_M68K_REG_A7)
-            b_, n_, _ab, _port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
-            replies.append(bytes(uc.mem_read(b_, n_)))
-        hs_ = uc.hook_add(UC_HOOK_CODE, at_sender, begin=link_sender, end=link_sender)
+            def at_sender(uc_, address, size, user):
+                sp = uc.reg_read(K.UC_M68K_REG_A7)
+                b_, n_, _ab, _port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
+                replies.append(bytes(uc.mem_read(b_, n_)))
+            hs_ = uc.hook_add(UC_HOOK_CODE, at_sender, begin=link_sender, end=link_sender)
 
-        def sx(cmd, payload=b""):
-            msg = bytes([0xF0, 0, 0x20, 0x3C, 0x7D, 1]) + pack7(struct.pack(">HB", 7, cmd) + payload) + b"\xF7"
-            machine.write(buf, msg)
-            replies.clear()
-            call("smp_rx", buf, len(msg), 2)
-            return unpack7(replies[-1][6:-1])[3] if replies else None
-        began = sx(18, struct.pack("<IBBI", 4000, 1, 0, 0x3F800000) + b"HOST")
-        call("smp_rec_store_named", 64, SENTINEL + 0x3000)
-        t0, moved = long("smp_periods"), True
-        for o in range(0, 1500, 300):           # (five packets, 8 s apart: 40 s in all)
-            moved = moved and sx(19, struct.pack("<I", o) + bytes(300)) == 0
-            run_(lambda: False, 12000 if o < 1200 else 0)
-        facts["a computer's send that moves keeps the library: 40 s, five packets taken"] = began == 0 and moved and long("smp_rs_last") == 0
-        t1 = long("smp_periods")
-        went = run_(lambda: long("smp_rs_last") != 0, 36000)
-        out["diag_host"] = [t0, t1, long("smp_periods"), began]
-        facts["it stops: 20 s later the recording goes in, and nothing is said"] = (
-            went and long("smp_rs_last") == 1 and long("smp_periods") - t1 > 28000 and told() == 0)
-        facts["its next packet is refused, not written"] = sx(19, struct.pack("<I", 1500) + bytes(300)) not in (0, None)
-        uc.hook_del(hs_)
+            def sx(cmd, payload=b""):
+                msg = bytes([0xF0, 0, 0x20, 0x3C, 0x7D, 1]) + pack7(struct.pack(">HB", 7, cmd) + payload) + b"\xF7"
+                machine.write(buf, msg)
+                replies.clear()
+                call("smp_rx", buf, len(msg), 2)
+                return unpack7(replies[-1][6:-1])[3] if replies else None
+            began = sx(18, struct.pack("<IBBI", 4000, 1, 0, 0x3F800000) + b"HOST")
+            call("smp_rec_store_named", 64, SENTINEL + 0x3000)
+            t0, moved = long("smp_periods"), True
+            for o in range(0, 1500, 300):           # (five packets, 8 s apart: 40 s in all)
+                moved = moved and sx(19, struct.pack("<I", o) + bytes(300)) == 0
+                run_(lambda: False, 12000 if o < 1200 else 0)
+            facts["a computer's send that moves keeps the library: 40 s, five packets taken"] = began == 0 and moved and long("smp_rs_last") == 0
+            t1 = long("smp_periods")
+            went = run_(lambda: long("smp_rs_last") != 0, 36000)
+            out["diag_host"] = [t0, t1, long("smp_periods"), began]
+            facts["it stops: 20 s later the recording goes in, and nothing is said"] = (
+                went and long("smp_rs_last") == 1 and long("smp_periods") - t1 > 28000 and told() == 0)
+            facts["its next packet is refused, not written"] = sx(19, struct.pack("<I", 1500) + bytes(300)) not in (0, None)
+            uc.hook_del(hs_)
         out["facts"] = facts
         out["ok"] = all(facts.values())
     elif scenario == "recstore":

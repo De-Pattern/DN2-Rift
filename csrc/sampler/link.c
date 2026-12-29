@@ -2229,10 +2229,12 @@ int smp_trim(int k, u32 s, u32 e)
 }
 
 /* slot K forgets its sound (FUNC + NO on TRIM): an empty slot again, its room free */
+static void rs_dropped(int k);
 void smp_discard(int k)
 {
     if (k < 0 || k >= POOL_SLOTS - 1 || !dir_ok)
         return;
+    rs_dropped(k);                               /* 0.62-t19: a copy of it waiting ends with it, unsaid (the user's own) */
     u8 *en = ENTRY(k);
     for (int j = 0; j < 16; j++)
         en[j] = 0;
@@ -2535,8 +2537,12 @@ static void edits_poll(void)
 {
     if (sstate || (smp_lstate != L_DONE && smp_lstate != L_IDLE))
         return;
+    static u32 dir_no __attribute__((section(".data"))) = 0;    /* 0.62-t19: when the +Drive last refused the directory: tried again, not forgotten */
+    if (dir_due && dir_no && periods - dir_no < 4500u)
+        return;
     if (dir_due) {
         dir_due = 0;
+        dir_no = 0;
         u32 bytes = smp_hi;
         for (u32 k = 0; k < POOL_SLOTS; k++) {          /* the image runs to its last recording */
             if (!is_recording(k))
@@ -2551,6 +2557,9 @@ static void edits_poll(void)
         if (image_write(0, DIR_BYTES, DIR) == 0 && header_write(bytes) == 0) {
             smp_hi = bytes;
             smp_pl_changed();                       /* v0.38: into the project's list, at once */
+        } else if (!smp_er_lock && store_ok()) {
+            dir_due = 1;                            /* in 3 s (a copy into RECORDED waits for it, and says so) */
+            dir_no = periods | 1u;
         }
         return;
     }
@@ -3274,7 +3283,11 @@ extern int smp_lib_put_end(void);
 extern void smp_lib_put_abort(void);
 #define RSQ 8
 #define LIB_NAME_MAX 35                             /* lib.c's LIB_NAME - 1 */
-static signed char rs_q[RSQ] __attribute__((section(".data")));
+static signed char rs_q[RSQ] __attribute__((section(".data")));    /* -1: dropped by the user since */
+static u8 rs_qo[RSQ] __attribute__((section(".data")));     /* 0.62-t19: smp_pl_switches as each was queued: after a switch the slot is another project's */
+static u32 rs_qa[RSQ] __attribute__((section(".data")));     /* and where its frames lay, 0 if it was a library sample's already */
+static int rs_drop __attribute__((section(".data"))) = 0;    /* the one being copied was dropped by the user */
+static u32 rs_own __attribute__((section(".data"))) = 0;     /* its project */
 static char rs_nm[RSQ][LIB_NAME_MAX + 1] __attribute__((section(".data")));   /* the name it goes in under */
 static u32 rs_head __attribute__((section(".data"))) = 0, rs_tail __attribute__((section(".data"))) = 0;
 static int rs_slot __attribute__((section(".data"))) = -1;    /* the recording being copied */
@@ -3298,12 +3311,21 @@ static void rs_result(int k, int r)
 
 /* 0.62-t19: a copy that did not happen is said on whatever page is up (rec.c), not only on the RECORDER's line */
 extern void smp_rec_tell(int slot, int why);
-static void rs_fail(int k, int r)
+static void rs_fail(int k, int why)                  /* why: rec.c's, 10 the library full, 11 it failed, 14 the project changed */
 {
     if (smp_rs_for == k)
-        rs_result(k, r);
-    if (!smp_slot_empty(k))                          /* (dropped by the user meanwhile: nothing to say) */
-        smp_rec_tell(k, smp_er_lock ? 13 : r == 2 ? 10 : 11);
+        rs_result(k, why == 10 ? 2 : 3);
+    /* (until 0.62-t19 an empty slot was taken for one the user had dropped, and nothing was said; his own drop is rs_dropped's) */
+    smp_rec_tell(k, smp_er_lock ? 13 : why);
+}
+
+static void rs_dropped(int k)
+{
+    for (u32 i = rs_tail; i != rs_head; i++)
+        if (rs_q[i % RSQ] == k)
+            rs_q[i % RSQ] = -1;
+    if (rs_slot == k)
+        rs_drop = 1;
 }
 
 void smp_rec_store_named(int k, const char *name)   /* rec.c: recording K is named NAME */
@@ -3312,7 +3334,7 @@ void smp_rec_store_named(int k, const char *name)   /* rec.c: recording K is nam
         return;
     if (rs_head - rs_tail >= RSQ) {
         smp_rs_for = k;
-        rs_fail(k, 3);                               /* the queue full: not saved, and said */
+        rs_fail(k, 11);                               /* the queue full: not saved, and said */
         return;
     }
     rs_result(k, 0);
@@ -3321,6 +3343,9 @@ void smp_rec_store_named(int k, const char *name)   /* rec.c: recording K is nam
     for (; j < LIB_NAME_MAX && name && name[j]; j++)
         d[j] = name[j];
     d[j] = 0;
+    extern u32 smp_pl_switches;
+    rs_qo[rs_head % RSQ] = (u8)smp_pl_switches;
+    rs_qa[rs_head % RSQ] = le32(LIBID(k)) ? 0 : le32(ENTRY(k));
     rs_q[rs_head++ % RSQ] = (signed char)k;
 }
 
@@ -3328,6 +3353,14 @@ static u32 rs_mark __attribute__((section(".data"))) = 0, rs_still __attribute__
 static int rs_told __attribute__((section(".data"))) = 0;
 static void rs_poll(void)
 {
+    extern u32 smp_pl_switches;
+    while (rs_slot < 0 && rs_head != rs_tail && rs_q[rs_tail % RSQ] < 0)
+        rs_tail++;                                   /* dropped by the user */
+    if (rs_slot >= 0 && rs_drop) {
+        smp_lib_put_abort();
+        rs_slot = -1;
+    }
+    rs_drop = 0;
     extern u32 smp_lib_host_at(void);
     extern void smp_lib_host_drop(void);
     static u32 host_mark __attribute__((section(".data"))) = 0, host_since __attribute__((section(".data"))) = 0;
@@ -3346,7 +3379,7 @@ static void rs_poll(void)
             rs_slot = -1;
         } else
             k = rs_q[rs_tail++ % RSQ];
-        rs_fail(k, 3);
+        rs_fail(k, 11);
         return;
     }
     if (rs_slot < 0 && rs_head == rs_tail)
@@ -3357,8 +3390,9 @@ static void rs_poll(void)
         if (mk != rs_mark || !rs_still || smp_pl_busy()) {      /* (a project switch has its own limit) */
             rs_mark = mk;
             rs_still = periods | 1u;
-        } else if (!rs_told && periods - rs_still > 30000u) {
-            rs_told = 1;
+        } else if (periods - rs_still > (rs_told ? 180000u : 30000u) && rs_told < 2) {
+            extern int rec_fail_any;
+            rec_fail_any = rs_told = periods - rs_still > 180000u ? 2 : 1;      /* 2 minutes: on whatever page is up */
             smp_rec_tell(rs_slot >= 0 ? rs_slot : rs_q[rs_tail % RSQ], 12);
         }
     }
@@ -3372,13 +3406,19 @@ static void rs_poll(void)
         if (smp_lib_busy())
             return;                                  /* a send from the computer: after it */
         int k = rs_q[rs_tail % RSQ];
+        if (rs_qo[rs_tail % RSQ] != (u8)smp_pl_switches) {   /* the project changed first: slot K is another's now, never copied under this take's */
+            rs_tail++;                                   /* name, and never "saved" because that one is a library sample */
+            rs_fail(k, 14);
+            return;
+        }
         if (!dir_ok || !store_ok() || smp_slot_empty(k) || le32(LIBID(k)) != 0) {
             rs_tail++;                               /* gone, or already a library sample's */
-            if (!smp_slot_empty(k) && le32(LIBID(k)) != 0) {
+            u32 was = rs_qa[(rs_tail - 1u) % RSQ];
+            if (dir_ok && store_ok() && !smp_slot_empty(k) && le32(LIBID(k)) != 0 && (!was || was == le32(ENTRY(k)))) {   /* (else something took its slot) */
                 if (smp_rs_for == k)
                     rs_result(k, 1);
             } else
-                rs_fail(k, 3);
+                rs_fail(k, 11);
             return;
         }
         const u8 *e = ENTRY(k);
@@ -3386,7 +3426,7 @@ static void rs_poll(void)
         u32 bytes = frames * (fmt ? 2u : 4u);
         if (addr < SMP_POOL_DDR || addr - SMP_POOL_DDR + bytes > POOL_BYTES || !frames || fmt > 1u) {
             rs_tail++;
-            rs_fail(k, 3);
+            rs_fail(k, 11);
             return;
         }
         const char *name = rs_nm[rs_tail % RSQ];        /* as named on the naming screen */
@@ -3395,10 +3435,11 @@ static void rs_poll(void)
             return;                                  /* the computer started a send: later */
         rs_tail++;
         if (r) {
-            rs_fail(k, r == 2 ? 2 : 3);
+            rs_fail(k, r == 2 ? 10 : 11);
             return;
         }
         rs_slot = k;
+        rs_own = smp_pl_switches;
         rs_addr = addr;
         rs_frames = frames;
         rs_bytes = bytes;
@@ -3406,9 +3447,15 @@ static void rs_poll(void)
         return;
     }
     const u8 *e = ENTRY(rs_slot);
+    if (rs_own != smp_pl_switches) {
+        smp_lib_put_abort();
+        rs_fail(rs_slot, 14);
+        rs_slot = -1;
+        return;
+    }
     if (smp_slot_empty(rs_slot) || le32(e) != rs_addr || le32(e + 4) != rs_frames) {
         smp_lib_put_abort();                         /* the slot changed: stop */
-        rs_fail(rs_slot, 3);
+        rs_fail(rs_slot, 11);
         rs_slot = -1;
         return;
     }
@@ -3419,7 +3466,7 @@ static void rs_poll(void)
     u32 lo = src & ~511u, hi = (src + n + 511u) & ~511u;
     if (hi > POOL_BYTES || image_read(lo, hi - lo, STAGE(0)) != 0 || smp_lib_put(STAGE(0) + (src - lo), n) != 0) {
         smp_lib_put_abort();
-        rs_fail(rs_slot, 3);
+        rs_fail(rs_slot, 11);
         rs_slot = -1;
         return;
     }
@@ -3441,7 +3488,7 @@ static void rs_poll(void)
         if (smp_rs_for == rs_slot)
             rs_result(rs_slot, 1);
     } else
-        rs_fail(rs_slot, 3);
+        rs_fail(rs_slot, 11);
     rs_slot = -1;
 }
 
