@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T20:31:58+00:00",
+ "updated": "2026-12-29T20:34:16+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 78,
    "total": 75,
    "frac": 1.0,
-   "status": "running: fine_knob",
+   "status": "running: mirror",
    "state": "run",
    "last": [
     "the firmware's own frames, played on the DSP (ColdFire + SHARC): 7 machines set, struck and held in the",
@@ -15,7 +15,7 @@
     "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine"
    ],
-   "log_written": "15:20"
+   "log_written": "15:32"
   }
  ]
 }
