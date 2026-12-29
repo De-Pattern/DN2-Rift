@@ -3447,26 +3447,18 @@ static void rs_poll(void)
         return;
     }
     const u8 *e = ENTRY(rs_slot);
-    if (rs_own != smp_pl_switches) {
-        smp_lib_put_abort();
-        rs_fail(rs_slot, 14);
-        rs_slot = -1;
-        return;
-    }
-    if (smp_slot_empty(rs_slot) || le32(e) != rs_addr || le32(e + 4) != rs_frames) {
-        smp_lib_put_abort();                         /* the slot changed: stop */
-        rs_fail(rs_slot, 11);
-        rs_slot = -1;
-        return;
-    }
+    int why = rs_own != smp_pl_switches ? 14
+              : smp_slot_empty(rs_slot) || le32(e) != rs_addr || le32(e + 4) != rs_frames ? 11 : 0;   /* the slot changed: stop */
     u32 n = rs_bytes - rs_at;
     if (n > 0xF000u)
         n = 0xF000u;
     u32 src = rs_addr - SMP_POOL_DDR + rs_at;        /* (a trimmed take starts on any even frame) */
     u32 lo = src & ~511u, hi = (src + n + 511u) & ~511u;
-    if (hi > POOL_BYTES || image_read(lo, hi - lo, STAGE(0)) != 0 || smp_lib_put(STAGE(0) + (src - lo), n) != 0) {
+    if (!why && (hi > POOL_BYTES || image_read(lo, hi - lo, STAGE(0)) != 0 || smp_lib_put(STAGE(0) + (src - lo), n) != 0))
+        why = 11;
+    if (why) {
         smp_lib_put_abort();
-        rs_fail(rs_slot, 11);
+        rs_fail(rs_slot, why);
         rs_slot = -1;
         return;
     }

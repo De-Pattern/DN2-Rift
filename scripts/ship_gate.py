@@ -1323,6 +1323,19 @@ def main() -> int:
                       # 8: saved, not reloaded: NO goes on to TRIM; 12 (still waiting) never comes up over a page; 2 is drawn
                       f"poke:{fw}:0000000c,wait:10,mem:{ph}:4,poke:{fw}:00000002,wait:10,mem:{ph}:4,png:f2,yes,wait:10,mem:{ph}:4,"
                       f"poke:{q['smp_saved']}:ffffffff,poke:{q['smp_save_why']}:00000008,poke:{fw}:00000008,wait:10,png:f8,no,wait:10,mem:{ph}:4")
+            # a take whose screen closes before FILE NAME ([TRK] on TRIM and on the grid's FILE NAME), or that ended with the RECORDER
+            # closed, is asked into RECORDED (smp_rs_for: its slot); controls: ASSIGN closed (asked already), and a save that goes on to TRIM
+            q2 = {k: hex(lay[k]) for k in ("smp_rs_for", "trim_slot", "rec_saved_slot")} if "smp_rs_for" in lay else None
+            if q2:
+                rf = q2["smp_rs_for"]
+                clean = (f"poke:{rf}:ffffffff,poke:{fw}:00000000,poke:{q['smp_save_why']}:00000000,poke:{q['rec_save_watch']}:00000000,")
+                for ph0 in (1, 2, 3):
+                    fsteps += (f",{clean}poke:{q2['trim_slot']}:00000005,poke:{ov}:00000001,poke:{ph}:{ph0:08x},wait:5,tap:16,wait:1,mem:{rf}:4,"
+                               f"wait:10,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5")
+                for ph0 in (0, 4):
+                    fsteps += (f",{clean}poke:{q2['rec_saved_slot']}:00000007,poke:{q2['trim_slot']}:00000007,poke:{ov}:{ph0 // 4:08x},poke:{ph}:{ph0:08x},"
+                               f"poke:{q['smp_saved']}:00000001,poke:{q['rec_save_watch']}:00000001,wait:3,mem:{rf}:4,"
+                               f"wait:10,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5")
             fjs = work / "recfail.json"
             fail_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
                         "--steps", fsteps, "--png-dir", work / "recfail", "--json", fjs]
@@ -1333,10 +1346,13 @@ def main() -> int:
                     return False, out[-800:]
                 m = list(json.loads(fjs.read_text())["memory"].values())
                 pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8")}
-                good = ([int(v, 16) for v in m] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 1] and pic["page0"] == pic["page1"]
+                asked = [int(v, 16) for v in m[10:]]
+                good = ([int(v, 16) for v in m[:10]] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 1]
+                        and asked == ([5, 5, 0xFFFFFFFF, 7, 0xFFFFFFFF] if q2 else []) and pic["page0"] == pic["page1"]
                         and len({pic[k] for k in ("page0", "f4", "f10", "f2", "f8")}) == 5)
                 return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, NO closes it; a copy that did not go is said over a "
-                              "normal page, YES gives the page back" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
+                              "normal page, YES gives the page back; a take whose screen closed before FILE NAME, or that ended with the RECORDER closed, goes "
+                              "into RECORDED too" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
             later("recfail", "recorder failure (ColdFire)", "recorder failure (ColdFire)", [fail_cmd, sorted(EMU_ENV.items())], fail_body)
 
         # 6d2. v0.54: the stock NAME screen (docs/name-screen.md). After TRIM's YES the DN2's

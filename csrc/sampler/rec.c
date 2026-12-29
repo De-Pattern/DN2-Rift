@@ -820,14 +820,14 @@ int rec_fail_slot __attribute__((section(".data"))) = -1;
 static int fail_was __attribute__((section(".data"))) = 0;   /* the RECORDER was up under it */
 extern int smp_save_why, smp_save_again(int k);
 int smp_question_up(void);
-int rec_fail_again(void) { return rec_fail_why == 4 || rec_fail_why == 6 || rec_fail_why == 8 || rec_fail_why == 9; }
+int rec_fail_again(void) { return 0x350 >> rec_fail_why & 1; }      /* 4, 6, 8, 9 (why is 0..14) */
 
 /* 0.62-t19: one message a slot waits while another is up (until then a second failure took the first's place, or was not said) */
 int rec_fail_any __attribute__((section(".data"))) = 0;     /* 12 has waited 2 minutes: on any page */
 #define PEND 8                                  /* (as many as copies can wait: link.c RSQ) */
 static signed char pend_slot[PEND] __attribute__((section(".data"))) = {0};
-static u8 pend_why[PEND] __attribute__((section(".data"))) = {0};
-int rec_fail_pend __attribute__((section(".data"))) = 0;    /* how many */
+u8 rec_fail_pend[PEND] __attribute__((section(".data"))) = {0};     /* why, 0 none */
+#define pend_why rec_fail_pend
 static void pend_set(int slot, int why)
 {
     int at = -1;
@@ -837,11 +837,10 @@ static void pend_set(int slot, int why)
             break;
         } else if (!pend_why[j])
             at = j;
-    if (at < 0 || (!why && !pend_why[at]))
-        return;
-    rec_fail_pend += (why != 0) - (pend_why[at] != 0);
-    pend_slot[at] = (signed char)slot;
-    pend_why[at] = (u8)why;
+    if (at >= 0) {
+        pend_slot[at] = (signed char)slot;
+        pend_why[at] = (u8)why;
+    }
 }
 
 void smp_rec_tell(int slot, int why)
@@ -865,7 +864,7 @@ void smp_rec_untell(int slot)
 {
     for (int j = 0; j < PEND; j++)
         if (pend_why[j] == 12 && pend_slot[j] == slot)
-            pend_set(slot, 0);
+            pend_why[j] = 0;
     if (rec_fail_why != 12 || rec_fail_slot != slot)
         return;
     rec_fail_why = 0;
@@ -890,8 +889,7 @@ static void fail_close(int yes)
         rec_fail_why = 5;
         return;
     }
-    if (again) {
-        rec_overlay = 1;
+    if (again) {                                /* (the overlay is up: fail_poll put this screen on it) */
         rec_phase = PH_WORK;
         work_at = FRAMES | 1u;
         rec_save_watch = 1;
@@ -906,6 +904,15 @@ static void fail_close(int yes)
     rec_overlay = fail_was;
 }
 
+/* 0.62-t19 (DN2 mk2's F91): into +DRIVE > RECORDED under the name it has: a take whose screen closed before FILE NAME, or that ended
+ * with the RECORDER closed, stayed in the project only, and nothing said so */
+static void __attribute__((noinline)) store_own(int k)
+{
+    extern const char *smp_long_name(int k);
+    extern void smp_rec_store_named(int k, const char *name);
+    smp_rec_store_named(k, smp_long_name(k));
+}
+
 static void fail_poll(void)
 {
     if (rec_save_watch && (smp_saved != 0 || smp_save_why)) {
@@ -917,14 +924,13 @@ static void fail_poll(void)
             if (rec_phase == PH_WORK)
                 rec_phase = PH_REC;             /* never TRIM on a take that is not saved */
             smp_rec_tell(k, smp_save_why);
-        }
+        } else if (rec_phase != PH_WORK)        /* (the RECORDER was closed: no TRIM, no FILE NAME) */
+            store_own(rec_saved_slot);
     }
-    if (!rec_fail_why && rec_fail_pend > 0)
+    if (!rec_fail_why)
         for (int j = 0; j < PEND; j++)
             if (pend_why[j]) {
-                rec_fail_slot = pend_slot[j];
-                rec_fail_why = pend_why[j];
-                pend_set(rec_fail_slot, 0);
+                smp_rec_tell(pend_slot[j], pend_why[j]);        /* (it leaves the queue there) */
                 break;
             }
     if (rec_fail_why && (rec_fail_why != 12 || rec_overlay || rec_fail_any > 1) && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
@@ -1210,8 +1216,9 @@ __attribute__((optimize("no-jump-tables"))) static void knob(int index, int delt
 
 static int closes(u32 code)
 {
-    return (code >= K_TRIG && code <= K_MOD) || code == K_PRESET || code == K_SETTINGS
-           || code == K_TRK || code == K_PTN || code == K_SONG;
+    /* TRIG .. MOD, PRESET, SETTINGS (1..8), TRK, PTN, SONG */
+    _Static_assert(K_TRIG == 1 && K_SETTINGS == 8 && K_SONG == 24, "the mask");
+    return code < 32 && (0x1FEu | 1u << K_TRK | 1u << K_PTN | 1u << K_SONG) >> code & 1;
 }
 
 /* -- v0.22: TRIM, NAME, ASSIGN ------------------------------------------------------------- */
@@ -1845,8 +1852,7 @@ static void name_cancel(void)
         as_done = -1;
         rec_phase = PH_ASSIGN;
         as_confirm = -1;
-        extern const char *smp_long_name(int k);   /* v0.46: into +DRIVE > RECORDED, under it */
-        smp_rec_store_named(trim_slot, smp_long_name(trim_slot));
+        store_own(trim_slot);                   /* v0.46: into +DRIVE > RECORDED, under it */
     }
 }
 
@@ -2307,6 +2313,8 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
     if (!ours) {
         if (press && closes(code) && rec_phase != PH_WORK) {
             preview(0);
+            if (rec_phase == PH_TRIM || (rec_phase == PH_NAME && !nm_only))
+                store_own(trim_slot);
             rec_overlay = 0;
             rec_phase = PH_REC;
         }

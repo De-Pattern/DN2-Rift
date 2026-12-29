@@ -3296,7 +3296,7 @@ static void fail_draw(void *c)
     int w = rec_fail_why, copy = w >= 10;
     LABEL(c, 64, 52, "%s", w == 12 ? "NOT ON +DRIVE YET" : w == 8 ? "SAVED, NOT RELOADED" : copy ? "TAKE NOT ON +DRIVE" : "TAKE NOT SAVED");
     LABEL(c, 64, 40, "%s", w == 1 ? "NO +DRIVE FOR SAMPLES" : w == 2 ? "SAVING ANOTHER" : w == 3 ? "NOTHING RECORDED"
-          : w == 5 ? "CANNOT TRY AGAIN" : w == 14 ? "PROJECT CHANGED" : w == 4 ? "+DRIVE WRITE ERROR" : w == 6 ? "NO ANSWER FROM DSP" : w == 7 || w == 13 ? "POWER OFF AND ON FIRST"
+          : w == 5 ? "CANNOT TRY AGAIN" : w == 14 ? "PROJECT CHANGED" : w == 4 ? "+DRIVE ERROR" : w == 6 ? "NO ANSWER FROM DSP" : w == 7 || w == 13 ? "POWER OFF AND ON FIRST"
           : w == 8 ? "IT PLAYS AS RECORDED" : w == 9 ? "THE SAVE STOPPED" : w == 10 ? "+DRIVE LIBRARY FULL" : w == 12 ? "WAITING ON +DRIVE" : "THE COPY FAILED");
     if (w != 5 && w != 14 && rec_fail_slot >= 0 && !smp_slot_empty(rec_fail_slot))
         LABEL(c, 64, 28, "IN PROJECT, SLOT %d", rec_fail_slot + 1);

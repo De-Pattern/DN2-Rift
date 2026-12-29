@@ -65,3 +65,6 @@ Gate: link16's `notsaved`, and the step `recfail` (the screens).
 - **PTN + KEYBOARD** (DN2 mk2's 834d912b) and **TEMPO + YES** on a SLICE track: real faults the steps showed once the emulator held two keys of
   one row. Fixed. `tempoyes` now reads stock's own held key, the word the code asks.
 - The manual's version history from v0.54 to v0.61 (af97d188) is in.
+- **DN2 mk2's question (its F91): takes closed before FILE NAME.** RIFT had the same gap: a take whose screen was closed at TRIM or FILE NAME
+  by a page key, or that ended with the RECORDER closed, stayed in the project and never went into RECORDED, unsaid. Taken: it goes in under
+  the name it has, with the same messages. In the step `recfail`, by [TRK] on the panel, with two controls.
