@@ -27,6 +27,10 @@ SQ = F(0.70710678)
 INV127 = F(F(1.0) / F(127.0))
 BUS_LEAN = True                           # 2026-12-23: PICK BUS on injections that sum to 0 (INJ OPPOS or SCATTER, BEHV COLL) was silent, on KICK and
 #                                           TOM exactly: BUS then leans a quarter to node 0, as FLUX does (J-B1). Any other panel: as before
+EVEN_PUSH = 3.0                           # 2026-12-29: INJ SCATTER with BEHV COLL pushes every node alike, so a pickup of the difference between two nodes
+#                                           (PICK CURR, DIFF, EDGE; KICK's and CLAP's own) heard nothing, or 23 to 29 dB less: node 0 is then pushed three times
+#                                           as hard. Any other panel, HAT and CYMBAL: as before. 0: off
+EVEN_TYPES = {"KICK": (0, 2, 3, 5), "SNARE": (2, 3, 5), "CLAP": (0, 2, 3, 5), "TOM": (2, 3, 5)}      # type: the PICKs (0 = the type's own)
 LEAN_TYPES = ("KICK", "TOM")              # (SNARE is quiet there, not silent: left alone)
 RETRIG_FADE = True                        # RIFT v0.50 (the v0.49 review's 2P-B1); False: v0.49's cut
 FADE_TYPES = ("KICK", "SNARE", "CLAP", "TOM")      # (the v0.50 review's R-B1: HAT's and CYMBAL's strike is their edge)
@@ -249,6 +253,8 @@ class Hit:
             jit = [F(x + F(0.5)) for x in jit]
         elif behv == "COLL":
             inj = [inj[i] if i % 2 == 0 else F(F(0.0) - inj[i]) for i in range(N_MAX)]
+            if EVEN_PUSH and st["INJ"] == 4 and st["PICK"] in EVEN_TYPES.get(ty, ()):
+                inj[0] = F(inj[0] * F(EVEN_PUSH))
         elif behv == "LTCH":
             hy = [F(0.05)] * E
         if BUS_LEAN and pick == "BUS" and ty in LEAN_TYPES:     # (the injections cancel: their plain sum never moves)

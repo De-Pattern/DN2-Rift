@@ -1716,6 +1716,23 @@ class JG(OP.OG):
                     self.set(Mv("i", 4, 0), k(0.0) - Mv("i", 4, 0))
                 p.ifz(0, "NE", neg)
             self.each(NM, one, [("pp", 4)])
+            if LV.EVEN_PUSH:                    # (live: SCATTER and COLL push every node alike; the types and PICKs that would hear nothing)
+                def even():
+                    self.opt(3)
+                    self.ld(0, self.e(0))
+                    p.trunc(0, 0)
+                    p.lsh(0, 0, 3)
+                    p.ld(12, C["o"])
+                    p.iop(0, 12, "+", 0)        # type * 8 + PICK
+                    push = lambda: self.set(self.ar("inj", 0), self.ar("inj", 0) * k(LV.EVEN_PUSH))      # noqa: E731
+                    for t, picks in LV.EVEN_TYPES.items():
+                        for q in picks:
+                            p.iconst(1, TYPES.index(t) * 8 + q)
+                            p.if_(0, "EQ", 1, lambda: p.iconst(0, -1), kind="i")
+                    p.iconst(1, -1)
+                    p.if_(0, "EQ", 1, push, kind="i")
+                self.opt(1)
+                self.icmp(ci("o"), "EQ", 4, even)
         self.icmp(ci("o"), "EQ", 1, disch, lambda: self.icmp(ci("o"), "EQ", 2, aval, lambda: self.icmp(
             ci("o"), "EQ", 3, coll, lambda: self.icmp(ci("o"), "EQ", 4, lambda: self._fill(self.ar("hy"), Vi("E"), k(0.05))))))
 

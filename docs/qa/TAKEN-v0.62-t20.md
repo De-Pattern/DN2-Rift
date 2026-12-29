@@ -20,3 +20,6 @@
 - SPALL: the owner's rounder rings (`live.ROUND_Q`) and COUP held where ring A runs ring B into the clip (`live.COUP_HOLD`); each False is the sound before.
 - HELLO ends with the exact version (byte 22: length, text); `exsoak`.
 - LIGATURE's PATCH editor out of the C page (`WR_LIG_EDIT`): 3 KB free. A project's wirings are kept.
+- **JUNCTION's near-silent panels** (the known issue since 0.62-t13): all 525 of INJ x PICK x BEHV on KICK, SNARE and TOM were rendered; ten are 100 dB down, every one INJ SCATTER with
+  BEHV COLL (the two together push every node alike, and PICK CURR, DIFF and EDGE hear only differences). CLAP has it too, 23 to 29 dB down. **Fixed**: `live.EVEN_PUSH`, node 0 pushed
+  three times as hard on those panels only; `test_scatter_and_coll_are_heard`, bit for bit, old = new on the panels left alone.

@@ -384,6 +384,29 @@ def test_v062_bus_is_never_silent(ty, inj, behv):
         assert np.array_equal(old, np.concatenate([v.block(kn, trig=k == 1, note=60.0, vel=1.0) for k in range(20)]))
 
 
+@pytest.mark.parametrize("ty,pick,behv", [("KICK", "AUTO", "COLL"), ("KICK", "EDGE", "COLL"), ("SNARE", "CURR", "COLL"), ("CLAP", "AUTO", "COLL"),
+                                          ("TOM", "DIFF", "COLL"), ("KICK", "VOLT", "COLL"), ("SNARE", "AUTO", "COLL"), ("HAT", "CURR", "COLL"), ("KICK", "CURR", "AUTO")])
+def test_scatter_and_coll_are_heard(ty, pick, behv):
+    """2026-12-29 (live.EVEN_PUSH): INJ SCATTER with BEHV COLL pushes every node alike, and a pickup of the difference between two nodes heard nothing.
+    Each is heard, bit for bit live.Voice, a second hit with another note too; a panel out of EVEN_TYPES is as with EVEN_PUSH off"""
+    at = lambda c, n: next(k for k in range(128) if L.option(c, k) == L.CHOICES[c].index(n))          # noqa: E731
+    kn = [int(x) for x in L.knobs(ty, INJ=at("INJ", "SCATTER"), PICK=at("PICK", pick), BEHV=at("BEHV", behv))]
+    a, b, first = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 30, vel=110)
+    assert first is None, (ty, first)
+    assert float(np.max(np.abs(a))) > 0.05, (ty, pick, float(np.max(np.abs(a))))
+    ren = lambda: (lambda v: np.concatenate([v.block(kn, trig=k == 1, note=60.0, vel=1.0) for k in range(20)]))(L.Voice(0))      # noqa: E731
+    new, keep = ren(), L.EVEN_PUSH
+    L.EVEN_PUSH = 0.0
+    try:
+        old = ren()
+    finally:
+        L.EVEN_PUSH = keep
+    changed = behv == "COLL" and L.CHOICES["PICK"].index(pick) in L.EVEN_TYPES.get(ty, ())
+    assert np.array_equal(old, new) != changed
+    if changed:
+        assert float(np.max(np.abs(old))) < 0.15 * float(np.max(np.abs(new)))
+
+
 @pytest.mark.skipif(not P.RENOTE, reason="RENOTE is off")
 @pytest.mark.parametrize("ty", ["KICK", "SNARE", "HAT", "CLAP", "TOM"])
 def test_a_hit_with_the_same_knobs_and_another_note_or_velocity(ty):
