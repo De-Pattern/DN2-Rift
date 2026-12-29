@@ -149,4 +149,4 @@ No cycle figure was measured by this review. Counted from the objects under `csr
 
 ## 0.62-t19, second pass (the review of 2026-12-29, 09:25 UTC, by reading)
 
-No cycle figure was measured. `f43bdf54` against `e427d5a7`: the DSP objects under `csrc/waverider/sharc/` are unchanged (205,334 bytes, no file in the diff); the ColdFire C text (`c_text_end - c_load` in `waverider_code.json`) is 177,672 bytes, 175,900 before: +1,772.
+No cycle figure was measured. `f43bdf54` against `e427d5a7`: the DSP objects under `csrc/waverider/sharc/` are unchanged (205,334 bytes, no file in the diff); the ColdFire C text (`c_text_end - c_load` in `waverider_code.json`) is 177,672 bytes, 175,900 before: +1,772. The whole ColdFire chunk (`c_chunk/code`) is 253,948 bytes of `C_SPAN`'s 253,952: 4 free (1,940 at `e427d5a7`).

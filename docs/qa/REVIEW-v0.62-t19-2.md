@@ -163,6 +163,54 @@ know. Say it after some tries (its own why), then slow down.
 - `jump.c`: only that NO goes to stock's handler. `smp_tempo_held`: stock's held-key routine, the one `jump.c` uses.
 - `fmt.c`: `fsc_q_off` is set and cleared around both writers with no way out between.
 
+## After the build session's message (it reached this run after the push)
+
+It names the same rc and commit and the same five commits, and asks for two things first. Both are added here; nothing
+above is withdrawn.
+
+### B6. The ColdFire page: 4 bytes free in the committed chunk, and none of this report's fixes fits (measured)
+
+`src/dnfw/mods/waverider_code.json` at `f43bdf54`: `c_chunk/code` is **253,948 bytes**; `pages.C_SPAN` is 0x3E000 =
+**253,952**. Four bytes, not about 100 (at `e427d5a7`: 252,012, so 1,940 free; the second pass on lost takes took
+1,936). The build refuses a chunk over the span (`coldfire.py:785`), so this cannot reach a unit as an overrun. What it
+means:
+
+- **Every fix above costs code, and the page has room for none.** B2 is one call moved; C1 one store; they still need
+  bytes given back first. So the order for this release is: free room, then take what fits.
+- The span cannot grow as it stands: `C_LOAD + C_SPAN` is exactly `MDUI_LOAD` (0x46AFE000).
+- **Where room is, by reading (no compiler here: not one of these is measured):**
+  1. `MDUI_LOAD`: the Machinedrum's screen graphics, 6.8 KB by `pages.py`'s own comment in an 8 KB window, still loaded
+     by `mods/waverider.py:162`. RIFT's machine list has no Machinedrum. If RIFT never draws them, the window is the
+     page's; if it does, the blob moved to the window's top frees about 1.3 KB (8,192 less 6.8 KB, by that comment).
+  2. The Monomachine and PERC branches that RIFT's comments call "RIFT: none": `fmt.c func_kind` still reaches
+     `mnm_index`, `mnm_slot`, `mnm_labels`, `mnm_choices` outside any `WR_RIFT` test, and `pages.c_header()` still emits
+     `perc_short`, `perc_longs`, `perc_long` and `md_c_header()`. Tables kept alive by one unguarded reference cost
+     their whole size.
+  3. `smp_page.c fail_draw`: eleven strings chosen by a chain of conditions; a table by reason is smaller. And the
+     reasons that say the same thing twice (B4).
+  4. The two proposals in Part 2 both remove code (`rs_qo`, `rs_qa`, `rs_own`, `s_owner`, why 14; the five status words).
+- A page 4 bytes from full is also a gate question: the next release's first fix will not link. Propose that preflight
+  prints the page's room beside the DSP image's, and fails under a floor the build session chooses.
+
+### B7. Saves that can still fail without a message (read; the message's first question)
+
+Beyond C3 (the slot list, tried for ever, never said), C2 (a ninth message) and B5:
+
+- **The long names** (`link.c edits_poll`, `meta_due`): `image_write`'s answer is not looked at and `meta_due` is
+  cleared. A refused write loses the take's long name at power-off. The same in `lp_poll`'s end for a loaded sample's.
+  (The copy into RECORDED carries its own name, `rs_nm`, and is not touched by this.)
+- **A slot's slice table** (`edits_poll`, `area_slot_due`): `image_write`'s answer is not looked at, the flag is
+  cleared, and the table is then sent to the DSP as if saved. Slices cut on a take are gone after power-off, with no
+  word. `header_write` failing there leaves `smp_hi` low and is not tried again.
+- **`ef7cab70` made the directory's write try again; these two beside it in the same routine still forget.** One rule
+  for the three (keep the flag on a refusal, the same 3 s, the same message after some tries) is less code than three.
+- **`smp_rec_store_named` returns without a word for a slot at or past `REC_FIRST`** (`link.c:3333`). `next_empty`
+  never gives one today, so it is unreachable as read; it is the one refusal in that function that says nothing.
+- **A full pool** (`rec.c next_empty`): with no free slot it returns `from % REC_FIRST`, a slot that holds a sample.
+  Whether REC is refused before that (the room check) I did not follow: a question, not a finding.
+- After a copy succeeds, the slot's link to its library sample (`LIBID`) reaches the +Drive only through the same
+  directory write (C3). If that never lands, the take is in RECORDED and the project's slot does not know it.
+
 ## Time and memory
 
 | | `e427d5a7` | `f43bdf54` | |
@@ -170,7 +218,7 @@ know. Say it after some tries (its own why), then slow down.
 | DSP objects (`csrc/waverider/sharc/`) | 205,334 | 205,334 | no file in the diff |
 | ColdFire C text (`c_text_end - c_load` in `waverider_code.json`) | 175,900 | 177,672 | +1,772 bytes |
 
-No cycle figure: nothing on the DSP changed. The room left for C text was not measured.
+No cycle figure: nothing on the DSP changed. The page's room: B6 (4 bytes).
 
 ## What nobody asked: what the player is told when a take is not kept
 
@@ -217,6 +265,7 @@ None done, none proposed for DSP time.
 
 ## For the build session
 
+0. **Room first (B6): the page has 4 bytes.** Then:
 1. `link.c rs_poll`: `smp_rec_untell` on every success (B2). One line, twice.
 2. `rec.c smp_rec_untell`: `rec_overlay = fail_was` when it takes a drawn message away (C1).
 3. `rec.c fail_poll`: a why other than 12 first (C2).
@@ -227,6 +276,7 @@ None done, none proposed for DSP time.
 7. `edits_poll`: a count and a message for a directory that is never written (C3).
 8. `kh_key` cleared on PTN's release too (C4).
 9. Ask the owner B5's two questions.
+10. `edits_poll`: the long names' and the slice table's writes kept on a refusal, as the directory's now is (B7).
 
 ## Not checked
 
