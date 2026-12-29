@@ -142,3 +142,7 @@ effects in use, 48 notes, one run each:
 | `wip/smp` 81e7f1e6 (SMP_FIT, SMR_FIT) | 3 (0) | 12 of 12 on their block | 6 of 6, 0 or 1 block late | 294,116 |
 
 FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a block in all, about 900 a voice; nothing while it stands still.
+
+## 0.62-t19 (the review of 2026-12-29, by reading)
+
+No cycle figure was measured by this review. Counted from the objects under `csrc/waverider/sharc/`: all objects 201,290 bytes on `rc/v0.62-t18`, 205,334 on `rc/v0.62-t19` (`e427d5a7`): `fascia.json` +4,068, `mverb.json` -12, `pvmix.json` -12.
