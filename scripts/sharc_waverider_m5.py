@@ -2421,6 +2421,9 @@ def _count_memory():
         a = conc(a)
         if a is None:
             return None
+        cs_ = counts.get("csim")                # F160 (the Stability Auditor's model of the data cache): line fills, not accesses
+        if cs_ is not None and (a >= 0x80000000 or 0x20000000 <= a < 0x20200000):
+            cs_(a)
         mh = counts.get("mhist")                # v0.40: L2 / DDR accesses by the PC making them (rprof RPROF_HIST)
         if mh is not None and (a >= 0x80000000 or 0x20000000 <= a < 0x20200000):
             key = (fx.LASTPC, "DDR" if a >= 0x80000000 else "L2")
@@ -12586,7 +12589,7 @@ def _prof_frames(sound, machines) -> dict:
     organ_full = {"STOP": 4, "R16": 127, "R8": 127, "R4": 127, "CELESTE": 80, "TREM": 60}
     return {
         "ORGAN": lambda tr: og_frame(sound, machines, {0: (organ_full, 60.0)}, trig=tr),
-        "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(), 55.0, 110)}, trig=tr),
+        "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(**json.loads(os.environ.get("FPROF_SILT", "{}"))), 55.0, 110)}, trig=tr),
         "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
         # (fresh-eyes: FPROF_JHEAVY=1 takes rprof's heavy panel, JN_PANEL)
         "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(os.environ.get("FPROF_JTYPE", "SNARE"),
@@ -12622,6 +12625,25 @@ def step_fprof(init, sound, machines) -> dict:
     n = int(os.environ.get("FPROF_N", 10))
     reg = _asm_regions("fascia")
     res = {}
+    # F160: 128 sets of 2 ways of 64 bytes, the oldest out, cold at each block: fills and distinct lines of DDR, a block
+    cs = {"sets": {}, "fills": 0, "lines": set()}
+
+    lo_, hi_ = (int(x, 0) for x in os.environ.get("FPROF_CSIM_AT", "0x82400000-0x824C0800").split("-"))      # (SILT's lines)
+
+    def csim(a):
+        if not lo_ <= a < hi_:
+            return
+        ln = a >> 6
+        cs["lines"].add(ln)
+        ws = cs["sets"].setdefault(ln % 128, [])
+        if ln in ws:
+            ws.remove(ln)
+        else:
+            cs["fills"] += 1
+        ws.append(ln)
+        if len(ws) > 2:
+            ws.pop(0)
+    counts["csim"] = csim if os.environ.get("FPROF_CSIM") else None
     try:
         def run(with_note):
             st, per = init, []
@@ -12629,11 +12651,14 @@ def step_fprof(init, sound, machines) -> dict:
                 hist, mh = {}, {}
                 fx.PCHIST, counts["mhist"] = hist, mh
                 counts["on"] = True
+                cs.update(sets={}, fills=0, lines=set())
                 fb = (lambda _b, b=b: mk((0,) if b == 2 else ())) if with_note else (lambda _b: mk(()))
                 rr = run_blocks(st, fb, 1)
                 counts["on"] = False
                 fx.PCHIST, counts["mhist"] = None, None
                 st = rr["state"]
+                if with_note and counts["csim"] is not None:
+                    print(f"    csim block {b}: {cs['fills']} DDR line fills, {len(cs['lines'])} lines", flush=True)
                 by = {}
                 for pc, c in hist.items():
                     r_ = reg.get(pc)

@@ -85,7 +85,7 @@ TAB["KREC"] = (_at, None)
 _at += 4 * NK
 TABLE_WORDS = _at
 LINE_STRIDE = 4 * LV.LINE_WORDS              # 48 KB a slot
-assert LINE_STRIDE == 0xC000
+assert LINE_STRIDE == (0xC080 if LV.LINE_PAD else 0xC000)          # (layout(): inside dsp.SILT_DELAY_SPAN)
 
 
 def tables_bytes() -> bytes:
@@ -425,7 +425,7 @@ class SG(OP.OG):
         """c('lnb') = SILT_DELAY_DDR + 0xC000 t (an int word)"""
         p, L = self.p, self.L
         p.ld(9, L.t_word)
-        p.iconst(12, 0xC000)
+        p.iconst(12, LINE_STRIDE)
         p.mul_ssi(12, 9, 12)
         p.iconst(13, L.lines)
         p.iop(12, 13, "+", 12)
@@ -1568,7 +1568,7 @@ class SG(OP.OG):
                 p.ld(9, C["kint"])
                 p.iconst(12, 4 * LV.NSL)
                 p.mul_ssi(9, 9, 12)
-                p.iconst(12, 4 * 2 * LV.NBR)
+                p.iconst(12, 4 * LV.FIL_AT)
                 p.iop(9, 12, "+", 9)
                 p.ld(12, C["lnb"])
                 p.iop(9, 12, "+", 9)
@@ -1891,7 +1891,7 @@ class SG(OP.OG):
         p.sti(0, 1, 0)
 
     # LINE_PTRS: each line's (the first word, its index, its delay, the last read's word; its words here: read and write address, end, fraction)
-    LINES = (("wb", 0, "db", "cb0", "rpb", "wpb", "enb", "frb"), ("wk", LV.NBR, "dn", "cn0", "rpk", "wpk", "enk", "frk"))
+    LINES = (("wb", 0, "db", "cb0", "rpb", "wpb", "enb", "frb"), ("wk", LV.NK_AT, "dn", "cn0", "rpk", "wpk", "enk", "frk"))
     _LINE_WORDS = lambda c: (c("rpb"), c("wpb"), c("enb"), c("frb"), c("rpk"), c("wpk"), c("enk"), c("frk"))     # noqa: E731  (WORDS reads them here)
 
     def line_ptrs(self) -> None:
@@ -1994,7 +1994,7 @@ class SG(OP.OG):
             self.line_rd(1)
         else:
             self.rdc("a0", 0, NBR, V("wb"), "db", "cb0")
-            self.rdc("a1", NBR, NBR, V("wk"), "dn", "cn0", keep=not FIBER_A1_REG)
+            self.rdc("a1", LV.NK_AT, NBR, V("wk"), "dn", "cn0", keep=not FIBER_A1_REG)
             p.ld(0, C["a0"])
         p.ldi(1, VO["lp"], 2)
         p.fop(2, 0, "-", 1)
@@ -3901,4 +3901,5 @@ def run_voice(L: Layout, read, t: int, mem=None):
 
 def layout() -> Layout:
     from ..waverider import dsp
+    assert 16 * LINE_STRIDE <= dsp.SILT_DELAY_SPAN
     return Layout(FP_.layout(), dsp.SILT_TABLES_DDR, dsp.SILT_DELAY_DDR)

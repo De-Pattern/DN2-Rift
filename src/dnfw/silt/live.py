@@ -51,7 +51,13 @@ NBR = 2048          # the waveguide's lines (bridge, nut): down to about 24 Hz
 NSEC = 8            # filament slots
 NSEC_DEEP = 4       # QUAL DEEP's players (owner 2026-11-17: cheap and musical; 6 in the plan, 8 in the model)
 NSL = 1024          # a filament's loop
-LINE_WORDS = 2 * NBR + NSEC * NSL      # a slot's lines in DDR: br, nk, then the filaments (48 KB)
+# 2026-12-28 (the Stability Auditor's F159; the owner's unit: a ringing SILT 56K to 61K, ours 16K to 25K): br, nk and the filaments lay exactly
+# 8 KB apart, so the words written each sample shared one set of the DSP's two-way cache and threw each other out. A cache line (16 words)
+# between them: nk at NK_AT, the filaments from FIL_AT. The same words read and written, so the same sound. 0: end to end, as to 0.62-t19
+LINE_PAD = 16
+NK_AT = NBR + LINE_PAD
+FIL_AT = 2 * NBR + 2 * LINE_PAD
+LINE_WORDS = FIL_AT + NSEC * NSL       # a slot's lines in DDR: br, nk, then the filaments (48 KB and the pads)
 REST_AMP = F(1e-4)                     # released and this quiet (-80 dB): the voice rests (the guardrails)
 # 2026-12-19 (the owner: SILT's long decay is core, handoffs/inbox/HANDOFF-owner-to-rift-silt-decay-and-tune): at the
 # note-off the output no longer falls by a fixed 52 ms (it rested at 0.48 s, whatever the body or the DN2's AMP
@@ -70,9 +76,9 @@ SEED_LVL = True                 # the auditor's F98 (report 44, trial M): the fo
 TUNE_MOD = True
 TUNE_ZERO = 0x4000
 FADE = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / SUB))) for i in range(SUB)], F)   # a block's fade out
-CLEAR_WORDS = 512                      # cleared a block when the slot becomes SILT: 24 blocks
-assert LINE_WORDS % CLEAR_WORDS == 0
-CLEAR_WAIT = 768                       # 2026-12-27 (the Stability Auditor's F147, F152): the words cleared a block while a note waits: 16 blocks, not 24. The most
+CLEAR_WORDS = 514 if LINE_PAD else 512                      # cleared a block when the slot becomes SILT: 24 blocks
+assert -(-LINE_WORDS // CLEAR_WORDS) == 24
+CLEAR_WAIT = 770 if LINE_PAD else 768                       # 2026-12-27 (the Stability Auditor's F147, F152): the words cleared a block while a note waits: 16 blocks, not 24. The most
 #                                        that keeps such a block inside dlall's P/32 (no deadline check of its own); 1,024 took 22,574 of 20,833. 512: as before
 QN_MASS = (2, 3, NSEC_DEEP)
 QN_SOLO = (1, 2, 4)
@@ -248,7 +254,7 @@ class Voice:
 
     def _clear_step(self, words=CLEAR_WORDS):
         a = self.clear_at
-        for buf, off in zip(self.lines(), (0, NBR, *[2 * NBR + k * NSL for k in range(NSEC)])):
+        for buf, off in zip(self.lines(), (0, NK_AT, *[FIL_AT + k * NSL for k in range(NSEC)])):
             lo, hi = max(a, off), min(a + words, off + len(buf))
             if lo < hi:
                 buf[lo - off:hi - off] = F(0.0)
