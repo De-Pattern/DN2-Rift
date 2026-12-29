@@ -2364,10 +2364,11 @@ def main() -> int:
             from dnfw.fascia.current import machines as FSf   # noqa: PLC0415  (v0.45: FASCIA, type 18)
             frid = {sl: r for r, sl, _lo, _t in FSf.OWN_SLOTS.values()}
 
-            def fcase(ty, slot, old, held, knob, fresh, value):
+            def fcase(ty, slot, old, held, knob, fresh, value, code=0):      # (CODE: which knob turned, 1..8; 0 not known)
                 s = [f"poke:{snd0 + 0xDE:#x}:{ty:02x}", f"poke:{snd0 + 20 + 2 * slot:#x}:{old:04x}",
                      f"poke:{lay['smp_func_held']:#x}:{held:08x}",
                      f"poke:{lay['smp_knob_d']:#x}:{knob & 0xFFFFFFFF:08x}"]
+                s += [f"poke:{lay['smp_knob_code']:#x}:{code:08x}"] if "smp_knob_code" in lay else []
                 s += [f"call:{memcpy:#x}:{lay['smp_knob_at']:#x}:{clock:#x}:4"] if fresh else \
                      [f"poke:{lay['smp_knob_at']:#x}:80000000"]   # (half the clock away: stale)
                 r = lfo_rec if slot == lfo_slot else frid[slot] if ty == FSf.TYPE else rid[slot]   # (the setter passes the record: v0.33 reads it)
@@ -2410,6 +2411,13 @@ def main() -> int:
                       ("FASCIA's TUNE, FUNC right: stock's value kept", (ft, fsl["TUNE"], 0x4000, 1, 1, True, 0x4100), 0x4100),
                       ("FASCIA's TUNE, FUNC left: stock's value kept", (ft, fsl["TUNE"], 0x4080, 1, -1, True, 0x3F80), 0x3F80),
                       ("FASCIA's TUNE without FUNC: a fine value kept", (ft, fsl["TUNE"], 0x4000, 0, 1, True, 0x4013), 0x4013)]
+            if "smp_knob_code" in lay:              # 0.62-t19's second review, B3: a write to a control whose knob did not turn lands
+                kc = {c: FSf.CONTROLS.index(c) % 8 + 1 for c in ("HARD", fc0)}
+                cases += [("FASCIA's HARD, FUNC and its own knob: it stays put", (ft, fsl["HARD"], 0x5000, 1, 1, True, 0x7F00, kc["HARD"]), 0x5000),
+                          ("FASCIA's HARD written while FUNC + another knob turns: it lands", (ft, fsl["HARD"], 0x5000, 1, 1, True, 0x7F00, kc["HARD"] % 8 + 1), 0x7F00),
+                          (f"FASCIA's {fc0}, FUNC and its own knob: the next choice", (ft, fsl[fc0], frep(fc0, 0), 1, 1, True, 0x0000, kc[fc0]), frep(fc0, 1)),
+                          (f"FASCIA's {fc0} written while FUNC + another knob turns: the choice written",
+                           (ft, fsl[fc0], frep(fc0, 0), 1, 1, True, frep(fc0, 3), kc[fc0] % 8 + 1), frep(fc0, 3))]
             cases += [] if "SHIFT" not in fsl else [          # (FASCIA 2's one centre-zero knob is TUNE)
                       # RIFT v0.4 (owner): a centre-zero knob (GEOM, SHIFT): toward the middle lands on
                       # 0 (64), from it or past it on the end that way

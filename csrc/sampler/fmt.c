@@ -201,6 +201,7 @@ int fsc_q_off __attribute__((section(".data"))) = 0;   /* MACHINE SEL's defaults
 extern int smp_func_held;
 extern int smp_knob_d;
 extern u32 smp_knob_at;
+extern int smp_knob_code;                       /* which: 1..8, A..H */
 #define KNOB_FRESH 150u                         /* 100 ms: the turn this write comes from */
 
 static int fsc_quant(const wr_mach_t *M, int slot, int old, int value)
@@ -279,6 +280,10 @@ static int func_kind(u8 *s, int slot, u32 id)
     const wr_mach_t *M = wr_mach_type(ty);
     if (M) {                                    /* v0.45: FASCIA's (some on FM Tone's records); RIFT: ORGAN's */
         int j = fsc_j(M, slot);                 /* a choice steps, a knob stays put */
+        /* (0.62-t19's second review, B3) only the control under the knob that turned: until then any write through stock's setter within
+         * 100 ms of a FUNC + click (a CC, a paste, a reload, on any track) was held or stepped as if the knob had made it */
+        if (j >= 0 && smp_knob_code && (j & 7) != smp_knob_code - 1)
+            return F_OFF;
         if (j >= 0 && M->rid[j] == STOCK_TUNE_REC && id == STOCK_TUNE_REC)
             return F_OFF;                       /* 2026-12-21 (the owner): TUNE on stock's TUNE record: stock's own */
         if (j >= 0 && j == M->tune_j && M->rid[j] == id)
