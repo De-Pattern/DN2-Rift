@@ -682,7 +682,7 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
 
 - **F158: taken**, your first cure (the silent try), `guard.REST_SILENT`. On your own reproduction (`gen lones`, memory clock, ENTRY 20,000 to block 49 and 225,000
   from 50, SAFE): with it off, block 97 is heard; with it on, block 97 runs with a silent output, and nothing else is heard to block 102. With the room back at block 80
-  (ENTRY 20,000) the note is heard again from block 83. Not run: OFF and LOOSE, your 260 blocks, two or more resting notes, FASCIA and STRATA. `guardmark` has a case
+  (ENTRY 20,000) the note is heard again from block 83. SAFE and OFF to block 208: every try (97, 145, 194) silent, worst end 300,923. Eight-track pattern, 1,000 blocks: 0 of 48 lost, as before. Not run: two or more resting notes, FASCIA and STRATA. `guardmark` has a case
   ("almost fits") that passes with it; that case does not reproduce the blip without it, so it is a check of the return, not of F158.
 - **F160's prices** (34 cycles a DDR access, 160 a line fill, fitted to three photos of one unit): not in any clock yet. 0.62-t19's first photo is the test; then
   `lsoak` and `dlall` charge them and every lost-note count is run again.
