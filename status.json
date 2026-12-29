@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-29T13:50:17+00:00",
+ "updated": "2026-12-29T13:52:33+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
    "label": "v0.62-t19 \u00b7 full gate (laptop)",
-   "done": 24,
+   "done": 25,
    "total": 75,
-   "frac": 0.32,
+   "frac": 0.333,
    "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
     "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
-    "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it"
+    "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
+    "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "08:49"
+   "log_written": "08:52"
   }
  ]
 }
