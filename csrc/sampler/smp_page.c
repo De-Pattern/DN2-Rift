@@ -3302,7 +3302,8 @@ static void fail_draw(void *c)
         LABEL(c, 64, 28, "%s", "IN ITS OWN PROJECT");
     else if (w != 5 && rec_fail_slot >= 0 && !smp_slot_empty(rec_fail_slot))
         LABEL(c, 64, 28, "IN PROJECT, SLOT %d", rec_fail_slot + 1);
-    LABEL(c, 64, 10, "%s", w == 8 ? "YES:TRY AGAIN  NO:OK" : rec_fail_again() ? "YES:SAVE AGAIN NO:DROP" : "YES:OK");
+    extern int rec_no_sure;
+    LABEL(c, 64, 10, "%s", rec_no_sure ? "YES:SAVE NO:DELETE TAKE" : w == 8 ? "YES:TRY AGAIN  NO:OK" : rec_fail_again() ? "YES:SAVE AGAIN NO:DROP" : "YES:OK");
 }
 
 /* v0.25: the DT2's screen while it records: the meter, the waveform as it comes in, the

@@ -1314,10 +1314,12 @@ def main() -> int:
         # TRIM: TAKE NOT SAVED in the middle of the screen, NO closes it; a copy into RECORDED that did not go is said over a
         # normal page, YES closes it and the page is as it was. (Why and when: link16's notsaved)
         if "rec_save_watch" in lay:
+            sure = "rec_no_sure" in lay             # (0.62-t20: a first NO warns, the second deletes)
             q = {k: hex(lay[k]) for k in ("rec_overlay", "rec_phase", "smp_saved", "smp_save_why", "rec_save_watch", "rec_fail_why")}
             ph, ov, fw = q["rec_phase"], q["rec_overlay"], q["rec_fail_why"]
             fsteps = (f"wait:5,png:page0,poke:{ov}:00000001,poke:{ph}:00000004,poke:{q['smp_saved']}:00000000,poke:{q['rec_save_watch']}:00000001,"
                       f"wait:5,poke:{q['smp_saved']}:ffffffff,poke:{q['smp_save_why']}:00000004,wait:10,mem:{ph}:4,png:f4,no,wait:10,"
+                      + (f"mem:{ph}:4,mem:{fw}:4,png:f4no,no,wait:10," if sure else "") +
                       f"mem:{ph}:4,mem:{fw}:4,poke:{q['smp_save_why']}:00000000,poke:{ov}:00000000,wait:10,poke:{fw}:0000000a,wait:10,"
                       f"mem:{ph}:4,png:f10,yes,wait:10,mem:{ph}:4,mem:{ov}:4,png:page1,"
                       # 8: saved, not reloaded: NO goes on to TRIM; 12 (still waiting) never comes up over a page; 2 is drawn
@@ -1354,12 +1356,14 @@ def main() -> int:
                 if rc or not fjs.exists():
                     return False, out[-800:]
                 m = list(json.loads(fjs.read_text())["memory"].values())
-                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8") + (("f5", "f14", "f15") if q2 else ())}
+                warned = [int(v, 16) for v in m[1:3]] == [6, 4] if sure else True      # (the first NO: still there, the take kept)
+                m = m[:1] + m[3:] if sure else m
+                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8") + (("f5", "f14", "f15") if q2 else ()) + (("f4no",) if sure else ())}
                 asked = [int(v, 16) for v in m[10:]]
-                good = ([int(v, 16) for v in m[:10]] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 0 if q2 else 1]      # (8's NO: no TRIM on a slot no save of ours was for; norm has the real one)
+                good = (warned and [int(v, 16) for v in m[:10]] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 0 if q2 else 1]      # (8's NO: no TRIM on a slot no save of ours was for; norm has the real one)
                         and asked == ([5, 5, 0xFFFFFFFF, 7, 0xFFFFFFFF, 11, 12, 6, 0, 0, 0, 0, 0, 0] if q2 else []) and pic["page0"] == pic["page1"]
                         and len({v for k, v in pic.items() if k != "page1"}) == len(pic) - 1)
-                return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, NO closes it; a copy that did not go is said over a "
+                return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, a first NO warns and a second closes it; a copy that did not go is said over a "
                               "normal page, YES gives the page back; a take whose screen closed before FILE NAME, or that ended with the RECORDER closed, goes "
                               "into RECORDED too" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
             later("recfail", "recorder failure (ColdFire)", "recorder failure (ColdFire)", [fail_cmd, sorted(EMU_ENV.items())], fail_body)

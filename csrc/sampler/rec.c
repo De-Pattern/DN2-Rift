@@ -815,6 +815,7 @@ static void combo_poll(void)
 /* 0.62-t19 (the owner, 2026-12-28: a take named and "saved" that was nowhere on the +Drive): a save or a copy into RECORDED
  * that did not happen says so in the middle of the screen, on whatever page, and stays until YES or NO. WHY: link.c's
  * smp_save_why; 9 no progress; of the copy: 10 the +Drive full, 11 it failed, 12 still waiting, 13 ERASE MOD DATA was used */
+int rec_no_sure __attribute__((section(".data"))) = 0;       /* 0.62-t20: NO pressed once on a take that is nowhere else */
 int rec_fail_why __attribute__((section(".data"))) = 0;      /* on the screen, or waiting for it */
 int rec_fail_slot __attribute__((section(".data"))) = -1;
 static int fail_was __attribute__((section(".data"))) = 0;   /* the RECORDER was up under it */
@@ -854,6 +855,7 @@ void smp_rec_tell(int slot, int why)
     } else if (rec_fail_why && rec_fail_why < 10 && why >= 10)
         return;                                 /* the same take: its lost save says it */
     pend_set(slot, 0);
+    rec_no_sure = 0;
     rec_fail_slot = slot;
     rec_fail_why = why;
     smp_overlay_dirty = 1;
@@ -877,6 +879,12 @@ void smp_rec_untell(int slot)
 
 static void fail_close(int yes)
 {
+    if (!yes && !rec_no_sure && rec_fail_why != 8 && rec_fail_again()) {     /* NO deletes the take: asked for twice */
+        rec_no_sure = 1;
+        smp_overlay_dirty = 1;
+        return;
+    }
+    rec_no_sure = 0;
     rec_fail_any = 0;
     int k = rec_fail_slot, why = rec_fail_why, could = rec_fail_again(), again = yes && could && smp_save_again(k);
     rec_fail_why = 0;
