@@ -104,12 +104,13 @@ def test_fascia_asm_has_no_label_twice():
 
 
 def test_the_resonators_q_limit():
-    """v0.43 (the owner: less brittle and squealy): each resonator's pole held to 1 - pi w / Q_MAX; at FRQA 127
-    (15.4 kHz) with RING 127 the ring's T60 is about 0.10 s (it was 5.1 s), at FRQA 32 RING's whole travel lives"""
+    """each resonator's pole held to 1 - pi w / Q_MAX: a ring's T60 is ln(1000) Q / (pi f) at most. v0.43's 700: 0.10 s at
+    FRQA 127 (15.4 kHz), RING's whole travel at FRQA 32; the owner's pick of 2026-12-28 (ROUND_Q, 90): 0.013 s and 1.37 s"""
     import math
     from dnfw.spall import live as SL
     fs = 48000.0
-    for knob, want in ((127, 0.10), (32, None)):
+    assert SL.Q_MAX == (90.0 if SL.ROUND_Q else 700.0)
+    for knob, want in ((127, 0.0129), (32, 1.37)) if SL.ROUND_Q else ((127, 0.10), (32, None)):
         fc = 30.0 * 2 ** (knob / 127.0 * 9.0)
         w = fc / fs
         r_cap = 1.0 - math.pi * w / SL.Q_MAX
@@ -118,3 +119,26 @@ def test_the_resonators_q_limit():
             assert abs(t60 - want) / want < 0.10, t60
         else:
             assert t60 > 5.12, t60
+
+
+def test_ring_a_does_not_run_ring_b_into_the_clip():
+    """0.62 (the owner: "a blown out scratchy feedback sound"): FRQB on FRQA with COUP up stays under full scale before the
+    output's clip (it was 3.8 at COUP 20 and Q 90, 24 at COUP 127); without COUP_HOLD the same panel goes over (the control)"""
+    from dnfw.spall import live as SL
+    from dnfw.spall import machines as DM
+    k = {c: v for c, v in DM.KNOB_DEFAULTS.items()}
+    k.update({c: (DM.OPT_DEFAULTS[c] * 128 + 64) // len(DM.CHOICES[c]) for c in DM.OPT_DEFAULTS})
+    k.update(FRQA=60, FRQB=60, COUP=127, RING=90)
+    if SL.STOCK_TUNE:
+        k["TUNE"] = getattr(SL._FM, "TUNE_CENTRE", k["TUNE"])
+    sat, hold, worst = SL.sat, SL.COUP_HOLD, {}
+    try:
+        for on in (True, False):
+            seen = []
+            SL.sat = lambda x: (seen.append(abs(float(x))), sat(x))[1]
+            SL.COUP_HOLD = on
+            SL.render(0.4, **k)
+            worst[on] = max(seen)
+    finally:
+        SL.sat, SL.COUP_HOLD = sat, hold
+    assert hold and worst[True] < 1.0 < worst[False], worst

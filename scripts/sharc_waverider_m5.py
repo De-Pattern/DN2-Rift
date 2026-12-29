@@ -6292,6 +6292,10 @@ def step_spall(init, sound, machines) -> dict:
         note = (24.0, 72.0, 120.0)[seed]
         rr = run_blocks(init, lambda b, kx=kx, note=note: sp_frame(sound, machines, {0: (kx, note)}, trig=(0,) if b == 1 else ()), 8)
         judge(f"extreme panel {seed}", rr, sp_live(lambda b, kx=kx: kx, {1: note}, 8), need_sound=False)
+    for fb_, co_ in ((60, 20), (60, 127), (63, 127), (0, 127), (127, 64)):       # 0.62: ring B on ring A's frequency, or near it (COUP_HOLD)
+        kt = SB.panel_knobs(FRQA=fb_ if fb_ in (0, 127) else 60, FRQB=fb_, COUP=co_, RING=100, DENS=110)
+        rr = run_blocks(init, lambda b, kt=kt: sp_frame(sound, machines, {0: (kt, 50.0)}, trig=(0,) if b == 1 else ()), 12)
+        judge(f"ring B at {fb_} by A, COUP {co_}", rr, sp_live(lambda b, kt=kt: kt, {1: 50.0}, 12), need_sound=False)
     k2 = SB.panel_knobs(TYPE=40, DENS=120, RING=100, MIX=120)
     rr = run_blocks(init, lambda b: sp_frame(sound, machines, {0: (dk, 45.0), 1: (k2, 64.0)},
                                              trig=(0, 1) if b == 1 else ()), 10)
@@ -13905,7 +13909,7 @@ def step_guardmark(init, sound, machines) -> dict:
     from dnfw.junction import bench as DBq       # noqa: PLC0415
     rn = 30                                      # the strike: past a first note's wait for its lines
     crowd = (rn + 8, rn + 9, rn + 11, rn + 12)
-    for label, mkf in (("silt rests", lambda tr: sl_frame(sound, machines, {0: (SBq.panel_knobs(), 55.0, 110)}, trig=tr)),
+    for label, mkf in () if os.environ.get("GM_RESTS") == "2" else (("silt rests", lambda tr: sl_frame(sound, machines, {0: (SBq.panel_knobs(), 55.0, 110)}, trig=tr)),
                        ("junction is over", lambda tr: dd_frame(sound, machines, {0: (DBq.panel_knobs("CYMBAL"), 55.0)}, trig=tr))):
         b_now = {"b": 0}
         nb = rn + 13 + 2 * G.REST_HOLD + 8
@@ -13918,6 +13922,43 @@ def step_guardmark(init, sound, machines) -> dict:
         rr.pop("state", None)
         out[label] = {"ok": rr["ok"], "struck_heard": heard[rn + 7], "blocks_heard_after": sum(heard[rn + 13:]), "last_eight": all(heard[-8:])}
         print(f"    guardmark {label}: {out[label]}  {''.join('x' if h else '.' for h in heard[rn - 2:])}", flush=True)
+    # 2026-12-28 (F158, guard.REST_SILENT): a held SILT note in a frame with half the room it needs is tried after each rest and not heard; heard again
+    # once the frame has room. The extra time is set from the note's own words on a calm run, so the scene keeps its shape when SILT's cost moves
+    b_now, seen, extra = {"b": 0}, {}, {"at": rn + 8, "to": rn + 8 + 2 * 48 + 4, "E": 0}
+    nb = extra["to"] + G.REST_HOLD + 16
+    base_h = hooks_for(b_now, lambda b: False)
+
+    def late_e():
+        return extra["E"] if extra["at"] <= b_now["b"] < extra["to"] else 0
+
+    def moved(h):
+        def f(r):
+            h(r)
+            if h is base_h[dsp.PERC_SW]:
+                m2.poke(r.state, G.MARK, ((m2.word(r.state, G.MARK) or 0) + late_e()) & 0xFFFFFFFF)
+            else:
+                v = r.state.uregs[fx.UREG_CODES["R8"]]
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((v.value + late_e()) & 0xFFFFFFFF)
+        return f
+
+    def fbr(b):
+        b_now["b"] = b
+        return sl_frame(sound, machines, {0: (SBq.panel_knobs(), 55.0, 110)}, trig=(0,) if b == rn else ())
+    calm = run_blocks(init, fbr, rn + 8, extra_hooks={k_: moved(h_) for k_, h_ in base_h.items()})
+    w_ = lambda a: m2.word(calm["state"].state, a) or 0      # noqa: E731
+    began = (w_(G.START) - w_(G.MARK0)) & 0xFFFFFFFF
+    whole = w_(FSC_L.cost + G.WHOLE_OFF) & G.COST_MASK
+    line = max(w_(G.HARD), w_(G.LIMIT))
+    extra["E"] = line - began - whole // 2
+    calm.pop("state", None)
+    rr = run_blocks(init, fbr, nb, extra_hooks={k_: moved(h_) for k_, h_ in base_h.items()})
+    ran = [bool(rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b]) for b in range(nb)]
+    heard = [ran[b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-6 for b in range(nb)]
+    rr.pop("state", None)
+    out["almost fits"] = {"ok": rr["ok"], "whole": whole, "line": line, "began": began, "E": extra["E"],
+                          "heard_before": all(heard[rn + 4:extra["at"]]), "heard_crowded": sum(heard[extra["at"] + 3:extra["to"]]),
+                          "heard_after": all(heard[-8:])}
+    print(f"    guardmark almost fits: {out['almost fits']}  {''.join('x' if h else '.' for h in heard[rn - 2:])}", flush=True)
     if os.environ.get("GM_RESTS"):               # (this scene alone, for a look)
         return {"ok": True, "checks": {"probe": True}, "numbers": {}}
     panel = pats["20_snare_wires"][0]
@@ -14041,6 +14082,8 @@ def step_guardmark(init, sound, machines) -> dict:
             m["skipmask"] is not None and m["left_out_on_the_strike"]
             and m["skipmask"] == sum(1 << t for t in m["left_out_on_the_strike"])),
         "MARK control: idle slots never struck set no bit": mc["skipmask"] == 0,
+        "a held SILT note that almost fits is not heard in pieces (F158), and is heard to the end once the frame has room": bool(
+            out["almost fits"]["heard_before"] and not out["almost fits"]["heard_crowded"] and out["almost fits"]["heard_after"]),
         # v0.52 (Q-R-12: a held note stolen at 64 was the reporters' silence): guard.STEAL_AT 1 << 30, so a held note left
         # out 70 blocks in a row keeps its note and is heard when time is back (v0.36..v0.51: stolen at 64, silent)
         "STEAL (v0.52: none): left out 70 blocks in a row, the held note is kept (heard when time is back), the next note sounds":

@@ -55,6 +55,7 @@ DEFAULTS = dict(TYPE=0, SIZE=40, DENS=56, GAP=40, EDGE=90, CLMP=30, MEM=0, LEV=1
 INV127 = F(F(1.0) / F(127.0))
 INV3 = F(F(1.0) / F(3.0))
 HALF = F(0.5)
+from ..fascia.live import recip, rsqrt  # noqa: E402
 # log2(k + 1), k = 0..5: the oscillators' ratios are exp2f(LOG2K[k] x (1 + 1.5 SPRD))
 LOG2K = tuple(F(np.log2(k + 1)) for k in range(6))
 OSC_MAX = F(0.45)                        # an oscillator's step at most (21.6 kHz)
@@ -64,8 +65,17 @@ RES_GAIN = F(0.25)
 # still needs to ping, just not so brittle and squealy and crunchy"): each resonator's Q held under Q_MAX, its
 # pole radius r no nearer 1 than pi w / Q_MAX (w its frequency in turns a sample). Low pings keep RING's
 # whole time; high ones, where the squeal was, ring shorter, and dense particles build up less into the clip.
-Q_MAX = 700.0
+# 0.62 (owner, 2026-12-28: "slightly less resonant, or at least more rounded ... a glass tapping sound"; of four
+# renders his pick was Q up to 90): ROUND_Q. False: v0.43's 700, as every build up to 0.62-t19 has it.
+ROUND_Q = True
+Q_MAX = 90.0 if ROUND_Q else 700.0
 Q_W = F(3.14159265 / Q_MAX)
+# 0.62: ring A drives ring B through COUP; with FRQB on (or near) FRQA, B's own gain there carried it far over the output's
+# clip (as SPALL loads but FRQB = FRQA and RING 90: 7.9 times full scale at Q 700, 3.8 at 90): COUP is held where A's ring
+# would come out of B at more than COUP_G times COUP. B's gain at A's frequency, exactly:
+# g / sqrt(((1-r)^2 + 4 r sin^2((wa-wb)/2)) ((1-r)^2 + 4 r sin^2((wa+wb)/2)))
+COUP_HOLD = True
+COUP_G = 3.0                             # (measured: FRQA and FRQB 12 knob steps apart or more: nothing changes)
 OUT_GAIN = F(0.9)
 TONE_GAIN = F(0.35)            # the tonal types' particles, against the clicks' full level
 
@@ -174,6 +184,15 @@ class Voice:
         self.ra.set(fa, r)
         self.rb.set(fb, r)
         coup = F(q["COUP"] * F(0.9))
+        if COUP_HOLD:
+            wa, wb = F(fa * DT), F(fb * DT)
+            rb = min(F(r), F(F(1.0) - F(Q_W * wb)))
+            m = F(F(1.0) - rb)
+            m2, r4 = F(m * m), F(F(4.0) * rb)
+            sm, sp = sin_turns(F(F(wa - wb) * HALF)), sin_turns(F(F(wa + wb) * HALF))
+            den = F(F(m2 + F(r4 * F(sm * sm))) * F(m2 + F(r4 * F(sp * sp))))
+            hold = F(F(F(den * rsqrt(den)) * F(COUP_G)) * recip(self.rb.g))
+            coup = F(coup * min(hold, F(1.0)))
         mix = q["MIX"]
         dry = F(F(1.0) - mix)
         lev = F(F(q["LEV"] * F(1.27)) * OUT_GAIN)

@@ -20,7 +20,7 @@ import struct
 import numpy as np
 
 from ..fascia import program as FP_
-from ..fascia.program import E, Kc, Mv, Fn, St, recip, mn, _xs_leaf, STRIDE, BLOCK, BUFFERS
+from ..fascia.program import E, Kc, Mv, Fn, St, recip, rsqrt, mn, _xs_leaf, STRIDE, BLOCK, BUFFERS
 from ..organ import program as OP
 from ..organ.program import exp2f, expf, sin_turns
 from ..perc import program as PP
@@ -430,11 +430,24 @@ class SG(OP.OG):
         self.set(c("rr"), t60(k(0.005) * exp2f(q("RING") * k(10.0))))
         for nm, kn in (("a", "FRQA"), ("b", "FRQB")):
             self.set(c("w"), (k(30.0) * exp2f(q(kn) * k(9.0))) * k(LV.DT))
+            if LV.COUP_HOLD and nm == "a":
+                self.set(c("wa"), c("w"))
             self.set(c("rq"), mn(c("rr"), k(1.0) - k(LV.Q_W) * c("w")))      # v0.43: Q under LV.Q_MAX
             self.set(c("r2" + nm), c("rq") * c("rq"))
             self.set(c("c" + nm), (k(2.0) * c("rq")) * sin_turns(c("w") + k(0.25)))
             self.set(c("g" + nm), sin_turns(c("w")) * k(LV.RES_GAIN))
-        self.set(c("coup"), q("COUP") * k(0.9))
+        if LV.COUP_HOLD:                        # (w, rq, gb: ring B's, the loop's last)
+            self.set(c("hm"), k(1.0) - c("rq"))
+            self.set(c("hm"), c("hm") * c("hm"))
+            self.set(c("hr"), k(4.0) * c("rq"))
+            self.set(c("hs"), sin_turns((c("wa") - c("w")) * k(0.5)))
+            self.set(c("hp"), sin_turns((c("wa") + c("w")) * k(0.5)))
+            self.set(c("hd"), (c("hm") + c("hr") * (c("hs") * c("hs"))) * (c("hm") + c("hr") * (c("hp") * c("hp"))))
+            self.set(c("hs"), rsqrt(c("hd")))
+            self.set(c("hs"), ((c("hd") * c("hs")) * k(LV.COUP_G)) * recip(c("gb")))
+            self.set(c("coup"), (q("COUP") * k(0.9)) * mn(c("hs"), k(1.0)))
+        else:
+            self.set(c("coup"), q("COUP") * k(0.9))
         self.set(c("mix"), q("MIX"))
         self.set(c("dry"), k(1.0) - c("mix"))
         self.set(c("lev"), (q("LEV") * k(1.27)) * k(LV.OUT_GAIN))
