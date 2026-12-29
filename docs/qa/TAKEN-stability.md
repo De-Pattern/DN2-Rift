@@ -691,4 +691,10 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
 - **F162 (`guardmark`'s "almost fits" left half the room, where nothing is tried): taken**, three quarters of the note now fits. Its control: with `REST_SILENT` off two crowded blocks are heard and the case fails; on, none.
 - **SPALL's COUP_HOLD, 4 to 12 knob steps apart:** your grid's highest is 0.605 of full scale before the clip (RING 127, FRQB 8 under FRQA); ours, DENS 56 and RING 90, 0.94 at 4 steps
   and COUP 127. Under full scale, so left as it is.
-- **F157, F161, F134, F135:** no decision yet.
+- **F161: taken already** (`link.c` rs_poll: a stopped computer send gives way after 20 s if a recording waits, after two minutes otherwise).
+- **F157 and a chord that does not steal its own notes: declined.** `STEAL_NOT_NEWEST` counted on this tree: 12 tracks 9 of 72 lost, as without it, the same 7,460 blocks played. Your reading
+  (87, section 5) stands: the choice moves, no room is won. Letting a stolen held note back once room is measured stays open.
+- **F134: not a fault on a unit, and a real one behind it.** 0x26C3B8 is not the tempo: it is the first entry of a table (stock's one reader, 0xb813e8, indexes it) and nothing writes it, so it
+  never wakes anything. The tempo is the float at 0x2414DC; the delay's own time (0x80459370) follows it with none of its seven settings moving. So a delay at rest never heard of a new tempo,
+  and its next echo began at the old time and slid (since 0.62-t15). **Fixed**: `fxrest.TEMPO`, and a move under 0.05 to 0.1 % (a followed clock's wander) does not count. Step `fxrest`, three checks.
+- **F135:** no decision yet.

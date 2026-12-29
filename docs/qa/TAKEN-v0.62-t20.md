@@ -14,7 +14,7 @@
 | QA on Q-R-49: a limit before the outputs | **declined** | `sanitize` already silences a RIFT or sample voice's block that is not finite or past 64, and TAPE and the plate have their own. In 0.62-t17 the DSP's program stopped: a limit in that program stops with it. What would help is something outside the DSP that mutes the outputs when it stops answering; whether the ColdFire can is not known, and it touches the hardware: a question for after the freeze |
 | C4, C5's one status word | **deferred** | no fault shown; the queue of messages is in since 0.62-t19 |
 | C7 FDBK from 0 inside a note | **taken**: `test_fdbk_moved_inside_a_note` | up, to 0, up again on every body, struck, bowed and blown: bit for bit the model, finite, under the ceiling. No fault found. A unit test, not a runner scene: the slot reads the knob every block |
-| C7 the TREM renders | **open** | for the owner's ear |
+| C7 the TREM renders | **done** | with the owner since 2026-12-28 (`renders/2026-12-28-fascia-trem` on the bench) |
 
 ## Also in it
 

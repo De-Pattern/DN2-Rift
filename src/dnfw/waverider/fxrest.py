@@ -28,7 +28,10 @@ REVERB = Effect("reverb", 0x1C1D11, 0xB836BC, 0x25B268, 0x25B368, 0x800587F8, 7,
 EFFECTS = (CHORUS, DELAY, REVERB)          # the order the engine calls them in
 CHORUS_TO_DELAY, CHORUS_TO_REVERB, DELAY_TO_REVERB = 0x257A6C, 0x257A70, 0x257A20     # sends between them
 INPUT_SENDS = (0x257A8C, 6)                # the external inputs' sends: three pairs
-TEMPO = 0x26C3B8
+TEMPO = 0x2414DC                           # the frame's tempo, a float in BPM (measured 2026-12-29: 120.0 -> 90.0 here moves the delay's own time, 0x80459370,
+#                                            from 1,500 to 2,000 frames, with none of its seven settings moving). Until 0.62-t19 this was 0x26C3B8, the first entry
+#                                            of a table nothing writes: a delay at rest never heard of a new tempo, and its next echo slid there
+TEMPO_STEP = 13                            # a tempo that counts as a moved setting: its float moved by 2^13 of 2^23 (0.05 to 0.1 %). A followed clock's wander does not
 # 2^-25: the engine's tracks run at 1/46 of full scale (x 14.125 x 3.2768 to the outputs), so this is -117 dBFS
 QUIET_EXP = -25
 QUIET_BITS = struct.unpack("<I", struct.pack("<f", 2.0 ** QUIET_EXP))[0]

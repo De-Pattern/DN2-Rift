@@ -4565,6 +4565,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     from dnfw.image import bootstream          # noqa: PLC0415
     from dnfw.perc import guard as G           # noqa: PLC0415
     from dnfw.waverider import fxrest as FX    # noqa: PLC0415
+    from dnfw.sampler.program import TEMPO_OFFSET     # noqa: PLC0415
     PLATE_FRAME_PRE = 2586                     # the frame's FX slot: the reverb's PRE, DEC, FREQ, GAIN words
     HIT, N, SETTLE, FAR = 8, 70, 300, 100_000               # (the reverb clears its lines for its first 17 blocks)
     LINE, LINE_N, DIST, READ_AT, TIME = (0x80059230, 0x80259230), 524_288, 0x80459230, 0x80459238, 0x8045936C   # the delay's
@@ -4579,8 +4580,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         bootstream.write_span(plain, dsp.sw_to_load(site), stock_j)
     plain_img = Image(dk, bytes(plain))
 
-    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None):
-        """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next"""
+    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None):
+        """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next. TEMPO: (from this block on, the frame's
+        tempo word a block, BPM x 120)"""
         rows, i7 = [], m2.word_reg(state, "I7")
         for b in range(n):
             f = bytearray(base_frame(sound, machines, t0=0).to_bytes())
@@ -4588,6 +4590,8 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
                 struct.pack_into("<H", f, PLATE_FRAME_PRE + 2 * (i - 41), v)
             if move and b >= move[0]:
                 struct.pack_into("<H", f, PLATE_FRAME_PRE + 2 * (move[1] - 41), move[2])
+            if tempo:
+                struct.pack_into("<H", f, TEMPO_OFFSET, tempo[1](b) if b >= tempo[0] else 120 * 120)
             row = {"ran": set(), "out": {}}
 
             def at_first(r, b=b):
@@ -4646,6 +4650,13 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     one = {k: play(settled, n=HIT + 2, hit=(k,), rest_at=1)[0] for k in range(3)}
     mv, _ = play(settled, n=9, rest_at=1, move=(5, 34, 0x5000), hit=())
     ag, _ = play(settled, n=8, rest_at=1, less=3, hit=())
+# the tempo, at rest (the auditor's F134 read further, 2026-12-29: the word fxrest.asm calls TEMPO, 0x26C3B8, is the first entry of a table of stock's
+    # that nothing writes, so it woke nobody. The delay's time follows the frame's tempo, 0x2414DC): one that stands, a clock's wander (0.05 BPM), a jump to 90
+    still, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(99, None))
+    wander, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: 120 * 120 + (b % 3 - 1) * 6))
+    jump, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: 90 * 120))
+    woke = {n_a: [sorted(x["ran"]) for x in q_] for n_a, q_ in (("still", still), ("wander", wander), ("jump", jump))}
+    print("    fxrest tempo, what ran a block:", woke, flush=True)
     level = {E3[k].name: [round(rms(outs(x[HIT:], k)), 8) for x in (n_, r_)] for k in range(3)}
     apart = {E3[k].name: float(np.max(np.abs(outs(n_[HIT:], k) - outs(r_[HIT:], k)))) for k in range(3)}
 
@@ -4709,6 +4720,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         "a setting that moves makes the resting effect run, the others rest": all(x["ran"] == {1} for x in mv[7:])
             and not mv[4]["ran"] and not mv[5]["ran"] and not mv[6]["ran"],   # (stock reads a frame's settings a block later;
                                                                               # audit trial AL: it rests one block more)
+        "at rest a tempo that stands wakes nothing": not any(woke["still"][1:]),
+        "nor does a followed clock's wander (0.05 BPM)": not any(woke["wander"][1:]),
+        "and a new tempo wakes the delay, whose time follows it": not any(woke["jump"][1:5]) and all(1 in x for x in woke["jump"][8:]),
         "silent blocks are counted: three short of its rest, three blocks more":
             [len(x["ran"]) for x in ag] == [3] * 4 + [0] * 4,
         "the guard holds back what may run, no more": all(held_got[k] == v[1] for k, v in want.items()),

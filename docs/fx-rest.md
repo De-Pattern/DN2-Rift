@@ -41,3 +41,9 @@ earlier in the very same block, so an effect left out of the count cannot wake i
 
 The SHARC runner's step `fxrest`, `gate_hwrules` over fxrest.asm and its three sites, `test_waverider_dsp` (the sites' stock bytes, the places). The switch: `dsp.FXREST`.
 The FUNC line's tail figure is now the one the limit is made from: the stock's tail and the effects that may run.
+
+## The tempo (2026-12-29)
+
+The delay's own time follows the frame's tempo (the float at 0x2414DC), and none of its seven settings moves with it. Until 0.62-t19 the code watched 0x26C3B8 for it, the
+first entry of a table nothing writes, so a delay at rest never heard of a new tempo, and its next echo began at the old time and slid. It is watched now, and a move of 0.05 to
+0.1 % or more counts as a moved setting: the wander of a followed clock does not. All three effects take the same rule (640 bytes of code, the most their room allows).
