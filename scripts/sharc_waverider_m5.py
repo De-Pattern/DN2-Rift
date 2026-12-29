@@ -13949,7 +13949,7 @@ def step_guardmark(init, sound, machines) -> dict:
     began = (w_(G.START) - w_(G.MARK0)) & 0xFFFFFFFF
     whole = w_(FSC_L.cost + G.WHOLE_OFF) & G.COST_MASK
     line = max(w_(G.HARD), w_(G.LIMIT))
-    extra["E"] = line - began - whole // 2
+    extra["E"] = line - began - whole * 3 // 4     # (F162: 3/4 of the note fits. At half, a rested voice is never tried, and the case said nothing of REST_SILENT)
     calm.pop("state", None)
     rr = run_blocks(init, fbr, nb, extra_hooks={k_: moved(h_) for k_, h_ in base_h.items()})
     ran = [bool(rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b]) for b in range(nb)]

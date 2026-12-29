@@ -686,3 +686,9 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
   ("almost fits") that passes with it; that case does not reproduce the blip without it, so it is a check of the return, not of F158.
 - **F160's prices** (34 cycles a DDR access, 160 a line fill, fitted to three photos of one unit): not in any clock yet. 0.62-t19's first photo is the test; then
   `lsoak` and `dlall` charge them and every lost-note count is run again.
+- **Report 90 (`wip/t22` at 84ea0d27): read.** `REST_SILENT` holds on SILT, STRATA (SAFE and OFF, cut tries too) and FASCIA (SAFE); four resting SILT notes are tried one at a time.
+  Its note on JUNCTION (`keep_last` does not read KILL0) stands for the day JUNCTION leaves `SHORT_STAMPS`: written here so it is not lost.
+- **F162 (`guardmark`'s "almost fits" left half the room, where nothing is tried): taken**, three quarters of the note now fits. Its control: with `REST_SILENT` off two crowded blocks are heard and the case fails; on, none.
+- **SPALL's COUP_HOLD, 4 to 12 knob steps apart:** your grid's highest is 0.605 of full scale before the clip (RING 127, FRQB 8 under FRQA); ours, DENS 56 and RING 90, 0.94 at 4 steps
+  and COUP 127. Under full scale, so left as it is.
+- **F157, F161, F134, F135:** no decision yet.
