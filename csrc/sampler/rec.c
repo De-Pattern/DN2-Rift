@@ -1264,6 +1264,8 @@ static void flex_fresh(u32 track)
  * (hooks.S fsc_clear_hook): a FASCIA or ORGAN track gets its machine's own instead */
 void fsc_cleared(u32 track)
 {
+    extern int smp_knob_d;
+    smp_knob_d = 0;                             /* 0.62-t19: nor SMEAR's, FLEX's and LEN's below: what follows is not the last knob's turn (fmt.c func_kind) */
     const wr_mach_t *M = track < 16 && KIT ? wr_mach_type(SOUND_TYPE(track)) : 0;
     if (M)
         fsc_write_defaults(M, track);
