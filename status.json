@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T17:02:29+00:00",
+ "updated": "2026-12-29T17:04:46+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 64,
    "total": 75,
    "frac": 0.853,
-   "status": "running: coupled_flexlag",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
@@ -15,7 +15,7 @@
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
    ],
-   "log_written": "12:00"
+   "log_written": "12:03"
   }
  ]
 }
