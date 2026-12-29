@@ -1403,6 +1403,50 @@ READ_FRAMES = 136                         # the frames a block may span: 64 poin
 READ_WORDS = READ_FRAMES + 2 + 2 * 36 + 36     # frames (and a pair's spare half), the points with 4 pairs before them, the all-pass's outputs with 4
 
 
+def read_frames(p: Prog, L: Layout) -> None:
+    """R11 of the latched sample's frames from R9 (inside it), as floats, into L1 at L.fast (READ_FRAMES + 2 words): R3 = where s[R9] lies.
+    Clobbers R0, R1, R8, R10-R14, I1, I3."""
+    v(p, 10, "base")
+    v(p, 8, "fmt")
+    p.iconst(3, L.fast)
+    p.seti(3, 3)
+
+    def f32():
+        p.lsh(12, 9, 2)
+        p.iop(12, 10, "+", 12)
+        p.seti(1, 12)
+        p.ipass(10, 11)
+        p.ldpost(0, 1)
+        p.loop_par(10, None, lambda: p.stpost(3, 0), one=12, tail=("ld", 0, 1))
+
+    def i16():
+        p.lsh(12, 9, 1)
+        p.iop(12, 10, "+", 12)            # s[pos]'s byte address
+        p.iconst(13, 2)
+        p.iop(13, 12, "AND", 13)          # 2: a word's upper half, one float on
+        p.lsh(13, 13, 1)
+        p.iop(3, 13, "+", 3)
+        p.iconst(14, -4)
+        p.iop(12, 12, "AND", 14)
+        p.seti(1, 12)
+        p.iconst(12, 2)
+        p.iop(11, 11, "+", 12)
+        p.lsh(10, 11, -1)                 # words: the frames, and one for the half before
+        p.iconst(8, -31)
+        p.iconst(14, 0xFFFF0000 - (1 << 32))
+
+        def two():
+            p.ldpost(0, 1)
+            p.lsh(1, 0, 16)
+            p.float_(1, 1, 8)
+            p.stpost(3, 1)
+            p.iop(0, 0, "AND", 14)
+            p.float_(0, 0, 8)
+            p.stpost(3, 0)
+        p.loop_par(10, None, two, one=12)
+    p.ifz(8, "NE", i16, f32)
+
+
 def read_block(p: Prog, L: Layout, slow) -> None:
     """render's 32 output samples, C['tmp'] their gain, C['rate'] frames a point, I4 the slot's buffer: here if they can be, else SLOW()."""
     C = L.C
@@ -1438,46 +1482,7 @@ def read_block(p: Prog, L: Layout, slow) -> None:
     p.if_(12, "GT", 0, lambda: p.iconst(13, 1), kind="i")
 
     def fast():
-        # -- the frames, once: R3 = where s[pos] lies in L1
-        v(p, 10, "base")
-        v(p, 8, "fmt")
-        p.iconst(3, L.fast)
-        p.seti(3, 3)
-
-        def f32():
-            p.lsh(12, 9, 2)
-            p.iop(12, 10, "+", 12)
-            p.seti(1, 12)
-            p.ipass(10, 11)
-            p.ldpost(0, 1)
-            p.loop_par(10, None, lambda: p.stpost(3, 0), one=12, tail=("ld", 0, 1))
-
-        def i16():
-            p.lsh(12, 9, 1)
-            p.iop(12, 10, "+", 12)            # s[pos]'s byte address
-            p.iconst(13, 2)
-            p.iop(13, 12, "AND", 13)          # 2: a word's upper half, one float on
-            p.lsh(13, 13, 1)
-            p.iop(3, 13, "+", 3)
-            p.iconst(14, -4)
-            p.iop(12, 12, "AND", 14)
-            p.seti(1, 12)
-            p.iconst(12, 2)
-            p.iop(11, 11, "+", 12)
-            p.lsh(10, 11, -1)                 # words: the frames, and one for the half before
-            p.iconst(8, -31)
-            p.iconst(14, 0xFFFF0000 - (1 << 32))
-
-            def two():
-                p.ldpost(0, 1)
-                p.lsh(1, 0, 16)
-                p.float_(1, 1, 8)
-                p.stpost(3, 1)
-                p.iop(0, 0, "AND", 14)
-                p.float_(0, 0, 8)
-                p.stpost(3, 0)
-            p.loop_par(10, None, two, one=12)
-        p.ifz(8, "NE", i16, f32)
+        read_frames(p, L)                     # R3 = where s[pos] lies in L1
         # -- the 64 points: _tick and advance
         p.iconst(0, X + 32)
         p.seti(0, 0)
@@ -1957,6 +1962,74 @@ def faded(p: Prog, L: Layout, x: int) -> None:
     p.ifz(5, "NE", ramp)
 
 
+def stretch_block(p: Prog, L: Layout, slow) -> None:
+    """2026-12-29: STRETCH between two crossfades (15 blocks of 16), as read_block: the old head's gain is 0, so one head, two taps, 32 samples. 5,739
+    instructions and 128 DDR reads a block before. Forward inside the region, not fading, adding to nothing; else SLOW(). Same samples (a zero's sign
+    aside: the old head's silence was added)."""
+    C = L.C
+    p.iconst(13, 0)
+    v(p, 0, "on")
+    p.ifz(0, "EQ", lambda: p.iconst(13, 1))
+    for w in ("fade", "dg", "gp1"):               # (0.0 is the word 0)
+        v(p, 0, w)
+        p.iop(13, 13, "OR", 0)
+    p.ld(0, C["add"])
+    p.iop(13, 13, "OR", 0)
+    v(p, 0, "mode")
+    p.iconst(12, 2)
+    p.if_(0, "LT", 12, lambda: p.iconst(13, 1), kind="i")
+    p.ld(0, C["rate"])
+    p.fconst(12, 32.0)
+    p.fop(0, 0, "*", 12)
+    p.fconst(12, float(READ_FRAMES))
+    p.fop(0, 0, "MIN", 12)
+    p.trunc(11, 0)
+    p.iconst(12, 4)
+    p.iop(11, 11, "+", 12)
+    p.iconst(12, READ_FRAMES)
+    p.if_(11, "GT", 12, lambda: p.iconst(13, 1), kind="i")
+    v(p, 9, "pos")
+    p.ifz(9, "LT", lambda: p.iconst(13, 1))
+    p.iop(12, 11, "+", 9)
+    v(p, 0, "hi")
+    p.if_(12, "GT", 0, lambda: p.iconst(13, 1), kind="i")
+
+    def fast():
+        read_frames(p, L)
+        v(p, 14, "frac")
+        p.ld(7, C["rate"])
+        p.ld(5, C["lev"])
+        p.iconst(2, 0)
+        p.ipass(13, 3)
+        p.st(C["x"], 13)
+        p.seti(1, 13)
+
+        def one():
+            p.ldpost(0, 1)
+            p.ldpost(1, 1)
+            p.fop(1, 1, "-", 0)
+            p.fop(1, 1, "*", 14)
+            p.fop(0, 0, "+", 1)
+            p.fop(0, 0, "*", 5)
+            p.stpost(4, 0)
+            p.fop(14, 14, "+", 7)
+            p.trunc(1, 14)
+            p.float_(3, 1, 2)
+            p.fop(14, 14, "-", 3)
+            p.lsh(1, 1, 2)
+            p.iop(13, 13, "+", 1)
+            p.seti(1, 13)
+        p.loop_par(10, 32, one, one=11)
+        vs(p, "frac", 14)
+        p.ld(1, C["x"])
+        p.iop(13, 13, "-", 1)
+        p.lsh(13, 13, -2)
+        v(p, 9, "pos")
+        p.iop(9, 9, "+", 13)
+        vs(p, "pos", 9)
+    p.ifz(13, "EQ", fast, slow)
+
+
 def render_stretch(p: Prog, L: Layout) -> None:
     """STRETCH as the DT2's (its reader at 0x1c5576, docs/sampler.md): one read head moves
     at the note's pitch (C['rate'] frames a sample); every 2048 samples it jumps by
@@ -2119,7 +2192,10 @@ def render_stretch(p: Prog, L: Layout) -> None:
             p.iconst(6, 0)
             out(p, L, 6)
         p.ifz(0, "NE", play, rest)
-    p.loop(C["count"], 32, sample)
+    if READ_BLOCK and L.fast:
+        stretch_block(p, L, lambda: p.loop(C["count"], 32, sample))
+    else:
+        p.loop(C["count"], 32, sample)
     v(p, 0, "fade")
     p.ifz(0, "NE", lambda: (p.iconst(0, 0), vs(p, "on", 0)))
 
