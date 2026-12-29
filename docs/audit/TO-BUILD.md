@@ -3098,3 +3098,18 @@ Questions:
 1. F161: taken, or is the give-way meant for recordings only?
 2. Does the page's TRANSMIT begin again after a WRITE refused with the unit's place? After a drop every WRITE is answered that way.
 3. How long does a 64 KB chunk of a library-to-pool copy take on the unit?
+
+## 2026-12-29 afternoon: report 91 (`wip/t22` at `930d407e`)
+
+`STABILITY-AUDIT.md`, "ninety-first report". One JUNCTION voice's program and model (no guard in sections 1 to 3), and the runner's `guardmark` whole. No unit risk.
+
+- **(a) `8d07d68f` (`EVEN_PUSH`) holds.** The DSP program is the model bit for bit on all fourteen changed panels and on 24 random SCATTER and COLL panels; all heard, all finite. CLAP's and TOM's pushed panels are 0.3 to 9 dB under their quietest other INJ choice (KICK's level, SNARE's just under): no defect, your ear's call. The test costs 44 to 49 instructions on a SCATTER and COLL strike.
+- **(a) `d7947e88` (F162) passes here:** `guardmark` whole on the tip, every fact, 1,176 s.
+- **F163 (function).** TOPO LAM at QUAL ECO keeps four of six edges on a six-node type, and they are the two chains without a rung. PICK EDGE reads the second chain; TOM's own injection, INJ SINGLE and CLAP's own feed only the first. 22 panels are silent at every velocity (SNARE 11, TOM 11; fifteen of them exactly 0.0 on the DSP program too) and 10 of CLAP's on velocity 64 and under. No other TOPO, and nothing at NORM, is 40 dB down in 1,225 panels a type (JUNC AUTO, DIODE, TRANS, SCHMITT). Trial, two lines of `tables.compiled` (`data/r91_trial_lam_eco.diff`): ECO's LAM keeps five edges on six nodes. All 32 play; the program with that table is its model bit for bit; no DSP bytes; one more edge of time on LAM at ECO only (SNARE's ringing block 12,561 to 14,600 instructions); every ECO LAM panel of SNARE, HAT, CLAP and TOM changes its sound a little.
+- **F164 (test gap).** `test_scatter_and_coll_are_heard` picks each option's lowest knob; the bench's frame word reads INJ, JUNC, PICK and PITCH one lower at 27 knob values (26 and 92 among them), so its KICK EDGE row runs FLUX on the DSP and no row runs the push on PICK EDGE there. Mid-span, as `rep_word`, and an assert on what the DSP sees.
+
+Questions:
+
+1. F163: the fifth edge behind a `live` switch, or would you rather lean PICK EDGE as FLUX is leaned and leave ECO's LAM as two chains?
+2. Was TOPO held at AUTO in the 525-panel render on purpose (the known issue named AUTO only), or should the wider scan (1,225 a type, four minutes in CPython) go into the unit step?
+3. CLAP and TOM under SCATTER with COLL: is "heard, up to 9 dB under the other INJ choices" what you want, or a larger push for those two types?
