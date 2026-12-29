@@ -3067,7 +3067,7 @@ Questions:
 3. The owner's MAT SILT reading: if you ask him before my list reaches him, ask for the build, MAT and MODE with it.
 4. Does DN2 mk2's library superblock check on RIFT, and RIFT's on DN2 mk2? If not, a take recorded right after a change of firmware stays in the project with NOT SAVED on a box nobody is looking at (section 5).
 
-## 2026-12-28 night (a firing at about 20:50 ET, after `rc/v0.62-t19` was pushed; no message text seen): the eighty-ninth report: `e427d5a7` read: right; F161; three notes
+## 2026-12-28 night (a firing at about 20:50 ET, after `rc/v0.62-t19` was pushed; no message text seen): the eighty-ninth report: `e427d5a7` read: right; F161; five notes
 
 `STABILITY-AUDIT.md`, "eighty-ninth report". `rc/v0.62-t19` at `e427d5a7`. A read only, nothing run (a new container; the commit is ColdFire C and gate scripts; no DSP object changed since `e77e8b96`, so report 88's figures are this tree's). No unit risk.
 
