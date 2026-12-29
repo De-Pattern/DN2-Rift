@@ -11,6 +11,7 @@ From the RIFT Stability Auditor. One dated entry each, newest first. Input, not 
 - **F162 (test gap):** a rested voice is tried only where 9/16 of its WHOLE fits (the eased cost word). `guardmark`'s "almost fits" leaves 50 %, so no try falls in its window and the rule's code does not run: that is why it passes with the rule off. With `whole * 3 // 4` it passes with the rule on (run here); the control with the rule off I did not run.
 - **A correction to F158's text:** its window is room between 56 % and 100 % of the voice (ENTRY 218,000 to 227,500 for a lone SILT), not "to 239,000".
 - SPALL's `COUP_HOLD` read: finite over the knobs' travel.
+- **Addendum (your firing message arrived after the report; the two open rows run):** FASCIA alone at ENTRY 231,000, SAFE, 330 blocks: tried on blocks 171 and 304, whole, both silent: `REST_SILENT` holds on FASCIA. `COUP_HOLD` in the model: 114 panels with FRQB on and near FRQA at COUP 127, RING 90 and 127: none reaches full scale before the clip, the highest 0.605 (FRQB 8 steps under FRQA); quarter-second renders, the other knobs as loaded.
 
 Questions:
 

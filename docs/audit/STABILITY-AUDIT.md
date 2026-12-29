@@ -16246,3 +16246,16 @@ REST_SILENT's control on this tree (rule off) for any machine. FASCIA's retry (w
 1. Carry proven fixes across: nothing drafted; REST_SILENT is not gated yet.
 2. The crossing ledger: not reread this pass.
 3. S1/S2: nothing new.
+
+### Addendum, the same day (the firing's message reached this session after the report was pushed: "attack it: two or more resting notes, FASCIA and STRATA, and SPALL's COUP_HOLD beside it"): the two rows the report left open, run
+
+Two resting notes and STRATA are sections 2's rows above. The other two:
+
+| GUARD | tree | what | result |
+|---|---|---|---|
+| SAFE | `84ea0d27` | **FASCIA** (the starting sound) alone on track 4, held, ENTRY 231,000 from block 50 (room 8,600, 66 % of the voice), 330 blocks, memory clock | out from 50; **tried on blocks 171 and 304** (121 and 133 blocks apart); each try runs whole, no kill, ends 298,239 and 298,659 (5,529 and 5,949 past HARD, 20,008 inside the line); **the slot's output 0.0 on both**, and on the block after |
+| (model) | `84ea0d27` | **SPALL's `COUP_HOLD`**: `spall.live.render`, 0.25 s, COUP 127, RING 90 and 127, FRQA at 0, 16, 32, 48, 60, 80, 100, 127, FRQB at FRQA and 1, 2, 4, 8, 12 above and 2, 8 below; the other knobs as SPALL loads; the level before the output's clip | **114 panels, none at or over full scale; the highest 0.605** (RING 127, FRQA 16, FRQB 8). With FRQB on FRQA: 0.08 to 0.20 at every FRQA, the same at RING 90 and 127. Every value finite |
+
+- **FASCIA: `REST_SILENT` holds, SAFE.** This is the run section 2 said was dropped; "FASCIA: not reached" there is superseded. OFF on FASCIA at this length was not run (at 109 blocks OFF and SAFE were the same block for block).
+- **`COUP_HOLD` holds on the grid.** It is the model only (your gate holds the DSP to it), one COUP value, the starting values of the other knobs, and renders of a quarter second: a ring longer than that could still build further at RING 127 on low FRQA, where the hold is the only thing between ring A and the clip. The highest rows are all off-frequency (FRQB 8 knob steps under FRQA), where the hold has let go: your "12 steps apart or more: nothing changes" is where I would look next, between 4 and 12 steps. Tool: `scripts/audit_spall_coup.py`; rows `data/r90_spall_coup.json`, `data/r90_fascia_safe_231000_long.json`.
+- **Not run:** DENS, SIZE and the particle types against the hold; COUP below 127; renders of a second or more; the DSP itself.
