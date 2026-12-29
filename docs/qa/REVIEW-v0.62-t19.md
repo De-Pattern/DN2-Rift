@@ -11,6 +11,12 @@ not the bench repository (the users' reports were read from QA's assessment of 2
 do not collect here (they want a file kept beside the repository). `check_shapes.py` needs the emulator's decoder: not run (the
 auditor's report 87 ran it on `f84e07a3`: 158 shapes, 28 reviewed, 0 wrong).
 
+**The build session's message reached this run after the report was pushed.** It names the same rc and commit, and as the
+last release's source `51471404`, which is the base read here: the diff reviewed is this release's, all of it and nothing
+else. It asks for the hardest look at the recorder change (`rec.c` PH_FAIL and `fail_poll`, `link.c` `save_fail`,
+`smp_save_again`, `rs_fail`, `lib.c` `smp_lib_host_drop`): that is where this pass went (A1, B1 to B3, C1 to C6, Part 2).
+Nothing is added or withdrawn.
+
 **Where the weight went.** The stability auditor's report 87 measured `f84e07a3` (the guard, SILT_RESTS, F155, F156, the
 gate's reuse) and says of itself "anything on the ColdFire: not checked". The two commits after it are the recorder's
 (`e77e8b96`, `e427d5a7`, the last written at 20:47 on the evening of the rc) and nobody but their author has read them. So
