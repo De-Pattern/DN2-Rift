@@ -1433,6 +1433,25 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             run_(lambda: False, 6000)
             same2_ = all(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) == bytes(machine.read(SM.MIRROR + 512 * k_, 512)) for k_ in range(nd_))
             facts["the +Drive refuses the slot list for a minute: said (15); written once it can be, and not said again"] = said_ and same2_ and told() == 0
+            # DN2 mk2's hazard (2026-12-29): a +Drive that refuses the slot list for good must not hold a project switch: idle within 9 s
+            machine.write(syms["smp_dir_tries"], bytes(4))
+            io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)
+            call("smp_rename", 64, SENTINEL + 0x3000)
+            run_(lambda: long("smp_dir_tries") >= 1, 3000)
+
+            def idle_():
+                call("smp_pl_idle", 1)
+                return returned_d0() == 1
+            held_ = [run_(idle_, 9000)]             # (the control: no switch waiting, it is still owed)
+            pls_ = bytes(machine.read(syms["smp_pl_state"], 4))
+            machine.write(syms["smp_pl_state"], struct.pack(">I", 3))      # (busy, and no state of smp_pl_poll's: only the wait is looked at)
+            held_.append(run_(idle_, 13500))
+            machine.write(syms["smp_pl_state"], pls_)
+            io.pop("refuse_w", None)
+            out["diag_switch_wait"] = held_ + [long("smp_dir_tries"), long("rec_fail_why")]
+            facts["a project switch while the +Drive refuses the slot list: it goes on (the control without one: still owed)"] = held_ == [False, True]
+            told()
+            run_(lambda: False, 300)
             queue64()
             call("smp_discard", 64)
             run_(lambda: False, 3000)

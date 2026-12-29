@@ -86,3 +86,7 @@ Gate: link16's `notsaved`, and the step `recfail` (the screens).
 | Proposals: a switch that waits for the copies; one status word a slot | Next build's stability work |
 
 Room for it: CONTACT's and LIGATURE's logos are out of the ColdFire page (neither is in any list). LIGATURE's comes back with it in January.
+
+**DN2 mk2's reply of 2026-12-29 04:57 (taken, reproduced):** the slot list's retry had no limit, and a project switch waits for that write: a
++Drive that refused for good held every switch, unsaid (new in this build; not in 0.62-t18). While a switch waits, the second refusal now puts
+the change into the project's own list, which the switch writes first and reports if it cannot. In `notcopied`, with its control.

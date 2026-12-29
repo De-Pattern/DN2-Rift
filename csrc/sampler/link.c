@@ -2539,7 +2539,7 @@ static void edits_poll(void)
     if (sstate || (smp_lstate != L_DONE && smp_lstate != L_IDLE))
         return;
     static u32 dir_no __attribute__((section(".data"))) = 0;    /* 0.62-t19: when the +Drive last refused the directory: tried again, not forgotten */
-    if (dir_due && dir_no && periods - dir_no < (smp_dir_tries < 20u ? 4500u : 45000u))
+    if (dir_due && dir_no && periods - dir_no < (smp_dir_tries < 20u || smp_pl_busy() ? 4500u : 45000u))
         return;                                     /* (every 3 s for a minute, then every 30 s) */
     if (dir_due) {
         dir_due = 0;
@@ -2560,7 +2560,10 @@ static void edits_poll(void)
             smp_hi = bytes;
             smp_pl_changed();                       /* v0.38: into the project's list, at once */
         } else if (!smp_er_lock && store_ok()) {
-            dir_due = 1;                            /* in 3 s (a copy into RECORDED waits for it, and says so) */
+            if (smp_dir_tries && smp_pl_busy())
+                smp_pl_changed();                   /* a project switch waits for this (smp_pl_idle): at a second refusal it goes into the */
+            else                                    /* project's own list instead, which the switch writes first, and says if it cannot */
+                dir_due = 1;                        /* in 3 s (a copy into RECORDED waits for it, and says so) */
             dir_no = periods | 1u;
             extern void smp_rec_tell(int slot, int why);
             if (++smp_dir_tries == 20u)
