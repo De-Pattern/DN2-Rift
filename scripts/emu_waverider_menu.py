@@ -1410,6 +1410,29 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             nd_ = SM.DATA_OFFSET // 512
             same_ = all(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) == bytes(machine.read(SM.MIRROR + 512 * k_, 512)) for k_ in range(nd_))
             facts["the +Drive refuses the slot list once: it is written again"] = first >= 1 and same_
+            # the review's second pass (B2): a copy that lands after a later take was named takes its own "not yet" away
+            queue64()
+            machine.write(syms["smp_rs_for"], struct.pack(">I", 61))
+            machine.write(syms["rec_fail_why"], bytes(4))
+            call("smp_rec_tell", 64, 12)
+            lib0_ = long("smp_rs_done") if "smp_rs_done" in syms else 0
+            run_(lambda: long("smp_rs_done") != lib0_ if "smp_rs_done" in syms else False, 6000)
+            facts["a copy that goes in after another take was named: its NOT YET is gone"] = (
+                long("smp_rs_done") == lib0_ + 1 and long("rec_fail_why") == 0)
+            machine.write(ent64, was64)
+            run_(lambda: False, 300)
+            # C3: the slot list refused for a minute: said (15), and it goes on trying
+            io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)
+            call("smp_rename", 64, SENTINEL + 0x3000)
+            run_(lambda: long("smp_dir_tries") >= 1, 3000)
+            machine.write(syms["smp_dir_tries"], struct.pack(">I", 18))
+            said_ = run_(lambda: long("rec_fail_why") == 15, 12000)
+            machine.write(syms["smp_dir_tries"], struct.pack(">I", 1))     # (its slow clock is 30 s)
+            io.pop("refuse_w", None)
+            told()
+            run_(lambda: False, 6000)
+            same2_ = all(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) == bytes(machine.read(SM.MIRROR + 512 * k_, 512)) for k_ in range(nd_))
+            facts["the +Drive refuses the slot list for a minute: said (15); written once it can be, and not said again"] = said_ and same2_ and told() == 0
             queue64()
             call("smp_discard", 64)
             run_(lambda: False, 3000)
@@ -2252,11 +2275,20 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 break
         io.pop("refuse", None)
         kept = overview(nslot)
-        lost = {"refused_at": refused_at, "why": long("smp_save_why") if "smp_save_why" in syms else None, "refused": io.get("refused", 0), "saved": struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
+        mine = None                             # (NO on SAVED, NOT RELOADED goes on to TRIM only while the slot is that take's: rec.c fail_close)
+        if "smp_save_mine" in syms:
+            call("smp_save_mine", nslot)
+            mine = [returned_d0()]
+            sw_ = long("smp_pl_switches")
+            machine.write(syms["smp_pl_switches"], struct.pack(">I", sw_ + 1))
+            call("smp_save_mine", nslot)
+            mine.append(returned_d0())
+            machine.write(syms["smp_pl_switches"], struct.pack(">I", sw_))
+        lost = {"mine": mine, "refused_at": refused_at, "why": long("smp_save_why") if "smp_save_why" in syms else None, "refused": io.get("refused", 0), "saved": struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
                 "kept": bool(kept), "as_saved": kept == drawn(fr)}
         out["overview"] = lost
         out["norm"] = norms
-        ok_norm = (lost["refused"] >= 1 and lost["saved"] == -1 and lost["why"] in (8, None) and lost["as_saved"]
+        ok_norm = (lost["refused"] >= 1 and lost["saved"] == -1 and lost["why"] in (8, None) and lost["as_saved"] and lost["mine"] in ([1, 0], None)
                    and all(n["exact"] and n["saved"] == 1 and n["dsp_has_it"] and n["drawn"] for n in norms)
                    and all(n["peak_out"] in (32767, 32768) and not n["clipped"] for n in norms[:3])
                    and norms[3]["peak_out"] == 0

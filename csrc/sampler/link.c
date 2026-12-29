@@ -1895,7 +1895,7 @@ static void save_fail(int why)
     rx_dest = 0;
     sstate = 0;
     smp_saved = -1;
-    smp_save_why = why == 4 && smp_er_lock ? 7 : why;
+    smp_save_why = why == 9 && s_reload ? 8 : why == 4 && smp_er_lock ? 7 : why;      /* (9 in the reload: the take is on the +Drive) */
 }
 
 void smp_save_recording(int slot, u32 off, u32 frames)
@@ -2136,7 +2136,7 @@ static void save_poll(void)
 }
 
 /* 0.62-t19: the failed save of slot K once more, from the DSP's own frames (its entry holds their place) -> 1 begun */
-static int save_mine(int k)                         /* slot K still holds the take the last save was for */
+int smp_save_mine(int k)                         /* slot K still holds the take the last save was for */
 {
     extern u32 smp_pl_switches;
     return !sstate && k == (int)s_slot && !smp_slot_empty(k) && s_owner == (int)smp_pl_switches
@@ -2147,13 +2147,13 @@ void smp_discard(int k);
 /* NO on TAKE NOT SAVED: the +Drive never had its frames, so the slot must not name them after a power-off */
 void smp_save_drop(int k)
 {
-    if (save_mine(k) && smp_save_why >= 4 && !s_reload)
+    if (smp_save_mine(k) && smp_save_why >= 4 && !s_reload)
         smp_discard(k);
 }
 
 int smp_save_again(int k)
 {
-    if (smp_save_why < 4 || !save_mine(k))
+    if (smp_save_why < 4 || !smp_save_mine(k))
         return 0;
     if (s_reload) {
         s_off = s_end;
@@ -2533,13 +2533,14 @@ int smp_slices_set(int k, const u32 *t, int n)
 }
 
 /* the directory to the +Drive, and a changed entry to the DSP, once nothing else runs */
+u32 smp_dir_tries __attribute__((section(".data"))) = 0;     /* the slot list, refused by the +Drive this often in a row */
 static void edits_poll(void)
 {
     if (sstate || (smp_lstate != L_DONE && smp_lstate != L_IDLE))
         return;
     static u32 dir_no __attribute__((section(".data"))) = 0;    /* 0.62-t19: when the +Drive last refused the directory: tried again, not forgotten */
-    if (dir_due && dir_no && periods - dir_no < 4500u)
-        return;
+    if (dir_due && dir_no && periods - dir_no < (smp_dir_tries < 20u ? 4500u : 45000u))
+        return;                                     /* (every 3 s for a minute, then every 30 s) */
     if (dir_due) {
         dir_due = 0;
         dir_no = 0;
@@ -2555,11 +2556,15 @@ static void edits_poll(void)
         if (bytes < DIR_BYTES)
             bytes = DIR_BYTES;
         if (image_write(0, DIR_BYTES, DIR) == 0 && header_write(bytes) == 0) {
+            smp_dir_tries = 0;
             smp_hi = bytes;
             smp_pl_changed();                       /* v0.38: into the project's list, at once */
         } else if (!smp_er_lock && store_ok()) {
             dir_due = 1;                            /* in 3 s (a copy into RECORDED waits for it, and says so) */
             dir_no = periods | 1u;
+            extern void smp_rec_tell(int slot, int why);
+            if (++smp_dir_tries == 20u)
+                smp_rec_tell(-1, 15);               /* a minute of refusals: said, once */
         }
         return;
     }
@@ -3304,9 +3309,14 @@ static void rs_result(int k, int r)
 {
     smp_rs_for = k;
     smp_rs_last = r;
+}
+
+static void rs_in(int k)                             /* K's copy is in: its "not yet" goes, whichever take was named last */
+{
     extern void smp_rec_untell(int slot);
-    if (r == 1)
-        smp_rec_untell(k);
+    smp_rec_untell(k);
+    if (smp_rs_for == k)
+        rs_result(k, 1);
 }
 
 /* 0.62-t19: a copy that did not happen is said on whatever page is up (rec.c), not only on the RECORDER's line */
@@ -3415,8 +3425,7 @@ static void rs_poll(void)
             rs_tail++;                               /* gone, or already a library sample's */
             u32 was = rs_qa[(rs_tail - 1u) % RSQ];
             if (dir_ok && store_ok() && !smp_slot_empty(k) && le32(LIBID(k)) != 0 && (!was || was == le32(ENTRY(k)))) {   /* (else something took its slot) */
-                if (smp_rs_for == k)
-                    rs_result(k, 1);
+                rs_in(k);
             } else
                 rs_fail(k, 11);
             return;
@@ -3477,8 +3486,7 @@ static void rs_poll(void)
             rl_addr[rl_head % RLQ] = rs_addr;
             rl_head++;
         }
-        if (smp_rs_for == rs_slot)
-            rs_result(rs_slot, 1);
+        rs_in(rs_slot);
     } else
         rs_fail(rs_slot, 11);
     rs_slot = -1;

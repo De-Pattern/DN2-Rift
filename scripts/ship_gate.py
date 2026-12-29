@@ -1336,6 +1336,15 @@ def main() -> int:
                     fsteps += (f",{clean}poke:{q2['rec_saved_slot']}:00000007,poke:{q2['trim_slot']}:00000007,poke:{ov}:{ph0 // 4:08x},poke:{ph}:{ph0:08x},"
                                f"poke:{q['smp_saved']}:00000001,poke:{q['rec_save_watch']}:00000001,wait:3,mem:{rf}:4,"
                                f"wait:10,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5")
+                # the review's second pass: a real failure is shown before a copy still waiting (C2); a message that goes by itself gives
+                # the page back, not the RECORDER (C1); 5, 14 and 15 are drawn, each its own screen
+                pq, fa, fs = hex(lay["rec_fail_pend"]), hex(lay["rec_fail_any"]), hex(lay["rec_fail_slot"])
+                fsteps += (f",{clean}poke:{fs}:00000009,poke:{fw}:00000003,wait:10,call:{lay['smp_rec_tell']:#x}:2:11,call:{lay['smp_rec_tell']:#x}:1:12,yes,wait:10,mem:{fw}:4,"
+                           f"yes,wait:10,mem:{fw}:4,poke:{pq}:00000000,poke:{lay['rec_fail_pend'] + 4:#x}:00000000,poke:{fw}:00000000,poke:{ov}:00000000,poke:{ph}:00000000,wait:5"
+                           f",poke:{fs}:00000009,poke:{fa}:00000002,poke:{fw}:0000000c,wait:5,mem:{ph}:4,call:{lay['smp_rec_untell']:#x}:9,wait:5,"
+                           f"mem:{ph}:4,mem:{ov}:4,mem:{fw}:4,poke:{fa}:00000000,wait:5")
+                for w_ in (5, 14, 15):
+                    fsteps += f",poke:{fw}:{w_:08x},wait:10,png:f{w_},yes,wait:10,mem:{ph}:4"
             fjs = work / "recfail.json"
             fail_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
                         "--steps", fsteps, "--png-dir", work / "recfail", "--json", fjs]
@@ -1345,11 +1354,11 @@ def main() -> int:
                 if rc or not fjs.exists():
                     return False, out[-800:]
                 m = list(json.loads(fjs.read_text())["memory"].values())
-                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8")}
+                pic = {k: (work / "recfail" / f"{k}.png").read_bytes() for k in ("page0", "f4", "f10", "page1", "f2", "f8") + (("f5", "f14", "f15") if q2 else ())}
                 asked = [int(v, 16) for v in m[10:]]
-                good = ([int(v, 16) for v in m[:10]] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 1]
-                        and asked == ([5, 5, 0xFFFFFFFF, 7, 0xFFFFFFFF] if q2 else []) and pic["page0"] == pic["page1"]
-                        and len({pic[k] for k in ("page0", "f4", "f10", "f2", "f8")}) == 5)
+                good = ([int(v, 16) for v in m[:10]] == [6, 0, 0, 6, 0, 0, 0, 6, 0, 0 if q2 else 1]      # (8's NO: no TRIM on a slot no save of ours was for; norm has the real one)
+                        and asked == ([5, 5, 0xFFFFFFFF, 7, 0xFFFFFFFF, 11, 12, 6, 0, 0, 0, 0, 0, 0] if q2 else []) and pic["page0"] == pic["page1"]
+                        and len({v for k, v in pic.items() if k != "page1"}) == len(pic) - 1)
                 return good, ("a failed save says TAKE NOT SAVED and never opens TRIM, NO closes it; a copy that did not go is said over a "
                               "normal page, YES gives the page back; a take whose screen closed before FILE NAME, or that ended with the RECORDER closed, goes "
                               "into RECORDED too" if good else f"phases {m}, page back {pic['page0'] == pic['page1']}")
@@ -4392,7 +4401,7 @@ def main() -> int:
                                     o[y, 6 * i + x] = c == "#"
                         return o
                     same = lambda u, v: u is not None and v is not None and np.array_equal(u, v)   # noqa: E731
-                    per = {18: "fascia", 19: "organ", 20: "silt", 21: "ligature", 22: "junction"}
+                    per = {t: n for t, n in {18: "fascia", 19: "organ", 20: "silt", 21: "ligature", 22: "junction"}.items() if n in GL.ORDER}
                     facts = {f"type {t}: the {n.upper()} logo": same(pic(f"t{t}"), want[n]) for t, n in per.items()}
                     facts["JUNCTION's label reads DRUM (DIGIDRUM's slot)"] = same(lbl("t22"), word("DRUM"))
                     facts["FLEX: its own logo, and REC"] = same(pic("t17"), want["flex"]) and same(sh["t17"][44:52, 16:33] if "t17" in sh else None, word("REC")[:, :17])

@@ -17,7 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "src/dnfw/waverider/logos"
 OUT = ROOT / "csrc/waverider/logos.h"
 W, H = 46, 32
-ORDER = ("organ", "fascia", "silt", "ligature", "junction", "dt2", "flex", "plateau", "smear", "contour", "midi", "spall", "contact", "chorus", "strata")   # RIFT v0.43: JUNCTION (DIGIDRUM's place, a transistor); v0.41: STRATA; v0.18: PLATEAU and SMEAR (owner); v0.22: CONTOUR's (owner: "a terrain synthesis logo"); v0.23: a ridge, its orbit and a crosshair (the owner's pick, #19)
+# (0.62-t19: "contact" and "ligature" are in no list, so their logos are out: with LIGATURE back in January, put it back here and in page.c)
+ORDER = ("organ", "fascia", "silt", "junction", "dt2", "flex", "plateau", "smear", "contour", "midi", "spall", "chorus", "strata")   # RIFT v0.43: JUNCTION (DIGIDRUM's place, a transistor); v0.41: STRATA; v0.18: PLATEAU and SMEAR (owner); v0.22: CONTOUR's (owner: "a terrain synthesis logo"); v0.23: a ridge, its orbit and a crosshair (the owner's pick, #19)
 # the label's letters, 5 x 8, as the stock SYN's (rows top to bottom)
 GLYPHS = {
     " ": (".....",) * 8,

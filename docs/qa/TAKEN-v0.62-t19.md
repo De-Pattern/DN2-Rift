@@ -68,3 +68,21 @@ Gate: link16's `notsaved`, and the step `recfail` (the screens).
 - **DN2 mk2's question (its F91): takes closed before FILE NAME.** RIFT had the same gap: a take whose screen was closed at TRIM or FILE NAME
   by a page key, or that ended with the RECORDER closed, stayed in the project and never went into RECORDED, unsaid. Taken: it goes in under
   the name it has, with the same messages. In the step `recfail`, by [TRK] on the panel, with two controls.
+
+## The release review, second pass (`qa/v0.62-t19`, c3866264, on f43bdf54)
+
+| item | decision |
+|---|---|
+| **B2** a landed copy is untold only for the take named last | Taken (`rs_in`), with a fact in `notcopied` |
+| **C1** the RECORDER left open when a message goes by itself | Taken, in `recfail` |
+| **C2** a waiting copy hides a real failure behind it | Taken: 12 comes last, in `recfail`. A ninth message is still dropped: eight copies can wait at most |
+| **C3** the slot list refused for ever, never said | Taken: SAMPLES NOT SAVED after a minute, then a try every 30 s; in `notcopied` |
+| **B4** 14 says the take is gone; 9 after a whole save says NOT SAVED | Taken: IN ITS OWN PROJECT; 9 in the reload is SAVED, NOT RELOADED. That screen's NO goes to TRIM only while the slot is that take's (`smp_save_mine`, in `norm`) |
+| **B1** NO on TAKE NOT SAVED drops a take that still plays | Deferred: the label says DROP, and YES can be pressed for as long as he likes. Kept in RAM it needs the slot left out of the slot list's write: next build |
+| **B3** FUNC within 100 ms of a knob: any write through the setter | Deferred to the next build, first in the emulator: who else writes through it. In every released build |
+| **B5** the owner's lost take | Open. Both questions asked (TODO) |
+| C4 `kh_key` if KEYBOARD's release never comes; two word sizes | Deferred: no way for the release to be lost was found |
+| C5 scenes | 5, 14 and 15 drawn now; `untell` and the order have facts. A project changed during a copy: not run yet |
+| Proposals: a switch that waits for the copies; one status word a slot | Next build's stability work |
+
+Room for it: CONTACT's and LIGATURE's logos are out of the ColdFire page (neither is in any list). LIGATURE's comes back with it in January.

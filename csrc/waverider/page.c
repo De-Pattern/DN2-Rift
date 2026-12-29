@@ -309,12 +309,12 @@ static int lg_logo_of(int t, int *label)
     case 18: return LOGO_FASCIA;
     case 19: return LOGO_ORGAN;
     case 20: return LOGO_SILT;
-    case 21: return LOGO_LIGATURE;
+                                                        /* (0.62-t19: LIGATURE, 21, out until it is listed again) */
     case 22: *label = 2; return LOGO_JUNCTION;               /* RIFT v0.43: a transistor (DIGIDRUM's until v0.42) */
     case 17: *label = 3; return LOGO_FLEX;
     case 24: *label = 4; return LOGO_PLATEAU;           /* RIFT v0.18: its own logo, FX (owner) */
     case 28: *label = 4; return LOGO_CHORUS;            /* RIFT v0.33: CHORUS (kittito's Monomachine chorus): one wave, three voices, FX */
-    case 27: *label = 4; return LOGO_CONTACT;           /* RIFT: CONTACT, the FX machine: a contact disc on a ringing surface, FX */
+                                                        /* (0.62-t19: CONTACT, 27, is in no list since v0.46: its logo is out) */
     case 9: *label = 1; return LOGO_SMEAR;              /* RIFT v0.18: SMEAR's own logo, SAMP */
     case 25: return LOGO_CONTOUR;
     case 26: return LOGO_SPALL;                         /* RIFT v0.25: chips thrown off a struck surface */

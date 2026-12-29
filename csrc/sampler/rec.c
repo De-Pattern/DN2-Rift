@@ -818,7 +818,7 @@ static void combo_poll(void)
 int rec_fail_why __attribute__((section(".data"))) = 0;      /* on the screen, or waiting for it */
 int rec_fail_slot __attribute__((section(".data"))) = -1;
 static int fail_was __attribute__((section(".data"))) = 0;   /* the RECORDER was up under it */
-extern int smp_save_why, smp_save_again(int k);
+extern int smp_save_why, smp_save_again(int k), smp_save_mine(int k);
 int smp_question_up(void);
 int rec_fail_again(void) { return 0x350 >> rec_fail_why & 1; }      /* 4, 6, 8, 9 (why is 0..14) */
 
@@ -868,8 +868,10 @@ void smp_rec_untell(int slot)
     if (rec_fail_why != 12 || rec_fail_slot != slot)
         return;
     rec_fail_why = 0;
-    if (rec_phase == PH_FAIL)
+    if (rec_phase == PH_FAIL) {
         rec_phase = PH_REC;
+        rec_overlay = fail_was;                 /* the page it came up over */
+    }
     smp_overlay_dirty = 1;
 }
 
@@ -879,7 +881,7 @@ static void fail_close(int yes)
     int k = rec_fail_slot, why = rec_fail_why, could = rec_fail_again(), again = yes && could && smp_save_again(k);
     rec_fail_why = 0;
     smp_overlay_dirty = 1;
-    if (!again && why == 8) {                   /* on the +Drive already: TRIM, as after any save */
+    if (!again && why == 8 && smp_save_mine(k)) {       /* on the +Drive already: TRIM, as after any save (never another project's slot) */
         smp_save_why = 0;
         again = 1;
     } else if (could && !yes) {
@@ -927,12 +929,14 @@ static void fail_poll(void)
         } else if (rec_phase != PH_WORK)        /* (the RECORDER was closed: no TRIM, no FILE NAME) */
             store_own(rec_saved_slot);
     }
-    if (!rec_fail_why)
-        for (int j = 0; j < PEND; j++)
-            if (pend_why[j]) {
-                smp_rec_tell(pend_slot[j], pend_why[j]);        /* (it leaves the queue there) */
-                break;
-            }
+    if (!rec_fail_why) {
+        int at = -1;
+        for (int j = 0; j < PEND; j++)          /* (a copy still waiting last: 12 is not always drawn, and hid what is behind it) */
+            if (pend_why[j] && (at < 0 || pend_why[at] == 12))
+                at = j;
+        if (at >= 0)
+            smp_rec_tell(pend_slot[at], pend_why[at]);          /* (it leaves the queue there) */
+    }
     if (rec_fail_why && (rec_fail_why != 12 || rec_overlay || rec_fail_any > 1) && rec_phase == PH_REC && rec_state != 1 && rec_state != 2 && !smp_fb_open && !smp_lst_open
         && !smp_question_up()) {
         fail_was = rec_overlay;
