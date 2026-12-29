@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-29
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 10:40 | this row's commit | **A firing at about 10:37 ET; no message text reached this session: started.** The last row is "stopped" (report 89 and its late-message row): no overlap. New since `e427d5a7`: `wip/t21` = `rc/v0.62-t19` to `9edcd783`, `wip/t22` to `84ea0d27` (SPALL's rings and F158's REST_SILENT in `7b035b0a`; TAKEN-stability's rows of 10:02 and 10:36, which I take as what fired this). A pass is being written; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-28
 
 | time (ET) | commit | what | why | what it changes |
