@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T19:43:41+00:00",
+ "updated": "2026-12-29T19:46:00+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
     "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire): "
    ],
-   "log_written": "14:36"
+   "log_written": "14:44"
   }
  ]
 }
