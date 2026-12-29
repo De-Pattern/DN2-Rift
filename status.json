@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-29T03:32:36+00:00",
- "note": "Gating on the owner's laptop runner (v0.62-t19, source 81023cf).",
+ "updated": "2026-12-29T13:07:10+00:00",
+ "note": "Gating on the owner's laptop runner (v0.62-t19, source 9edcd78).",
  "gates": [
   {
    "label": "v0.62-t19 \u00b7 full gate (laptop)",
-   "done": 24,
+   "done": 0,
    "total": 75,
-   "frac": 0.32,
-   "status": "FAILED: FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): {\"TRK + CLEAR: every con",
-   "state": "bad",
-   "last": [
-    "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
-    "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
-    "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
-    "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it"
-   ],
-   "log_written": "22:32"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "08:07"
   }
  ]
 }
