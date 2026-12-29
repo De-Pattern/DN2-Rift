@@ -3066,3 +3066,17 @@ Questions:
 2. Is the stride of SILT's lines free to become 0xC080 (the span says 16 x 0xC080 "for SILT 2")? Anything that reads 0xC000 outside `line_base` and `memmap`'s footprint?
 3. The owner's MAT SILT reading: if you ask him before my list reaches him, ask for the build, MAT and MODE with it.
 4. Does DN2 mk2's library superblock check on RIFT, and RIFT's on DN2 mk2? If not, a take recorded right after a change of firmware stays in the project with NOT SAVED on a box nobody is looking at (section 5).
+
+## 2026-12-28 night (a firing at about 20:50 ET, after `rc/v0.62-t19` was pushed; no message text seen): the eighty-ninth report: `e427d5a7` read: right; F161; three notes
+
+`STABILITY-AUDIT.md`, "eighty-ninth report". `rc/v0.62-t19` at `e427d5a7`. A read only, nothing run (a new container; the commit is ColdFire C and gate scripts; no DSP object changed since `e77e8b96`, so report 88's figures are this tree's). No unit risk.
+
+- **(a) `e427d5a7` is right as read**, part by part (the report's table): the refusals, `save_fail`, the again, `fail_poll` before the TRIM line, `rs_fail`, the host drop against a recording's own put and the stage buffer. It closes both readings of the lost take from the inbox note, and a third: BOUNCE pressed while a take's save ran with the RECORDER closed went TRIM, FILE NAME, ASSIGN on an empty slot.
+- **F161 (function, ColdFire only).** The 20 s give-way sits in the branch of `rs_poll` that runs only while a recording waits. With none waiting, a stopped send still holds `lp_poll` (LOAD TO PROJECT, previews, a take's move) until power-off. Fix: the stillness test outside that branch; a fact for `notsaved`: "a stopped send gives way to LOAD TO PROJECT too".
+- **Notes (not numbered):** the mark leaves out `lp_at`, so a copy waiting behind a long library copy is called stalled while it moves; `fail_poll` does not ask `sn_up()` nor for SLICE's, PLATEAU's, LIGATURE's and TUNING's screens, and under the message their keys go to stock; one message slot; IN PROJECT RAM is said for a take that is saved in the project (reasons 10 to 13).
+
+Questions:
+
+1. F161: taken, or is the give-way meant for recordings only?
+2. Does the page's TRANSMIT begin again after a WRITE refused with the unit's place? After a drop every WRITE is answered that way.
+3. How long does a 64 KB chunk of a library-to-pool copy take on the unit?

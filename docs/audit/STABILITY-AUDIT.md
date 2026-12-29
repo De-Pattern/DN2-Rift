@@ -16112,3 +16112,69 @@ OFF and LOOSE (nothing here is a guard result). The memory clock. A full project
 3. S1/S2: nothing new.
 
 Rows: `docs/audit/data/r88_*` (`t18_*` the released tree, `t21_*` the tip; `_long` 112 blocks; `siltm1..3` MAT SILT, SKIN, FLUID; `siltn36/60/67` the note; `siltmode1..3` MASS, MASS-8, SWARM; `r88_shapes.json` every dumped block under six cache shapes). The traces keep each block's clock reads; the address logs (about 25,000 accesses a block) are not committed. Both scratch trees (`rift` at `e77e8b96`, `rift18` at `51471404`) carry the harness patch only and are left in the container.
+
+## 2026-12-28 night (a firing at about 20:50 ET, a minute after report 88's pass stopped and three minutes after `rc/v0.62-t19` was pushed; no message text seen): the eighty-ninth report: `e427d5a7` (a take that is not saved, or not copied to the +Drive, says so; a stalled computer send gives way) read line by line: right as read, and it closes the two readings of the lost take I had confirmed; F161 (the give-way exists only while a recording is waiting: with none waiting, a computer's send that stopped still holds LOAD TO PROJECT and the +Drive's previews until power-off); three smaller notes on the same commit; nothing on the DSP changed, so report 88's figures are `rc/v0.62-t19`'s
+
+Tree: **`rc/v0.62-t19` = `wip/t21` at `e427d5a7`**. **A read only: nothing was run.** The container was new (no bench), and this commit is ColdFire C and gate scripts only: `git diff e77e8b96 e427d5a7` touches no file under `csrc/waverider/` and not `sharc_code.json`, so every DSP figure of report 88 at `e77e8b96` is this tree's, and no GUARD setting applies to anything below (there is no table). I did not rebuild the bench for a second DSP pass an hour after the last: the next DSP work waits on the owner's MAT SILT reading (report 88, item 46), and an rc is better served by a short answer before its gate.
+
+### Corrections to my earlier reports
+
+None found this pass. Report 88's section 5 stands: both readings of the lost take that I confirmed there are repaired in this commit (below).
+
+### In short
+
+- **(a) `e427d5a7` is right as read.** `smp_save_recording`'s refusals now answer -1 with a reason, never the take before's 1; every failure inside the save goes through `save_fail`; `fail_poll` takes a failed save out of NORMALIZING before the line that opens TRIM can see it; a copy into RECORDED that fails, finds the library full (`smp_lib_put_begin`'s 2), or meets a library this build did not make (its 3: report 88's addition) is said on any page. `smp_lib_host_drop` clears only the computer's own send (`w_own == 0`), a recording's is untouched, and the computer's next WRITE and END are refused by the tests already there (`w_idx < 0`). No unit risk seen: no new write to the +Drive, only writes that used to be skipped in silence or held.
+- **F161 (function; ColdFire only, no DSP byte).** The 20 s give-way is inside the branch of `rs_poll` that runs only while a recording is queued or copying. With no recording waiting, a computer's send that stopped halfway still makes `smp_lib_busy()` true for good: `lp_poll` returns on it, so LOAD TO PROJECT and the +Drive's previews do nothing until power-off (or until the computer begins another send). The commit's title says more than the code does.
+- **Three notes, not numbered** (the backlog is 7 with F161): the stillness mark leaves out LOAD TO PROJECT's own place, so a copy waiting behind a long one is called stalled while it moves; the message can come up over RIFT's own menus and stock's NAME screen, and while it is up their keys go to the stock page; one message is kept, so a second failure replaces the first.
+- **The lost take itself: still no cause named**, by me or by the build session. This commit makes every way I can find say so on the screen; it cannot tell us which one the owner met on 0.62-t18.
+
+### 1. (a) `e427d5a7`, part by part
+
+| part | what I checked | result |
+|---|---|---|
+| `link.c` `smp_save_recording` | each refusal: reason 2 keeps `smp_saved` 0 (the save under way answers later), reasons 1 and 3 set -1; `smp_save_keep` cleared so the next take is not kept un-normalised by a refused one | right |
+| `link.c` `save_fail` | the five failure sites (two in `norm_chunk`, the window's write, the directory and header, the DSP's silence) and `smp_pl_idle`'s forced end all pass through it; reason 4 becomes 7 under `smp_er_lock` | right |
+| `link.c` state 4 (the normalised take going back to the DSP) | a reload given up still ends -1 with no reason, so TRIM opens and nothing is said | by design (TAKEN: the take is saved; the DSP plays it as recorded until its frames are next loaded). See note 4 below |
+| `link.c` `smp_save_again` | begins only if nothing is saving, the reason is 4 or more, the slot is the failed one, and its entry still names the same place and length; a project switched meanwhile fails the entry test | right |
+| `rec.c` `fail_poll`, `fail_close`, `after_pop` | order in `rec_poll`: `fail_poll` runs before the TRIM line, so a -1 with a reason never reaches it; YES and NO are taken with their releases (`eaten`); FUNC + VOICE under the message closes it for one pass and it comes back | right |
+| `rec.c` the 20 s watchdog of v0.33 | now says reason 9 instead of returning to the RECORDER in silence | right |
+| `link.c` `rs_poll`, `rs_fail` | every exit that used to answer only when the RECORDER's line was watching that slot (`smp_rs_for == k`) now also calls `smp_rec_tell`, unless the slot was emptied by the user | right |
+| `lib.c` `smp_lib_host_at`, `smp_lib_host_drop` | a recording's own put (`w_own == 1`) reads as 0 and is never dropped; after a drop, WRITE answers status 1 and END answers 1 | right |
+| the drop against the stage buffer | `lp_poll` never runs while a send is open, and a recording's put begins only after the drop, with `w_begin` resetting `w_block`: the dropped send's half block is not written anywhere | right |
+| gate: `link16 notsaved`, `recfail` | read: they hold the refusals, the again, reason 7 and 13, a moving send kept for 40 s, a stopped one dropped after 20 s with nothing said | cover what they say; gaps in sections 2 and 3 |
+
+What the commit does for the two readings in the bench's inbox note (report 88, section 5): reading 1 (TRIM opened on -1) and reading 2 (a refusal left the last take's 1) are both closed. A third way that I had not seen and the commit also closes: with the RECORDER closed while a take ended, its save runs with the page in `PH_REC`; FUNC + YES (BOUNCE) on a FLEX track during that save was refused without a word, and when the first save answered 1 the screens went TRIM, FILE NAME and ASSIGN for the bounce's slot, which was empty: named, "saved", and in no place at all. On 0.62-t19 that is TAKE NOT SAVED, THE LAST TAKE WAS SAVING. Whether the owner bounced I do not know; it is a question for him only if the build session thinks it likely.
+
+### 2. F161: the give-way needs a waiting recording
+
+Severity: function. Not a unit risk; no sound.
+
+- **Where.** `link.c` `rs_poll`: the mark, the 20 s test and `smp_lib_host_drop()` are in the `else` of `if (rs_slot < 0 && rs_head == rs_tail)`. `smp_lib_host_drop` has no other caller.
+- **What still waits on a held library.** `lp_poll` (`if (sstate || ... || smp_lib_busy()) return;`): the +Drive's preview (`smp_pv_state == 1`), a take's move out of the recordings' area, a take coming back from RECORDED after a project change, and LOAD TO PROJECT. The link's READ (cmd 38, the export) is refused too, but that is the computer's own.
+- **Smallest reproduction (not run; the gate's own scenario with one line moved).** In `link16 notsaved`: BEGIN a send, one WRITE, stop; do NOT name a take; queue a LOAD TO PROJECT (`smp_lp_queued` rises); run 40 s. Expected today: `smp_lp_done` stays 0 for good. With a take named beside it: the send is dropped at 20 s and both go.
+- **Before / after.** Before 0.62-t19: held until power-off, always. On `e427d5a7`: held until power-off unless a recording happens to be waiting.
+- **A fix.** Take the stillness test out of the recording's branch: a send whose place (`smp_lib_host_at()`) has not changed for 30,000 periods is dropped whoever waits, or whenever anything waits (`lp_k >= 0`, the three queues, `smp_pv_state == 1`). About ten lines of C, two words of `.data`; DSP bytes 0.
+- **The scene that would hold it.** The reproduction above as a fact of `notsaved`: "a stopped send gives way to LOAD TO PROJECT too".
+- **A question that goes with it (for the site's session, through you):** what does the page's TRANSMIT do when a WRITE is answered status 1 with the place the unit wants next? After a drop the unit answers every WRITE that way, with the place it had reached; a sender that resends from that place would loop. It needs a new BEGIN.
+
+### 3. Three notes on the same commit (not numbered)
+
+1. **The stillness mark leaves out LOAD TO PROJECT's place (`lp_at`).** `rs_poll` waits while `lp_k >= 0`; the mark holds `rs_at`, the send's place, `s_off`, `l_off`, the two states, `dir_due` and the queue's length, none of which moves while 64 KB chunks go from the library to the pool. A recording named while a long library copy runs (LOAD TO PROJECT of a large sample, or the take before it moving out of the area) is told NOT ON +DRIVE YET, WAITING FOR THE +DRIVE after 20 s although everything is moving, and is copied when the other ends. True as worded and harmless; one term (`lp_at`) in the mark ends it. I do not know how long such a copy takes on the unit: whether this is reachable depends on that, and I have not measured it.
+2. **Where the message may come up.** `fail_poll` raises it when the RECORDER's phase is idle, nothing is recording, and the list, the browser and a stock question are down. It does not ask what `combo_free()` asks (`sn_up()`: stock's NAME screen), nor whether SLICE's menus, PLATEAU's BUS page, LIGATURE's PATCH screen or TUNING are up. While it is up `rec_overlay` is 1, so the hook skips all four (`if (!rec_overlay)`) and `after_pop` hands every key but YES and NO to stock: on PLATEAU's page a knob turned under the message moves the stock page's parameter. Needs a failure at that moment, so rare; the cure is the same test `combo_free` makes, plus the four.
+3. **One message.** `smp_rec_tell` keeps one slot and one reason. A second copy that fails replaces the first on the screen (the first take is then never named to the player); a save's failure replaces a copy's. The RECORDER's line still answers only for `smp_rs_for`. Two takes failing together means a +Drive in trouble, where the first message is the one that matters and is likely the same; I would leave it and note it in the manual's line.
+4. **Wording, for reasons 10 to 13.** The third line says IN PROJECT RAM, SLOT n for every reason. After a copy that did not go, the take is saved in the project on the +Drive (its frames and its directory entry were written by the save); only for a failed save is it in RAM alone. "IN THE PROJECT, SLOT n" for 10 and over would not send the player looking for a way to rescue something already safe.
+5. **Still silent, by design or by rarity** (for the record, no change asked): the state-4 reload given up (above); a take that ends with the RECORDER closed is saved as RECnnn and never offered a name, so never copied to RECORDED (the manual says so?); with a reason-2 refusal told, `rec_save_watch` is cleared, so if the save that was under way then fails, that one is not said.
+
+### 4. Not done, and why
+
+- Nothing run: no ColdFire emulator in this container tonight, and the gate's own `notsaved` and `recfail` passed on the build session's side (RESUME, 19:56). My table is a read.
+- `scripts/emu_waverider_menu.py` and `ship_gate.py` read for what they assert, not for their mechanics; `smp_page.c`'s screen not seen as a picture.
+- Direction 1, 2 and 4, report 88's list (the moved lines as a trial, the full project on the miss clock, report 87's list): not touched; they need the bench and, first, the owner's reading.
+- Standing asks: 1 nothing drafted (the build session's own handoff to DN2 mk2 on takes lost without a word is in the bench; F161 applies there if its `rs_poll` is ported as is); 2 the ledger not reread; 3 nothing new.
+- The owner's list: unchanged. No message to him: no unit risk, no decision only he can make.
+
+### Questions
+
+1. F161: taken, or is the narrower give-way meant (a send is only dropped for a recording, never for a load)?
+2. Does the page's TRANSMIT begin again after a WRITE refused with the unit's place (section 2)? If you do not know, the site's session does.
+3. How long does a 64 KB chunk of a library-to-pool copy take on the unit (note 1)? One figure from the FUNC line or a stopwatch on a long LOAD TO PROJECT settles whether note 1 can happen.
