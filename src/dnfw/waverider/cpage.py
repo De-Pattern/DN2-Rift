@@ -103,6 +103,9 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
             _ia, _ib = dsp.dsp_id_sums()
             defines.update({"WR_DSP_ID": 1, "WR_DSP_ID_OFF": hex(dsp.DSP_ID_OFF) + "u",
                             "WR_DSP_ID_A": hex(_ia) + "u", "WR_DSP_ID_B": hex(_ib) + "u"})
+        # 0.62: LIGATURE's PATCH editor (lig.c, smp_page.c), out while MACHINE SEL does not list it (the owner: cut until January);
+        # a project's wirings are kept, sent and saved as before. 1 puts it back
+        defines["WR_LIG_EDIT"] = 0
         defines["WR_RIFT"] = int(_pp.RIFT)       # RIFT v0.17: md_page.c, the Machinedrum's and Monomachine's pages, left out
         _ = _pp
         from ..ligature import wire as _lw          # RIFT v0.12: LIGATURE's wirings (link.c, pools.c)

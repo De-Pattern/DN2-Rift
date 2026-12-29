@@ -1355,6 +1355,40 @@ def run(cx):
         left16 == 0 and i32("smp_pl_on") == 1 and i32("smp_pl_fx_n") == 4)
     settle()
 
+    # 17. 0.62-t20 (after the owner's lost take): a take named and the project changed at once: its copy into RECORDED ends before the switch
+    # (six seconds at most), whole, and nothing says it failed; a second one waiting too
+    watch["where"] = "17"
+    call("smp_pl_dirp")
+    dirp = guest_call.returned["d0"] & 0xFFFFFFFF
+    takes = {}
+    for q_, (k_, n_) in enumerate(((96, 40000), (97, 9000))):
+        at_ = SM.REC_OFFSET + 0x60000 + 0x20000 * q_
+        fr_ = bytes(rng.randrange(256) for _ in range(2 * n_))
+        pd_ = fr_ + bytes((-len(fr_)) % 512)
+        for j_ in range(len(pd_) // 512):
+            disk[STORE_SECTOR + 1 + at_ // 512 + j_] = pd_[512 * j_:512 * j_ + 512]
+        m.write(dirp + 8 + 16 * k_, struct.pack("<III", base + at_, n_, 0x3F800000) + bytes([1, 0, 0, 0]))
+        m.write(dirp + SM.LIBID_OFFSET + 4 * k_, bytes(4))
+        known[base + at_] = fr_
+        m.write(scratch + 0x300, f"ROAD {q_}".encode().ljust(36, b"\0"))
+        takes[f"ROAD {q_}"] = fr_
+        call("smp_rec_store_named", k_, scratch + 0x300)
+    done17, fail17 = long("smp_rs_done"), long("rec_fail_why") if "rec_fail_why" in syms else 0
+    other17 = 5 if i32("smp_pl_owner") != 5 else 6
+    r17 = switch(os_load, other17)
+    lib17 = {}
+    for j_ in range(2048):
+        e_ = on_disk(LIB + 1 + j_ // 8, 1)[64 * (j_ % 8):64 * (j_ % 8) + 64]
+        nm_ = e_[24:60].split(b"\0")[0].decode("latin-1")
+        if nm_ in takes:
+            st_, fn_ = struct.unpack_from("<II", e_, 0)
+            lib17[nm_] = 2 * fn_ == len(takes[nm_]) and on_disk(st_, (2 * fn_ + 511) // 512)[:2 * fn_] == takes[nm_]
+    notes["17"] = {"done": long("smp_rs_done") - done17, "why": long("rec_fail_why") if "rec_fail_why" in syms else None, "why_before": fail17,
+                   "in_recorded_whole": lib17, "owner": r17["owner"], "switches": r17["switches"]}
+    facts["17 a take named and the project changed at once: both copies are in RECORDED, whole, before the switch, and nothing says they failed"] = (
+        long("smp_rs_done") - done17 == 2 and lib17 == {n_: True for n_ in takes} and notes["17"]["why"] in (0, None, fail17)
+        and r17["switches"] == 1 and r17["owner"] == other17)
+
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0
     notes["dsp_watch"] = {"checked": watch["checked"], "bad": watch["bad"], "edit_lag": watch.get("edit_lag", 0)}
     io.pop("log", None)

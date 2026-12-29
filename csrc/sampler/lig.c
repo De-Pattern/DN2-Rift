@@ -225,6 +225,8 @@ static int page_up(void) { return lig_seen_draw == wr_draws; }
 /* the UI's item (rec.c's smp_ui_pop, after SLICE's menus) -> 1: ours */
 int lig_pop(u8 *it)
 {
+    if (!WR_LIG_EDIT)
+        return 0;
     u32 code = (u32)it[4] << 24 | (u32)it[5] << 16 | (u32)it[6] << 8 | it[7];
     u32 flags = (u32)it[8] << 24 | (u32)it[9] << 16 | (u32)it[10] << 8 | it[11];
     int press = it[0] == IT_KEY && (flags & F_PRESS) && !(flags & F_RELEASE);
@@ -289,5 +291,6 @@ void lig_poll(void)
 extern void smp_lig_draw(void *c, int state, int slot, int blk);
 void lig_draw(void *c)
 {
-    smp_lig_draw(c, lig_state, lig_cur, lig_blk);
+    if (WR_LIG_EDIT)
+        smp_lig_draw(c, lig_state, lig_cur, lig_blk);
 }

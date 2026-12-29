@@ -3418,7 +3418,9 @@ static void rs_poll(void)
             smp_rec_tell(rs_slot >= 0 ? rs_slot : rs_q[rs_tail % RSQ], 12);
         }
     }
-    if (smp_pl_busy() || sstate || dir_due || lp_k >= 0 || lp_head != lp_tail
+    extern int smp_pl_state;
+    if ((smp_pl_busy() && smp_pl_state != 2)         /* (a switch waits for this, its six seconds at most: smp_pl_idle) */
+        || sstate || dir_due || lp_k >= 0 || lp_head != lp_tail
         || (smp_lstate != L_DONE && smp_lstate != L_IDLE) || smp_pv_state == 1 || smp_pv_state == 2 || smp_er_lock)
         return;
     if (rs_slot < 0) {
@@ -3492,7 +3494,7 @@ static void rs_poll(void)
         put_le32(LIBID(rs_slot), lib_id(smp_lib_sum(lk), rs_addr));   /* the slot: that sample */
         dir_due = 1;
         smp_rs_done++;
-        if (is_recording((u32)rs_slot) && rl_head - rl_tail < RLQ) {   /* RIFT v0.47: then out of the area */
+        if (!smp_pl_busy() && is_recording((u32)rs_slot) && rl_head - rl_tail < RLQ) {      /* (in a switch: not into the next project's) */   /* RIFT v0.47: then out of the area */
             rl_q[rl_head % RLQ] = (signed char)rs_slot;
             rl_lk[rl_head % RLQ] = (short)lk;
             rl_addr[rl_head % RLQ] = rs_addr;
@@ -3672,7 +3674,8 @@ int smp_pl_idle(int force)
     extern int rec_busy(void);
     int quiet = smp_tables != 1 && (smp_lstate == L_DONE || smp_lstate == L_IDLE) && !sstate
                 && !dir_due && area_slot_due < 0 && lp_k < 0;
-    if (quiet && (force || !rec_busy()))
+    extern int smp_pl_state;
+    if (quiet && (force || (!rec_busy() && !(smp_pl_state == 2 && (rs_slot >= 0 || rs_head != rs_tail)))))
         return 1;
     if (!force)
         return 0;

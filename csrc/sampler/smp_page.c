@@ -3935,6 +3935,8 @@ static void lig_page1(void *view, void *c)
 /* lig.c's EDIT (STATE 1) and BLOCK (2) screens, over the page */
 void smp_lig_draw(void *c, int state, int k, int blk)
 {
+    if (!WR_LIG_EDIT)
+        return;
     lig_clear(c);
     u32 w0 = lig_word(k, 2 * blk), w1 = lig_word(k, 2 * blk + 1), last = lig_word(k, 2 * LIG_NB);
     int ty = (int)(w0 & 0xFF), sa = (int)(w0 >> 8 & 0xFF), sb = (int)(w0 >> 16 & 0xFF);
