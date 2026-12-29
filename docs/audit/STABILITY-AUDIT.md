@@ -16259,3 +16259,79 @@ Two resting notes and STRATA are sections 2's rows above. The other two:
 - **FASCIA: `REST_SILENT` holds, SAFE.** This is the run section 2 said was dropped; "FASCIA: not reached" there is superseded. OFF on FASCIA at this length was not run (at 109 blocks OFF and SAFE were the same block for block).
 - **`COUP_HOLD` holds on the grid.** It is the model only (your gate holds the DSP to it), one COUP value, the starting values of the other knobs, and renders of a quarter second: a ring longer than that could still build further at RING 127 on low FRQA, where the hold is the only thing between ring A and the clip. The highest rows are all off-frequency (FRQB 8 knob steps under FRQA), where the hold has let go: your "12 steps apart or more: nothing changes" is where I would look next, between 4 and 12 steps. Tool: `scripts/audit_spall_coup.py`; rows `data/r90_spall_coup.json`, `data/r90_fascia_safe_231000_long.json`.
 - **Not run:** DENS, SIZE and the particle types against the hold; COUP below 127; renders of a second or more; the DSP itself.
+
+## 2026-12-29 afternoon (the scheduled 13:47 ET firing; no message): the ninety-first report: today's JUNCTION fix (`live.EVEN_PUSH`, `8d07d68f`) holds on all fourteen panels it changes and on 24 random ones, the DSP its model bit for bit; F162's port passes on the tip; **F163: 32 more JUNCTION panels play nothing, all on TOPO LAM at QUAL ECO (the setting the machine loads with), with a named cause and a one-line table fix tried**; F164 (test gap): the new test's PICK EDGE row reaches the DSP as FLUX
+
+**Tree:** `wip/t22` at `930d407e` (VERSION 0.62-t20), its committed objects. **GUARD:** sections 1 to 3 run one JUNCTION voice's own program (`junction.bench.Dsp`) and its model (`live.Voice`); no guard, no frame clock and no other track is in them, so SAFE and OFF do not enter. Section 4 is the runner's own `guardmark` step as the gate runs it (its cases set their own guard words). **Clock:** where a cost is given it is the program's instruction count for the block (`Dsp.steps`), not unit time. Data: `data/r91_*`; tools: `scripts/audit_junction_*.py`.
+
+### Corrections to my own reports
+
+None this pass. (One slip inside the pass, caught before any figure was written: my first DSP run picked each option's lowest knob value, and the bench's frame word reads four of page 4's controls one step lower there, so "SINGLE" and "EDGE" reached the DSP as AUTO and FLUX. Rerun at the middle of each option's span, with an assert on what the DSP sees. It is F164 below, because the build's new test does the same.)
+
+### 1. (a) `8d07d68f`, JUNCTION's `EVEN_PUSH`: read and run. It holds.
+
+- **Read:** the push is inside `coll()`, after the odd nodes are negated, on INJ SCATTER only; the type and PICK are matched as type x 8 + PICK against the fourteen pairs of `EVEN_TYPES`. `opt(3)` and `opt(1)` overwrite the option word inside `coll()`; nothing after it in the BEHV chain reads the word again, and `BUS_LEAN` below loads its own. HAT and CYMBAL are not in the table. The output stays under the ceiling by the same last line as every panel (`_sat` then 0.9).
+- **Run, the DSP program against the model, bit for bit** (`audit_junction_jdsp.py`, `data/r91_jdsp.json`): all **fourteen** changed panels (KICK AUTO, CURR, DIFF, EDGE; SNARE CURR, DIFF, EDGE; CLAP AUTO, CURR, DIFF, EDGE; TOM CURR, DIFF, EDGE), two hits each (notes 60 and 55, velocity 110, 30 blocks): no differing block, peaks 0.136 to 0.873, all finite. Then **24 random panels** with INJ SCATTER and BEHV COLL held and the other 29 knobs, both notes and the velocity random (seed 163; 26 blocks, a second hit on block 14): no differing block, all finite, none past 0.9.
+- **Levels in the model** against the same panel on the other four INJ choices (velocity 127 and 38, the type's defaults else): the fourteen now sit inside their neighbours' range (for example KICK CURR 0.524 beside 0.524; SNARE DIFF 0.368 beside 0.448 to 0.630; before the fix 1e-7 to 2e-6). Nothing here says three is too much or too little.
+- **Cost:** the strike block's set-up only, on BEHV COLL: about 200 instructions more (SNARE's LAM strike 26,114 with BEHV AUTO, 26,310 with SCATTER and COLL). No ringing block changes.
+
+### 2. F163 (function): TOPO LAM at QUAL ECO is two chains that never meet, and 32 panels read the one nothing was put into
+
+- **Severity:** function (a hit that makes no sound at all; no unit risk, nothing unstable). It is the same family as today's fix and as `BUS_LEAN`, on a part of the panel the 525-panel render did not turn: that render held TOPO at AUTO.
+- **Smallest reproduction (on a unit):** a JUNCTION track, TYPE TOM, everything else as the machine loads (so QUAL is ECO), TOPO LAM, PICK EDGE. Every hit is silent, at any note and velocity. In the model and on the DSP program the output is **exactly 0.0** on every sample (`data/r91_jdsp.json`, the three `lam` rows that read 0.0; 400 blocks in the model).
+- **The cause, named.** `tables.topology("LAM", 6, ...)` lists the two chains first and the rungs last: (0,1) (1,2) (3,4) (4,5) (0,3) (2,5). ECO keeps the first `(2 x 6 + 2) // 3` = 4 edges, so both rungs are dropped: nodes 0, 1, 2 and nodes 3, 4, 5 are two separate networks. PICK EDGE reads the last kept edge, (4,5), in the second chain. TOM's own injection (nodes 0 and 1), INJ SINGLE (node 0) and CLAP's own (node 0) put charge only into the first chain. KICK has four nodes and its LAM keeps a rung; HAT injects on every node. At QUAL NORM all six edges are there and no panel of any type is silent.
+- **Measured, the model, the tip, every TOPO x INJ x PICK x BEHV of each type (1,225 panels a type, one hit, note 60, velocity 127, 30 blocks; `audit_junction_jscan.py`, `data/r91_jscan_summary.json`):**
+
+| type | QUAL ECO (as loaded): panels 40 dB or more under the type's median peak | of them exactly 0.0 | QUAL NORM | not finite | highest peak |
+|---|---|---|---|---|---|
+| KICK | 0 | 0 | 0 | 0 | 0.524 |
+| SNARE | **11**, all TOPO LAM | 5 | 0 | 0 | 0.657 |
+| HAT | 0 | 0 | 0 | 0 | 0.732 |
+| CLAP | 0 at velocity 127 (see below) | 0 | 0 | 0 | 0.900 |
+| TOM | **11**, all TOPO LAM | 10 | 0 | 0 | 0.650 |
+
+  The same 22 panels, and no others, with JUNC held at DIODE and at TRANS (1,225 panels a type each). No panel of any type on any other TOPO is 40 dB down.
+
+- **The panels (TOPO LAM, QUAL ECO; `audit_junction_jlamvel.py`, `data/r91_jlamvel_tip.json`, velocities 127, 32 and 8):**
+
+| type | INJ | PICK | BEHV | peak at velocity 127 | at 32 and 8 |
+|---|---|---|---|---|---|
+| SNARE | SINGLE | EDGE | all five | **0.0** | 0.0 |
+| SNARE | OPPOS | BUS | AUTO, DISCH, AVAL, LTCH | 5e-7 | the same |
+| SNARE | DUAL | BUS | COLL | 5e-7 | the same |
+| SNARE | SCATTER | EDGE | COLL | 6e-7 | the same |
+| TOM | AUTO, SINGLE | EDGE | all five | **0.0** | 0.0 |
+| TOM | SCATTER | EDGE | COLL | 6.7e-4 (56 dB under the median) | under 1e-4 at 8 |
+| CLAP | AUTO, SINGLE | EDGE | all five | 0.65 (heard) | **0.0 at velocity 64 and under** |
+
+  **32 panels: 22 silent at every velocity, 10 of CLAP's silent on soft hits only.** CLAP's are heard from about velocity 80 up because a junction in the first chain opens and the junctions' flow has its own pickup (`pf`), which no PICK choice turns off; under that velocity no junction opens and the output is exactly 0.0. The BUS rows are the `BUS_LEAN` case again (injections that sum to nothing, read as a plain sum): `LEAN_TYPES` leaves SNARE out as "quiet there, not silent", which is true on TOPO AUTO (0.14) and not on LAM at ECO.
+- **A fix, tried in a scratch copy of `src` (`data/r91_trial_lam_eco.diff`, two lines of `tables.compiled`): ECO's LAM keeps five edges on a six-node type**, so the first rung (0,3) stays and PICK EDGE reads it.
+  - **DSP bytes: none.** The edge count is a word of the type's table (`program.py`: "QUAL: NORM 0 (word 0), ECO 1 (word 1)"); the table's size does not change.
+  - **Before and after** (the same scans, `data/r91_jlam_*.json`, `data/r91_jlamvel_trial.json`): panels under 0.01 at velocity 127: SNARE 11 to **0**, TOM 11 to **0**; silent at velocity 32 or 8: SNARE 11, CLAP 10, TOM 11 to **0, 0, 0**. Lowest peak of any LAM panel after: 0.10 (CLAP OPPOS BUS).
+  - **The DSP program with the trial's table is the trial's model bit for bit** on sixteen panels (four a type, 24 blocks; `data/r91_jsteps_trial.json`).
+  - **What it costs:** one more edge on TOPO LAM at ECO only. Ringing block, instructions: SNARE 12,561 to 14,601; HAT 14,440 to 15,815 at most; CLAP 16,854 to 18,759 at most; TOM 11,056 to 11,691. Strike block: at most 2,500 more (SNARE 26,310 to 28,762). All under the same type's NORM (six edges).
+  - **What it changes that worked before:** every ECO LAM panel of SNARE, HAT, CLAP and TOM sounds different (five edges for four), about 700 panels; for example SNARE's default LAM panel peaks 0.592 for 0.614. That is the price, and by the rules it is yours to weigh: a `live` switch with False as today, as `EVEN_PUSH` has.
+  - **Not tried:** rungs listed before the chains (it would also change LAM at NORM, where nothing is wrong); a lean for PICK EDGE like FLUX's quarter on node 0 (it would cover EDGE and leave SNARE's four BUS rows, and it costs DSP code).
+- **A test to hold it** (model only, about 20 s under CPython): every INJ x PICK x BEHV on TOPO LAM for the five network types, at QUAL ECO and NORM, velocities 127 and 8: peak at least 1e-3. A wider one for the gate's unit step if the time is wanted: all 1,225 panels a type (four minutes). And one assert in `tables.compiled`: at both edge counts, each type's kept edges join every node that an INJ pattern or a PICK can name to node 0.
+
+### 3. F164 (test gap): `test_scatter_and_coll_are_heard`'s PICK EDGE row reaches the DSP as FLUX
+
+- **Severity:** test gap. No unit risk, no sound; the units are not affected (`machines.rep_word` sends the middle of an option's span).
+- **What:** INJ, JUNC, PICK and PITCH ride records whose word holds fewer than 128 steps, so the bench's `knobs_seen(knobs_words(k))` returns k - 1 for 27 values of k, among them 26 and 92. The test's `at()` takes the lowest knob of an option's span: 26 is INJ SINGLE's and JUNC DIODE's lowest, 92 is PICK EDGE's, 96 PITCH INHARM's. `bench.compare` gives the DSP and the model the seen value, so the row `("KICK", "EDGE", "COLL")` compares SCATTER, **FLUX**, COLL, a panel `EVEN_PUSH` does not touch; its `changed` half runs the model alone on the unseen knobs, so the row passes. **No row of the test runs the push on PICK EDGE (four of the fourteen panels) on the DSP.** Section 1 ran all four at mid-span: they are right.
+- **Fix:** `at()` returns the middle of the span (as `rep_word`), in that test and in `test_v062_bus_is_never_silent` (line 370; its own rows use OPPOS, SCATTER and BUS, which survive), and an assert that `knobs_seen` gives back the option asked. DSP bytes: none.
+
+### 4. (a) `d7947e88`, F162's port: the runner's `guardmark` on the tip
+
+- The whole step run here on `930d407e` (`data/r91_guardmark.txt`, 1,176 s): **every fact passes**, "a held SILT note that almost fits is not heard in pieces (F158)" among them: `whole` 38,184, heard before, 0 blocks heard in the crowded stretch, heard after. The control (the rule off: two blocks heard, the case fails) is yours, in TAKEN-stability; I did not repeat it. `aef01b17` (the bundler refuses a release the manual's history lacks) and `930d407e` (FASCIA's FDBK test) read, nothing to add.
+
+### Not run, not checked
+
+- Anything under a guard or a frame clock this pass, SAFE or OFF: sections 1 to 3 are one voice alone. JUNCTION's cost words with the trial's fifth edge were not run in the walk (by count it stays under the type's NORM, which the guard already carries).
+- The scans turn page 4's TOPO, INJ, PICK and BEHV, with JUNC at AUTO, DIODE and TRANS and QUAL both ways. PITCH, RAIL, JUNC SCHMITT and MIXED, the 24 continuous knobs, and CYMBAL (not the network's) were not turned. Notes other than 60 only on seven panels.
+- The trial was not built into an object or an image; `memmap` and the image's room were not run (no code or table size changes by reading).
+- Left from report 90's list, still open: SILT on OFF at the fitted prices; MASS and SWARM in the cache model; the 12-track pattern's lost notes (your count today: 9 of 72). F134, F135, F157 and F161 have no decision yet: backlog 6 with F163 and F164.
+- The owner's unit: F163's reproduction is ten seconds on any build since TOPO came; it is on his list as a check, not needed for the fix (the program is its model bit for bit).
+
+### Standing asks
+
+1. Nothing drafted for DN2 mk2: JUNCTION is RIFT's only. 2. The crossing ledger was not reread this pass. 3. Nothing new on S1 or S2.

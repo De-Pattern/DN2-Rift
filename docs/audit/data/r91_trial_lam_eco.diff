@@ -1,0 +1,11 @@
+--- a/src/dnfw/junction/tables.py	2026-12-29 13:50:10.282485475 -0500
++++ b/src/dnfw/junction/tables.py	2026-12-29 13:57:14.156176364 -0500
+@@ -1020,6 +1020,8 @@
+         es = [tuple(e) for e in b["edges"]] if t == "AUTO" else topology(t, n, len(b["edges"]))
+         e_norm = len(es)
+         e_eco = max(3, (2 * e_norm + 2) // 3)
++        if t == "LAM" and n >= 6:                 # TRIAL (auditor, F163): keep the first rung, or ECO's LAM is two chains that never meet
++            e_eco = e_norm - 1
+         topo.append((e_norm, e_eco, [e[0] for e in es] + [0] * (E_MAX - e_norm), [e[1] for e in es] + [0] * (E_MAX - e_norm)))
+     half = n // 2
+     inj_pat = []
