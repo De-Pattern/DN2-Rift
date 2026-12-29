@@ -151,3 +151,24 @@ def test_grains_after_the_strike(body, exct):
     dry = L.Voice(dict(q, DUST=0), 57.0).render(80 * 32 / 48000)
     assert np.abs(out[64 * 32:] - dry[64 * 32:]).max() > 1e-4
     same(q, 57.0, 80, off=70)
+
+
+@pytest.mark.parametrize("body", BODIES)
+@pytest.mark.parametrize("exct", ["MALLET", "BOW", "BLOW"])
+def test_fdbk_moved_inside_a_note(body, exct):
+    """REVIEW-v0.62-t19 C7: FDBK up from 0 inside a held note, down to 0 and up again (a lock, an LFO): bit for bit, finite, under the note's ceiling, and heard"""
+    q = dict(EXCT=E(exct), BODY=Y(body), FDBK=0)
+    at = {10: 90, 24: 0, 34: 127, 44: 20}
+    d, v, still = B.Dsp(q, 48.0), L.Voice(q, 48.0, 0.8, seed=1), L.Voice(q, 48.0, 0.8, seed=1)
+    differs = peak = 0.0
+    for j in range(56):
+        if j in at:
+            d.mem.put(d.L.C["q_FDBK"], B.bits(float(L.knob(at[j]))))
+            v.k["FDBK"] = L.knob(at[j])
+        a, b, c = d.block(), v.block(), still.block()
+        assert np.array_equal(a.view(np.uint32), b.view(np.uint32)), (j, a[:4], b[:4])
+        assert np.isfinite(b).all() and np.abs(b).max() < 6.5, (j, float(np.abs(b).max()))
+        if j < 10:
+            assert np.array_equal(b, c)
+        differs, peak = max(differs, float(np.abs(b - c).max())), max(peak, float(np.abs(c).max()))
+    assert differs > 0.003 * peak > 0, (differs, peak)      # (-50 dB of the note: a bow has only begun)
