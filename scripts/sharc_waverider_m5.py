@@ -4692,12 +4692,12 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
 
     bpm120 = 120 * 120                         # (base_frame carries none: every block of this step says 120, the settling too, so none is a change)
 
-    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None):
+    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None, t0=0):
         """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next. TEMPO: (from this block on, the frame's
         tempo word a block, BPM x 120)"""
         rows, i7 = [], m2.word_reg(state, "I7")
         for b in range(n):
-            f = bytearray(base_frame(sound, machines, t0=0).to_bytes())
+            f = bytearray(base_frame(sound, machines, t0=t0).to_bytes())
             for i, v in SET.items():
                 struct.pack_into("<H", f, PLATE_FRAME_PRE + 2 * (i - 41), v)
             if move and b >= move[0]:
@@ -4766,7 +4766,10 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     still, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(99, None))
     wander, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: bpm120 + (b % 3 - 1) * 6))
     jump, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: bpm120 * 3 // 4))
-    woke = {n_a: [sorted(x["ran"]) for x in q_] for n_a, q_ in (("still", still), ("wander", wander), ("jump", jump))}
+    # (F165, the auditor's report 92: 0x2414DC held the tempo only while track 1 was on stock type 0: the same two with FASCIA on track 1)
+    still18, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(99, None), t0=18)
+    jump18, _ = play(settled, n=16, rest_at=1, hit=(), tempo=(5, lambda b: bpm120 * 3 // 4), t0=18)
+    woke = {n_a: [sorted(x["ran"]) for x in q_] for n_a, q_ in (("still", still), ("wander", wander), ("jump", jump), ("still18", still18), ("jump18", jump18))}
     print("    fxrest tempo, what ran a block:", woke, flush=True)
     level = {E3[k].name: [round(rms(outs(x[HIT:], k)), 8) for x in (n_, r_)] for k in range(3)}
     apart = {E3[k].name: float(np.max(np.abs(outs(n_[HIT:], k) - outs(r_[HIT:], k)))) for k in range(3)}
@@ -4834,6 +4837,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         "at rest a tempo that stands wakes nothing": not any(woke["still"][1:]),
         "nor does a followed clock's wander (0.05 BPM)": not any(woke["wander"][1:]),
         "and a new tempo wakes the delay, whose time follows it": not any(woke["jump"][1:5]) and all(1 in x for x in woke["jump"][8:]),
+        "both with FASCIA on track 1 too": not any(woke["still18"][1:]) and not any(woke["jump18"][1:5]) and all(1 in x for x in woke["jump18"][8:]),
         "silent blocks are counted: three short of its rest, three blocks more":
             [len(x["ran"]) for x in ag] == [3] * 4 + [0] * 4,
         "the guard holds back what may run, no more": all(held_got[k] == v[1] for k, v in want.items()),

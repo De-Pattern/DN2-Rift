@@ -704,3 +704,11 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
   does not go into. It hears the other chain's last edge too (`live.LAM_JOIN`); SNARE's BUS there leans as the other types' does. SNARE 0 -> 0.66, TOM 0 -> 0.17, a soft CLAP
   0 -> 0.61, SNARE on BUS 4e-7 -> 0.35 (peak, model). HAT, KICK and every other panel unchanged. `test_lam_at_eco_is_heard`, bit for bit against the DSP code.
 - **F164 (the tests set an option by a value at its span's edge): taken**, `_mid()` in `test_junction_program.py` picks the middle.
+
+**2026-12-30, the auditor's report 92 (F165 to F167), on 0.62-t20's tree:**
+- **F165 (0x2414DC is the tempo only with track 1 on stock type 0): cured before the report** (56af3311: `fxrest.TEMPO` is 0x257E80, the word stock's delay reads). **The test gap: taken**,
+  `fxrest` plays a standing tempo and a jump with FASCIA on track 1 as well.
+- **F166 (`SMP_SLOW` asked of every ringing block): right, deferred to 0.62-t21** with trial BV as the way in. The 25,000 is meant for the wrap's and the end's block, as the comment says.
+  Not now: a knob that makes the next block slow would end up to 9,000 past HARD, both figures (7,000 and 20,000) are at memory prices the owner's photo of 0.62-t19 (his test 2) is to
+  settle, and the 8 + 8 pattern loses no note today (0 of 96 over 1,000 blocks).
+- **F167 (OFF stops a ringing sample sooner than SAFE): right, deferred with F166**: the same line.
