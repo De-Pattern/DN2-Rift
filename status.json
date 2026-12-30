@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T18:08:45+00:00",
+ "updated": "2026-12-30T18:10:56+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 66,
+   "done": 67,
    "total": 75,
-   "frac": 0.88,
-   "status": "running: sharc_memmap",
+   "frac": 0.893,
+   "status": "running: keystream",
    "state": "run",
    "last": [
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
-    "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS"
+    "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
+    "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
    ],
-   "log_written": "13:06"
+   "log_written": "13:10"
   }
  ]
 }
