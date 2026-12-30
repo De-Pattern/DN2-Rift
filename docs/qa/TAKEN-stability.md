@@ -698,3 +698,9 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
   never wakes anything. The tempo is the float at 0x2414DC; the delay's own time (0x80459370) follows it with none of its seven settings moving. So a delay at rest never heard of a new tempo,
   and its next echo began at the old time and slid (since 0.62-t15). **Fixed**: `fxrest.TEMPO`, and a move under 0.05 to 0.1 % (a followed clock's wander) does not count. Step `fxrest`, three checks.
 - **F135:** no decision yet.
+
+**2026-12-29, the auditor's F163 and F164 (JUNCTION):**
+- **F163 (TOPO LAM at QUAL ECO silent on SNARE, TOM and a soft CLAP with PICK EDGE): taken.** The six nodes make two chains that never meet, and EDGE read the one the hit
+  does not go into. It hears the other chain's last edge too (`live.LAM_JOIN`); SNARE's BUS there leans as the other types' does. SNARE 0 -> 0.66, TOM 0 -> 0.17, a soft CLAP
+  0 -> 0.61, SNARE on BUS 4e-7 -> 0.35 (peak, model). HAT, KICK and every other panel unchanged. `test_lam_at_eco_is_heard`, bit for bit against the DSP code.
+- **F164 (the tests set an option by a value at its span's edge): taken**, `_mid()` in `test_junction_program.py` picks the middle.
