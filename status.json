@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:51:00+00:00",
+ "updated": "2026-12-30T17:53:10+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 65,
    "total": 75,
    "frac": 0.867,
-   "status": "running: coupled_flexlag",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
@@ -15,7 +15,7 @@
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
    ],
-   "log_written": "12:38"
+   "log_written": "12:52"
   }
  ]
 }
