@@ -45,3 +45,11 @@
 | C3 the level FELT is given | **deferred** | the owner's ears first |
 | C4 the swapped pair, a comment | **taken** | the rest: noted |
 | the announcement | **taken** | both lines are in it |
+
+## The auditor's report 93 (c1425c26, on `24027590`), before the gate: no unit risk, nothing that holds the gate
+
+| item | decision | why, and where |
+|---|---|---|
+| F169 the scene never hears FELT pass a note | **taken** | scene `felt`: a 220 Hz saw at 0.099 and 0.0099 put in at FELT's entry: the assembled program word for word the model's under the knee too, its level within 3 dB; the by-turns bound is 0.5 |
+| the pointer DM(I4, M6) | **taken** | the reason written in `felt/program.py` |
+| F168 a standing offset under a loud bright note | **deferred**: the owner's ear on 0.62-t20 first | it is the page's formula, which is what was chosen; a DC blocker (about 130 instructions a block) is ready to try for 0.62-t21 if thumps are heard. In the test list |

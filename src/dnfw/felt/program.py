@@ -19,6 +19,9 @@ there is no glide, so what it wrote is never read as ours. It reads none of ours
 
 The coefficients are worked out once a block and stepped four times through it (every 8 samples, a straight line from the last block's).
 
+The track's floats are written by DM(I4, M6): L4 = 0 and M6 = 1 as found, which stock's own filter arms rest on in the same function and none writes there
+(audit report 93).
+
 Registers: the C runtime's kept ones (R3, R5-R7, R9-R11, R13-R15) are saved in SAVE. I4 is the only index register, and it is the runtime's scratch."""
 
 from __future__ import annotations

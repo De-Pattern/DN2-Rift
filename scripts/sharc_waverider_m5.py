@@ -4586,6 +4586,7 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
         bootstream.write_span(plain, at, stock_b)
     inits = {w: init_on(snap, m2mach, Image(dk, x)) for w, x in (("built", built), ("plain", bytes(plain)))}
     seen, bad, peak, checks, numbers = [], [], [0.0], {}, {}
+    saw = [0.0, 0, [], []]                              # (a saw's level or 0, its next sample, what went in, what came out)
 
     def frame(ftype, b, tracks=1, reso=100):
         f = FR.init_frame(sound, 1, cf_filter=ftype, trigger=b in (0, 5),
@@ -4602,6 +4603,12 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
         st = r.state
         s = (m2.word(st, m2.word_reg(r, "I6") - 20) + m2.word_reg(r, "I11")) & 0xFFFFFFFF
         buf = m2.word_reg(r, "I5")
+        if saw[0]:                                      # a note of ours in the track's 32 floats (report 93, F169: the frame's own is +-0.1 at 24 kHz)
+            for i in range(32):
+                v = saw[0] * (2 * ((saw[1] * 220 / 48000) % 1) - 1)
+                saw[1] += 1
+                saw[2].append(v)
+                m2.poke(st, buf + 4 * i, struct.unpack("<I", struct.pack("<f", v))[0])
         mem = Mem_(lambda x: m2.word(st, x) or 0)
         steps = FP.run(mem, s, buf, dsp.FELT_WORDS_DM).steps + 2 * len(FP.KEPT) + 5
         seen.append({"steps": steps, "want": dict(mem.w), "regs": {n: m2.word_reg(r, n) for n in keep}, "buf": buf})
@@ -4616,6 +4623,8 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
         if diff or moved:
             bad.append((len(seen), list(diff.items())[:4], moved))
         peak[0] = max(peak[0], max(map(abs, m2.floats(st, e["buf"], 32))))
+        if saw[0]:
+            saw[3].extend(m2.floats(st, e["buf"], 32))
     hooks = {dsp.FELT_SW: enter, dsp.FILTER_LOOP[0]: leave}
     r = run_blocks(inits["built"], lambda b: frame(dsp.FELT_TYPE, b), N, extra_hooks=hooks)
     checks[f"one FELT track, {N} blocks: felt.asm once a block"] = r["ok"] and len(seen) == N
@@ -4627,8 +4636,19 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     seen.clear()
     r = run_blocks(inits["built"], lambda b: frame(1 if b % 4 < 2 else dsp.FELT_TYPE, b, reso=127), 12, extra_hooks=hooks)
     top = max((abs(x) for b in r["buffers"] for x in b[0]), default=9e9) if r["ok"] else 9e9
-    checks["Lowpass 4 and FELT by turns at full RESO: the model's words, finite, peak under 4"] = r["ok"] and len(seen) == 5 and not bad and top < 4
+    checks["Lowpass 4 and FELT by turns at full RESO: the model's words, finite, peak under 0.5"] = r["ok"] and len(seen) == 5 and not bad and top < 0.5
     print(f"    felt: changed by turns, {len(seen)} blocks of FELT, peak {top:.3f}", flush=True)
+    # a note where notes are: a 220 Hz saw at a full voice (0.099, past the knee at its edges) and at a tenth (under it)
+    for level in (0.099, 0.0099):
+        seen.clear()
+        saw[:] = [level, 0, [], []]
+        r = run_blocks(inits["built"], lambda b: frame(dsp.FELT_TYPE, b, reso=64), 16, extra_hooks=hooks)
+        a, b_ = ([v - sum(x[-436:]) / 436 for v in x[-436:]] if len(x) >= 436 else [0.0] for x in (saw[2], saw[3]))     # (two cycles of it)
+        lost = 10 * math.log10(max(sum(v * v for v in b_), 1e-20) / max(sum(v * v for v in a), 1e-20))
+        print(f"    felt: a 220 Hz saw at {level}: {len(seen)} blocks, not the model's: {bad[:2] or 'none'}, its level {lost:+.2f} dB, mean "
+              f"{sum(saw[3][-436:]) / 436:+.5f}", flush=True)
+        checks[f"a 220 Hz saw at {level}: the model's words, and it comes through within 3 dB"] = r["ok"] and len(seen) == 16 and not bad and abs(lost) < 3
+    saw[0] = 0.0
 
     # REVIEW-v0.62-t20 B2, B3: S, the record the two share. The turns again where a stale state rings longest (FREQ 30, RESO 127, a change on the
     # block after a strike too), against the louder of the two alone; a control: FELT's last states left in the words Lowpass 4 starts from
