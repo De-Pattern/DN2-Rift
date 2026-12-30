@@ -57,3 +57,13 @@ def test_the_dsps_tables_are_stocks_with_one_more():
     assert t[7] == dsp.FILTER_SETUP[dsp.FILTER_LP4] and t[15] == dsp.FELT_SW
     assert dsp.FELT_CODE_DM + len(dsp.objects()["felt"]) + 64 <= dsp.FELT_TABLES_DM
     assert [len(s) == len(o) for _w, _a, s, o in dsp.felt_patches()] == [True] * 5
+
+
+def test_no_other_edit_is_on_the_filter_sites_and_ping_stays_out():
+    """(what test_waverider_mod asks of these sites while no filter of ours has them)"""
+    sites = (G.LIST_ALLOC, G.LIST_END, G.LIST_CAP, G.LIST_BEGIN, 0x400DC3A4, 0x400DC3B6, 0x400DC3CA, 0x400DC3DE, G.LOAD_BOUND,
+             G.SLOT_SITE, G.OVER_SITE, G.GRAPH_SITE, F.LOAD_SITE, F.SAVE_SITE)
+    for va in sites:
+        assert len([e for e in SPEC["edits"] if e["va"] <= va < e["va"] + len(e["new"]) // 2]) == 1, hex(va)
+    assert not any(e["va"] < G.LIST_STOCK_VA + 24 and G.LIST_STOCK_VA < e["va"] + len(e["new"]) // 2 for e in SPEC["edits"])
+    assert "ping_chunk" not in SPEC and not any(k.startswith(("ping_", "glass_")) for k in SPEC["layout"])

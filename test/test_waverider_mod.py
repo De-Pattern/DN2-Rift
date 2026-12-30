@@ -71,7 +71,7 @@ def test_applies_to_both_sections(applied, dn2_111):
     from dnfw.mods import waverider as W
     anim = [b"ANIZ", b"ANZL"] if W.BOOTANIM else []        # RIFT: the stock start-up (no stamp, no frames)
     from dnfw.mods import inkey                             # RIFT v0.27 (DN2 mk2 v0.70): arpscale, degreetranspose, a CODE chunk each
-    assert sorted(kinds) == sorted([platform.area.CODE] * (want + int(W.BOOTANIM) + len(inkey.chunks())) + anim)
+    assert sorted(kinds) == sorted([platform.area.CODE] * (want + int(W.BOOTANIM) + len(inkey.chunks()) + int("felt_chunk" in W.SPEC)) + anim)   # 0.62-t20: FELT's
     assert len(applied.payloads[7]) > len(dn2_111.container.find(7).unpack())
 
 
@@ -463,6 +463,8 @@ def test_v045_ping_is_gone_and_its_sites_are_stock(applied, dn2_111):
              0x400DC096, 0x400C24B0, 0x4006ECA0)                  # slot_to_id, descriptor, curve
     if "glass_chunk" in waverider.SPEC:                # RIFT v0.18: GLASS (filter 6) takes these sites back
         pytest.skip("GLASS edits PING's former sites: test_glass_coldfire holds them")
+    if "felt_chunk" in waverider.SPEC:                 # 0.62-t20: FELT (filter 6) takes them
+        pytest.skip("FELT edits PING's former sites: test_felt_coldfire holds them")
     for e in waverider.SPEC["edits"]:
         assert not any(e["va"] <= va < e["va"] + len(e["new"]) // 2 for va in sites), hex(e["va"])
     main, _ = platform.split(applied.payloads[3])
