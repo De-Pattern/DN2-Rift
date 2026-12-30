@@ -35,7 +35,7 @@
 |---|---|---|
 | B1 the mark is a live knob on other filters | **taken**: MARK is 0x006D, not 0x2B6D | run by key on stock and on this build: a pick of another filter keeps slot 66, so its third knob would have read 43. Now it reads 0 on each, in range on type 4 too. Stock carries its own values over the same way |
 | B2 the turns at low FREQ, with a control | **taken** | scene `felt`: FREQ 30, RESO 127, by twos and threes, at most 1.5 times the louder of the two alone. The shared words filled with 0.5 before a change's block: the output bit for bit the same (stock's setup clears them, both ways); filled a block later it is not (the control) |
-| B3 S[17], S[18] | **taken** | they are stock's: the states of its Lowpass 4 loop's first section, and that loop does not run on a FELT track. All 59 words compared for 24 blocks: only FELT's own and that loop's states differ, the latter 0 throughout. In `felt/program.py` |
+| B3 S[17], S[18] | **taken** | they are stock's: its Lowpass 4 loop's first coefficient, its last value and its next, and that loop does not run on a FELT track. All 59 words compared for 24 blocks: only FELT's own and that loop's six coefficients differ. Stock's setup writes them again at a strike and clears S[5..8] with them, so FELT starts afresh there and never glides from them (a check of its own). In `felt/program.py` |
 | B4 nothing on the FLTR page says FELT | **declined** for now | the owner's terms: Lowpass 4's page, labels and knobs unchanged |
 | B5 F166 with a count | **deferred** to 0.62-t21, with the count asked for | |
 | B6 the lost take | open, as before | |

@@ -4639,8 +4639,11 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
                           track0={**machines.get(1, {}), 67: (30 + (b % 5)) * 256, 68: 127 * 256, 69: 0x5000, 79: 0})
         return f.to_bytes()
 
+    came = []                                           # (S[5..8], S[17], S[18] as each block of FELT finds them)
+
     def at_loop(r):
         where.append((m2.word(r.state, m2.word_reg(r, "I6") - 20) + m2.word_reg(r, "I11")) & 0xFFFFFFFF)
+        came.append([m2.word(r.state, where[-1] + 4 * w_) or 0 for w_ in (5, 6, 7, 8, 17, 18, 1)])
 
     def turns(types, spoil=None):
         """24 blocks, a block's filter type TYPES(b), one at a time: (the peak, the outputs' words, S's 59 words after each); SPOIL(state, S, b)
@@ -4660,7 +4663,10 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     OURS = {*range(5, 13), 17, 18}                      # the words FELT writes
     twos = lambda b: 1 if b % 4 < 2 else dsp.FELT_TYPE           # noqa: E731  (a change lands a block late: at b % 4 = 3 and 1)
     run_blocks(inits["built"], lambda b: low_frame(dsp.FELT_TYPE, b), 2, extra_hooks={dsp.FELT_SW: at_loop})      # (where S is)
+    came.clear()
     fe_, _, rec_f = turns(lambda b: dsp.FELT_TYPE)
+    fresh_ = [c_ for c_ in came if c_[4] == c_[5] == c_[6]]              # (stock's setup has just written G in both: a strike, or a change's block)
+    going = [c_ for c_ in came if not c_[4] == c_[5] == c_[6]]
     lp_, out_l, rec_l = turns(lambda b: 1)
     by2, out_2, rec_2 = turns(twos)
     by3, _, _ = turns(lambda b: 1 if b % 6 < 3 else dsp.FELT_TYPE)
@@ -4680,11 +4686,13 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     checks["the words FELT writes are cleared by stock's setup when the type changes, both ways (what was in them is not heard)"] = \
         len(out_2) == 24 and out_c == out_2 and rec_c == rec_2
     checks["... and filled a block later they are (the control)"] = out_n != out_2
-    # what else differs is stock's loop's own: the states of its six sections (17..19, 24..26 and on by 7), at 0 through a note on FELT
+    # what else differs is stock's loop's own: six coefficients' last and next values and their steps (17..19, 24..26 and on by 7). Its setup writes them at
+    # a strike and a change, over FELT's two; it clears S[5..8] with them, which is what tells FELT to start afresh and not to glide from them
     loop = {17 + 7 * n_ + i_ for n_ in range(6) for i_ in range(3)}
     checks["a note on FELT leaves every other word of the record (FREQ, RESO, the envelope and their smoothing) as Lowpass 4 does"] = \
         len(rec_f) == 24 and OURS <= set(moved) <= OURS | loop
-    checks["... and stock's loop's own states stay 0 through it"] = not any(r_[w_] for r_ in rec_f for w_ in loop - OURS)
+    checks["... and where stock's setup has written over FELT's kept kx and kz it has cleared the last corners too: FELT starts afresh there, and only there"] = \
+        len(fresh_) >= 3 and len(going) >= 12 and not any(any(c_[:4]) for c_ in fresh_) and all(all(c_[:4]) for c_ in going)
     counts, undo = _count_memory()
     counts["nohook"] = True
 
