@@ -23,6 +23,7 @@ def main() -> int:
     p.add_argument("--stock", required=True)
     p.add_argument("--png-dir", default=None)
     p.add_argument("--part", default=None, metavar="I/N", help="only every machine whose place in the list is I modulo N, after FIELD (the parts run at once)")
+    p.add_argument("--copy", action="store_true", help="only the copies: [TRK] + [RECORD], another track, [TRK] + [STOP]; [TRK] + [PLAY] clears")
     a = p.parse_args()
     part = [int(x) for x in a.part.split("/")] if a.part else None
     from dnfw.strata import machines as SM                        # noqa: PLC0415
@@ -77,6 +78,34 @@ def main() -> int:
     for _ in range(at):
         r.panel.tap(DOWN)
     t, m, fresh = yes("strata")
+    if a.copy:
+        key = lambda c: ((c - 1) // 8, (c - 1) % 8)                              # noqa: E731
+        TRK, REC, PLAY, STOP, TRIG1 = map(key, (16, 19, 20, 21, 25))
+
+        def trk(k, name):
+            r.step = name
+            r.panel.hold(TRK, 3_000_000)
+            r.panel.tap(k)
+            r.panel.let_go(TRK)
+            r.panel.settle(10_000_000)
+            r.panel.screen(name)
+        words = lambda t: list(struct.unpack(">100H", r.m.read(r.m.long(KIT) + 52 + 1163 * t + 0x14, 200)))      # noqa: E731
+        r.m.write(sound() + 0x14 + 2 * KNOB, struct.pack(">H", 0x3300))
+        r.panel.tap(DOWN)
+        yes("field")
+        r.panel.tap(NO)
+        to, src = (track + 5) % 16, words(track)
+        old = (r.types()[to], words(to)[64])
+        trk(REC, "copied")
+        trk(key(25 + to), "other_track")
+        told(r.m.read(ACTIVE, 1)[0] == to, f"track {to + 1} chosen, before: type {old[0]}, slot 64 {old[1]:#x}")
+        trk(STOP, "pasted")
+        told((r.types()[to], words(to)[64]) == (S, SM.FIELD_MARK) and words(to)[KNOB] == 0x3300,
+             f"a FIELD track pasted there: type {r.types()[to]}, slot 64 {words(to)[64]:#x}, the turned knob {words(to)[KNOB]:#x}")
+        told(words(track) == src, "the track it came from is as it was")
+        trk(PLAY, "cleared")
+        told(r.types()[to] == S and words(to)[KNOB] != 0x3300, f"[TRK] + [PLAY] there: type {r.types()[to]}, slot 64 {words(to)[64]:#x}, the knob {words(to)[KNOB]:#x}")
+        return done()
     if part:
         r.panel.tap(DOWN)
         yes("field")
