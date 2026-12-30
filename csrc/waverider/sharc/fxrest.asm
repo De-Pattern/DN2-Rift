@@ -121,7 +121,7 @@ wr_fx_iscan.:
       R0 = DM(0x200e2804);
       I0 = R0;
       R12 = DM(5, I4);
-      R1 = DM(0x2414dc);
+      R1 = DM(0x257e80);
       R2 = DM(6, I4);
       R2 = R1 - R2;
       R2 = ABS R2;
