@@ -283,7 +283,7 @@ def load_frames(a) -> list[bytes] | None:
 
 # -- running blocks ------------------------------------------------------------------------------
 
-def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
+def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None, models=False):
     """BLOCKS calls of sw 0x1c2712, FRAMES(b) -> frame bytes. Records, per block: every
     track buffer after the type-5 loop (at 0x1c944c) and at the end of the dispatch;
     track 0 at the amp's input and output; each type-5 track's inputs as the DSP holds
@@ -297,7 +297,8 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
     # 2026-12-29 (the 8x8 count): RUN_NOMODEL=1 leaves the host models of every voice out (a count reads the guard's words, not
     # the comparison, and the models are most of the time of a full block). Then nothing here is compared with its model:
     # only for lsoak's counts, never a gate step
-    nomodel = os.environ.get("RUN_NOMODEL") == "1"
+    # (MODELS=True: with them all the same: lsoak's coda hears the notes through them)
+    nomodel = os.environ.get("RUN_NOMODEL") == "1" and not models
     if nomodel and not ("--steps" in sys.argv and sys.argv[sys.argv.index("--steps") + 1:][:1] == ["lsoak"]):
         raise SystemExit("RUN_NOMODEL is for --steps lsoak alone: any other step would compare nothing and pass")
     for b in range(blocks):
@@ -10276,7 +10277,7 @@ def step_lsoak(init, sound, machines) -> dict:
         def fbc(b):
             cur["b"] = nb + b
             return lsoak_frame(sound, machines, tr_last, trig=[t for t, sb in strike_at.items() if sb == b], offs=[])
-        rc = run_blocks(state, fbc, n_c, extra_hooks=hooks, i7=i7)
+        rc = run_blocks(state, fbc, n_c, extra_hooks=hooks, i7=i7, models=True)
         heard = {t: False for t in ours}
         if rc["ok"]:
             for t, sb in strike_at.items():
