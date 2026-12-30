@@ -1164,6 +1164,20 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # (dnfw.glass.coldfire: the FLTR list's 'Glass', the filter names, the LOAD bound, slot_to_id,
     # the descriptor, the curve, in PING's former chunk at 0x4670f000)
     from ..glass import coldfire as glass_cf
+    from . import dsp as _dsp
+    if _dsp.FELT:                                      # 0.62-t20: FELT, filter type 6 on Lowpass 4's page, in the same chunk
+        if glass_cf.ON:
+            raise ValueError("FELT and ANALOG 2's filters both take the FLTR list and filter type 6")
+        from ..felt import coldfire as felt_cf
+        fbuilt = felt_cf.compose(content, edit, assemble)
+        if set(fbuilt["layout"]) & set(layout):
+            raise ValueError("FELT's labels clash with the layout")
+        layout.update(fbuilt["layout"])
+        return {"content": bytes(content), "edits": edits, "layout": layout,
+                "chunk": {"load": pages.LOAD, "code": chunk},
+                "c_chunk": {"load": pages.C_LOAD, "code": cimage},
+                "machines_chunk": {"load": MCHUNK, "code": bytes(mchunk)},
+                "felt_chunk": fbuilt["chunk"]}
     if not glass_cf.ON:                                # RIFT v0.28: RUBBER pulled: the stock FLTR list and LOAD
         return {"content": bytes(content), "edits": edits, "layout": layout,
                 "chunk": {"load": pages.LOAD, "code": chunk},

@@ -202,7 +202,7 @@ TESTS = ["test/test_lock_order.py", "test/test_shift_fix.py", "test/test_guard_c
          "test/test_ligature_program.py", "test/test_ligature_machines.py", "test/test_ligature_live.py",
          "test/test_mon.py", "test/test_tunings.py",
          # RIFT v0.20: the v0.17..v0.19 machines' programs (run mode = live.py) and GLASS's ColdFire side
-         "test/test_plateau_program.py", "test/test_glass_program.py", "test/test_glass_coldfire.py", "test/test_rubber_pulled.py",
+         "test/test_plateau_program.py", "test/test_glass_program.py", "test/test_glass_coldfire.py", "test/test_rubber_pulled.py", "test/test_felt.py", "test/test_felt_coldfire.py",
          "test/test_contour_program.py", "test/test_spall_program.py", "test/test_strata_program.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
          "test/test_mverb_program.py",
          # RIFT v0.42 (DN2 mk2 v0.79, oksami's PR #6): the slide lock scan and tuning's idle path, compiled and run
@@ -954,9 +954,11 @@ def main() -> int:
         glass_on = "glass_list" in W.SPEC.get("layout", {})
         from dnfw.glass import coldfire as _GCF     # noqa: PLC0415
         fmax = max(_GCF.NEW_FILTERS) if glass_on else 5
-        types += ["--filter-type", "2"] + ([x for ft in range(6, max(fmax, 10) + 2) for x in ("--filter-type", str(ft))]
+        types += ["--filter-type", "2"] + ([x for ft in range(7 if "felt_list" in W.SPEC.get("layout", {}) else 6, max(fmax, 10) + 2) for x in ("--filter-type", str(ft))]
                                            + ["--filter-max", str(fmax)]
                                            if dsp_changed else [])
+        if "felt_list" in W.SPEC.get("layout", {}):   # 0.62-t20: FELT: saved as a marked Lowpass 4, loaded as 6; an old 6 as Multi-Mode
+            types += ["--felt-roundtrip"]
         if "fx_get" in W.SPEC.get("layout", {}):   # v0.51: FLEX REC's settings in the sound, through SAVE/LOAD
             types += ["--fx-roundtrip"]
         eng_cmd = [a.venv, "-u", "scripts/emu_boot_engine.py", "--build", bdir, "--frames", "8", *types]

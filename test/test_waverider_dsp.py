@@ -221,6 +221,11 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
         assert bootstream.read_span(stock7, at, 6) == stock_b and bootstream.read_span(built, at, 6) == ours != stock_b
         off = bootstream.spans(stock7, at, 6)[0][0]
         allowed |= set(range(off, off + 6))
+    for _what, at, stock_b, ours in dsp.felt_patches():                      # 0.62-t20: the filters' two tables, their lengths, type 6's number
+        n = len(stock_b)
+        assert bootstream.read_span(stock7, at, n) == stock_b and bootstream.read_span(built, at, n) == ours != stock_b
+        off = bootstream.spans(stock7, at, n)[0][0]
+        allowed |= set(range(off, off + n))
     assert diff and set(diff) <= allowed
 
 
@@ -351,10 +356,13 @@ def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
         assert not gaps                                        # no unwritten gap
     else:                                                      # RIFT v0.46: the filters' room alone, after the tail's NOPs
         # (v0.48: up to the guard's LASTS words, loaded just below JUNCTION's METAL place)
-        assert len(gaps) == 1 and gaps[0][1] == dsp.GUARD_LASTS_DM and gaps[0][0] > dsp.PING_CODE_DM
+        # (0.62-t20: FELT's code, tables and words stand in the middle of it)
+        assert len(gaps) == 1 + dsp.FELT and gaps[-1][1] == dsp.GUARD_LASTS_DM and gaps[0][0] > dsp.PING_CODE_DM
+        assert not dsp.FELT or (gaps[0][1], gaps[1][0]) == (dsp.FELT_CODE_DM, dsp.FELT_END_DM)
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
-    want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["page_slip"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()))
+    want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["page_slip"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()),
+            *((obj["felt"],) if dsp.FELT else ()))
     assert len(code_spans) == len(want)    # (0.62-t3: page_slip, DN2 mk2's F28) (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f; v0.46: a2f out)
     # v0.11: Waverider's reader, loop and osc 2 are gone (their room is zeros); PERC is in L2
     for (what, _, payload), code in zip(code_spans, want):

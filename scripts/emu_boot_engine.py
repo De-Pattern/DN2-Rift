@@ -177,6 +177,9 @@ def main() -> int:
                    help="v0.51: SAVE and LOAD a FLEX sound with FLEX REC's settings in its words "
                         "(rectrig.c fx_set: slots 38, 46, 40, 32, 37, 27, v0.52 33 MUTE SRC; SRC's low byte the mark 0xF1); "
                         "every word must come back as it went")
+    p.add_argument("--felt-roundtrip", action="store_true",
+                   help="0.62-t20: a FELT sound (filter 6) is stored as Lowpass 4 with dnfw.felt.coldfire's mark and comes back as FELT; its FREQ and RESO as "
+                        "they went; stored without the mark it is Lowpass 4; an old stored 6 is Multi-Mode; a stock Lowpass 4 sound is stored as before")
     p.add_argument("--filter-max", type=int, default=5,
                    help="the highest filter type the build's LOAD keeps (5 stock; 6 with PING, v0.27..v0.44)")
     args = p.parse_args()
@@ -421,6 +424,52 @@ def main() -> int:
               f"(want {want}); machine type {'kept' if machine_same else 'changed'}")
         if not ok:
             fails.append(f"filter type {v} did not round-trip as {want}")
+
+    if args.felt_roundtrip:
+        from dnfw.felt import coldfire as FC           # noqa: PLC0415
+        base = after.long(0x800052A0)
+        real = bytes(after.uc.mem_read(base + 52, SOUND_BYTES)) if base else bytes(SOUND_BYTES)
+
+        def trip(ftype, poke=None):
+            """-> (the stored bytes, the sound LOAD makes of them); POKE(stored) between the two"""
+            s = bytearray(real)
+            s[FILTER_TYPE] = ftype
+            for slot, v in ((66, 0x1100), (67, 0x4500), (68, 0x7F00)):
+                s[0x14 + 2 * slot:0x16 + 2 * slot] = v.to_bytes(2, "big")
+            live = after.alloc(SOUND_BYTES + 16)
+            after.write(live, bytes(s))
+            stored = after.alloc(STORED + 16)
+            after.call(SAVE, stored, live, 0)
+            disk = bytearray(after.uc.mem_read(stored, STORED))
+            if poke:
+                poke(disk)
+                after.write(stored, bytes(disk))
+            back = after.alloc(SOUND_BYTES + 16)
+            after.call(LOAD, back, stored)
+            return disk, bytes(after.uc.mem_read(back, SOUND_BYTES))
+
+        def unmark(d):
+            d[FC.STORED_66:FC.STORED_66 + 2] = bytes(2)
+
+        def old6(d):
+            d[STORED_FILTER] = 6
+            unmark(d)
+        w = lambda b, at: int.from_bytes(b[at:at + 2], "big")            # noqa: E731
+        lp4, lp4_back = trip(FC.CLONE)
+        felt, felt_back = trip(FC.TYPE)
+        differ = [i for i in range(STORED) if felt[i] != lp4[i]]
+        knobs = [w(felt_back, 0x14 + 2 * s) for s in (66, 67, 68)]
+        for name, good in (
+                ("a FELT sound is stored as Lowpass 4 with the mark", felt[STORED_FILTER] == FC.CLONE and w(felt, FC.STORED_66) == FC.MARK),
+                ("... and is a stored Lowpass 4 in every other byte", set(differ) <= {FC.STORED_66, FC.STORED_66 + 1}),
+                (f"it comes back as FELT, its FREQ and RESO as they went {[hex(k) for k in knobs]}",
+                 felt_back[FILTER_TYPE] == FC.TYPE and knobs == [0, 0x4500, 0x7F00]),
+                ("a Lowpass 4 sound is stored and loaded as one", lp4[STORED_FILTER] == 1 and lp4_back[FILTER_TYPE] == 1 and w(lp4, FC.STORED_66) == 0x1100),
+                ("without the mark it is Lowpass 4", trip(FC.TYPE, unmark)[1][FILTER_TYPE] == FC.CLONE),
+                ("an old stored 6 is Multi-Mode", trip(FC.CLONE, old6)[1][FILTER_TYPE] == 0)):
+            print(f"  {'ok  ' if good else 'FAIL'}  {name}")
+            if not good:
+                fails.append(f"FELT: {name}")
 
     # The save/load path, in the same boot. It is the one piece the gate
     # cannot see from a boot alone: no kit loads at reset, so the two

@@ -23,7 +23,7 @@ def test_no_glass_chunk_or_layout():
     assert not [k for k in SPEC["layout"] if k.startswith("glass_")]   # (v0.29: page.c's RUBBER code out too)
 
 
-@pytest.mark.skipif(P.ON, reason="v0.45: the sites offer ANALOG 2's filters")
+@pytest.mark.skipif(P.ON or "felt_chunk" in SPEC, reason="the sites offer ANALOG 2's filters (v0.45) or FELT (0.62-t20: test_felt_coldfire)")
 def test_stock_sites_untouched():
     sites = [P.LIST_ALLOC, P.LIST_END, P.LIST_CAP, P.LIST_BEGIN, P.LOAD_BOUND, P.SLOT_SITE, P.GRAPH_SITE, P.OVER_SITE] \
         + [s[0] for s in P.NAME_SITES]                 # (QA's review of v0.28, C4: the curve's and the descriptor's too)

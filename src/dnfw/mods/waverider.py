@@ -117,6 +117,9 @@ def _chunks() -> list[tuple[int, bytes, str]]:
     if "glass_chunk" in SPEC:                       # RIFT v0.18: GLASS's FLTR-list shims, list and names
         out.append((SPEC["glass_chunk"]["load"], bytes.fromhex(SPEC["glass_chunk"]["code"]),
                     "GLASS's FLTR-list shims, list and names (filter type 6; PING's P2)"))
+    if "felt_chunk" in SPEC:                        # 0.62-t20: FELT, filter type 6 on Lowpass 4's page
+        out.append((SPEC["felt_chunk"]["load"], bytes.fromhex(SPEC["felt_chunk"]["code"]),
+                    "FELT's FLTR-list shims, list and names, and its place in a saved sound (filter type 6)"))
     from ..perc import program as _pp
     if not _pp.RIFT:      # RIFT: no Machinedrum or Monomachine engine reads these, so the build
         md = _md_ui()     # needs neither firmware file (the link sends no tables: smp_tables -1)
