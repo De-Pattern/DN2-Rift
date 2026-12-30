@@ -19,7 +19,9 @@ Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.p
   By key in the emulator (`scripts/emu_field_row.py`): FIELD from STRATA keeps a turned knob, YES again closes, reopened the cursor is on it, STRATA again clears the mark, another machine
   loses it. Running: from FIELD to every other machine and back.
   TRK + CLEAR gives plain STRATA (the machine's defaults).
-  Still to prove: SAVE/LOAD, copy, kit and pattern changes carry it; no p-lock, LFO, CC or CONTROL ALL writes it by accident.
+  Who else can write the word: VARY's record has MIDI CC 77 and FASCIA's CONTROL ALL, both through the setter (value << 8, so neither can make the mark, but either
+  would take it away): `fmt.c` smp_quant keeps the word on a STRATA track unless MACHINE SEL writes. Its modulation mask is 0: no LFO destination. Written, not run yet.
+  Still to prove: SAVE/LOAD, copy, kit and pattern changes carry it; a recorded p-lock of CC 77 (it would play that step as plain STRATA).
 - If neither is safe by 2027-01-05 it waits (the owner's terms).
 
 ## Left

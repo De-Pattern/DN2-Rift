@@ -387,6 +387,12 @@ int smp_quant(u8 *s, int slot, int value, u32 id)
         smp_samp_turned = *(volatile u32 *)0x4058E8D4u;    /* (as below, for every SAMP write) */
         return smp_samp_direct > 0 ? smp_samp_direct << 8 : value;
     }
+#if WR_STR_FIELD
+    /* 0.62-t21, STRATA FIELD: its mark sits in FASCIA's VARY, which has a MIDI CC (77) and answers CONTROL ALL from a FASCIA track. On a STRATA track
+     * nothing but MACHINE SEL's own write (rec.c str_field_set, a machine's defaults) changes that word */
+    if (!fsc_q_off && (signed char)s[SOUND_TYPE] == 29 && slot == WR_STR_FIELD_SLOT)
+        return *(volatile u16 *)(s + SOUND_VALUES + 2 * slot);
+#endif
     value = pos_held(s, id, value);
     if (!fsc_q_off && (signed char)s[SOUND_TYPE] == ORG_TYPE)
         value = org_unlegacy(s, slot, value);
