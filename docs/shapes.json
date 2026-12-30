@@ -72,6 +72,7 @@
   "('3a', ('cond', 31), ('d', 1), ('g', 0), ('i', 2), ('l', 0), ('m', 6), ('u', 1), ('ureg', 0), ('compute', 42))",
   "('3a', ('cond', 31), ('d', 1), ('g', 0), ('i', 2), ('l', 0), ('m', 6), ('u', 1), ('ureg', 0), ('compute', 88))",
   "('3a', ('cond', 31), ('d', 1), ('g', 0), ('i', 3), ('l', 0), ('m', 6), ('u', 1), ('ureg', 0), ('compute', 0))",
+  "('3a', ('cond', 31), ('d', 1), ('g', 0), ('i', 3), ('l', 0), ('m', 6), ('u', 1), ('ureg', 0), ('compute', 218))",
   "('3b', ('cond[4:0]', 31), ('d', 0), ('g', 0), ('l', 0), ('u', 0), ('ureg[6:0]', 1), ('w', 1), ('x', 1))",
   "('3c', ('d', 0))",
   "('3c', ('d', 1))",
@@ -122,6 +123,7 @@
   "('5b_move', ('cond[4:0]', 31), ('dstureg[6:0]', 1), ('srcureghigh[4:0]', 0), ('srcureglow[0:0]', 0), ('srcureglow[1:1]', 0))",
   "('5b_move', ('cond[4:0]', 31), ('dstureg[6:0]', 2), ('srcureghigh[4:0]', 0), ('srcureglow[0:0]', 0), ('srcureglow[1:1]', 0))",
   "('6a_mem', ('cond[4:0]', 31), ('d', 0), ('g', 0), ('shift', 0, 0))",
+  "('6a_mem', ('cond[4:0]', 31), ('d', 1), ('g', 0), ('shift', 0, 0))",
   "('6b_shiftimm', ('cond[4:0]', 31), ('shift', 0, 0))",
   "('6b_shiftimm', ('cond[4:0]', 31), ('shift', 0, 1))",
   "('6b_shiftimm', ('cond[4:0]', 31), ('shift', 50, 0))",
@@ -161,6 +163,7 @@
   "('4a', ('cond[4:0]', 31), ('d', 1), ('g', 0), ('u', 0), ('compute', 66))": "XOR beside a load or store with an offset: stock has the same move with other computes; made by asmopt; in builds since 0.62-t16",
   "('8a_abs', ('a', 0), ('b', 0), ('ci', 0), ('cond[4:0]', 1), ('j', 0))": "a plain absolute JUMP on LT, LE or GE: stock has the same jump on other conditions (16, 18) and always; in every build since v0.56",
   "('8a_abs', ('a', 0), ('b', 0), ('ci', 0), ('cond[4:0]', 17), ('j', 0))": "a plain absolute JUMP on LT, LE or GE: stock has the same jump on other conditions (16, 18) and always; in every build since v0.56",
-  "('8a_abs', ('a', 0), ('b', 0), ('ci', 0), ('cond[4:0]', 2), ('j', 0))": "a plain absolute JUMP on LT, LE or GE: stock has the same jump on other conditions (16, 18) and always; in every build since v0.56"
+  "('8a_abs', ('a', 0), ('b', 0), ('ci', 0), ('cond[4:0]', 2), ('j', 0))": "a plain absolute JUMP on LT, LE or GE: stock has the same jump on other conditions (16, 18) and always; in every build since v0.56",
+  "('3a', ('cond', 31), ('d', 1), ('g', 0), ('i', 3), ('l', 0), ('m', 6), ('u', 1), ('ureg', 0), ('compute', 2))": "a compute beside DM(I3, M6): stock has this compute beside a write through I0, M6 (and I4, I5, I7), and this write through I3, M6 beside 12 other computes; new in 0.62-t20 (smp.asm, the block reader)"
  }
 }
