@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t20 | 2026-12-30 | LIGHTER SAMPLES (TEST build): a new filter, FELT; sample tracks take about a third of the time (in the emulator) and sound the same; SPALL's filters are rounder | `builds/test/v0.62-t20-LIGHTERSAMPLES/` | yes |
 | v0.62-t19 | 2026-12-29 | LIGHTER SILT (TEST build): SILT takes about a fifth less time and sounds the same; takes show their waveform and keep their level; a take can't be replaced by a loading sample; a save that fails says so | `builds/test/v0.62-t19-LIGHTERSILT/` | yes |
 | v0.62-t18 | 2026-12-28 | CLEAN SWITCH (TEST build): stock's own mixing takes less time and sounds the same; no click when a sounding RIFT or sample track changes machine; STRATA's EROD without its clicks; samples load in the order you ask | `builds/test/v0.62-t18-CLEANSWITCH/` | yes |
 | v0.62-t17 | 2026-12-27 | ROLL CALL (TEST build): sample tracks play in busy projects; fewer notes lost when many tracks start together; STRATA about 20% lighter; DN2 mk2's sample banks left alone; the sample knob as a Digitakt II's | `builds/test/v0.62-t17-ROLLCALL/` | yes |
@@ -95,6 +96,29 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t20 · LIGHTER SAMPLES (TEST build)
+
+- **File:** `RIFT_v0.62-t20_LIGHTERSAMPLES_OS1.11.syx` (`builds/test/v0.62-t20-LIGHTERSAMPLES/`)
+- **sha256:** `af0d2353b12a13bff4cb039a9ff9287188b1d64ef4e29582b39a3ae8185588fa`
+- **Gate:** CLEARED TO FLASH, 2026-12-30 18:04 ET (the owner's laptop, bench run 52768259619)
+- **Source:** `07b72be3` (wip/t22), after 0.62-t19
+
+What it adds since 0.62-t19:
+1. FELT, a filter type after the stock ones in MACHINE SEL's FLTR column, on Lowpass 4's page (`dnfw.felt`, `docs/felt.md`): about 2,130 instructions a voice a block, within 80 of
+   Lowpass 4. A saved sound is Lowpass 4 with a mark in a word it does not use, so stock 1.11, DN2 mk2 and older RIFT load it as Lowpass 4 at the same FREQ and RESO
+   (gate: scene `felt`; `engine`, `machines`).
+2. The sample reader takes a block at a time (`271faa37` and before): a sample voice about 20K -> 6.5 to 7K cycles in the emulator at the unit's estimated memory prices,
+   STRETCH 13.9K -> 3.7K, the same samples out. Reverse play and SMEAR are as before.
+3. SPALL: Q up to 90 and rounder; COUP held back where the two filters meet.
+4. JUNCTION: INJ on SCATTER with BEHV on COLL, and TOPO on LAM with QUAL on ECO, sound at every setting.
+5. The send effects' rest hears a tempo change, with a RIFT machine on track 1 too (`fxrest`).
+6. A project change waits up to six seconds for takes still being copied into RECORDED; NO on TAKE NOT SAVED asks twice; FUNC + a knob touches that knob alone; a refused
+   slot list no longer holds up the sound processor's copy.
+7. A held SILT note comes back from rest only when it fits.
+
+Also known: under a loud, bright note FELT's output stands off zero (the filter's own formula); whether it is heard at a note's start or end is in the test list.
+Known issues and tests: as the announcement (releases/v0.62-t20.md).
 
 ## v0.62-t19 · LIGHTER SILT (TEST build)
 
