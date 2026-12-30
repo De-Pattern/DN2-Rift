@@ -3,7 +3,7 @@ COHE a woken one may be answered by its seeded partner; the root steps back. Blo
 COHE here is the answering, not the phase coupling, so FIELD always plays by the partial (RING and BED off). float32 after every operation, as live.
 
 Two generators: the voice's own (untouched) and this one, seeded at the note from the voice's seed. Against the prototype: three curves are cheap fits
-(1 - (1-q)^2.4, u^1.6, the waits' logarithm from a 32-step table); test_strata_field holds them to it."""
+(1 - (1-q)^2.4, u^1.6, the waits' logarithm as a quotient); test_strata_field holds them to it."""
 from __future__ import annotations
 
 import math
@@ -31,7 +31,7 @@ RISE = tuple(F(1.0 - math.exp(-(32 / 48000) / ATT[j % 3])) for j in range(N))
 FALL2 = _e(DEC[2])                        # AFTERIMAGE's group envelope
 DROP = F(1.0 - math.exp(-(32 / 48000) / 0.006))
 KFALL = tuple(_e(KDEC[j % 3]) for j in range(N))
-WAITS = tuple(F(-math.log(1 - (i + 0.5) / 32 * 0.98)) for i in range(32))
+WAIT = (1.2848, -0.918, 1.095)            # u (a + b u) / (c - u) for -ln(1 - 0.98 u), within 0.05
 Z, ONE = F(0.0), F(1.0)
 
 
@@ -55,6 +55,10 @@ class Field:
     def u(self):
         self.r[0], v = xs32(self.r[0])
         return F(F(v >> 8) * F(1.0 / 16777216.0))
+
+    @staticmethod
+    def wait(u):
+        return F(F(u * F(F(WAIT[0]) + F(F(WAIT[1]) * u))) * recip(F(F(WAIT[2]) - u)))
 
     def lift(self, j):
         """a partial's pitch kick, octaves (added to its log2 ratio)"""
@@ -112,7 +116,7 @@ class Field:
         self.next = F(self.next - F(rate * BDT))
         if self.next <= Z:
             j = F(q["TURB"] * F(0.9))
-            self.next = F(F(ONE - j) + F(j * WAITS[int(F(self.u() * F(32.0)))]))
+            self.next = F(F(ONE - j) + F(j * self.wait(self.u())))
             if on and not self.ref and self.u() < F(F(0.25) + F(F(0.75) * self.en)):
                 p = 1
                 for _ in range(6):

@@ -31,7 +31,6 @@ from ..perc import guard as GD_
 from ..perc import program as PP
 from ..perc.dsl import Mem, f32, bits, flt
 from . import live as LV
-from . import field as FD
 from .field_dsp import FieldGen
 
 # 2026-12-30 (the owner: STRATA FIELD, docs on the bench): the events among the partials, in the program at all. "all": every STRATA voice plays FIELD
@@ -70,7 +69,7 @@ assert 4 * VOICE_WORDS <= STRIDE
 TAB = {}
 _at = 0
 for _nm, _n in (("KREC", 4 * NK), ("MAT", LV.NMAT * N), ("TILT", LV.NMAT), ("LOG2K", N), ("JK", N), ("CELLK", 64),
-                ("SEEDW", 128), *((("WAITS", 32),) if FIELD else ())):
+                ("SEEDW", 128)):
     TAB[_nm] = (_at, _n)
     _at += _n
 TABLE_WORDS = _at
@@ -96,8 +95,6 @@ def tables_bytes() -> bytes:
     ws += list(LV.JK)
     ws += list(LV.CELLK)
     ws += [(0x2545F491 + s * LV.SEED_MUL) & 0xFFFFFFFF for s in range(128)]
-    if FIELD:
-        ws += [bits(x) for x in FD.WAITS]
     assert len(ws) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *ws)
 

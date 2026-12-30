@@ -12969,6 +12969,11 @@ def step_rprof(init, sound, machines) -> dict:
             "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
             # 2026-12-22: its default panel, and every colour that couples no partials
             "STRATA INIT": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(), 48.0)}, trig=tr),
+            # 2026-12-30, STRATA FIELD's cost trial (DNFW_FIELD=1): the default panel, EROD up, everything up, COHE up
+            "STRATA P0": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(), 48.0)}, trig=tr),
+            "STRATA P1": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(EROD=100), 48.0)}, trig=tr),
+            "STRATA P2": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(EROD=127, FLOW=127, TURB=90, DENS=127), 48.0)}, trig=tr),
+            "STRATA P3": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(EROD=110, FLOW=80, TURB=70, COHE=94), 48.0)}, trig=tr),
             "STRATA FREE": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(
                 DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127), 48.0)}, trig=tr),
             "CHORUS": lambda tr: ch_frame(sound, machines, {0: _chr_heavy()}, trig=tr),

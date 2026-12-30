@@ -179,9 +179,9 @@ class FieldGen:
         self.cmp(c("ft"), "GT", k(0.0), go, lambda: self.cmp(V("fd"), "LT", k(1e-4), lambda: self.fz(V("fd")), go))
 
     def f_go(self) -> None:
-        from .program import k, mx, recip, exp2f, Mv, N
+        from .program import k, mx, recip, exp2f, N
         from . import live as LV
-        p, C, L, c, V, R, q = self.p, self.L.C, self.L, self.c, self.V, self.R, self.q
+        p, C, c, V, R, q = self.p, self.L.C, self.c, self.V, self.R, self.q
         self.set(c("fact"), k(1.0))
         self.cmp(c("setl"), "LT", k(0.0), lambda: self.set(c("fact"), k(1.0) + (c("setl") * (k(1.0) - V("se"))) * k(0.97)),
                  lambda: self.cmp(c("setl"), "GT", k(0.0), lambda: self.set(
@@ -210,14 +210,8 @@ class FieldGen:
 
         def turn():
             self.f_u("fu")
-            self.to_int("fw", c("fu") * k(32.0))
-            p.ld(0, C["fw"])
-            p.lsh(0, 0, 2)
-            p.iconst(12, L.tab("WAITS"))
-            p.iop(0, 12, "+", 0)
-            p.seti(0, 0)
             self.set(c("fx"), q("TURB") * k(0.9))
-            self.set(V("fnext"), (k(1.0) - c("fx")) + c("fx") * Mv("i", 0, 0))
+            self.set(V("fnext"), (k(1.0) - c("fx")) + c("fx") * ((c("fu") * (k(FD.WAIT[0]) + k(FD.WAIT[1]) * c("fu"))) * recip(k(FD.WAIT[2]) - c("fu"))))
 
             def ready():
                 self.f_u("fu")
