@@ -2,6 +2,21 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-30 morning (a firing at 08:12 ET, a minute after `rc/v0.62-t20` reached `24027590`; no message reached me): the ninety-third report: FELT before its gate: it holds; F168 (sound: a standing offset under a loud bright note), F169 (test gap: the scene's signal)
+
+`STABILITY-AUDIT.md`, "ninety-third report". `rc/v0.62-t20` at `24027590`, its committed objects. **No unit risk, and nothing in it that should hold 0.62-t20's gate.** FELT is outside the walk, so no GUARD setting enters; the runner rows are SAFE.
+
+- **FELT holds:** nothing rings on (88 cases to stock G 0.999 and RESO 127: 60 dB down in 8 ms at the worst, exactly 0 after); a huge input or a NaN cannot stay; Lowpass 4 <-> FELT on a sounding track makes no pop (the record is cleared by stock at the change; the largest block 0.267 against Lowpass 4's own 0.251); the states carry between blocks on the DSP.
+- **`DM(I4, M6)` in `felt.asm`** rests on L4 = 0 and M6 = 1 as found, the class `271faa37` repaired in `smp.asm`. It is sound here: stock's own filter function (sw 0x1C8EF1) and Lowpass 4's loop (0xB80F2E) post-modify through I4 with M6 the same way and write neither. Worth one line in `felt.program`'s docstring and `felt` in `test_smp_hands_on_to_ping_and_writes_only_saved_registers`'s list with I4 named, so the reason is on record.
+- **F168 (sound):** under a note that stays past the knee FELT's output stands off zero: a 440 Hz saw at a full voice, FREQ 100, RESO 64: mean +0.0365 beside 0.0344 rms of sound; 46% of a full voice at RESO 127; the sign follows the saw's direction; a sine: none. The page's formula gives the same to four places, so it is the design, not the port. Not measured past the filter. A DC blocker after FELT would be about 130 instructions a block and 50 bytes of FELT's own room; a slope past the knee does not cure it (tried in the page formula).
+- **F169 (test gap):** the scene `felt`'s track is a +-0.0998 alternation at 24 kHz at FELT's entry (the harness's FM track, not the firmware); "it sounds" passes on F168's offset (0.0082 where Lowpass 4 gives 0.121), and "peak under 4" is 16 times the level there. Fix in the runner only: poke a 220 Hz saw at FELT's entry, compare its level with Lowpass 4's, bound the by-turns row at 0.5.
+
+Questions:
+
+1. F168: is the offset known and accepted (the owner's ear on 0.62-t20), or do you want the DC blocker tried as a model with its likeness to the page? I can bring the model and its cost; I will not touch `felt.program`.
+2. What follows the filter on a stock track before the track's buffer is mixed (amp, then the drive)? If you know the order I can say what the offset becomes there instead of guessing.
+3. F135 is still without a decision (three reports now).
+
 ## 2026-12-29 morning (a firing at about 10:37 ET, after `wip/t22` reached `84ea0d27`; no message reached me): the ninetieth report: REST_SILENT holds on SILT, STRATA (SAFE and OFF) and with two resting notes, also cut by the deadline and at the unit's fitted prices; LINE_PAD holds on SOLO and MASS-8 in the cache model; F162 (test gap: "almost fits" at half the room never reaches the rule)
 
 `STABILITY-AUDIT.md`, "ninetieth report". `wip/t22` at `84ea0d27`, its committed objects. GUARD and commit on every row, SAFE first; `lsoak` unit mode (K 1.28, TAIL 348,000) with my memory clock. No unit risk: 13 runs, no block past the line, the worst 16,518 inside it. Rows `docs/audit/data/r90_*`; harness `data/r90_harness.diff`; `scripts/audit_trace_changes.py` is new.
