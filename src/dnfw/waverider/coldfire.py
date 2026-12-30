@@ -72,7 +72,7 @@ MACHINE_NAMES = {5: ("Perc", "PRC"),
                  _slt.TYPE: (_slt.LONG, _slt.SHORT),          # RIFT: SILT, after ORGAN
                  _lig.TYPE: (_lig.LONG, _lig.SHORT),          # RIFT: LIGATURE, after SILT
                  _dgd.TYPE: (_dgd.LONG, _dgd.SHORT),          # RIFT: DIGIDRUM, after LIGATURE
-                 _plt.TYPE - 1: ("Tholet", "THO"),            # RIFT v0.17: THOLET's 23, gone (never listed; loads as FM Tone)
+                 _plt.TYPE - 1: (_str.FIELD_LONG, _str.FIELD_SHORT) if _str.FIELD else ("Tholet", "THO"),            # RIFT v0.17: THOLET's 23, gone (never listed; loads as FM Tone)
                  _plt.TYPE: (_plt.LONG, _plt.SHORT),          # RIFT v0.17: PLATEAU, the first FX machine, after DIGIDRUM
                  _ctr.TYPE: (_ctr.LONG, _ctr.SHORT),
                  _spl.TYPE: (_spl.LONG, _spl.SHORT),
@@ -106,6 +106,8 @@ GONE_TYPES = (5, *_mnm.TYPES, _plt.TYPE - 1, *(() if _plt.ON_DSP else (_plt.TYPE
 LIST_NEW = tuple(t for t in LIST_DN2MK2 if t not in GONE_TYPES) if not _pp.RIFT else \
     (0, 2, 1, 3, _fsc.TYPE, *((_org.TYPE,) if _org.LISTED else ()), *((_slt.TYPE,) if _slt.LISTED else ()), *((_lig.TYPE,) if _lig.LISTED else ()), *((_ctr.TYPE,) if _ctr.LISTED else ()), *((_spl.TYPE,) if _spl.LISTED else ()), *((_str.TYPE,) if _str.LISTED else ()), *((_dgd.TYPE,) if _dgd.LISTED else ()), *((_plt.TYPE,) if _plt.LISTED else ()), *((_cnt.TYPE,) if _cnt.LISTED else ()), *((_chr.TYPE,) if _chr.LISTED else ()),
      *(9,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, 9, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
+if _str.FIELD:                         # 0.62-t21: STRATA FIELD after STRATA, a row and no machine number (str_field_commit, rec.c)
+    LIST_NEW = tuple(x for t in LIST_NEW for x in ((t, _str.FIELD_ROW) if t == _str.TYPE else (t,)))
 LIST_ALLOC = 0x4004D8E0                 # pea 0x14 -- the vector's storage, 5 longs
 LIST_END = 0x4004D900                   # pea 0x401ddd6c -- the copy's end
 LIST_CAP = 0x4004D906                   # lea %a0@(20),%a0 -- the vector's capacity
@@ -710,6 +712,7 @@ MACHSEL_COLSW_SITE = 0x4005BABE         # v0.35: MACHINE SEL's redraw after LEFT
 MACHSEL_COLSW_STOCK = bytes.fromhex("4eb94011c7ba")
 MACHSEL_COMMIT_SITE = 0x4005BBA0        # v0.30: MACHINE SEL's jsr 0x40031880 (commit(model, track, type, 1, 1))
 MACHSEL_COMMIT_STOCK = bytes.fromhex("4eb940031880")
+MACHSEL_TYPE_SITES = (0x4005A5C6, 0x4005A632, 0x4005A9C8, 0x4005B6C2)    # its four reads of the track's machine (view +412)
 MODAPPLY_SITE = 0x40027196              # v0.25: the per-frame driver's jsr 0x400db22c (apply modulation)
 MODAPPLY_STOCK = bytes.fromhex("4eb9400db22c")
 POLL_SITE = 0x4002E464                  # jsr 0x4011d2f4 (isDirty), its argument the screen
@@ -953,8 +956,11 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
          "MACHINE SEL LEFT / RIGHT: the cursor on the column's current machine, the scroll "
          "following it (v0.35: an empty FLTR column after RIGHT from a machine low in the list)",
          MACHSEL_COLSW_STOCK)
-    edit(MACHSEL_COMMIT_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_machine_commit"]),
+    edit(MACHSEL_COMMIT_SITE, bytes.fromhex("4eb9") + _long(csyms["str_field_commit" if _str.FIELD else "smp_machine_commit"]),
          "MACHINE SEL's commit: between two sample machines SAMP is kept (rec.c)", MACHSEL_COMMIT_STOCK)
+    for va in MACHSEL_TYPE_SITES if _str.FIELD else ():
+        edit(va, bytes.fromhex("4eb9") + _long(csyms["str_field_type"]),
+             "MACHINE SEL's current machine: a marked STRATA is STRATA FIELD's row (rec.c)", bytes.fromhex("4eb94003134e"))
 
     # RIFT v0.44: ROUTE AUDIO TO (kittito's): SETUP's TRACK section gets the item first, and TRACK LAYERING's
     # view, made by it, is drawn, keyed and lit by route.c (its vtable's draw, key and LED slots, the thunk)

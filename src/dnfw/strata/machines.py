@@ -29,7 +29,9 @@ SLOTS = {c: (FM.SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else FM.SLOTS[RIDES
 CHOICES: dict = {}
 # 2026-12-30, STRATA FIELD: the choice, a mark in the track's word of a record STRATA has no use for (237, FASCIA's VARY). Exactly this word is FIELD; any other,
 # so every STRATA saved until now, is STRATA (docs/strata-field.md)
+FIELD = __import__("os").environ.get("DNFW_FIELD") == "1"      # 2026-12-30, STRATA FIELD in the build at all (DNFW_FIELD=1 for the trial)
 FIELD_RECORD, FIELD_MARK = 237, 0x2B6D
+FIELD_ROW, FIELD_LONG, FIELD_SHORT = 23, "Strata Field", "FLD"      # MACHINE SEL's row: a number no sound holds (THOLET's, gone); the track stays type 29
 LABELS = {c: c for c in CONTROLS}
 # (2026-12-28, Q-R-47: SIZE and SPRD were "Spread" and "Birth Spread" in the DEST list: now the knobs' own names)
 LONG_NAMES = {"SCAN": "Material Scan", "SIZE": "Size", "DENS": "Density", "MASS": "Mass", "COHE": "Coherence",

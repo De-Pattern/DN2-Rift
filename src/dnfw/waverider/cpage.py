@@ -70,6 +70,8 @@ LINK_ENTRIES = LINK_ENTRIES + ROUTE_ENTRIES
 # USB MULTI/MIDI (csrc/usbmulti): what its nine sites reach, and its state
 UM_ENTRIES = ["um_dqh", "um_send", "um_mute", "um_start", "um_desc", "um_menu_hook", "um_cfg_get", "um_mode_set", "um_on"]
 LINK_ENTRIES = LINK_ENTRIES + UM_ENTRIES
+if __import__("dnfw.strata.machines", fromlist=["x"]).FIELD:       # 0.62-t21: STRATA FIELD's row (rec.c)
+    LINK_ENTRIES = LINK_ENTRIES + ["str_field_commit", "str_field_type"]
 
 
 def available() -> bool:
@@ -106,6 +108,9 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         # 0.62: LIGATURE's PATCH editor (lig.c, smp_page.c), out while MACHINE SEL does not list it (the owner: cut until January);
         # a project's wirings are kept, sent and saved as before. 1 puts it back
         defines["WR_LIG_EDIT"] = 0
+        from ..strata import machines as _stm       # 0.62-t21: STRATA FIELD's row (rec.c str_field_*)
+        defines.update({"WR_STR_FIELD": int(_stm.FIELD), "WR_STR_FIELD_REC": _stm.FIELD_RECORD, "WR_STR_FIELD_MARK": hex(_stm.FIELD_MARK) + "u",
+                        "WR_STR_FIELD_ROW": _stm.FIELD_ROW, "WR_STR_FIELD_SLOT": 64})
         defines["WR_RIFT"] = int(_pp.RIFT)       # RIFT v0.17: md_page.c, the Machinedrum's and Monomachine's pages, left out
         _ = _pp
         from ..ligature import wire as _lw          # RIFT v0.12: LIGATURE's wirings (link.c, pools.c)

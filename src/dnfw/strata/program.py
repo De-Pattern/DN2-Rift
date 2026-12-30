@@ -36,7 +36,7 @@ from .field_dsp import FieldGen
 # 2026-12-30 (the owner: STRATA FIELD, docs on the bench): the events among the partials, in the program at all. "all": every STRATA voice plays FIELD
 # (the cost trial). False: not a word or an instruction of it
 # (DNFW_FIELD=1 in the environment for the trial: the word layouts are made at import)
-FIELD = os.environ.get("DNFW_FIELD") == "1"
+from .machines import FIELD                     # noqa: E402  (the switch is there: the ColdFire half reads it without numpy)
 
 F = np.float32
 TYPE = 29
