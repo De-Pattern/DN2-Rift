@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T20:13:57+00:00",
+ "updated": "2026-12-30T20:16:07+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 71,
+   "done": 72,
    "total": 75,
-   "frac": 0.947,
+   "frac": 0.96,
    "status": "running: mirror",
    "state": "run",
    "last": [
-    "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received",
     "voice budget: the DSP knows which track plays each voice and which are locked (coupled): on the ColdFir",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
-    "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co"
+    "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
+    "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire): "
    ],
-   "log_written": "15:11"
+   "log_written": "15:15"
   }
  ]
 }
