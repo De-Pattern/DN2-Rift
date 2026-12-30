@@ -1,0 +1,42 @@
+step 3rprof: RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing
+    rprof idle frame: first 389635, blocks 1..3 [389635, 389635, 389635], last [363274, 363274, 363276]; changes at [(13, 363274)]
+    rprof idle frame parts (instructions, L2, DDR): (151971, 1734, 21549)
+    rprof AUD default plain no note: first [5439, 1754, 1754], last [1737, 1737, 1737] (against the idle frame's same block)
+    rprof AUD default plain no note parts less idle (instructions, L2, DDR): (745, 18, 97)
+    rprof AUD default plain ringing (block 40) parts less idle (instructions, L2, DDR): (11281, 528, 99)
+    rprof AUD default plain: idle 5439, strike 13709, worst 13709, after [10769, 9967, 9984, 9861, 10480, 10480] ... [14228, 14230, 14230]
+    rprof AUD default FIELD no note: first [5439, 1754, 1754], last [1737, 1737, 1737] (against the idle frame's same block)
+    rprof AUD default FIELD no note parts less idle (instructions, L2, DDR): (745, 18, 97)
+    rprof AUD default FIELD ringing (block 40) parts less idle (instructions, L2, DDR): (11405, 578, 99)
+    rprof AUD default FIELD: idle 5439, strike 14349, worst 14349, after [11083, 10281, 10298, 10175, 10794, 10794] ... [14542, 14544, 14544]
+    rprof AUD P3 FIELD no note: first [5438, 1753, 1753], last [1736, 1736, 1736] (against the idle frame's same block)
+    rprof AUD P3 FIELD no note parts less idle (instructions, L2, DDR): (744, 18, 97)
+    rprof AUD P3 FIELD ringing (block 40) parts less idle (instructions, L2, DDR): (12214, 800, 100)
+    rprof AUD P3 FIELD: idle 5438, strike 14789, worst 14789, after [13756, 11943, 11960, 11837, 12456, 12456] ... [16204, 16206, 16206]
+step 3rprof: RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing
+    rprof idle frame: first 389635, blocks 1..3 [389635, 389635, 389635], last [363274, 363274, 363276]; changes at [(13, 363274)]
+    rprof idle frame parts (instructions, L2, DDR): (151971, 1734, 21549)
+    rprof AUD FREE plain no note: first [5439, 1754, 1754], last [1737, 1737, 1737] (against the idle frame's same block)
+    rprof AUD FREE plain no note parts less idle (instructions, L2, DDR): (745, 18, 97)
+    rprof AUD FREE plain ringing (block 40) parts less idle (instructions, L2, DDR): (14837, 687, 100)
+    rprof AUD FREE plain: idle 5439, strike 17803, worst 17803, after [14747, 13945, 13962, 14443, 14457, 14457] ... [18193, 17842, 18400]
+    rprof AUD FREE plain EROD 0 no note: first [5439, 1754, 1754], last [1737, 1737, 1737] (against the idle frame's same block)
+    rprof AUD FREE plain EROD 0 no note parts less idle (instructions, L2, DDR): (745, 18, 97)
+    rprof AUD FREE plain EROD 0 ringing (block 40) parts less idle (instructions, L2, DDR): (16290, 609, 99)
+    rprof AUD FREE plain EROD 0: idle 5439, strike 17092, worst 17092, after [14153, 13351, 13368, 13850, 14468, 14468] ... [19635, 20033, 19547]
+    rprof AUD FREE FIELD no note: first [5438, 1753, 1753], last [1736, 1736, 1736] (against the idle frame's same block)
+    rprof AUD FREE FIELD no note parts less idle (instructions, L2, DDR): (744, 18, 97)
+    rprof AUD FREE FIELD ringing (block 40) parts less idle (instructions, L2, DDR): (17288, 836, 100)
+    rprof AUD FREE FIELD: idle 5438, strike 17768, worst 18513, after [16745, 14933, 14950, 15432, 16050, 16050] ... [21613, 21615, 21417]
+    rprof AUD FREE FIELD moved no note: first [5438, 1753, 1753], last [1736, 1736, 1736] (against the idle frame's same block)
+    rprof AUD FREE FIELD moved no note parts less idle (instructions, L2, DDR): (744, 18, 97)
+    rprof AUD FREE FIELD moved ringing (block 40) parts less idle (instructions, L2, DDR): (18205, 870, 100)
+    rprof AUD FREE FIELD moved: idle 5438, strike 17768, worst 19524, after [16745, 15943, 15960, 16442, 17060, 17060] ... [22623, 22625, 22463]
+    rprof AUD HEAVY plain no note: first [5438, 1753, 1753], last [1736, 1736, 1736] (against the idle frame's same block)
+    rprof AUD HEAVY plain no note parts less idle (instructions, L2, DDR): (744, 18, 97)
+    rprof AUD HEAVY plain ringing (block 40) parts less idle (instructions, L2, DDR): (30697, 767, 100)
+    rprof AUD HEAVY plain: idle 5438, strike 38954, worst 38954, after [35292, 34490, 34507, 34384, 34398, 34398] ... [34487, 34352, 34564]
+    rprof AUD HEAVY FIELD moved no note: first [5438, 1753, 1753], last [1736, 1736, 1736] (against the idle frame's same block)
+    rprof AUD HEAVY FIELD moved no note parts less idle (instructions, L2, DDR): (744, 18, 97)
+    rprof AUD HEAVY FIELD moved ringing (block 40) parts less idle (instructions, L2, DDR): (32096, 958, 100)
+    rprof AUD HEAVY FIELD moved: idle 5438, strike 39089, worst 39089, after [37461, 36659, 36676, 36553, 36567, 36567] ... [36687, 36690, 36688]

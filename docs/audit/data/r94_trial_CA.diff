@@ -1,0 +1,44 @@
+--- ../rift/src/dnfw/strata/live.py	2026-12-30 13:51:42.818582274 -0500
++++ src/dnfw/strata/live.py	2026-12-30 14:04:03.463839658 -0500
+@@ -159,6 +159,7 @@
+         self.lit = False
+         self.field = None                                   # 2026-12-30, STRATA FIELD: a field.Field, or None (STRATA)
+         self.fwas = False                                   # .. and whether this note's events have begun
++        self.ts = [False] * N
+ 
+     def note_on(self, seed_k: int, vel: int):
+         self.on = True
+@@ -178,6 +179,7 @@
+         self.birth[0] = F(0.0)                              # the first partial speaks at once (the voice is never silent at its start)
+         self.eseed = st[0]
+         self.fwas = False
++        self.ts = [False] * N
+         self.ph = [F(0.0)] * N
+         self.sp = [F(0.0)] * N
+         self.amp = [F(0.0)] * N
+@@ -213,6 +215,8 @@
+         out = np.zeros(n, np.float32)
+         if not self.on:
+             return out
++        if self.t > F(0.0) and bool(self.field) != self.fwas:   # AUDIT TRIAL CA: the choice changed under the note: every partial slews
++            self.ts = [True] * N
+         if self.field and not self.fwas:                      # (at the note, or at the block the choice comes in under it)
+             self.field.note(self.eseed)
+         self.fwas = bool(self.field)
+@@ -325,6 +329,8 @@
+         amax = F(0.0)
+         for j in range(N):
+             amax = target[j] if target[j] > amax else amax
++        for j in range(N):                                  # AUDIT TRIAL CA
++            slew[j] = slew[j] or self.ts[j]
+         # v0.41 (the review's S-C1): decayed away, the voice ends. (The second review's 2-S1: only once every partial
+         # has been born and passed its attack, t > SPRD's spread + the attack; before, a short DETH with a wide SPRD
+         # read the silence between two births as the end and cut the partials still to come)
+@@ -347,6 +353,7 @@
+                     da[j] = F(da[j] * F(0.25))
+                 elif slew[j]:
+                     self.es[j] = False                          # (arrived)
++                    self.ts[j] = False
+         cohe = F(F(F(q["COHE"] * q["COHE"]) * F(2.2)) * F(0.159))
+         ring = q["RING"]
+         if self.field:                                       # (FIELD's COHE is the answering: no partial reads another's sample)

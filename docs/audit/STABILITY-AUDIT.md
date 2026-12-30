@@ -16506,3 +16506,70 @@ Also measured, as the design intends and no finding: how far FELT gives way (`sc
 ### Not done this pass
 
 Direction 1, 2, 4 and the other bugs of direction 3: the pass went to the release candidate's new DSP code before its gate. `fxrest` and `smp` were not run again on `24027590` by me. Backlog at the end: F135 (no decision), F168, F169.
+
+## 2026-12-30 afternoon (the scheduled 13:47 ET firing; no message): the ninety-fourth report: F169's port read; STRATA FIELD (`wip/strata-field`, for 0.62-t21) attacked before it is built into a candidate: finite and bounded on 60 panels, the picked partial stays inside the twelve, today's two floors cover its dearest panels; **F170 (sound): the choice changing under a sounding note moves the first partial by 90% of its level in one block (0.67 ms)**; F171 (test gap): on the tip the runner's FIELD rows and `LSOAK_STRATA` play plain STRATA (no frame carries the mark)
+
+Everything on FIELD here is on `wip/strata-field` at `5a94d617`, built with `DNFW_FIELD=1` in a scratch tree (the committed objects are without it). The model rows have no guard in them (one voice alone). The cycle rows are the runner's `rprof` (one STRATA voice, no other load, SAFE, the default; the guard asks nothing of a lone voice with the frame empty, so OFF would read the same and was not run). **No unit risk found.** No correction to report 93.
+
+### (a) What landed since report 93
+
+| commit | what I did | result |
+|---|---|---|
+| `7dab5f08` (the release review taken: FELT's mark 0x006D, the turns at FREQ 30 with a control, S[17], S[18]) | read | the mark's reason holds (a knob leaves a low byte of 0, so no knob makes it). Not run by me |
+| `45438b05`, `07b72be3` (F169: a 220 Hz saw at 0.099 and 0.0099 put in at FELT's entry; the by-turns bound 0.5) | read | it is the fix F169 asked for: the note is written into the track's 32 floats before FELT runs, the model is compared word for word under the knee too, and the level is held within 3 dB with the mean taken out. The mean is printed and not held (F168 is deferred to the owner's ear: consistent). Not run by me: the step passed on the bench before the gate (RESUME 09:18), and the gate was at 68 of 75 when this pass began |
+| F168 deferred, the pointer's reason written in `felt/program.py` | read | nothing to add |
+
+### STRATA FIELD: what holds
+
+1. **Finite and bounded.** `scripts/audit_field_model.py levels 60 7`: 60 panels (each knob 0, 127 or random; LEV 100, DETH 127, EROD at least 40), a held note of 1.5 s on four pitches, FIELD and plain STRATA side by side. Every sample finite; FIELD's largest peak 0.892 (plain 0.909: the same saturator ends both). FIELD is quieter than plain on the same panel: median -7.5 dB rms, from -19.1 to +9.3. Data `docs/audit/data/r94_field_levels_5a94d617.jsonl`.
+2. **The picked partial stays inside the twelve.** `1 + int(u x 11)` with u at the generator's top value (16,777,215 / 16,777,216) and the 63 under it gives 11 at most in float32: a pick never reaches a thirteenth record.
+3. **The knobs it divides by cannot reach the pole.** `recip(1.5 - 1.25 FLOW)` and `recip(1.095 - u)` are safe while FLOW's knob is at most 127 and u under 1; `knob_of` clamps the word before either.
+4. **Today's two floors cover it** (the row `docs/strata-field.md` leaves open). `rprof` with FIELD's mark in the frame (`docs/audit/data/r94_harness.diff`; emulated cycles less the idle frame's same block, the last of 40 blocks; x 1.28 is the unit's clock, the floors' unit):
+
+| panel (one voice, C2, SAFE, `5a94d617` with `DNFW_FIELD=1`) | ringing, emulated | x 1.28 | the floor the guard asks |
+|---|---|---|---|
+| default, plain | 14,230 | 18,214 | 34,000 |
+| default, FIELD | 14,544 (+314) | 18,616 | 34,000 |
+| the doc's P3 (EROD 110, COHE 94, FLOW 80, TURB 70), FIELD | 16,206 (+1,976; the doc: +1,870) | 20,744 | 58,900 (COHE is up) |
+| `STRATA FREE`'s panel, plain (EROD 60) | 18,400 | 23,552 | 34,000 |
+| the same at EROD 0, plain (nothing eroded: plain's dearest free panel) | 20,033 | 25,642 | 34,000 |
+| the same with EROD 127 and COHE 127, FIELD | 21,615 | 27,667 | 58,900 |
+| ... and MASS and FLOW moved on every block | 22,625 | 28,960 | 58,900 |
+| `STRATA`'s heavy panel (COHE, RING, BED, BLUR, DRV up), plain | 34,564 (strike 38,954) | 44,242 (49,861) | 58,900 |
+| the same with EROD 127, FIELD, MASS and FLOW moved | 36,690 (strike 39,089) | 46,963 (50,034) | 58,900 |
+
+   What the rows say: (i) FIELD's own cost on the dearest free panel is +2,590 emulated over plain at EROD 0 and +4,225 over plain at EROD 60 (plain saves time on eroded partials; FIELD erodes none), not the table's +1,870, which is over the default panel with DENS at 80. A moved MASS or FLOW is worth about 1,000 of it (twelve powers worked out again on each such block: an LFO on either knob does that on every block). (ii) No event falls in these 40 blocks (the first comes after 2 / rate seconds). The run mode's count over 400 blocks, which has them (`scripts/audit_field_cost.py`, `r94_field_steps_5a94d617.jsonl`, the DSP program its model on every block of all 20 runs): the dearest block is 366 to 407 instructions over the median, so some 600 emulated more, 770 on the unit's clock. (iii) With that, FIELD's dearest free block is about 29,700 against `FLOOR_FREE` 34,000, and its dearest coupled block about 47,700 (strike 50,000) against `FLOOR_COUPLED` 58,900. **So the free floor needs nothing added for FIELD, and "the free path's floor plus FIELD's cost" would ask more than it must.** (iv) What does need changing is which floor a FIELD voice is asked: `guard_floor` reads COHE, and COHE is FIELD's answering, not a coupling. A FIELD voice with COHE up and RING and BED at 0 costs 29,000 and is asked 58,900: in a frame with between 34,000 and 58,900 of room it is refused where it fits. With RING or BED up it is on the coupled path and 58,900 is right. That is one more test in `guard_floor` (the mark's word, as `f_choice` reads it): about 6 instructions.
+5. **`field.py`'s docstring says "FIELD always plays by the partial (RING and BED off)"; the code turns only COHE off**, and RING and BED sound and cost as in plain STRATA (the rows above; `go_on`'s `resum` is there for BED). The code looks like the intent; the sentence is the stale part.
+
+### F170 (sound): the choice changing under a sounding note
+
+**What.** A partial's level goes to its target over one block, 32 samples. In play FIELD's own envelopes and plain STRATA's `ERO_SLEW` keep a block's step small. At the block the mark changes neither does: going to plain, the first partial's target goes from about a tenth (FIELD holds the root back by `1 - d (0.9 + 0.05 most)`) to all of it at once, and `ERO_SLEW` never covers partial 0; coming in, FIELD's events start with d = 0, so every partial plain EROD had switched off returns in the one block (the eroded branch is skipped under FIELD, and with it `slew`).
+
+**Smallest reproduction** (`PYTHONPATH=src python3 scripts/audit_field_model.py jump 30 3`, the model, two minutes; 30 panels without BED, RING, BLUR and DRV, a held C2, the choice on at block 150 and off at block 300; the largest change of one partial's level over a block as a share of the block's largest level):
+
+| | median | largest | panels of 30 at half or more |
+|---|---|---|---|
+| plain STRATA in play (blocks 60 to 149) | 2% | 50% | 0 (one at 49.6%) |
+| FIELD in play (blocks 152 to 299) | 5% | 33% | 0 |
+| the block FIELD comes in | 9% | 100% | 7 |
+| the block FIELD goes out | 89% | 93% | 28 (the first partial on 29) |
+
+By the tree's own measure (`ERO_SLEW`, 2026-12-26: a partial switched within one block is a click, and it was given 3 ms) the way out is a click at the level of the note's fundamental on nearly every panel, and the way in one on a quarter of them. I did not render it through the DSP (`strata_field_check.py`'s `mid` holds the DSP to this same model bit for bit).
+
+**Where a player meets it.** MACHINE SEL between STRATA and STRATA FIELD on a track whose note is sounding (STRATA loads at DETH 127: a held note rings while the menu is open); a paste or a kit and pattern change that brings the other choice in under a ringing note. Not in ordinary play of either.
+
+**Trial CA (the model only, `docs/audit/data/r94_trial_CA.diff`, not built for the DSP).** At a block where the choice differs from the block before, mark every partial to slew; `ERO_SLEW`'s own quarter step then carries each until it arrives. Measured on the same 30 panels (`r94_field_jump_trialCA.jsonl`): coming in, the largest step is a quarter of today's on all 30 panels; going out, a quarter on 27 (on the other three, 0.44, 0.96 and 1.0 of today's, the largest step at that block is another partial's, already slewing or moved by a knob's own curve). As a share of the block's largest level the way out still reads half or more on 20 panels, because the first partial is itself the largest level and a quarter of the way up from a tenth is most of where it stands: it is the same first step `ERO_SLEW` gives any switched partial (0 to a quarter, then three more quarters of what is left a block), which is what the tree accepts as no click. Coming in: half or more on 1 panel for 7. With no change of the choice the trial's code never runs, so plain STRATA and FIELD in play are bit for bit today's. One thing it changes besides: a partial marked at the change keeps the quarter step until it comes within 0.002 of its target, so FIELD's first events after coming in rise more slowly on those partials. **DSP cost, estimated, not built:** twelve stores at the change, one test of a flag in the ramps, a word a partial or one in the voice: 20 to 30 instructions, about 100 to 150 bytes, beside FIELD's own 4,282 bytes (925 instructions; `fascia.asm` 136,606 bytes with it, 132,324 without). A narrower form (the way out: partial 0 only; the way in: all) costs the same.
+
+**The scene that would hold it:** `test_strata_field` with the choice changed under a held note on a panel with EROD 100: no partial's level moves by more than a third of the block's largest at the change (today 0.89).
+
+### F171 (test gap): on the tip the runner's FIELD rows play plain STRATA
+
+`rprof`'s `STRATA P0` to `P3` and `lsoak`'s `LSOAK_STRATA` were written when `DNFW_FIELD=1` made every STRATA voice FIELD (`8c6c603a`, `fb705454`). Since `acbc0e7f` FIELD is the mark in record 237's word, and nothing in `sharc_waverider_m5.py` writes it: `st_frame`, `lsoak_frame` and the replay path leave the word as the sound has it. So on `5a94d617` those rows measure plain STRATA with EROD up, and a rerun of the doc's "8 + 8: 0 of 32 notes lost with FIELD" would pass without one FIELD voice in it. (`docs/strata-field.md` lists "the 8x8 again" as left; this is why it needs more than the same command.) **Fix, the runner only:** the mark in `st_frame` and `lsoak_frame` under a switch (five lines: `r94_harness.diff` has `st_frame`'s), and an assert in the row that the voice's `fwas` word reads 1 after the first block. With the mark my `P3` row reads +1,976 where the doc has +1,870: the old rows were right when taken.
+
+### A question on the sound, not a finding
+
+With FLOW at 0, which is STRATA's default, FIELD's first event comes 5.72 s after the note (`next` starts at 2.0 and falls by 0.35 a second); at FLOW 32 1.63 s, at FLOW 64 0.46 s. Until then, with EROD at 100, the voice is the held-back root and the partials at their resting levels: 0.0825 rms against plain STRATA's 0.387 on the same panel, 13.4 dB down (model, C2, velocity 110). A player who picks STRATA FIELD and turns EROD up hears the note drop and nothing else for nearly six seconds unless FLOW is up. If the prototype does the same it is the design; if the prototype's notes start with an event, `next` wants a shorter start.
+
+### Not run
+
+The DSP at the change (the model only, and the check that holds the DSP to it); FIELD under any load or guard (lsoak, the 8 + 8, a tight frame; OFF); `rprof` past block 40 (no event block on the cycle clock: the event's cost is from instruction counts); the memory map with FIELD's words (61 more voice words and 6 a partial); anything on the ColdFire (the row, the mark's guard in `smp_quant`, kit and pattern changes); `b87b527d` (link16 dropload, not run by the build session either); trial CA on the DSP. The 30-panel jump table leaves BED, RING, BLUR and DRV out so that levels can be read; `turn` (40 panels with them) was run and its measure, the largest sample step, cannot tell a click from a bright partial: not used.
