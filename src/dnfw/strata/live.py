@@ -157,6 +157,7 @@ class Voice:
         self.vel = F(1.0)
         self.light = False                                  # 2026-12-24: the next note is LIGHT (program.LIGHT; the guard says so at the strike)
         self.lit = False
+        self.field = None                                   # 2026-12-30, STRATA FIELD: a field.Field, or None (STRATA)
 
     def note_on(self, seed_k: int, vel: int):
         self.on = True
@@ -175,6 +176,8 @@ class Voice:
             self.birth[k] = F(F(xs_bi(st) + F(1.0)) * HALF)
         self.birth[0] = F(0.0)                              # the first partial speaks at once (the voice is never silent at its start)
         self.eseed = st[0]
+        if self.field:
+            self.field.note(st[0])
         self.ph = [F(0.0)] * N
         self.sp = [F(0.0)] * N
         self.amp = [F(0.0)] * N
@@ -252,6 +255,8 @@ class Voice:
                 else:
                     lr = F(lr + F(self.off[j] * F(F(0.12) * w)))
                 lr = F(lr + F(F(self.walk[j] * F(F(0.06) * scat)) * F(F(1.0) + F(KF[j] * F(F(1.0) / F(6.0))))))
+                if self.field:
+                    lr = F(lr + self.field.lift(j))
             lr2[j] = lr
             hz = F(f0 * exp2f(lr))
             if j > 0:
@@ -304,7 +309,7 @@ class Voice:
                     self.lvl[j] = F(self.lvl[j] * t60(F(life * INV_BLOCK)))
                 e = F(e * self.lvl[j])
             a = F(a * e)
-            if k["EROD"] > 0 and j > 0:                     # (the first partial is never eroded: the voice never falls silent)
+            if k["EROD"] > 0 and j > 0 and not self.field:                     # (the first partial is never eroded: the voice never falls silent)
                 _, hv = xs32(self.eseed ^ CELLK[cell] ^ JK[j])
                 u = F(F(hv >> 8) * F(1.0 / 16777216.0))
                 if u <= thr:
@@ -323,6 +328,9 @@ class Voice:
         if not held and self.t > F(sprd + atk) and amax < END_LEVEL:
             self.on = False
             return out
+        if self.field:
+            self.field.block(q, setl, self.se, target, self.cpl)
+            self.field.shape(target, mass, LOG2K)
         # (2-S1: and no reciprocal of a denormal between two births: under END_LEVEL, no coupling)
         ia = recip(amax) if amax >= END_LEVEL else F(0.0)
         rel = [F(target[self.cpl[j]] * ia) for j in range(N)]
@@ -338,6 +346,8 @@ class Voice:
                     self.es[j] = False                          # (arrived)
         cohe = F(F(F(q["COHE"] * q["COHE"]) * F(2.2)) * F(0.159))
         ring = q["RING"]
+        if self.field:                                       # (FIELD's COHE is the answering: no partial reads another's sample)
+            cohe = F(0.0)
         rdry = F(F(1.0) - ring)
         rwet = F(ring * F(1.6))
         bed = F(q["BED"] * q["BED"])
@@ -400,9 +410,12 @@ class Voice:
         return out
 
 
-def render(secs: float = 2.0, note: float = 60.0, vel: int = 110, **kn) -> np.ndarray:
+def render(secs: float = 2.0, note: float = 60.0, vel: int = 110, field: bool = False, **kn) -> np.ndarray:
     k = dict(DEFAULTS)
     k.update(kn)
     v = Voice()
+    if field:
+        from .field import Field
+        v.field = Field()
     nb = int(secs * FS) // BLOCK
     return np.concatenate([v.block(k, note, trig=(b == 0), vel=vel) for b in range(nb)])
