@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T19:31:41+00:00",
+ "updated": "2026-12-30T19:33:58+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 69,
    "total": 75,
    "frac": 0.92,
-   "status": "running: coupled_mute",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
@@ -15,7 +15,7 @@
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received",
     "voice budget: the DSP knows which track plays each voice and which are locked (coupled): on the ColdFir"
    ],
-   "log_written": "14:28"
+   "log_written": "14:32"
   }
  ]
 }
