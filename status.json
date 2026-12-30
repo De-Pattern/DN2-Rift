@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T16:40:42+00:00",
+ "updated": "2026-12-30T16:42:53+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 58,
    "total": 75,
    "frac": 0.773,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "parameter slides (ColdFire): SLIDE on: FREQ and FDBK ramp over 278 frames (1 step at 81 BPM), exact, la",
@@ -15,7 +15,7 @@
     "the arp on MIDI tracks (ColdFire): the arp on a MIDI track: menu-free routing checked on the key forks ",
     "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus"
    ],
-   "log_written": "11:40"
+   "log_written": "11:42"
   }
  ]
 }
