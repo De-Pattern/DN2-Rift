@@ -12066,6 +12066,10 @@ def plt_frame(sound, machines, plts: dict, fascias: dict, trig=()) -> bytes:
         f.trigger(t, masks=(34,))
     for t in range(16):
         f.put(0xA5A + 2 * t, t)
+        if os.environ.get("LSOAK_FILTER"):           # (0.62-t20) every track on this filter type, FREQ 100, RESO 80; its time after our part is TAIL's
+            f.header(FR.FILTER, t, int(os.environ["LSOAK_FILTER"]))
+            f.param(t, 67, 100 * 256)
+            f.param(t, 68, 80 * 256)
     return f.to_bytes()
 
 

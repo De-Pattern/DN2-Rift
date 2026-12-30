@@ -1,4 +1,4 @@
-"""FELT on the panel (dnfw.felt.coldfire): the FLTR list as a player opens it, FELT picked from it, its page beside Lowpass 4's.
+"""FELT on the panel (dnfw.felt.coldfire): MACHINE SEL's FLTR column as a player opens it, FELT picked from it, its page beside Lowpass 4's.
 
     DT2_SECTIONS=../sec111 DT2_MAIN_IMG=../sec111/section_3_MAIN_OS.bin DNFW_EMU_FLAGS='{"weakptr": false}' \\
         ../digikit/.venv/bin/python -u scripts/emu_felt_page.py --snapshot BOOTED.snap --stock ../sec111/section_3_MAIN_OS.bin [--png-dir DIR]
@@ -15,8 +15,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
 
-from emu_machine_sweep import ACTIVE, FLTR, FUNC, KIT, Run      # noqa: E402
-from emulib.panel import DOWN, NO, UP, YES                      # noqa: E402
+from emu_machine_sweep import ACTIVE, FLTR, KIT, Run      # noqa: E402
+from emulib.panel import DOWN, NO, RIGHT, UP, YES                    # noqa: E402
 
 FILTER = 0xDF
 
@@ -38,37 +38,44 @@ def main() -> int:
     ftype = lambda: struct.unpack(">b", r.m.read(r.m.long(KIT) + 52 + 1163 * track + FILTER, 1))[0]      # noqa: E731
 
     def open_list():
-        r.panel.hold(FUNC, 3_000_000)
-        r.panel.tap(FLTR, after=3_000_000)
-        r.panel.let_go(FUNC)
-        r.panel.settle(10_000_000)
-    r.step = "the FLTR list"
-    r.tap(FLTR)
+        """MACHINE SEL ([FUNC] + [SYN]) and RIGHT to its FLTR column: the cursor on the track's own type, put at Multi-Mode here, the first row"""
+        r.m.write(r.m.long(KIT) + 52 + 1163 * track + FILTER, bytes(1))
+        r.machine_sel()
+        r.panel.tap(RIGHT)
+        r.panel.settle(3_000_000)
+
+    def pick(k, want):
+        """YES on row K (a YES on the type a track already has closes MACHINE SEL, stock's: so never that)"""
+        r.panel.tap(YES)
+        got = ftype()
+        rows.append({"row": k, "want": want, "got": got})
+        print(f"  {'ok  ' if got == want else 'FAIL'}  row {k}: type {want} picked, the track holds {got}", flush=True)
+    rows, pages = [], {}
+    r.step = "the FLTR column"
     before = r.frame()
     open_list()
     opened = r.frame() != before
-    r.panel.screen("felt_list_open")
-    for _ in range(len(order) + 3):
+    r.panel.screen("felt_list")
+    for k in range(1, len(order)):
+        r.step = f"row {k} (type {order[k]})"
+        r.panel.tap(DOWN)
+        pick(k, order[k])
+    r.panel.screen("felt_list_last")
+    for _ in range(len(order) - 1):
         r.panel.tap(UP)
-    rows, pages = [], {}
-    for k, want in enumerate(order):
-        r.step = f"row {k} (type {want})"
-        if k:
-            r.panel.tap(DOWN)
-        r.panel.tap(YES)
-        r.panel.settle(8_000_000)
-        got = ftype()
-        r.panel.screen(f"felt_row{k}_type{want}")
-        r.tap(NO)
+    pick(0, order[0])
+    for want in (0, FC.CLONE, *((FC.TYPE,) if dsp.FELT else ())):
+        r.step = f"the FLTR page of type {want}"
+        if want:
+            open_list()
+            for _ in range(order.index(want)):
+                r.panel.tap(DOWN)
+            pick(order.index(want), want)
+        r.panel.tap(NO)
         r.tap(FLTR)
-        r.panel.settle(5_000_000)
+        r.panel.settle(4_000_000)
         r.panel.screen(f"felt_page_type{want}")
         pages[want] = r.frame()
-        rows.append({"row": k, "want": want, "got": got})
-        print(f"  {'ok  ' if got == want else 'FAIL'}  row {k}: type {want} picked, the track holds {got}", flush=True)
-        open_list()
-        # the list opens on the track's own row
-    r.tap(NO)
     facts = {"the list opened": opened, "every row sets its type": all(x["want"] == x["got"] for x in rows),
              "no read below 0x40000000 by our code": not r.low, "no EXCEPTION": not r.faults}
     if dsp.FELT:
