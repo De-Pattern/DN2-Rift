@@ -75,11 +75,17 @@ counts = collections.Counter()
 EXEC: list = [None]                               # the pc of the instruction executing, None between steps
 
 
+sys.path.insert(0, str(ROOT / "src"))
+from dnfw.glass.coldfire import ON as A2F_ON     # noqa: E402  (ANALOG 2's filters loaded: a2f.asm)
+
+
 def our_objects() -> list[tuple[int, int, str]]:
     d = json.loads((ROOT / "src/dnfw/waverider/sharc_code.json").read_text())
     out = []
     for name, v in d.items():
         if not isinstance(v, dict) or "load_sw" not in v:
+            continue
+        if name == "a2f" and not A2F_ON:          # assembled for its record, not loaded (0.62-t20: FELT stands in its room)
             continue
         lo = int(v["load_sw"], 16)
         par = v.get("object_parcels_be") or v.get("parcels_be") or ""

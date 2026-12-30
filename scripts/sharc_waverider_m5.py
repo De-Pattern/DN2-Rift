@@ -863,7 +863,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1282,6 +1282,12 @@ def main(argv=None):
             results["3x_fxrest"] = step_fxrest(warm(), sound, machines, snap, m2mach, dk)
             gc.collect()
             show(results["3x_fxrest"])
+
+        if "felt" in steps:
+            print("\nstep 3fe: FELT, the filter (0.62-t20)")
+            results["3fe_felt"] = step_felt(sound, machines, snap, m2mach, dk)
+            gc.collect()
+            show(results["3fe_felt"])
 
         if "chrest" in steps:
             print("\nstep 3xc: stock's track chain: a stage that does nothing is left out, bit for bit (2026-12-26)")
@@ -4557,6 +4563,100 @@ def step_chrest(sound, machines, snap, m2mach, dk) -> dict:
               "every word of the fast memory as with stock's own code, every block": not bad, "at least 15,000 instructions fewer a block": min(saved) >= 15_000,
               "the scene sounds": heard > 1e-4, "control: sends cut wrongly are seen": bool(seen)}
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"saved": saved, "control": seen}}
+
+
+def step_felt(sound, machines, snap, m2mach, dk) -> dict:
+    """0.62-t20 (the owner's, 2026-12-29): FELT (dnfw.felt), the DSP's filter number 7. On a stock machine with filter type 6, FREQ moving and RESO
+    high, a second strike: felt.asm runs once a FELT track a block, its output and states are the model's (dnfw.felt.program.run on the DSP's
+    memory at its entry) word for word, and the chain gets back every register it must keep. A track changed Lowpass 4 -> FELT -> Lowpass 4 while it
+    sounds stays finite and bounded (a change lands a block late, as between stock's own types). All six stock types: the same buffers and the same
+    instructions with FELT's five patches as with stock's words there, and no more L2 or DDR accesses (32 fewer a block: the two tables are in L1).
+    FELT against Lowpass 4, one track and sixteen: at most FELT_ROOM instructions a voice a block more and one read of each of its buffer's 32 words:
+    the walk's own check of a slot on filter type 6 (fascia.program's sanitize), before the filter"""
+    from dnfw.felt import program as FP             # noqa: PLC0415
+    from dnfw.image import bootstream               # noqa: PLC0415
+    from dnfw.perc.dsl import Mem as Mem_           # noqa: PLC0415
+    FELT_ROOM, FELT_MOST, N = 80, 3_500, 8          # (measured 65.5; the owner's limit a voice a block)
+    keep = [f"R{r}" for r in FP.KEPT] + [f"I{i}" for i in (0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15)] + \
+        ["M0", "M1", "M2", "M3", "M5", "M6", "M7", "L4"]
+    built = dsp.section7(m1.dn2_section7(m4.IMAGE))
+    plain = bytearray(built)
+    for _what, at, stock_b, ours in dsp.felt_patches():
+        assert bootstream.read_span(built, at, len(ours)) == ours
+        bootstream.write_span(plain, at, stock_b)
+    inits = {w: init_on(snap, m2mach, Image(dk, x)) for w, x in (("built", built), ("plain", bytes(plain)))}
+    seen, bad, peak, checks, numbers = [], [], [0.0], {}, {}
+
+    def frame(ftype, b, tracks=1, reso=100):
+        f = FR.init_frame(sound, 1, cf_filter=ftype, trigger=b in (0, 5),
+                          track0={**machines.get(1, {}), 67: (90 + 3 * (b % 12)) * 256, 68: reso * 256, 69: 0x5000, 79: 0})
+        for t in range(1, tracks):
+            f.header(FR.MACHINE, t, 1)
+            f.header(FR.FILTER, t, ftype)
+            f.sound(t, {**machines.get(1, {}), 67: 100 * 256, 68: reso * 256, 69: 0x5000, 79: 0})
+            if b in (0, 5):
+                f.trigger(t)
+        return f.to_bytes()
+
+    def enter(r):
+        st = r.state
+        s = (m2.word(st, m2.word_reg(r, "I6") - 20) + m2.word_reg(r, "I11")) & 0xFFFFFFFF
+        buf = m2.word_reg(r, "I5")
+        mem = Mem_(lambda x: m2.word(st, x) or 0)
+        steps = FP.run(mem, s, buf, dsp.FELT_WORDS_DM).steps + 2 * len(FP.KEPT) + 5
+        seen.append({"steps": steps, "want": dict(mem.w), "regs": {n: m2.word_reg(r, n) for n in keep}, "buf": buf})
+
+    def leave(r):
+        if not seen or "done" in seen[-1]:
+            return
+        e, st = seen[-1], r.state
+        e["done"] = True
+        diff = {hex(x): (hex(v), hex(m2.word(st, x) or 0)) for x, v in e["want"].items() if (m2.word(st, x) or 0) != v}
+        moved = {n: (v, m2.word_reg(r, n)) for n, v in e["regs"].items() if m2.word_reg(r, n) != v}
+        if diff or moved:
+            bad.append((len(seen), list(diff.items())[:4], moved))
+        peak[0] = max(peak[0], max(map(abs, m2.floats(st, e["buf"], 32))))
+    hooks = {dsp.FELT_SW: enter, dsp.FILTER_LOOP[0]: leave}
+    r = run_blocks(inits["built"], lambda b: frame(dsp.FELT_TYPE, b), N, extra_hooks=hooks)
+    checks[f"one FELT track, {N} blocks: felt.asm once a block"] = r["ok"] and len(seen) == N
+    checks["... its words are the model's and the chain's registers come back"] = bool(seen) and not bad and all("done" in e for e in seen)
+    checks["... and it sounds"] = peak[0] > 1e-3
+    numbers["felt.asm, instructions a voice a block"] = max((e["steps"] for e in seen), default=0)
+    checks[f"... at most {FELT_MOST:,} instructions a voice a block"] = 0 < numbers["felt.asm, instructions a voice a block"] <= FELT_MOST
+    print(f"    felt: {len(seen)} blocks, peak {peak[0]:.3f}, not the model's: {bad[:2] or 'none'}", flush=True)
+    seen.clear()
+    r = run_blocks(inits["built"], lambda b: frame(1 if b % 4 < 2 else dsp.FELT_TYPE, b, reso=127), 12, extra_hooks=hooks)
+    top = max((abs(x) for b in r["buffers"] for x in b[0]), default=9e9) if r["ok"] else 9e9
+    checks["Lowpass 4 and FELT by turns at full RESO: the model's words, finite, peak under 4"] = r["ok"] and len(seen) == 5 and not bad and top < 4
+    print(f"    felt: changed by turns, {len(seen)} blocks of FELT, peak {top:.3f}", flush=True)
+    counts, undo = _count_memory()
+    counts["nohook"] = True
+
+    def cost(which, ftype, tracks, blocks):
+        for k in ("L1", "L2", "DDR"):
+            counts[k] = 0
+        counts["on"] = True
+        rr = run_blocks(inits[which], lambda b: frame(ftype, b, tracks), blocks)
+        counts["on"] = False
+        return rr["ok"], rr.get("instructions", 0), counts["L2"], counts["DDR"], rr.get("buffer_bits")
+    try:
+        for t in range(6):
+            a_, b_ = cost("plain", t, 1, 2), cost("built", t, 1, 2)
+            checks[f"stock's {FR.FILTER_NAMES[t]}: the same output and instructions as without FELT, no more memory accesses"] = \
+                bool(a_[0] and b_[0]) and a_[4] == b_[4] and a_[1] == b_[1] > 0 and b_[2] <= a_[2] and b_[3] <= a_[3]
+            numbers[FR.FILTER_NAMES[t]] = a_[1:4]
+            if a_[1:4] != b_[1:4]:
+                print(f"    felt: {FR.FILTER_NAMES[t]}: without {a_[1:4]}, with {b_[1:4]}", flush=True)
+        for n in (1, 16):
+            lp, fe = cost("built", 1, n, 4), cost("built", dsp.FELT_TYPE, n, 4)
+            d = [round((y - x) / 4 / n, 1) for x, y in zip(lp[1:4], fe[1:4])]
+            numbers[f"{n} FELT less {n} Lowpass 4, a voice a block (instructions, L2, DDR)"] = d
+            print(f"    felt: {n} on FELT less {n} on Lowpass 4, a voice a block (instructions, L2, DDR): {d}", flush=True)
+            checks[f"{n} on FELT: at most {FELT_ROOM} instructions a voice more than {n} on Lowpass 4, no memory but the track's buffer"] = \
+                lp[0] and fe[0] and d[0] <= FELT_ROOM and d[1] <= 1 and d[2] <= 32
+    finally:
+        undo()
+    return {"ok": all(checks.values()), "checks": checks, "numbers": numbers}
 
 
 def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:

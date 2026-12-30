@@ -163,9 +163,10 @@
     "smp",
     "smear",
     "park",
-    "chrest"
+    "chrest",
+    "felt"
    ],
-   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs; park.asm (Fresh Eyes 2, DN2 mk2's F48) reads a quiet stock voice's block there before it parks the voice; chrest (2026-12-27): stock's one-pole and overdrive over a track's block, in place, at stock's own calls"
+   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs; park.asm (Fresh Eyes 2, DN2 mk2's F48) reads a quiet stock voice's block there before it parks the voice; chrest (2026-12-27): stock's one-pole and overdrive over a track's block, in place, at stock's own calls; felt (0.62-t20): the filter in place over its own track's block, where stock's filter loop runs"
   },
   {
    "lo": "0x84000000",
@@ -1098,6 +1099,16 @@
     "chrest"
    ],
    "why": "2026-12-27: chrest.asm's one-pole at stock's own two calls in the effects (0xb84d95, 0xb84dac)"
+  },
+  {
+   "lo": "0x252524",
+   "hi": "0x253340",
+   "name": "the tracks' Lowpass 4 records (0xec bytes a track)",
+   "owners": [
+    "stock",
+    "felt"
+   ],
+   "why": "0.62-t20: FELT (filter type 6) runs on stock's own Lowpass 4 record: stock's setup writes its coefficients, stock's type change zeroes its states, and felt.asm keeps its four states, its last coefficients and its last FREQ and RESO in the words Lowpass 4's loop keeps its own in. One loop or the other runs for a track in a block, never both"
   }
  ]
 }

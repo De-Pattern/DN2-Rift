@@ -656,7 +656,7 @@ def main() -> int:
                            ROOT / "src/dnfw/waverider/sharc_code.json", ROOT / "src/dnfw/fascia/tables.json"])
             before = {f: hashlib.sha256(f.read_bytes()).hexdigest() for f in objs if f.is_file()}
             # (the v0.52 review's G-C1: every gen_*_asm.py but the retired machines', not a list by hand: ping was missing)
-            order = ("fascia", "smear", "mverb", "smp", "perc", "ping", "park", "fxrest", "chrest")      # (the laptop workflow's order, ping after)
+            order = ("fascia", "smear", "mverb", "smp", "perc", "ping", "park", "fxrest", "chrest", "felt")      # (the laptop workflow's order, ping after)
             found = {f.stem[4:-4] for f in (ROOT / "scripts").glob("gen_*_asm.py")} - {"cz", "gran", "rings"}
             assert found == set(order), f"a generator not in code-fresh's order: {sorted(found ^ set(order))}"
             gens = [[sys.executable, f"scripts/gen_{g}_asm.py"] for g in order]
@@ -4588,16 +4588,21 @@ def main() -> int:
             # RIFT v0.44: SETUP > ROUTE AUDIO TO on the same power-on (scripts/emu_route_screen.py, after kittito's)
             rc, out = run("machines: ROUTE AUDIO TO", rt_cmd, logs, env=MB_ENV, trace=tdir)
             good = rc == 0 and "route screen: PASS" in out
+            if good:
+                rc, out = run("machines: the FLTR list", fp_cmd, logs, env=MB_ENV, trace=tdir)
+                good = rc == 0 and "felt page: PASS" in out
             return good, (f"a power-on with types {mb_types} on the tracks, each track of ours drawn, and all "
                           f"{len(_cfm.LIST_NEW)} rows of MACHINE SEL's own list picked (VOICES 1 after a pick of "
                           f"types {list(_pgm.ONE_VOICE_TYPES())}, DYN after any other): no read below 0x40000000 "
                           "by our code, no EXCEPTION; SETUP > ROUTE AUDIO TO: routes made by holding and pressing "
-                          "[TRIG]s, a loop and a sixth target refused, the DSP's record checked, kept over NO and YES"
+                          "[TRIG]s, a loop and a sixth target refused, the DSP's record checked, kept over NO and YES; the FLTR list, every type picked, FELT last on Lowpass 4's page"
                           if good else out[-800:])
+        # 0.62-t20: FELT: every row of the FLTR list picked as a player does, its page Lowpass 4's (scripts/emu_felt_page.py), on the same power-on
+        fp_cmd = [a.venv, "-u", "scripts/emu_felt_page.py", "--snapshot", mb_snap, "--stock", stock_sec, "--png-dir", work / "felt", "--json", work / "felt.json"]
         rt_cmd = [a.venv, "-u", "scripts/emu_route_screen.py", "--snapshot", mb_snap, "--stock", stock_sec,
                   "--png-dir", work / "route", "--json", work / "route.json"]
         later("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdFire)",
-              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, mb3_cmd, ms_cmd, rt_cmd, sorted(MB_ENV.items())], mb_body)
+              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, mb3_cmd, ms_cmd, rt_cmd, fp_cmd, sorted(MB_ENV.items())], mb_body)
 
         # 6q. v0.33: the sample pages driven at random (scripts/emu_fuzz_ui.py: SAMP turns,
         # the list, the browser and its menu, page and [TRIG] keys, MACHINE SEL, the machine
