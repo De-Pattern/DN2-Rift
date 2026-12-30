@@ -10115,6 +10115,8 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
 
 
 LSOAK_SMP = ("oneshot", "grid", "stretch", "repitch", "slice", "flex")
+# LSOAK_STRATA="EROD=110,COHE=94": every STRATA in the soak on this panel (2026-12-30, FIELD's 8 + 8)
+LSOAK_STR = {a_: int(b_) for a_, b_ in (x_.split("=") for x_ in os.environ.get("LSOAK_STRATA", "").split(",") if x_)}
 LSOAK_KINDS = tuple(k for k in ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
                     if k != "ligature" or __import__("dnfw.ligature.machines", fromlist=["x"]).ON_DSP)   # (2026-12-20: ON_DSP)
 
@@ -10164,7 +10166,7 @@ def step_lsoak(init, sound, machines) -> dict:
             return pads[rnd.choice(names)][0]
         return {"organ": lambda: dict(OB.DEFAULTS), "silt": SIB.panel_knobs, "ligature": LB.panel_knobs,
                 "junction": lambda: DB.panel_knobs(rnd.choice(jtypes)), "contour": CB.panel_knobs,
-                "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(DETH=127)}.get(kind, lambda: None)()
+                "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(**{"DETH": 127, **LSOAK_STR})}.get(kind, lambda: None)()
     kind = {t: rnd.choice(LSOAK_KINDS) for t in range(16)}
     kn = {t: knobs(kind[t]) for t in range(16)}
     note = {t: float(rnd.choice((43, 48, 55, 60, 67))) for t in range(16)}
@@ -10182,7 +10184,7 @@ def step_lsoak(init, sound, machines) -> dict:
             if k_ is None:
                 return {"fascia": lambda: pads[names[0]][0], "organ": lambda: dict(OB.DEFAULTS), "silt": SIB.panel_knobs,
                         "ligature": LB.panel_knobs, "junction": lambda: DB.panel_knobs("KICK"), "contour": CB.panel_knobs,
-                        "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(DETH=127)}.get(kind_, lambda: None)()
+                        "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(**{"DETH": 127, **LSOAK_STR})}.get(kind_, lambda: None)()
             return k_
         events = [(list(tr_), list(of_), {int(t_): (v_[0], resolve(v_[0], v_[1]), float(v_[2])) for t_, v_ in tk_.items()})
                   for tr_, of_, tk_ in json.loads(pathlib.Path(rp).read_text())["events"]]
