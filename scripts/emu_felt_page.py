@@ -72,14 +72,17 @@ def main() -> int:
                 r.panel.tap(DOWN)
             pick(order.index(want), want)
         r.panel.tap(NO)
-        r.tap(FLTR)
-        r.panel.settle(4_000_000)
-        r.panel.screen(f"felt_page_type{want}")
-        pages[want] = r.frame()
+        shown = []                              # [FLTR] turns between the page's two: both, in either order
+        for k in (1, 2):
+            r.tap(FLTR)
+            r.panel.settle(4_000_000)
+            r.panel.screen(f"felt_page{k}_type{want}")
+            shown.append(r.frame())
+        pages[want] = frozenset(shown)
     facts = {"the list opened": opened, "every row sets its type": all(x["want"] == x["got"] for x in rows),
              "no read below 0x40000000 by our code": not r.low, "no EXCEPTION": not r.faults}
     if dsp.FELT:
-        facts["FELT's page is Lowpass 4's"] = pages.get(FC.TYPE) == pages.get(FC.CLONE) != pages.get(0)
+        facts["FELT's two pages are Lowpass 4's, and not Multi-Mode's"] = len(pages[0]) == 2 and pages[FC.TYPE] == pages[FC.CLONE] != pages[0]
     for f, ok in facts.items():
         print(f"  {'ok  ' if ok else 'FAIL'}  {f}")
     if a.json:
