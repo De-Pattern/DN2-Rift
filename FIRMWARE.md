@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t19 | 2026-12-29 | LIGHTER SILT (TEST build): SILT takes about a fifth less time and sounds the same; takes show their waveform and keep their level; a take can't be replaced by a loading sample; a save that fails says so | `builds/test/v0.62-t19-LIGHTERSILT/` | yes |
 | v0.62-t18 | 2026-12-28 | CLEAN SWITCH (TEST build): stock's own mixing takes less time and sounds the same; no click when a sounding RIFT or sample track changes machine; STRATA's EROD without its clicks; samples load in the order you ask | `builds/test/v0.62-t18-CLEANSWITCH/` | yes |
 | v0.62-t17 | 2026-12-27 | ROLL CALL (TEST build): sample tracks play in busy projects; fewer notes lost when many tracks start together; STRATA about 20% lighter; DN2 mk2's sample banks left alone; the sample knob as a Digitakt II's | `builds/test/v0.62-t17-ROLLCALL/` | yes |
 | v0.62-t16 | 2026-12-26 | FORTY-TWO (TEST build): USB MULTI/MIDI, every track on its own over USB (experimental); CONTROL ALL as on Elektron's OS; FM TONE's ERR repaired; locked voices kept longest; late moments no longer drop the next notes; FASCIA's new feedback; lighter engines | `builds/test/v0.62-t16-FORTYTWO/` | yes |
@@ -94,6 +95,31 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t19 · LIGHTER SILT (TEST build)
+
+- **File:** `RIFT_v0.62-t19_LIGHTERSILT_OS1.11.syx` (`builds/test/v0.62-t19-LIGHTERSILT/`)
+- **sha256:** `7696c60e4dccdedc38cbb830e81a8279849e87f32ea530b12726ce55f4f950f1`
+- **Gate:** CLEARED TO FLASH, 2026-12-29 23:32 (the owner's laptop, bench run 52628920784)
+- **Source:** `9edcd783` (wip/t21), after 0.62-t18
+
+What it adds since 0.62-t18:
+1. SILT's tail runs through the DSP's fast memory (`TAIL_L1`): a held FIBER SOLO voice 23,083 -> 20,045 cycles in the emulator, the same samples.
+2. SILT_RESTS: a SILT note left out on three crowded blocks rests 32 blocks and comes back (gate part `guardmark`).
+3. FASCIA's lean copy, TREM and DUST; STRATA's EROD held to its slew during the swell too (`ERO_HOLD`); STRATA's DEST names.
+4. The reload of a normalised take reaches the DSP again (it was dropped in 0.62-t16 to t18: NO WAVEFORM, the take at its recorded level; `link16`, `norm`).
+5. The recorder and LOAD TO PROJECT never take one slot (`loadrace`).
+6. A save or a copy into RECORDED that fails, stops or waits says so on the screen, whatever page is up; a refused slot list is written again; a RECORDER closed
+   early still copies its take (gate step `recfail`; `link16`, `notsaved` and `notcopied`). A computer's stalled send gives way after 20 seconds.
+7. TRK + CLEAR writes a RIFT machine's own defaults though a knob was just turned; PTN + KEYBOARD; YES after TEMPO + YES (`tempoyes`, `kbhold`).
+8. The gate: `check_shapes.py` in `hwrules` refuses an instruction form that stock lacks and nobody reviewed (0.62-t17's STRATA stop); the reuse of earlier DSP passes
+   counts the runner and the DSP code; the emulated panel holds a key as the unit does.
+
+Lost notes, in the emulator (one run each, same harness for both builds): 8 busy tracks 0 of 48 (0.62-t18: 0), 12 tracks 10 of 72 (12), 8 with two sample tracks 3 of 48
+(3). Those runs gave our part less time than a unit does (stock's share was counted twice, found 2026-12-29), so they compare the builds and are not a forecast for a unit;
+at the same time SILT was cheaper there than on a unit. A unit has to say.
+Also known: a delay that has gone quiet doesn't hear a tempo change; its next echo can slide once (fixed in the next build).
+Known issues and tests: as the announcement (releases/v0.62-t19.md).
 
 ## v0.62-t18 · CLEAN SWITCH (TEST build)
 
