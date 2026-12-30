@@ -28,6 +28,7 @@ _e = lambda tau: F(math.exp(-(32 / 48000) / tau))            # noqa: E731
 FALL = tuple(_e(DEC[j % 3] * (1.25 - 0.05 * j)) for j in range(N))       # (AFTERIMAGE's also by FLOW: block())
 FALL_L2 = tuple(F(-(32 / 48000) / (DEC[j % 3] * (1.25 - 0.05 * j)) * LOG2E) for j in range(N))
 RISE = tuple(F(1.0 - math.exp(-(32 / 48000) / ATT[j % 3])) for j in range(N))
+FALL2 = _e(DEC[2])                        # AFTERIMAGE's group envelope
 DROP = F(1.0 - math.exp(-(32 / 48000) / 0.006))
 KFALL = tuple(_e(KDEC[j % 3]) for j in range(N))
 WAITS = tuple(F(-math.log(1 - (i + 0.5) / 32 * 0.98)) for i in range(32))
@@ -87,6 +88,9 @@ class Field:
         t = F(ONE - F(F(x * x) * F(F(0.516) + F(F(0.484) * x))))
         self.d = F(self.d + F(F(t - self.d) * F(0.06)))
         on = t > Z
+        if not on and self.d < F(1e-4):                 # EROD at 0 (and the way down over): STRATA as it is, and nothing to work out
+            self.d = Z
+            return
         act = ONE
         if setl < Z:
             act = F(ONE + F(F(setl * F(ONE - se)) * F(0.97)))
@@ -124,13 +128,15 @@ class Field:
             gap = F(self.tg[j] - self.env[j])
             self.env[j] = F(self.env[j] + F(gap * (RISE[j] if gap > Z else DROP)))
             self.kick[j] = F(self.kick[j] * KFALL[j])
-        self.gt2 = F(self.gt2 * F(math.exp(-(32 / 48000) / DEC[2])))
+        self.gt2 = F(self.gt2 * FALL2)
         gap = F(self.gt2 - self.ge2)
         self.ge2 = F(self.ge2 + F(gap * (RISE[2] if gap > Z else DROP)))
 
     def shape(self, target, mass, log2k):
         """the partials' targets under the events (in place)"""
         d = self.d
+        if d == Z:
+            return
         dry = F(ONE - d)
         m85 = F((mass if mass > Z else Z) * F(0.85))
         duck = F(ONE - F(F(0.6) * self.ge2))

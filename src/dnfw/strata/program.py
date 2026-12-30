@@ -17,6 +17,7 @@ harmonic series' log2 (LOG2K), EROD's hash words (JK, CELLK) and SEED's 128 star
 from __future__ import annotations
 
 import pathlib
+import os
 import re
 import struct
 
@@ -30,6 +31,13 @@ from ..perc import guard as GD_
 from ..perc import program as PP
 from ..perc.dsl import Mem, f32, bits, flt
 from . import live as LV
+from . import field as FD
+from .field_dsp import FieldGen
+
+# 2026-12-30 (the owner: STRATA FIELD, docs on the bench): the events among the partials, in the program at all. "all": every STRATA voice plays FIELD
+# (the cost trial). False: not a word or an instruction of it
+# (DNFW_FIELD=1 in the environment for the trial: the word layouts are made at import)
+FIELD = os.environ.get("DNFW_FIELD") == "1"
 
 F = np.float32
 TYPE = 29
@@ -45,6 +53,9 @@ VOICE.w("magic", "rng", "nrng", "eseed", "t", "flow", "se", "vel").w("ap", n=8)
 REC0 = VOICE.n
 PR = St().w("ph", "sp", "spn", "amp", "da", "walk", "lvl", "off", "birth", "cpa", "nxa", "inc", "rel", "tgt",
             "lr", "kf", "l2k", "jk", "nz", "ew", "es").w("mr", n=4)      # (ew, es: live.ERO_HOLD, 1.0 or 0)
+if FIELD:
+    PR.w("fenv", "ftg", "fkick", "ffall", "fnow", "fpow")
+    VOICE.w("frng", "fen", "fnext", "fd", "fref", "fge", "fgt", "fkm", "fkf").w("fans", n=9)
 RW = PR.n
 VOICE.w("rec", n=N * RW)
 # Off (2026-12-24): it saved 2,500 cycles a block of 17,700 and took the highs 15 to 28 dB down (HARM, STRING): too much sound for too little time
@@ -59,7 +70,7 @@ assert 4 * VOICE_WORDS <= STRIDE
 TAB = {}
 _at = 0
 for _nm, _n in (("KREC", 4 * NK), ("MAT", LV.NMAT * N), ("TILT", LV.NMAT), ("LOG2K", N), ("JK", N), ("CELLK", 64),
-                ("SEEDW", 128)):
+                ("SEEDW", 128), *((("WAITS", 32),) if FIELD else ())):
     TAB[_nm] = (_at, _n)
     _at += _n
 TABLE_WORDS = _at
@@ -85,6 +96,8 @@ def tables_bytes() -> bytes:
     ws += list(LV.JK)
     ws += list(LV.CELLK)
     ws += [(0x2545F491 + s * LV.SEED_MUL) & 0xFFFFFFFF for s in range(128)]
+    if FIELD:
+        ws += [bits(x) for x in FD.WAITS]
     assert len(ws) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *ws)
 
@@ -103,6 +116,10 @@ def k(x) -> Kc:
 
 SLEAF = {"tbi": _xs_leaf("tbi", 2, VOICE["rng"], "bi"), "tnb": _xs_leaf("tnb", 2, VOICE["nrng"], "bi"),
          "tnu": _xs_leaf("tnu", 2, VOICE["nrng"], "u01")}
+
+
+if FIELD:
+    SLEAF["tfu"] = _xs_leaf("tfu", 2, VOICE["frng"], "u01")
 
 
 def v_bi() -> E:
@@ -131,6 +148,8 @@ def t60(t) -> E:
 
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
+if FIELD:
+    _SRC += pathlib.Path(__file__).with_name("field_dsp.py").read_text(encoding="utf-8") + ' c("fs0") c("fs1") c("fs2") c("fdep") c("fdep1") c("fdep2") '
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
                      | set(re.findall(r'\bci\("([A-Za-z_0-9]+)"\)', _SRC))
                      | set(re.findall(r'\bC\["([A-Za-z_0-9]+)"\]', _SRC))
@@ -193,7 +212,7 @@ class Layout:
         return self.tables + 4 * (TAB[name][0] + j)
 
 
-class TG(OP.OG):
+class TG(OP.OG, FieldGen):
     """FASCIA's compiler with ORGAN's leaves and STRATA's generators"""
 
     def call_at(self, name: str, r: int) -> None:
@@ -606,6 +625,8 @@ class TG(OP.OG):
         self.fz(self.R0("birth", 0))
         self.ld(0, self.Vi("nrng"))
         self.st(self.Vi("eseed"), 0)
+        if FIELD:
+            self.f_note()
 
         def reset():
             for wd in ("ph", "sp", "amp", "walk"):
@@ -707,6 +728,8 @@ class TG(OP.OG):
         else:
             self.set(c("f0"), note_hz(c("nn") + self.bip("TUNE") * k(24.0)))
         self.set(c("shift"), self.bip("SHFT") * k(300.0))
+        if FIELD:
+            self.f_depths()
         self.recs(self.pitch)
         # the levels
         self.set(c("vb"), ((V("vel") - k(0.5)) * self.bip("VELS")) * k(2.0))
@@ -740,7 +763,8 @@ class TG(OP.OG):
             self.ld(0, self.Vi("eseed"))
             self.xor(1, 0, 1)
             p.st(C["ckey"], 1)
-        self.cmp(e("EROD"), "GT", k(0.0), cell)
+        if not FIELD:
+            self.cmp(e("EROD"), "GT", k(0.0), cell)
         self.recs(self.level)
         # the coupling: amax and asum, then each partial's partner level and ramp
         self.fz(c("amax"))
@@ -755,6 +779,13 @@ class TG(OP.OG):
             self.zeros()
 
         def go_on():
+            if FIELD:
+                self.f_events()
+
+                def resum():                     # BED's share of the levels, as the events left them
+                    self.fz(c("asum"))
+                    self.recs(lambda: self.set(c("asum"), c("asum") + R("tgt")))
+                self.cmp(e("BED"), "GT", k(0.0), resum)
             self.fz(c("ia"))                     # (2-S1: none under END_LEVEL, as live)
             self.cmp(c("amax"), "LT", k(LV.END_LEVEL), None, lambda: self.set(c("ia"), recip(c("amax"))))
 
@@ -770,7 +801,7 @@ class TG(OP.OG):
                 self.set(R("rel"), self.O("tgt") * c("ia"))
             self.recs(ramps)
             # the samples' constants and flags
-            self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159))
+            self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159) if not FIELD else k(0.0))
             self.flag("fco", c("cohe"))
             self.set(c("ring"), q("RING"))
             self.flag("fri", c("ring"))
@@ -873,6 +904,8 @@ class TG(OP.OG):
             self.cmp(c("w"), "LT", k(0.0), lambda: self.set(R("lr"), R("lr") + (R("l2k") - R("lr")) * c("nw")),
                      lambda: self.set(R("lr"), R("lr") + R("off") * c("ow")))
             self.set(R("lr"), R("lr") + (R("walk") * c("wsc")) * (k(1.0) + R("kf") * k(float(F(F(1.0) / F(6.0))))))
+            if FIELD:
+                self.f_lift()
         self.icmp(self.Ri("nz"), "NE", 0, upper)
         self.set(c("hz"), c("f0") * exp2f(R("lr")))
         self.icmp(self.Ri("nz"), "NE", 0, lambda: self.set(c("hz"), c("hz") + c("shift")))
@@ -950,7 +983,8 @@ class TG(OP.OG):
                 self.cmp(c("te"), "GT", c("atk"), lambda: self.set(R("rel"), k(1.0)))
         if LV.ERO_SLEW:
             self.fz(R("rel"))
-        self.cmp(e("EROD"), "GT", k(0.0), lambda: self.icmp(self.Ri("nz"), "NE", 0, erode))
+        if not FIELD:
+            self.cmp(e("EROD"), "GT", k(0.0), lambda: self.icmp(self.Ri("nz"), "NE", 0, erode))
         self.set(R("tgt"), c("a"))
 
     def tick(self) -> None:
