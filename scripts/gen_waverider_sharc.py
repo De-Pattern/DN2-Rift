@@ -96,6 +96,7 @@ def main(argv=None) -> int:
             route = assemble("route", dsp.ROUTE_SW, work)          # RIFT v0.44
             a2f = assemble("a2f", dsp.A2F_SW, work)                # RIFT v0.45
             park = assemble("park", dsp.PARK_SW, work) if dsp.PARK else None   # Fresh Eyes 2
+            felt = assemble("felt", dsp.FELT_SW, work) if dsp.FELT else None   # the filter type on Lowpass 4's page
             metro = assemble("metro", dsp.METRO_SW, work) if dsp.METRO else None   # the metronome out of MAIN takes
             fxr, fjumps = None, []
             if dsp.FXREST:                                         # 0.62-t15: silent send effects rest
@@ -138,6 +139,7 @@ def main(argv=None) -> int:
             route = committed("route")
             a2f = committed("a2f")
             park = committed("park") if dsp.PARK else None
+            felt = committed("felt") if dsp.FELT else None
             metro = committed("metro") if dsp.METRO else None
             fxr, fjumps = (committed("fxrest"), old["fxrest_jumps"]) if dsp.FXREST else (None, [])
             chr_, cjumps = (committed("chrest"), old["chrest_jumps"]) if dsp.CHREST else (None, [])
@@ -170,6 +172,8 @@ def main(argv=None) -> int:
             "route": {k: v for k, v in route.items() if k != "instruction_offsets"},
             "route_jump": rjump, "route_site_stock": rstock,
             "a2f": {k: v for k, v in a2f.items() if k != "instruction_offsets"}}
+    if felt is not None:
+        spec["felt"] = {k: v for k, v in felt.items() if k != "instruction_offsets"}
     if metro is not None:
         spec["metro"] = {k: v for k, v in metro.items() if k != "instruction_offsets"}
     if fxr is not None:

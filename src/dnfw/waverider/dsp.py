@@ -143,6 +143,22 @@ PING_SW = PING_CODE_DM // 2                                  # 0x170280
 A2F_CODE_DM = 0x2E1000
 A2F_SW = A2F_CODE_DM // 2                                    # 0x170800
 A2F_STATE_DM = 0x2E4000                                      # 0x800 B, to 0x2e4800
+# 0.62-t20 (the owner, 2026-12-29: a rounder low-pass on Lowpass 4's page, dnfw.felt): FELT, the ColdFire's filter type 6, the DSP's filter number 7.
+# Its loop is in ANALOG 2's former room (that code is not loaded), then stock's two jump tables of the filters (the setup, the loop) with an eighth
+# entry each, then its words. Stock's chain takes the tables' places from two instructions and their length from two others; its map from the
+# ColdFire's type to the DSP's number holds 0 for type 6. False: stock's words, and the type is not offered
+FELT = True
+FELT_CODE_DM, FELT_ROOM = A2F_CODE_DM, 0xC00
+FELT_SW = FELT_CODE_DM // 2
+FELT_TABLES_DM = FELT_CODE_DM + FELT_ROOM                    # 0x2e1c00: 8 + 8 words
+FELT_WORDS_DM = FELT_TABLES_DM + 64                          # 0x2e1c40: dnfw.felt.program.Layout's words
+FELT_END_DM = FELT_TABLES_DM + 0x100
+FELT_TYPE, FELT_N = 6, 7
+FILTER_SETUP_DM, FILTER_LOOP_DM = 0x8052DBA4, 0x8052DBC0     # stock's tables, 7 words each
+FILTER_SETUP = (0x1C927E, 0x1C9253, 0x1C9722, 0x1C9753, 0x1C977B, 0x1C97D9, 0x1C984E)
+FILTER_LOOP = (0x1C98B9, 0x1C98AB, 0x1C9BA9, 0x1C9BC4, 0x1C9BDF, 0x1C9BF7, 0x1C9C45)
+FILTER_LP4 = 3
+FILTER_MAP_DM = 0x25D728                                     # the ColdFire's type -> the DSP's number: 1 3 2 4 5 6 0 0
 PING_STATE_DM = PING_CODE_DM + PING_CODE_SPAN                # 0x2e1d00
 PING_T_DM = PING_STATE_DM + 16 * 128                         # 0x2e2500: t, then scratch
 # GRAN (v0.10): PING's and SHFT's tables moved to DDR, so GRAN's code takes theirs
@@ -515,7 +531,7 @@ def objects() -> dict[str, bytes]:
                          "entry_mark", "emark_jump", "page_slip", "slip_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
                          "route", "route_jump", "route_site_stock", "a2f") + (("park",) if PARK else ()) + (("metro",) if METRO else ())
-            + (("fxrest",) if FXREST else ()) + (("chrest",) if CHREST else ())}
+            + (("fxrest",) if FXREST else ()) + (("chrest",) if CHREST else ()) + (("felt",) if FELT else ())}
 
 
 def chrest_jumps() -> list[tuple[int, bytes, bytes]]:
@@ -526,6 +542,26 @@ def chrest_jumps() -> list[tuple[int, bytes, bytes]]:
     b = lambda h: sharc_object.load_bytes(bytes.fromhex(h))                   # noqa: E731
     return [(s, b(f"180400{OD_SW:06x}"), b(od["object_parcels_be"])) for s in OD_SITES] + \
         [(SENDS_SITE_SW, b(SENDS_STOCK), b(sends["object_parcels_be"])), (OP_SW, b(OP_STOCK), b(op["object_parcels_be"]))]
+
+
+def felt_patches() -> list[tuple[str, int, bytes, bytes]]:
+    """(what, load address, stock's bytes there, ours): the filters' two tables, their two lengths, the type's number"""
+    if not FELT:
+        return []
+    b = lambda h: sharc_object.load_bytes(bytes.fromhex(h))                   # noqa: E731
+    w = lambda v: struct.pack("<I", v)                                        # noqa: E731
+    return [
+        ("the filters' setup table", sw_to_load(0x1C9188), b(f"0f14{FILTER_SETUP_DM:08x}"), b(f"0f14{FELT_TABLES_DM:08x}")),
+        ("the filters' loop table", sw_to_load(0x1C9587), b(f"0f14{FILTER_LOOP_DM:08x}"), b(f"0f14{FELT_TABLES_DM + 32:08x}")),
+        ("the setup table's length, 7 -> 8", sw_to_load(0x1C917F), b("0f8d0007"), b("0f8d0008")),
+        ("the loop table's length, 7 -> 8", sw_to_load(0x1C957E), b("0f810007"), b("0f810008")),
+        (f"filter type {FELT_TYPE}'s number, 0 -> {FELT_N}", dm_to_load(FILTER_MAP_DM + 4 * FELT_TYPE), w(0), w(FELT_N))]
+
+
+def _felt_tables() -> bytes:
+    from ..felt import program as _FP
+    assert FELT_WORDS_DM >= FELT_TABLES_DM + 64 and _FP.Layout(FELT_WORDS_DM).end <= FELT_END_DM
+    return struct.pack("<16I", *FILTER_SETUP, FILTER_SETUP[FILTER_LP4], *FILTER_LOOP, FELT_SW)
 
 
 def fxrest_jumps() -> list[tuple[int, bytes, bytes]]:
@@ -596,7 +632,12 @@ def spans() -> list[tuple[str, int, bytes]]:
         # DSP image's 1 MiB: about 18 KB back); JUNCTION's METAL place, the Monomachine render scratch and FASCIA's
         # scratch after it load as zeros as before
         tail = PING_CODE_DM + (len(obj["ping"]) + 64 + 0xFF) // 0x100 * 0x100
-        raw += [("not loaded (RIFT v0.46: the filters' room)", tail, None),
+        raw += [("not loaded (RIFT v0.46: the filters' room)", tail, None)]
+        if FELT:
+            raw += [("felt.asm (wr_felt: FELT, the filter type on Lowpass 4's page)", FELT_CODE_DM, obj["felt"]),
+                    ("the filters' two jump tables with FELT's entries, and FELT's words (zeros)", FELT_TABLES_DM, _felt_tables()),
+                    ("not loaded (the rest of the filters' room)", FELT_END_DM, None)]
+        raw += [
                 # RIFT v0.48: the guard's last sample of each slot (perc.guard.LASTS), zeros at load
                 ("the guard's last samples (zeros; RIFT v0.48)", GUARD_LASTS_DM, b""),
                 ("JUNCTION's METAL place, the Monomachine render scratch, FASCIA's scratch (zeros)", JUNCTION_METAL_L1, b"")]
@@ -1021,6 +1062,9 @@ def placements() -> list[dict]:
                             "(metro.asm: the click into its own buffer, for after the recorder's tap)",
                     "load_address": f"{sw_to_load(METRO_SITE_SW):#010x}", "bytes": 6,
                     "stock": METRO_SITE_STOCK.hex(), "new": METRO_SITE_NEW.hex()})
+    for what, at, stock_b, ours in felt_patches():
+        out.append({"what": f"patch: {what} (FELT, the eighth filter)", "load_address": f"{at:#010x}", "bytes": len(stock_b),
+                    "stock": stock_b.hex(), "new": ours.hex()})
     for site, stock_j, ours in fxrest_jumps():
         out.append({"what": f"patch: the engine's call of a send effect at sw {site:#x} -> fxrest.asm (silent, it rests)",
                     "load_address": f"{sw_to_load(site):#010x}", "bytes": len(stock_j), "stock": stock_j.hex(), "new": ours.hex()})
@@ -1258,6 +1302,16 @@ def section7(stock: bytes) -> bytes:
         if bootstream.read_span(stock, sw_to_load(METRO_SITE_SW), 6) != METRO_SITE_STOCK:
             raise DspError(f"sw {METRO_SITE_SW:#x} is not the stock `CJUMP 0x1ca84e (DB)` (the metronome's player)")
         bootstream.write_span(out, sw_to_load(METRO_SITE_SW), METRO_SITE_NEW)
+    if FELT:
+        if struct.unpack("<8I", bootstream.read_span(stock, dm_to_load(FILTER_MAP_DM), 32)) != (1, 3, 2, 4, 5, 6, 0, 0):
+            raise DspError(f"the map of the filter types at {FILTER_MAP_DM:#x} is not stock's")
+        for at, want in ((FILTER_SETUP_DM, FILTER_SETUP), (FILTER_LOOP_DM, FILTER_LOOP)):
+            if struct.unpack("<7I", bootstream.read_span(stock, at, 28)) != want:
+                raise DspError(f"the filters' jump table at {at:#x} is not stock's")
+        for what, at, stock_b, ours in felt_patches():
+            if len(ours) != len(stock_b) or bootstream.read_span(stock, at, len(stock_b)) != stock_b:
+                raise DspError(f"{what}: not stock's bytes at {at:#010x}")
+            bootstream.write_span(out, at, ours)
     for site, stock_j, ours in fxrest_jumps():
         if bootstream.read_span(stock, sw_to_load(site), len(stock_j)) != stock_j:
             raise DspError(f"sw {site:#x} is not stock's call of a send effect")
