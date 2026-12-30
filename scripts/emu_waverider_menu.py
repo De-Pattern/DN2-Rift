@@ -2212,13 +2212,15 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             if long("smp_lstate") in (0, 4):
                 break
         spoiled = sum(1 for k in range(n_take) if pool.get(t0 + k) != take_w)
-        out.update(place=place, room=got_room, spoiled=spoiled, dropped=long("smp_dropped"), lstate=long("smp_lstate"), waited=k_)
+        # (DN2 mk2, 2026-12-30: a scene before it left a take elsewhere, so this one was placed clear of the old sample and tested nothing)
+        over = t0 < at + nf // 2 and t0 + n_take > at + 2 * 16384 + 100       # (words: the sample is NF 16-bit frames)
+        out.update(over_the_old_sample=over, place=place, room=got_room, spoiled=spoiled, dropped=long("smp_dropped"), lstate=long("smp_lstate"), waited=k_)
         machine.write(syms["smp_drop_on"], struct.pack(">I", 1))
         if off_on:
-            out["ok"] = (out["loading_at_drop"] and spoiled == 0 and out["dropped"] == 1 and out["lstate"] == 4
+            out["ok"] = (over and out["loading_at_drop"] and spoiled == 0 and out["dropped"] == 1 and out["lstate"] == 4
                          and got_room >= 4 * n_take and place % 512 == 0)
         else:                                    # the control passes when the old loader spoils the take, as it did
-            out["ok"] = out["loading_at_drop"] and spoiled > 0 and out["dropped"] == 0
+            out["ok"] = over and out["loading_at_drop"] and spoiled > 0 and out["dropped"] == 0
     elif scenario == "norm":
         status_out()
         for _ in range(200):                    # past the boot's RAM check
