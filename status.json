@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T14:49:02+00:00",
+ "updated": "2026-12-30T14:51:13+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 18,
+   "done": 21,
    "total": 75,
-   "frac": 0.24,
-   "status": "running: sharc_memmap",
+   "frac": 0.28,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "ColdFire: MAIN OS: 190 hit(s), all in appended data that never executes",
-    "Overbridge's code untouched: 1907 instructions of Overbridge's path, 0 touched by the build; 38 indirec",
-    "stock start-up: the intro routine is stock's and no animation chunk is in the image",
-    "unit tests: 2413 passed, 15 skipped, 14 warnings in 1403.45s (0:23:23)"
+    "unit tests: 2413 passed, 15 skipped, 14 warnings in 1403.45s (0:23:23)",
+    "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of",
+    "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
+    "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps "
    ],
-   "log_written": "09:48"
+   "log_written": "09:50"
   }
  ]
 }
