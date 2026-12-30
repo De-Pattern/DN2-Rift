@@ -16452,3 +16452,57 @@ Not a port of a finding of mine; it is the working branch's newest DSP code, it 
 - **Direction 1 (the voice budget), what this pass adds:** the sample walk now has what the shared walk has had since WHOLE: a word that speaks for the next block and not the last. BV is the small form of it (96 bytes). If the budget's stage 2 is to price sample tracks beside RIFT's (the 8 + 8), a ringing sample's price is 7,000 to 10,100 by TUNE on this reader, 21,000 to 21,700 in reverse or past the room, 4,100 for STRETCH between crossfades, and 25,112 once a loop.
 - **Backlog:** F135 undecided before this pass; F165, F166, F167 new: 4.
 - **Next, in this order:** (1) the decisions on F165 to F167 and the four questions in TO-BUILD; (2) when 0x257E80 is committed: this pass's six-row table again on that tree (one run a row, 40 s each), and `fxrest`'s own step; (3) if BV or its like is taken: the tightened-frame scene on OFF, a knob moved across the room's edge under a note, STRETCH's crossfade block, then the 8 + 8 at TAIL 310,000 on both trees; (4) `wip/smpread`'s reader with LEN and STRT moved under a ringing note and a retrigger on the wrap's block, bit for bit; (5) report 91's list from its item 3.
+## 2026-12-30 morning (a firing at 08:12 ET, a minute after `rc/v0.62-t20` reached `24027590`; no message reached the session): the ninety-third report: FELT, the new filter, attacked before its gate: nothing rings, nothing blows up, a type change makes no pop, its one post-modified pointer rests on the same two registers stock's own filter code rests on; **F168 (sound): under a loud bright note FELT's output stands off zero by up to 46% of a full voice, the page's formula included**; F169 (test gap): the runner's scene feeds FELT a 24 kHz alternation and "it sounds" passes on that offset
+
+Everything here is on `rc/v0.62-t20` at `24027590` (the committed objects; `felt.asm` is 1,466 bytes of its 3,072). The GUARD setting does not enter: FELT runs in stock's per-track filter chain, outside the walk; the runner rows are SAFE (the default), one stock FM track, no RIFT voice. **No unit risk found.** No correction to report 92.
+
+### (a) What landed since report 92
+
+| commit | what I did | result |
+|---|---|---|
+| `56af3311`, `0f889e9e` (F165: `fxrest.TEMPO` at 0x257E80; the scene with FASCIA on track 1) | read | the two new plays (`still18`, `jump18`) are the gap F165 named: a standing tempo and a jump with a RIFT machine on track 1. Not run by me this pass (the bench's own run of it passed, RESUME 01:20) |
+| `271faa37` (the block reader's L0 and L3 made 0 and given back) | read; the same question put to `felt.asm` | see "the pointer" below |
+| FELT, `ba6ab1d4` to `97d78a85` | attacked: below | holds, with F168 and F169 |
+
+### FELT: what holds
+
+1. **Nothing rings on.** `scripts/audit_felt_ring.py` (the DSP's program, `dnfw.felt.program.run`, in CPython): stock's G from 0.05 to 0.999 (past anything FREQ, the envelope and key tracking can reach: the three fits are clamped at W 1.5 and k 3.4453), RESO 90, 110, 120, 127, a noise burst at a full voice (0.099) and at 0.0005, then 0.27 s of silence. 88 cases: the output is 60 dB down in 8 ms at the worst (G 0.05, RESO 127) and exactly 0 at the end in all 88. No self-oscillation at any setting, as the page intends. Data `docs/audit/data/r93_felt_ring_24027590.json`.
+2. **Nothing blows up.** A stage's step is held to T G however large its input, so an infinite or huge input moves the output by at most 2 T G a sample; a NaN leaves in one block (the states by the BIG check, the kept coefficients because they are written from this block's finite G before the loop). The check reads stages 0 and 3 only: enough, a NaN in stage 1 or 2 reaches stage 3 in the same sample.
+3. **A change of type makes no pop.** FELT keeps its states divided by T (about 52 times a stock state's size) in the words Lowpass 4 keeps its own. `scripts/audit_felt_turn.py` (the SHARC runner, one stock FM track): Lowpass 4 to FELT and FELT to Lowpass 4 on a sounding track at FREQ 100, 60, 30 and RESO 0, 127. The record's words 5 to 12, 17 and 18 are all 0 at the first block of the new type (stock's own clearing; they differ from FELT's exit only there, and never between two FELT blocks: FELT's states do carry from block to block on the DSP). The largest block after FELT to Lowpass 4: 0.267 against 0.251 for Lowpass 4 struck on its own (FREQ 100, RESO 127); every other row is under the new type's own level. Data `docs/audit/data/r93_felt_turn_24027590.txt`.
+4. **The pointer.** `felt.asm` writes its 32 floats with `DM(I4, M6) = F12` (line 345): a post-modify, so it rests on L4 = 0 and M6 = 1 as stock left them, the kind of thing `271faa37` repaired in `smp.asm` for L0 and L3. Here it is sound, and for a reason that can be written down: stock's own code in the same function as the filter dispatch (sw 0x1C8EF1) post-modifies through I4 with M5, M6 and M7 (0x1C9703 `DM(I4, M6) = I13`, 0x1C982C, 0x1C92C7 and more) and never writes L4 or M6 there; Lowpass 4's own loop (0xB80F2E) reads `DM(I4, M6)` the same way. In the whole image L4 is written by four functions only (0x1C02A4, 0x1C0E6E, 0xB8AC4C, 0xB8AFE4: 0 or a saved value given back). So FELT asks nothing of L4 and M6 that stock's filters do not. (digikit's `tools/sharcdb.py build` on section 7; counts only, nothing of stock's written out.)
+
+### F168 (sound): FELT's output stands off zero under a loud bright note
+
+**What.** Past the knee a stage's step is flat: `T c (1 - 4/27 c^2)` has slope 0 at c = 1.5 and c is held there. While a note keeps both halves of its cycle past the knee, a stage moves the same distance up as down wherever it stands, so nothing pulls its mean back to the input's. A wave whose two edges differ (a saw; a square between samples) leaves the output's mean where its edges put it.
+
+**Smallest reproduction** (`PYTHONPATH=src python3 scripts/audit_felt_dc.py`, CPython, two minutes; the DSP's program and the page's formula `dnfw.felt.design.felt` side by side; a full voice is 0.099 at the filter; means over the note's second 50 ms):
+
+| note | FREQ, RESO | input's mean | output's mean (program = page) | of a full voice | the sound beside it (rms) |
+|---|---|---|---|---|---|
+| saw 110 Hz at 0.099 | 100, 64 | +0.0045 | +0.0165 | 17% | 0.0486 |
+| saw 440 Hz at 0.099 | 100, 64 | -0.0001 | +0.0365 | 37% | 0.0344 |
+| saw 440 Hz at 0.099 | 100, 127 | -0.0001 | +0.0459 | 46% | 0.0333 |
+| saw 440 Hz at 0.050 | 100, 64 | 0.0000 | +0.0112 | 22% of its level | 0.0215 |
+| saw 1760 Hz at 0.099 | 127, 0 (wide open) | -0.0003 | +0.0247 | 25% | 0.0399 |
+| square 1760 Hz at 0.099 | 100, 64 | +0.0001 | +0.0197 | 20% | 0.0096 |
+| sine 1760 Hz at 0.099 | 100, 64 | 0.0000 | 0.0000 | 0 | 0.0090 |
+| falling saw 440 Hz at 0.099 | 100, 64 | +0.0001 | -0.0365 | -37% | 0.0344 |
+
+The program and the page agree to four places on every row: this is the design as the owner heard it, not a fault of the port (a browser's output does not pass a standing level, so the page cannot show it). When the input stops the offset is gone in 0.2 to 2 ms.
+
+**Why it may matter on a unit.** The offset is as large as the sound on the 440 Hz rows, it flips with the wave's direction, and it moves whenever level, pitch or FREQ move the note across the knee. Whatever follows the filter on the track sees it: an amp envelope turns a standing level into a thump at each fast attack and release, and a drive after it is pushed off centre. I have not measured past the filter (the runner's FM track is not a usable signal, F169), so the audible size on a unit is not known: a check for the owner's ear, not a measured fault.
+
+**Fixes, none tried on the DSP.** (1) A slope past the knee: tried in the page formula at 0.05 (`audit_felt_dc.py`'s `leak`): it takes a third off the offset and changes the sound by -5 to -14 dB of difference: not a fix. (2) A one-pole DC blocker on FELT's output (y = x - x1 + r y1, r for about 10 Hz): about 4 instructions a sample, 130 a block on 2,130 (the limit is 3,500), some 50 bytes in FELT's own room (1,606 free of 3,072, not the image's last 200), two more words of state a track; which words of Lowpass 4's record are free I have not checked, and FELT's scratch at 0x2E1C40 is shared by all tracks, so it cannot hold them. The sound above 20 Hz stays as the page's. (3) Leave it, if the owner's ear on a unit finds nothing. **The scene that would hold it:** `test_felt` with a 440 Hz saw at 0.099, FREQ 100, RESO 64: the output's mean within 2% of a full voice.
+
+Also measured, as the design intends and no finding: how far FELT gives way (`scripts/audit_felt_levels.py`, against the same program at a thousandth of the level): a full voice loses under 1 dB up to 440 Hz at any setting tried; a 1760 Hz sine 0.6 dB wide open, 4.9 at FREQ 100 RESO 127, 11.3 at FREQ 80 RESO 64; a 5 kHz sine 8.7, 14.6, 19.9. At a quarter of the level, under 3 dB but at 5 kHz. `docs/audit/data/r93_felt_levels_24027590.json`.
+
+### F169 (test gap): the scene `felt` never hears FELT pass a note
+
+- **The signal.** At FELT's entry the scene's track holds +-0.0998 alternating sample by sample (rms 0.0984, strongest at 24,000 Hz, largest step 0.198; captured by `audit_felt_turn.py --only 1`). A harness limit, not the firmware: the frame's FM track is at the top of its pitch (I did not find which word). FELT gives way wholly on it: the track's buffer peaks at 0.0082 where Lowpass 4's peaks at 0.121 (FREQ 100 or 127, RESO 0), 0.0038 against 0.237 at RESO 127, and what is left is F168's offset (mean +0.0047 of rms 0.0063) with a 1,500 Hz pattern, the block rate.
+- **So** "... and it sounds" (peak over 0.001) passes on the offset, and the word-for-word comparison, which does hold, is made where every stage is past its knee on every sample: the region under the knee, where a real note lives, is compared only by the unit test.
+- **"peak under 4"** on the by-turns row is 16 times the largest level measured there (0.267): a pop of 20 dB would pass.
+- **Fix, runner only, no DSP bytes:** poke the track's 32 floats at FELT's entry with a 220 Hz saw at 0.099 (the hook is already there), ask that the output's rms without its mean is within 3 dB of Lowpass 4's on the same input, and set the by-turns bound at 0.5.
+
+### Not done this pass
+
+Direction 1, 2, 4 and the other bugs of direction 3: the pass went to the release candidate's new DSP code before its gate. `fxrest` and `smp` were not run again on `24027590` by me. Backlog at the end: F135 (no decision), F168, F169.

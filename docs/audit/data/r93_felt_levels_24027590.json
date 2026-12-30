@@ -1,0 +1,722 @@
+[
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -1.4001603519156282e-06,
+"out_rms": 0.06963735883219914,
+"small_rms": 0.06963737005770174,
+"mean": -0.003909986601856493
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -5.823457967173759e-08,
+"out_rms": 0.017585194362478396,
+"small_rms": 0.0175851944803784,
+"mean": -0.0009873901515348392
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -0.00023984263925716845,
+"out_rms": 0.06998879715588358,
+"small_rms": 0.06999072977652339,
+"mean": -0.0010923624748481113
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -1.4300932908622823e-05,
+"out_rms": 0.017674397613119303,
+"small_rms": 0.017674426713256777,
+"mean": -0.0002755419614402399
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -0.5722819242322432,
+"out_rms": 0.06494733794157286,
+"small_rms": 0.06937060005259983,
+"mean": -8.112175100905006e-05
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -0.003405187859120345,
+"out_rms": 0.017510962011540277,
+"small_rms": 0.0175178282978347,
+"mean": -3.710283685146957e-05
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -8.656257057876166,
+"out_rms": 0.024105984814421576,
+"small_rms": 0.06530369145214496,
+"mean": 0.0
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "sine",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -0.2687564972857293,
+"out_rms": 0.015988393537040953,
+"small_rms": 0.016490835300921686,
+"mean": 0.0
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -0.18915717656385012,
+"out_rms": 0.0538161084598146,
+"small_rms": 0.05500094466724312,
+"mean": 0.0037088766844353433
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -0.03229736930238795,
+"out_rms": 0.01383757988197594,
+"small_rms": 0.013889128932196508,
+"mean": 0.0005278888549201592
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -0.7275488091323729,
+"out_rms": 0.05214108960642718,
+"small_rms": 0.05669666882411642,
+"mean": 0.008686010922626034
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.1261726972845153,
+"out_rms": 0.014110872750853515,
+"small_rms": 0.014317345667023456,
+"mean": 0.0005158140503757143
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -2.4394941507347987,
+"out_rms": 0.04039016847061943,
+"small_rms": 0.053487262634628815,
+"mean": 0.024106537218131052
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -0.46228593673859536,
+"out_rms": 0.012806824614257657,
+"small_rms": 0.013506902312074714,
+"mean": 0.0014035005467784836
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -5.857881686567934,
+"out_rms": 0.024101416844776374,
+"small_rms": 0.04730822551872211,
+"mean": 0.030331021492444658
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "saw",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -1.165945655146495,
+"out_rms": 0.010445893010147296,
+"small_rms": 0.011946559655813984,
+"mean": 0.00270567290923888
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -0.12825999717877967,
+"out_rms": 0.09719222081078549,
+"small_rms": 0.09863805626599015,
+"mean": -0.0038500964111638798
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -0.021188476317247372,
+"out_rms": 0.024847916196024156,
+"small_rms": 0.024908604529755823,
+"mean": -0.0010777262541523669
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -0.5391951420119633,
+"out_rms": 0.09206175621369575,
+"small_rms": 0.09795779766566577,
+"mean": -0.001607911449779446
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.08577067178770824,
+"out_rms": 0.024493758792575916,
+"small_rms": 0.024736825776825972,
+"mean": -0.0003024818866227482
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -3.0164416447356066,
+"out_rms": 0.06695579311231789,
+"small_rms": 0.09475676838780189,
+"mean": 0.00032276611127599606
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -0.3814397155328564,
+"out_rms": 0.02290042565317262,
+"small_rms": 0.023928503610203197,
+"mean": -1.0009425932366866e-05
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -8.814419766528532,
+"out_rms": 0.031327985503865875,
+"small_rms": 0.08642779984450136,
+"mean": 0.01653604250253314
+},
+{
+"setting": "wide open, RESO 0",
+"shape": "square",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -1.4685955166864397,
+"out_rms": 0.01843020100049375,
+"small_rms": 0.02182528117923786,
+"mean": -5.689192524490257e-10
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -6.487570776365375e-07,
+"out_rms": 0.06964588755935933,
+"small_rms": 0.06964589276127485,
+"mean": -0.003936269709476884
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -5.9167386172695744e-08,
+"out_rms": 0.017587346540965887,
+"small_rms": 0.017587346660769082,
+"mean": -0.0009940388513037135
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": 5.314154397028155e-05,
+"out_rms": 0.07005270195583166,
+"small_rms": 0.0700522733644601,
+"mean": -0.0010694656237925906
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": 4.144921854659109e-06,
+"out_rms": 0.01768997630653916,
+"small_rms": 0.017689967864853284,
+"mean": -0.00026952322093241795
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -4.931587907156329,
+"out_rms": 0.03981352995423085,
+"small_rms": 0.07024413682115126,
+"mean": 7.517507465308882e-05
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": 0.0015216588923301153,
+"out_rms": 0.01774152639223575,
+"small_rms": 0.017738418571628695,
+"mean": -4.471233867207047e-05
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -14.63714410463008,
+"out_rms": 0.013416529211922762,
+"small_rms": 0.07235980466510593,
+"mean": 0.0
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "sine",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -2.9487909972674093,
+"out_rms": 0.01301255391605304,
+"small_rms": 0.018272673399500287,
+"mean": 0.0
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -0.39400743181331965,
+"out_rms": 0.05280962732191287,
+"small_rms": 0.05526033002416192,
+"mean": 0.005624045978668353
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -0.10908967941192338,
+"out_rms": 0.013780488507468502,
+"small_rms": 0.013954654784349036,
+"mean": 0.0007023624796946848
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -1.4978504967138715,
+"out_rms": 0.048642135937928446,
+"small_rms": 0.05779698207932162,
+"mean": 0.015944038124505747
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.429107517496973,
+"out_rms": 0.013891775374017637,
+"small_rms": 0.014595303428099608,
+"mean": 0.0012562572188414833
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -4.5559232008886905,
+"out_rms": 0.03415518333862155,
+"small_rms": 0.05771022678040216,
+"mean": 0.0408434683254048
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -1.5300949510214212,
+"out_rms": 0.012219789547908136,
+"small_rms": 0.01457365465367121,
+"mean": 0.003934033416305738
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -12.744746252090223,
+"out_rms": 0.013558971444729133,
+"small_rms": 0.0588117440780236,
+"mean": 0.011864011439608172
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "saw",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -3.3094485067784745,
+"out_rms": 0.010146593098072875,
+"small_rms": 0.014852264328635815,
+"mean": 0.007911305935249403
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -0.2734600540479858,
+"out_rms": 0.09589086003658953,
+"small_rms": 0.09895784212468547,
+"mean": -0.0033795911484048704
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -0.07261662113542308,
+"out_rms": 0.024781336554234732,
+"small_rms": 0.024989384358427794,
+"mean": -0.0010429717479079651
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -1.2086803048658712,
+"out_rms": 0.08632216176533113,
+"small_rms": 0.09921019953175697,
+"mean": -0.001824211720910777
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.2924918449956505,
+"out_rms": 0.024223599577128066,
+"small_rms": 0.025053203791411103,
+"mean": -0.00033719539496814834
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -7.820160684606257,
+"out_rms": 0.04058423033671977,
+"small_rms": 0.09985397279110919,
+"mean": 0.019216979006455404
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -1.2984862434150677,
+"out_rms": 0.02171472871913342,
+"small_rms": 0.02521614657658827,
+"mean": 2.435887557415602e-05
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -15.493651879776845,
+"out_rms": 0.017187263042354732,
+"small_rms": 0.10230322336707887,
+"mean": 0.05916435316612478
+},
+{
+"setting": "FREQ 100, RESO 127 (the scene's)",
+"shape": "square",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -5.274219070117057,
+"out_rms": 0.014077265320161007,
+"small_rms": 0.025836236392139122,
+"mean": -2.7657253110646706e-05
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -2.7041497279413774e-05,
+"out_rms": 0.06961542315506128,
+"small_rms": 0.06961563988682794,
+"mean": -0.0037761702681829473
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -1.6856124330941059e-06,
+"out_rms": 0.017579703746309384,
+"small_rms": 0.01757970715788509,
+"mean": -0.0009539400145120188
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -0.12906978357936397,
+"out_rms": 0.06898102651215067,
+"small_rms": 0.07001371816819627,
+"mean": -0.0012677577009905386
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.0003193282976321339,
+"out_rms": 0.01767958202181716,
+"small_rms": 0.017680232006429413,
+"mean": -0.0003060684108959322
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -11.32316139914498,
+"out_rms": 0.018989782103075174,
+"small_rms": 0.06993233856166689,
+"mean": 0.00011570892844131227
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -0.3969504431470249,
+"out_rms": 0.01687079021434872,
+"small_rms": 0.017659684777699716,
+"mean": 1.89496979961253e-05
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -19.942137638055794,
+"out_rms": 0.005224912876333039,
+"small_rms": 0.051902220098274825,
+"mean": 5.608550660933057e-10
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "sine",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -8.65447848575966,
+"out_rms": 0.004839207906104888,
+"small_rms": 0.013106846260798617,
+"mean": 0.0
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -0.6995472305723565,
+"out_rms": 0.0505978024858963,
+"small_rms": 0.05484146110906991,
+"mean": 0.008722853146983312
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -0.15055112334977094,
+"out_rms": 0.013610887354666909,
+"small_rms": 0.013848859073595335,
+"mean": 0.0008395207745275949
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -2.512895856747095,
+"out_rms": 0.04196918396418646,
+"small_rms": 0.056049961399819506,
+"mean": 0.025547957091447415
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.5780361571580609,
+"out_rms": 0.013242773854467017,
+"small_rms": 0.014154051470698648,
+"mean": 0.001878619474697037
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -8.531426777993968,
+"out_rms": 0.01897770480776434,
+"small_rms": 0.050677481752220616,
+"mean": 0.027552554503402386
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -1.8855787470349048,
+"out_rms": 0.010300136016057945,
+"small_rms": 0.01279740449223975,
+"mean": 0.00502427737431456
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -16.34828814008914,
+"out_rms": 0.005250436682481724,
+"small_rms": 0.03448338035496357,
+"mean": 0.004293532922109004
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "saw",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -5.113711247976623,
+"out_rms": 0.0048331959488624445,
+"small_rms": 0.00870803097512687,
+"mean": 0.004597112011032323
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 110,
+"amp": 0.099,
+"db_re_small_signal": -0.519587143559991,
+"out_rms": 0.0927552044373601,
+"small_rms": 0.09847310773756272,
+"mean": -0.0022605922854078623
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 110,
+"amp": 0.025,
+"db_re_small_signal": -0.10195488937105932,
+"out_rms": 0.024576775040082093,
+"small_rms": 0.024866956733281775,
+"mean": -0.0009502487741277339
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 440,
+"amp": 0.099,
+"db_re_small_signal": -2.6744570594045847,
+"out_rms": 0.07149774434856587,
+"small_rms": 0.0972781255544336,
+"mean": -0.0014635620148813662
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 440,
+"amp": 0.025,
+"db_re_small_signal": -0.4296520873643355,
+"out_rms": 0.02337964453393755,
+"small_rms": 0.024565211530925602,
+"mean": -0.00042696660272364777
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 1760,
+"amp": 0.099,
+"db_re_small_signal": -13.345602403290005,
+"out_rms": 0.019769863804070104,
+"small_rms": 0.09189328936873484,
+"mean": 0.032677743935194785
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 1760,
+"amp": 0.025,
+"db_re_small_signal": -2.4353490556831705,
+"out_rms": 0.017531665522948773,
+"small_rms": 0.023205483903212334,
+"mean": 9.914288657455472e-05
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 5000,
+"amp": 0.099,
+"db_re_small_signal": -19.11097859968473,
+"out_rms": 0.007459800970238945,
+"small_rms": 0.06734047423300127,
+"mean": 0.035619392125712086
+},
+{
+"setting": "FREQ 80, RESO 64 (the scene's)",
+"shape": "square",
+"hz": 5000,
+"amp": 0.025,
+"db_re_small_signal": -7.223222964919337,
+"out_rms": 0.007403435074982598,
+"small_rms": 0.017005696360259292,
+"mean": 0.00011629057958734516
+}
+]
