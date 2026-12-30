@@ -1737,6 +1737,8 @@ class TG(OP.OG, FieldGen):
 
 # 2026-12-22, BY_PARTIAL, rprof x 1.28 (the unit's clock against the emulated cycles): no COHE, RING or BED, its dearest panel (STRATA FREE) 26,514; with them (STRATA) 45,983
 FLOOR_FREE, FLOOR_COUPLED = 34_000, 58_900
+# STRATA FIELD without RING or BED (COHE does not couple there): its dearest panel (rprof STRATA F4, 2026-12-30) 21,621 x 1.28 = 27,675, with the margin of FLOOR_FREE (x 1.28)
+FLOOR_FIELD = 36_000
 
 
 def guard_floor(p, t_word: int, floor: int) -> None:
@@ -1746,12 +1748,18 @@ def guard_floor(p, t_word: int, floor: int) -> None:
     p.ld(5, t_word)
     PP.t146(p, 5, 5)
     p.iconst(4, 0)
-    for c in ("COHE", "RING", "BED"):
+    def on(c):
         PP.half(p, 3, 168 + 2 * SM.SLOTS[c][1], 5)
         p.iop(4, 4, "OR", 3)
+    for c in ("COHE", "RING", "BED") if not FIELD else ("RING", "BED"):
+        on(c)
+    if FIELD:                                  # (R5, once the words are read: the floor when nothing couples)
+        PP.half(p, 3, 168 + 2 * SM.FIELD_SLOT, 5)
+        p.iconst(12, SM.FIELD_MARK)
+        p.if_(3, "EQ", 12, lambda: p.iconst(5, FLOOR_FIELD), lambda: (on("COHE"), p.iconst(5, FLOOR_FREE)), kind="i")
     p.lsh(4, 4, -8)
     p.iconst(13, floor)
-    p.ifz(4, "EQ", lambda: p.iconst(13, FLOOR_FREE))
+    p.ifz(4, "EQ", (lambda: (p.iconst(12, 0), p.iop(13, 12, "+", 5))) if FIELD else (lambda: p.iconst(13, FLOOR_FREE)))
     from ..perc import guard as G
     G.floor_to_hard(p)
 

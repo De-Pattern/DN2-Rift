@@ -8,7 +8,18 @@ Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.p
 | EROD 100 | +1,470 | +560 |
 | EROD 110, COHE 94, FLOW 80, TURB 70 | +1,870 | +970 |
 
-8 + 8 pattern (340 blocks, unit's memory prices, ENTRY 25K, TAIL 310K): 0 of 32 notes lost with FIELD, 0 of 32 on the default panel.
+With the mark, on one build (2026-12-30, `rprof`, cases P: plain, F: FIELD; emulated cycles, the note's dearest of the last blocks):
+
+| panel | plain ringing | FIELD ringing | plain strike | FIELD strike |
+|---|---|---|---|---|
+| default | 14,249 | 14,549 | 13,728 | 14,354 |
+| EROD 100 | 12,049 | 15,807 | 14,535 | 14,390 |
+| EROD 110, COHE 94, FLOW 80, TURB 70 | 29,080 | 16,212 | 33,378 | 14,795 |
+| the dearest without RING and BED | 18,419 (COHE 0) | 21,621 (COHE 127) | 17,822 | 17,774 |
+
+Its floor in the guard is 36,000 (plain: 34,000, or 58,900 with COHE, RING or BED up).
+
+Before the mark, every STRATA of a FIELD build on FIELD: 8 + 8 pattern (340 blocks, unit's memory prices, ENTRY 25K, TAIL 310K): 0 of 32 notes lost with FIELD, 0 of 32 on the default panel.
 
 ## Where the choice lives
 - **A new machine type (33)**, not taken: every table sized or switched by type changes (load_keep's 32-bit mask, the DSP's type table, pages, slides, slot names, guard). Not this unless the next fails.
@@ -27,4 +38,4 @@ Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.p
 - If neither is safe by 2027-01-05 it waits (the owner's terms).
 
 ## Left
-The proofs above; its own floor in `guard_floor` (with FIELD, COHE does not couple: the free path's floor plus FIELD's cost); a gate scene; memmap; the UI steps; one line in the build's test list.
+The proofs above; a gate scene; memmap; the UI steps; one line in the build's test list.

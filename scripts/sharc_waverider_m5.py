@@ -6568,17 +6568,20 @@ def step_spall(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 
-def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=None) -> bytes:
+def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=None, field=()) -> bytes:
     """RIFT v0.41: a frame: SPL = {t: (knobs, note)} on STRATA, FASCIAS = {t: (panel, note, vel)} on FASCIA;
-    RIFT v0.52: SILTS = {t: (knobs, note)} on SILT"""
+    RIFT v0.52: SILTS = {t: (knobs, note)} on SILT; FIELD: the STRATA tracks with STRATA FIELD's mark (2026-12-30)"""
     from dnfw.fascia import bench as FB          # noqa: PLC0415
     from dnfw.strata import bench as SB           # noqa: PLC0415
+    from dnfw.strata import machines as STM       # noqa: PLC0415
     t0 = STRP.TYPE if 0 in spl else SLP.TYPE if silts and 0 in silts else FSM.TYPE
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in spl.items():
         f.header(FR.MACHINE, t, STRP.TYPE)
         for w, c_ in zip(SB.knobs_words(kn), SB.DM.CONTROLS):
             f.param(t, SB.DM.SLOTS[c_][1], w)
+        if t in field:
+            f.param(t, STM.FIELD_SLOT, STM.FIELD_MARK)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, 127 << 8)
     for t, (panel, note, vel) in (fascias or {}).items():
@@ -10187,6 +10190,9 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
                 f.param(t, 25, 0x4000)
             for w, ride in zip(words(kn), rides):
                 f.param(t, own_slot(typ, ride), w)
+            if kind == "strata" and LSOAK_FIELD:
+                from dnfw.strata import machines as STM     # noqa: PLC0415
+                f.param(t, STM.FIELD_SLOT, STM.FIELD_MARK)
             f.header(FR.NOTE, t, FB.note_word(note))
             f.header(FSP.VEL_OFFSET, t, 110 << 8)
     for t in trig:
@@ -10200,6 +10206,7 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
 
 LSOAK_SMP = ("oneshot", "grid", "stretch", "repitch", "slice", "flex")
 # LSOAK_STRATA="EROD=110,COHE=94": every STRATA in the soak on this panel (2026-12-30, FIELD's 8 + 8)
+LSOAK_FIELD = os.environ.get("LSOAK_FIELD") == "1"    # every STRATA in the soak on STRATA FIELD (its mark set; a DNFW_FIELD=1 build)
 LSOAK_STR = {a_: int(b_) for a_, b_ in (x_.split("=") for x_ in os.environ.get("LSOAK_STRATA", "").split(",") if x_)}
 LSOAK_KINDS = tuple(k for k in ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
                     if k != "ligature" or __import__("dnfw.ligature.machines", fromlist=["x"]).ON_DSP)   # (2026-12-20: ON_DSP)
@@ -13060,6 +13067,11 @@ def step_rprof(init, sound, machines) -> dict:
             "STRATA P1": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(EROD=100), 48.0)}, trig=tr),
             "STRATA P2": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(EROD=127, FLOW=127, TURB=90, DENS=127), 48.0)}, trig=tr),
             "STRATA P3": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(EROD=110, FLOW=80, TURB=70, COHE=94), 48.0)}, trig=tr),
+            # ... the same panels with FIELD's mark (P: plain STRATA on the same build), and FIELD's dearest without RING and BED, for FLOOR_FIELD
+            **{f"STRATA {nm}": (lambda tr, kn=kn: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(**kn), 48.0)},
+                                                          trig=tr, field=(0,)))
+               for nm, kn in {"F0": {}, "F1": dict(EROD=100), "F2": dict(EROD=127, FLOW=127, TURB=90, DENS=127), "F3": dict(EROD=110, FLOW=80, TURB=70, COHE=94),
+                              "F4": dict(DENS=127, BLUR=127, DRV=127, EROD=127, FLOW=127, MRPH=40, FORM=100, SETL=20, TURB=127, DETH=127, COHE=127)}.items()},
             "STRATA FREE": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(
                 DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127), 48.0)}, trig=tr),
             "CHORUS": lambda tr: ch_frame(sound, machines, {0: _chr_heavy()}, trig=tr),
@@ -13196,7 +13208,7 @@ def step_rprof(init, sound, machines) -> dict:
             pi = parts[-1]
             print(f"    rprof {name} no note parts less idle (instructions, L2, DDR): {tuple(x - y for x, y in zip(pi, ibase))}", flush=True)
             greads.clear()
-            r = rows(lambda b: fb((0,) if b == 1 else ()), 40)
+            r = rows(lambda b: fb((0,) if b == 1 else ()), int(os.environ.get("RPROF_BLOCKS", 40)))
             if gaps_on and r:
                 for what, bl in (("strike", greads[1:2]), ("after", greads[2:])):
                     g_ = {}
