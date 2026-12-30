@@ -294,6 +294,12 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
            "perc": [], "smp": [], "fsc": [], "smr": [], "glass": [], "loop_entries": 0, "smp_entries": 0, "fsc_entries": 0,
            "setup": []}
     instr = wall = 0
+    # 2026-12-29 (the 8x8 count): RUN_NOMODEL=1 leaves the host models of every voice out (a count reads the guard's words, not
+    # the comparison, and the models are most of the time of a full block). Then nothing here is compared with its model:
+    # only for lsoak's counts, never a gate step
+    nomodel = os.environ.get("RUN_NOMODEL") == "1"
+    if nomodel and not ("--steps" in sys.argv and sys.argv[sys.argv.index("--steps") + 1:][:1] == ["lsoak"]):
+        raise SystemExit("RUN_NOMODEL is for --steps lsoak alone: any other step would compare nothing and pass")
     for b in range(blocks):
         tap = {}
 
@@ -566,6 +572,9 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                  SETUP_TABLE_READ: table_read, SETUP_NONE: none_arm}
         if line_at:
             hooks[line_at[0]] = before_line
+        if nomodel:
+            for k in (dsp.PERC_SW, dsp.SMP_SW, dsp.SMEAR_SW, dsp.FSC_SW, dsp.PING_SW, *(line_at[:1] if line_at else ())):
+                hooks.pop(k, None)
         for k, fn in (extra_hooks or {}).items():
             if k in hooks:                      # both: ours first, then the step's
                 hooks[k] = (lambda f0, f1: lambda r: (f0(r), f1(r)))(hooks[k], fn)
@@ -10254,7 +10263,7 @@ def step_lsoak(init, sound, machines) -> dict:
                  "blocks": [trace[b_] for b_ in sorted(trace)]}))
         s_ = getattr(state, "state", state)
         print(f"    lsoak K {K} seed {seed}: {c0 + n}/{nb} blocks, {time.time() - t_start:.0f} s; mismatches "
-              f"{len(mism)} track-blocks differ (excused or not) nonfinite {tot['nonfinite']} worst end {tot['worst_end']} over {tot['over']} "
+              f"{'NOT COMPARED' if os.environ.get('RUN_NOMODEL') == '1' else len(mism)} track-blocks differ (excused or not) nonfinite {tot['nonfinite']} worst end {tot['worst_end']} over {tot['over']} "
               f"blown {m2.word(s_, G.BLOWN_COUNT)} kills {m2.word(s_, G.KILLS)} skips {m2.word(s_, G.SKIPS)}", flush=True)
         del rr
         gc.collect()
