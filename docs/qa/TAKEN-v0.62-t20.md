@@ -24,3 +24,7 @@
 - **JUNCTION's near-silent panels** (the known issue since 0.62-t13): all 525 of INJ x PICK x BEHV on KICK, SNARE and TOM were rendered; ten are 100 dB down, every one INJ SCATTER with
   BEHV COLL (the two together push every node alike, and PICK CURR, DIFF and EDGE hear only differences). CLAP has it too, 23 to 29 dB down. **Fixed**: `live.EVEN_PUSH`, node 0 pushed
   three times as hard on those panels only; `test_scatter_and_coll_are_heard`, bit for bit, old = new on the panels left alone.
+- **FELT, a filter type** (the owner, 2026-12-29; an exception to the freeze he approved): `docs/felt.md`. DSP filter 7, ColdFire type 6, saved as Lowpass 4 with a mark in an unused word,
+  so stock, DN2 mk2 and older RIFT open it as Lowpass 4 (`emu_felt_load.py`, in the `machines` step). Bit for bit its model (scene `felt`, the memory map with it); about 2,130 instructions
+  a voice; tracks on the stock filters the same output and instructions. 8 + 8 with every track on it: 0 of 96 notes lost.
+- F165 (audit report 92): **taken**; `fxrest` now runs with a RIFT voice on track 1. F166, F167: **deferred** to 0.62-t21.
