@@ -1560,8 +1560,11 @@ u32 str_field_type(u32 model, u32 track)
 u32 str_field_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
 {
     u32 ours = type == WR_STR_FIELD_ROW, r = 0;
-    if (!ours && type != STR_T)
+    if (!ours && type != STR_T) {               /* (some machines leave that word as it is, SPALL and MIDI among them: the mark goes first) */
+        if (track < 16 && KIT && SOUND_TYPE(track) == STR_T && FIELD_WORD(track) == WR_STR_FIELD_MARK)
+            str_field_set(track, 0);
         return smp_machine_commit(model, track, type, a, b);
+    }
     if (track >= 16 || !KIT || SOUND_TYPE(track) != STR_T)
         r = smp_machine_commit(model, track, STR_T, a, b);
     if (track < 16 && KIT && SOUND_TYPE(track) == STR_T && (FIELD_WORD(track) == WR_STR_FIELD_MARK) != ours)

@@ -17,11 +17,12 @@ Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.p
   under STRATA, with STRATA's picture. It is a row only (23, a number no sound holds and LOAD refuses); the track stays type 29. `rec.c`: `str_field_commit` (from the other of
   the two the sound's words stay and only the mark changes; from another machine STRATA's commit, then the mark) and `str_field_type` (MACHINE SEL's four reads of the track's machine).
   By key in the emulator (`scripts/emu_field_row.py`): FIELD from STRATA keeps a turned knob, YES again closes, reopened the cursor is on it, STRATA again clears the mark, another machine
-  loses it. Running: from FIELD to every other machine and back.
+  loses it. The first sweep to every machine: SPALL, CHORUS, REPITCH and MIDI kept the word (they do not read it), so `str_field_commit` clears it on the way out; the sweep runs again.
   TRK + CLEAR gives plain STRATA (the machine's defaults).
   Who else can write the word: VARY's record has MIDI CC 77 and FASCIA's CONTROL ALL, both through the setter (value << 8, so neither can make the mark, but either
-  would take it away): `fmt.c` smp_quant keeps the word on a STRATA track unless MACHINE SEL writes. Its modulation mask is 0: no LFO destination. Written, not run yet.
-  Still to prove: SAVE/LOAD, copy, kit and pattern changes carry it; a recorded p-lock of CC 77 (it would play that step as plain STRATA).
+  would take it away): `fmt.c` smp_quant keeps the word on a STRATA track unless MACHINE SEL writes. Its modulation mask is 0: no LFO destination. Run on the trial build's own code (`scripts/emu_field_mark.py`), with stock's
+  SAVE and LOAD, which carry the word.
+  Still to prove: copy, kit and pattern changes carry it; a recorded p-lock of CC 77 (it would play that step as plain STRATA).
 - If neither is safe by 2027-01-05 it waits (the owner's terms).
 
 ## Left
