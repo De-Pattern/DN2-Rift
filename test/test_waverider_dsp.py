@@ -510,6 +510,9 @@ def test_smp_hands_on_to_ping_and_writes_only_saved_registers(name, nxt):
     lines = _code_lines(name)
     assert f"JUMP {getattr(dsp, nxt):#x};" in lines
     import re
+    # the pointers a program post-modifies, by their L registers: stock may have left a circular buffer in one. smear.asm's three; since 2026-12-29
+    # smp.asm's two (read_block); none of fascia.asm's
+    own_l = {"smear": ("L0", "L3", "L5"), "smp": ("L0", "L3")}.get(name, ())
     for ln in lines:
         m = re.match(r"(I|M|L|B)(\d+) =", ln)
         if m:
@@ -517,20 +520,22 @@ def test_smp_hands_on_to_ping_and_writes_only_saved_registers(name, nxt):
             # (its state): saved by PERC; used only pre-modified, DM(k, In), which no circular
             # buffer (L) touches
             assert f"{m.group(1)}{m.group(2)}" in ("I0", "I1", "I2", "I3", "I4", "I5", "I12") or (
-                name == "smear" and f"{m.group(1)}{m.group(2)}" in ("L0", "L3", "L5")), ln   # RIFT v0.16: made 0, given back
+                f"{m.group(1)}{m.group(2)}" in own_l), ln   # RIFT v0.16: made 0, given back
         assert not re.search(r"\b(R1[6-9]|R[2-9]\d|F1[6-9]|USTAT|MODE1|MODE2|LCNTR)\b", ln), ln
-        assert name == "smear" or not re.search(r"DM\(I[035], M", ln), ln
+        m = re.search(r"DM\(I([035]), M", ln)
+        assert not m or f"L{m.group(1)}" in own_l, ln
     # RIFT v0.45: FASCIA's tail CALLs a2f.asm (ANALOG 2's filters, which RTS back), once; nothing else calls
     calls = [ln for ln in lines if re.search(r"\bCALL\b|\bDO\b|\bRTS\b", ln)]
     from dnfw.glass import coldfire as _glc
     assert calls == ([f"CALL {dsp.A2F_SW:#x};"] if name == "fascia" and _glc.ON else []), calls   # RIFT v0.46: none with the filters out
-    if name == "smear":                     # every L it zeroes, saved first and given back before the JUMP on
-        for r in ("L0", "L3", "L5"):
+    if own_l:                               # every L it zeroes, saved first and given back before the JUMP on
+        first = min(i for i, ln in enumerate(lines) if re.search(r"DM\(I[035], M", ln))
+        for r in own_l:
             sv = [i for i, ln in enumerate(lines) if re.match(rf"DM\(0x[0-9a-f]+\) = {r};", ln)]
             z = [i for i, ln in enumerate(lines) if ln == f"{r} = 0;"]
             back = [i for i, ln in enumerate(lines) if re.match(rf"{r} = DM\(0x[0-9a-f]+\);", ln)]
-            jmp = lines.index(f"JUMP {dsp.FSC_SW:#x};")
-            assert sv and z and back and sv[0] < z[0] < back[-1] < jmp
+            jmp = lines.index(f"JUMP {getattr(dsp, nxt):#x};")
+            assert sv and z and back and sv[0] < z[0] < first and z[0] < back[-1] < jmp
             assert [ln for ln in lines if re.match(rf"{r} =", ln)] == [f"{r} = 0;", lines[back[-1]]]
 
 

@@ -1439,6 +1439,9 @@ READ_FRAMES = 136                         # the frames a block may span: 64 poin
 READ_WORDS = READ_FRAMES + 2 + 2 * 36 + 36 + 32     # frames (and a pair's spare half), the points with 4 pairs before them, the all-pass's outputs with 4, a line for the ramps
 
 
+FAST_L = ("L0", "L3")                     # the length registers of the pointers read_block post-modifies; their two words lie after READ_WORDS
+
+
 def read_frames(p: Prog, L: Layout) -> None:
     """R11 of the latched sample's frames from R9 (inside it), as floats, into L1 at L.fast (READ_FRAMES + 2 words): R3 = where s[R9] lies.
     Clobbers R0, R1, R8, R10-R14, I1, I3."""
@@ -3902,6 +3905,11 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     p.raw("")
     p.raw(".GLOBAL wr_smp.;")
     p.raw("wr_smp.:")
+    # 2026-12-29: read_block post-modifies I0 and I3 (until then this program only pre-modified them): their L registers, stock's as we find them, are
+    # made 0 for it (else a circular buffer's wrap: the emulator starts them at 0, a unit need not), and given back at the end, as smear.asm does
+    for k, r in enumerate(FAST_L):
+        p.e(f"DM({L.fast + 4 * (READ_WORDS + k):#x}) = {r};", "as found")
+        p.e(f"{r} = 0;")
     tdm_rx(p, L)
     verify_step(p, L)
     recorder(p, L)
@@ -4057,6 +4065,8 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     if G.END_MARK_TWICE:                     # (0.62-t15, the auditor's F130: the walk's end marks on every frame; marked here too, the walk's strikes
         G.end_mark(p)                        # read this frame's mark for the last frame's end, and every note was LIGHT)
     from ..waverider import dsp as _dsp      # noqa: PLC0415
+    for k, r in enumerate(FAST_L):
+        p.e(f"{r} = DM({L.fast + 4 * (READ_WORDS + k):#x});", "given back")
     p.e(f"JUMP {next_sw:#x};", "smear.asm's wr_smr (RIFT v0.16), then fascia.asm's wr_fsc" if next_sw == _dsp.SMEAR_SW
         else "fascia.asm's wr_fsc (v0.45), then ping.asm's tail (which restores)")
     p.emit_subs()
