@@ -68,6 +68,14 @@ def main() -> int:
         print(f"  {'ok  ' if good else 'FAIL'}  {name}: type {x[E.FILTER_TYPE]}, FREQ {word(x, 67):#x}, RESO {word(x, 68):#x}, "
               f"other bytes than a Lowpass 4 sound's: {sorted(map(hex, differ))}", flush=True)
         ok = ok and good
+    # the control (REVIEW-v0.62-t20 C3): SAVE with stock's own store back in its place writes FELT's 6, which no other firmware reads as Lowpass 4
+    ours.write(FC.SAVE_SITE, FC.SAVE_STOCK)
+    ours.flush()
+    raw = save(ours, FC.TYPE)
+    seen = load(machine(stock), raw)[E.FILTER_TYPE]
+    told = raw[FC.STORED_TYPE] == FC.TYPE and seen != FC.CLONE
+    print(f"  {'ok  ' if told else 'FAIL'}  the control: without our SAVE stock reads type {seen}, not Lowpass 4", flush=True)
+    ok = ok and told
     print("felt load: " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

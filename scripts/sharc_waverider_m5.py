@@ -4576,7 +4576,7 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     from dnfw.felt import program as FP             # noqa: PLC0415
     from dnfw.image import bootstream               # noqa: PLC0415
     from dnfw.perc.dsl import Mem as Mem_           # noqa: PLC0415
-    FELT_ROOM, FELT_MOST, N = 80, 3_500, 8          # (measured 65.5; the owner's limit a voice a block)
+    FELT_ROOM, FELT_MOST, N = 80, 2_300, 8          # (measured 65.5 and 2,130; the owner's limit a voice a block is 3,500)
     keep = [f"R{r}" for r in FP.KEPT] + [f"I{i}" for i in (0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15)] + \
         ["M0", "M1", "M2", "M3", "M5", "M6", "M7", "L4"]
     built = dsp.section7(m1.dn2_section7(m4.IMAGE))
@@ -4586,6 +4586,7 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
         bootstream.write_span(plain, at, stock_b)
     inits = {w: init_on(snap, m2mach, Image(dk, x)) for w, x in (("built", built), ("plain", bytes(plain)))}
     seen, bad, peak, checks, numbers = [], [], [0.0], {}, {}
+    saw = [0.0, 0, [], []]                              # (a saw's level or 0, its next sample, what went in, what came out)
 
     def frame(ftype, b, tracks=1, reso=100):
         f = FR.init_frame(sound, 1, cf_filter=ftype, trigger=b in (0, 5),
@@ -4602,6 +4603,12 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
         st = r.state
         s = (m2.word(st, m2.word_reg(r, "I6") - 20) + m2.word_reg(r, "I11")) & 0xFFFFFFFF
         buf = m2.word_reg(r, "I5")
+        if saw[0]:                                      # a note of ours in the track's 32 floats (report 93, F169: the frame's own is +-0.1 at 24 kHz)
+            for i in range(32):
+                v = saw[0] * (2 * ((saw[1] * 220 / 48000) % 1) - 1)
+                saw[1] += 1
+                saw[2].append(v)
+                m2.poke(st, buf + 4 * i, struct.unpack("<I", struct.pack("<f", v))[0])
         mem = Mem_(lambda x: m2.word(st, x) or 0)
         steps = FP.run(mem, s, buf, dsp.FELT_WORDS_DM).steps + 2 * len(FP.KEPT) + 5
         seen.append({"steps": steps, "want": dict(mem.w), "regs": {n: m2.word_reg(r, n) for n in keep}, "buf": buf})
@@ -4616,6 +4623,8 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
         if diff or moved:
             bad.append((len(seen), list(diff.items())[:4], moved))
         peak[0] = max(peak[0], max(map(abs, m2.floats(st, e["buf"], 32))))
+        if saw[0]:
+            saw[3].extend(m2.floats(st, e["buf"], 32))
     hooks = {dsp.FELT_SW: enter, dsp.FILTER_LOOP[0]: leave}
     r = run_blocks(inits["built"], lambda b: frame(dsp.FELT_TYPE, b), N, extra_hooks=hooks)
     checks[f"one FELT track, {N} blocks: felt.asm once a block"] = r["ok"] and len(seen) == N
@@ -4627,8 +4636,83 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     seen.clear()
     r = run_blocks(inits["built"], lambda b: frame(1 if b % 4 < 2 else dsp.FELT_TYPE, b, reso=127), 12, extra_hooks=hooks)
     top = max((abs(x) for b in r["buffers"] for x in b[0]), default=9e9) if r["ok"] else 9e9
-    checks["Lowpass 4 and FELT by turns at full RESO: the model's words, finite, peak under 4"] = r["ok"] and len(seen) == 5 and not bad and top < 4
+    checks["Lowpass 4 and FELT by turns at full RESO: the model's words, finite, peak under 0.5"] = r["ok"] and len(seen) == 5 and not bad and top < 0.5
     print(f"    felt: changed by turns, {len(seen)} blocks of FELT, peak {top:.3f}", flush=True)
+    # a note where notes are: a 220 Hz saw at a full voice (0.099, past the knee at its edges) and at a tenth (under it)
+    for level in (0.099, 0.0099):
+        seen.clear()
+        saw[:] = [level, 0, [], []]
+        r = run_blocks(inits["built"], lambda b: frame(dsp.FELT_TYPE, b, reso=64), 16, extra_hooks=hooks)
+        a, b_ = ([v - sum(x[-436:]) / 436 for v in x[-436:]] if len(x) >= 436 else [0.0] for x in (saw[2], saw[3]))     # (two cycles of it)
+        lost = 10 * math.log10(max(sum(v * v for v in b_), 1e-20) / max(sum(v * v for v in a), 1e-20))
+        print(f"    felt: a 220 Hz saw at {level}: {len(seen)} blocks, not the model's: {bad[:2] or 'none'}, its level {lost:+.2f} dB, mean "
+              f"{sum(saw[3][-436:]) / 436:+.5f}", flush=True)
+        checks[f"a 220 Hz saw at {level}: the model's words, and it comes through within 3 dB"] = r["ok"] and len(seen) == 16 and not bad and abs(lost) < 3
+    saw[0] = 0.0
+
+    # REVIEW-v0.62-t20 B2, B3: S, the record the two share. The turns again where a stale state rings longest (FREQ 30, RESO 127, a change on the
+    # block after a strike too), against the louder of the two alone; a control: FELT's last states left in the words Lowpass 4 starts from
+    where = []
+
+    def low_frame(ftype, b):
+        f = FR.init_frame(sound, 1, cf_filter=ftype, trigger=b in (0, 5, 13),
+                          track0={**machines.get(1, {}), 67: (30 + (b % 5)) * 256, 68: 127 * 256, 69: 0x5000, 79: 0})
+        return f.to_bytes()
+
+    came = []                                           # (S[5..8], S[17], S[18] as each block of FELT finds them)
+
+    def at_loop(r):
+        where.append((m2.word(r.state, m2.word_reg(r, "I6") - 20) + m2.word_reg(r, "I11")) & 0xFFFFFFFF)
+        came.append([m2.word(r.state, where[-1] + 4 * w_) or 0 for w_ in (5, 6, 7, 8, 17, 18, 1)])
+
+    def turns(types, spoil=None):
+        """24 blocks, a block's filter type TYPES(b), one at a time: (the peak, the outputs' words, S's 59 words after each); SPOIL(state, S, b)
+        before a block"""
+        st, pk, out, recs = inits["built"], 0.0, [], []
+        for b in range(24):
+            if spoil and b:
+                spoil(st.state, where[0], b)
+            rr = run_blocks(st, lambda _b, b=b: low_frame(types(b), b), 1, extra_hooks={dsp.FELT_SW: at_loop})
+            if not rr["ok"]:
+                return 9e9, out, recs
+            st = rr["state"]
+            pk = max(pk, max(map(abs, rr["buffers"][0][0])))
+            out.append(list(rr["buffers"][0][0]))
+            recs.append([m2.word(st.state, where[0] + 4 * w_) for w_ in range(59)])
+        return pk, out, recs
+    OURS = {*range(5, 13), 17, 18}                      # the words FELT writes
+    twos = lambda b: 1 if b % 4 < 2 else dsp.FELT_TYPE           # noqa: E731  (a change lands a block late: at b % 4 = 3 and 1)
+    run_blocks(inits["built"], lambda b: low_frame(dsp.FELT_TYPE, b), 2, extra_hooks={dsp.FELT_SW: at_loop})      # (where S is)
+    came.clear()
+    fe_, _, rec_f = turns(lambda b: dsp.FELT_TYPE)
+    fresh_ = [c_ for c_ in came if c_[4] == c_[5] == c_[6]]              # (stock's setup has just written G in both: a strike, or a change's block)
+    going = [c_ for c_ in came if not c_[4] == c_[5] == c_[6]]
+    lp_, out_l, rec_l = turns(lambda b: 1)
+    by2, out_2, rec_2 = turns(twos)
+    by3, _, _ = turns(lambda b: 1 if b % 6 < 3 else dsp.FELT_TYPE)
+
+    def fill(when):
+        def f(st, s_, b):
+            for i_ in sorted(OURS) if b % 2 == when else ():
+                m2.poke(st, s_ + 4 * i_, 0x3F000000 + 4099 * b + i_)
+        return f
+    _, out_c, rec_c = turns(twos, fill(1))              # the blocks a change lands on: stock's setup clears the record first
+    _, out_n, _ = turns(twos, fill(0))                  # the control: the blocks between, where nothing clears it
+    moved = sorted({w_ for x, y in zip(rec_f, rec_l) for w_ in range(59) if x[w_] != y[w_]})
+    print(f"    felt: FREQ 30, RESO 127: peak on Lowpass 4 {lp_:.4f}, FELT {fe_:.4f}, by twos {by2:.4f}, by threes {by3:.4f}; the record's words that differ "
+          f"between a note on FELT and the same on Lowpass 4: {moved}; FELT's words filled with 0.5 before a change's block: the output "
+          f"{'the same' if out_c == out_2 else 'NOT the same'}, before the block after: {'the same' if out_n == out_2 else 'not the same'}", flush=True)
+    checks["Lowpass 4 and FELT by turns at FREQ 30: never over 1.5 times the louder of the two alone"] = 0 < max(by2, by3) <= 1.5 * max(lp_, fe_)
+    checks["the words FELT writes are cleared by stock's setup when the type changes, both ways (what was in them is not heard)"] = \
+        len(out_2) == 24 and out_c == out_2 and rec_c == rec_2
+    checks["... and filled a block later they are (the control)"] = out_n != out_2
+    # what else differs is stock's loop's own: six coefficients' last and next values and their steps (17..19, 24..26 and on by 7). Its setup writes them at
+    # a strike and a change, over FELT's two; it clears S[5..8] with them, which is what tells FELT to start afresh and not to glide from them
+    loop = {17 + 7 * n_ + i_ for n_ in range(6) for i_ in range(3)}
+    checks["a note on FELT leaves every other word of the record (FREQ, RESO, the envelope and their smoothing) as Lowpass 4 does"] = \
+        len(rec_f) == 24 and OURS <= set(moved) <= OURS | loop
+    checks["... and where stock's setup has written over FELT's kept kx and kz it has cleared the last corners too: FELT starts afresh there, and only there"] = \
+        len(fresh_) >= 3 and len(going) >= 12 and not any(any(c_[:4]) for c_ in fresh_) and all(all(c_[:4]) for c_ in going)
     counts, undo = _count_memory()
     counts["nohook"] = True
 

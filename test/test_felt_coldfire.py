@@ -48,7 +48,7 @@ def test_the_marks_word_is_not_lowpass_4s():
     saved = struct.unpack(">100I", d[0x401FCF20 - base:][:400])
     loaded = struct.unpack(">107I", d[0x401FD0B0 - base:][:428])
     assert 2 * (saved[66] + 14) == F.STORED_66 and [k for k, v in enumerate(loaded) if v == 66] == [(F.STORED_66 - 0x1C) // 2]
-    assert F.MARK & 0xFF
+    assert F.MARK & 1 and F.MARK >> 8 == 0             # (no knob's or 14-bit value; and 0 to every other filter's knob there, type 4's 0..2 too)
 
 
 def test_the_dsps_tables_are_stocks_with_one_more():
