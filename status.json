@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T18:04:23+00:00",
+ "updated": "2026-12-30T18:06:34+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 65,
+   "done": 66,
    "total": 75,
-   "frac": 0.867,
+   "frac": 0.88,
    "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
-    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
+    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
+    "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS"
    ],
-   "log_written": "12:58"
+   "log_written": "13:06"
   }
  ]
 }
