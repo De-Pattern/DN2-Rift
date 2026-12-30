@@ -1,0 +1,1814 @@
+[
+{
+"part": "soft",
+"type": "SNARE",
+"vel": 8,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.09753189980983734,
+"model_peak": 0.09753189980983734,
+"finite": true
+},
+{
+"part": "soft",
+"type": "SNARE",
+"vel": 8,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.14731889963150024,
+"model_peak": 0.14731889963150024,
+"finite": true
+},
+{
+"part": "soft",
+"type": "TOM",
+"vel": 8,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.012980200350284576,
+"model_peak": 0.012980200350284576,
+"finite": true
+},
+{
+"part": "soft",
+"type": "TOM",
+"vel": 8,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.02059110254049301,
+"model_peak": 0.02059110254049301,
+"finite": true
+},
+{
+"part": "soft",
+"type": "CLAP",
+"vel": 8,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.270964652299881,
+"model_peak": 0.270964652299881,
+"finite": true
+},
+{
+"part": "soft",
+"type": "CLAP",
+"vel": 8,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.270964652299881,
+"model_peak": 0.270964652299881,
+"finite": true
+},
+{
+"part": "control",
+"type": "KICK",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5243117809295654,
+"model_peak": 0.5243117809295654,
+"finite": true
+},
+{
+"part": "control",
+"type": "HAT",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6770405769348145,
+"model_peak": 0.6770405769348145,
+"finite": true
+},
+{
+"part": "control",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"QUAL": "NORM"
+},
+"qual": "NORM",
+"first_differing_block": null,
+"dsp_peak": 0.2058255970478058,
+"model_peak": 0.2058255970478058,
+"finite": true
+},
+{
+"part": "control",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "AUTO",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.603490948677063,
+"model_peak": 0.603490948677063,
+"finite": true
+},
+{
+"part": "control",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "CHAIN",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.05527813732624054,
+"model_peak": 0.05527813732624054,
+"finite": true
+},
+{
+"part": "control",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"QUAL": "NORM"
+},
+"qual": "NORM",
+"first_differing_block": null,
+"dsp_peak": 0.48886123299598694,
+"model_peak": 0.48886123299598694,
+"finite": true
+},
+{
+"part": "control",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "AUTO",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.48369839787483215,
+"model_peak": 0.48369839787483215,
+"finite": true
+},
+{
+"part": "control",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "CHAIN",
+"PICK": "EDGE",
+"INJ": "SINGLE"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.25034216046333313,
+"model_peak": 0.25034216046333313,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6483045220375061,
+"model_peak": 0.6483045220375061,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6492640376091003,
+"model_peak": 0.6492640376091003,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6483045220375061,
+"model_peak": 0.6483045220375061,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.650105893611908,
+"model_peak": 0.650105893611908,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6483045220375061,
+"model_peak": 0.6483045220375061,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.656928300857544,
+"model_peak": 0.656928300857544,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6569291353225708,
+"model_peak": 0.6569291353225708,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.656928300857544,
+"model_peak": 0.656928300857544,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.656928300857544,
+"model_peak": 0.656928300857544,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.656928300857544,
+"model_peak": 0.656928300857544,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6185815930366516,
+"model_peak": 0.6185815930366516,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6209626197814941,
+"model_peak": 0.6209626197814941,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6185815930366516,
+"model_peak": 0.6185815930366516,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6275386810302734,
+"model_peak": 0.6275386810302734,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6185815930366516,
+"model_peak": 0.6185815930366516,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6275386810302734,
+"model_peak": 0.6275386810302734,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.629764199256897,
+"model_peak": 0.629764199256897,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6275386810302734,
+"model_peak": 0.6275386810302734,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6185815930366516,
+"model_peak": 0.6185815930366516,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.6275386810302734,
+"model_peak": 0.6275386810302734,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5187211036682129,
+"model_peak": 0.5187211036682129,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.582434356212616,
+"model_peak": 0.582434356212616,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5177527070045471,
+"model_peak": 0.5177527070045471,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5465310215950012,
+"model_peak": 0.5465310215950012,
+"finite": true
+},
+{
+"part": "edge",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5183391571044922,
+"model_peak": 0.5183391571044922,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.1991543173789978,
+"model_peak": 0.1991543173789978,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.20078535377979279,
+"model_peak": 0.20078535377979279,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.1991543173789978,
+"model_peak": 0.1991543173789978,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.41169437766075134,
+"model_peak": 0.41169437766075134,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.1991543173789978,
+"model_peak": 0.1991543173789978,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.30101704597473145,
+"model_peak": 0.30101704597473145,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.3050343096256256,
+"model_peak": 0.3050343096256256,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.30101704597473145,
+"model_peak": 0.30101704597473145,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.30101704597473145,
+"model_peak": 0.30101704597473145,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.30101704597473145,
+"model_peak": 0.30101704597473145,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.510160505771637,
+"model_peak": 0.510160505771637,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5129653811454773,
+"model_peak": 0.5129653811454773,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.510160505771637,
+"model_peak": 0.510160505771637,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5789195895195007,
+"model_peak": 0.5789195895195007,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.510160505771637,
+"model_peak": 0.510160505771637,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5789195895195007,
+"model_peak": 0.5789195895195007,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5814030170440674,
+"model_peak": 0.5814030170440674,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5250594019889832,
+"model_peak": 0.5250594019889832,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.510160505771637,
+"model_peak": 0.510160505771637,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5789195895195007,
+"model_peak": 0.5789195895195007,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5273129343986511,
+"model_peak": 0.5273129343986511,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5338238477706909,
+"model_peak": 0.5338238477706909,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5273129343986511,
+"model_peak": 0.5273129343986511,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.10735727101564407,
+"model_peak": 0.10735727101564407,
+"finite": true
+},
+{
+"part": "edge",
+"type": "TOM",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.5273129343986511,
+"model_peak": 0.5273129343986511,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "AUTO",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SINGLE",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "DUAL",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999999761581421,
+"model_peak": 0.8999999761581421,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "OPPOS",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.9000000953674316,
+"model_peak": 0.9000000953674316,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999162316322327,
+"model_peak": 0.8999162316322327,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999462127685547,
+"model_peak": 0.8999462127685547,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8997552990913391,
+"model_peak": 0.8997552990913391,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8674489259719849,
+"model_peak": 0.8674489259719849,
+"finite": true
+},
+{
+"part": "edge",
+"type": "CLAP",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "EDGE",
+"INJ": "SCATTER",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.8999162316322327,
+"model_peak": 0.8999162316322327,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "AUTO",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795725643634796,
+"model_peak": 0.4795725643634796,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "AUTO",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "AUTO",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795725643634796,
+"model_peak": 0.4795725643634796,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "AUTO",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.1987244337797165,
+"model_peak": 0.1987244337797165,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "AUTO",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795725643634796,
+"model_peak": 0.4795725643634796,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SINGLE",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795726239681244,
+"model_peak": 0.4795726239681244,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SINGLE",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795726239681244,
+"model_peak": 0.4795726239681244,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SINGLE",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795726239681244,
+"model_peak": 0.4795726239681244,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SINGLE",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795726239681244,
+"model_peak": 0.4795726239681244,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SINGLE",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.4795726239681244,
+"model_peak": 0.4795726239681244,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "DUAL",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "DUAL",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "DUAL",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "DUAL",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.39225396513938904,
+"model_peak": 0.39225396513938904,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "DUAL",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "OPPOS",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.39225396513938904,
+"model_peak": 0.39225396513938904,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "OPPOS",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.3922531008720398,
+"model_peak": 0.3922531008720398,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "OPPOS",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.39225396513938904,
+"model_peak": 0.39225396513938904,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "OPPOS",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "OPPOS",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.39225396513938904,
+"model_peak": 0.39225396513938904,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SCATTER",
+"BEHV": "AUTO"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.22157271206378937,
+"model_peak": 0.22157271206378937,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SCATTER",
+"BEHV": "DISCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.22347202897071838,
+"model_peak": 0.22347202897071838,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SCATTER",
+"BEHV": "AVAL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.2217840701341629,
+"model_peak": 0.2217840701341629,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SCATTER",
+"BEHV": "COLL"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.47957268357276917,
+"model_peak": 0.47957268357276917,
+"finite": true
+},
+{
+"part": "bus",
+"type": "SNARE",
+"vel": 127,
+"set": {
+"TOPO": "LAM",
+"PICK": "BUS",
+"INJ": "SCATTER",
+"BEHV": "LTCH"
+},
+"qual": "ECO",
+"first_differing_block": null,
+"dsp_peak": 0.22145524621009827,
+"model_peak": 0.22145524621009827,
+"finite": true
+}
+]

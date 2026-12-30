@@ -1,0 +1,37 @@
+{
+"KICK": {
+"median_peak": 0.5240830183029175,
+"panels": 1225,
+"not_finite": 0,
+"max_peak": 0.5243161916732788,
+"low": []
+},
+"SNARE": {
+"median_peak": 0.5306069254875183,
+"panels": 1225,
+"not_finite": 0,
+"max_peak": 0.6569292545318604,
+"low": []
+},
+"HAT": {
+"median_peak": 0.6689262986183167,
+"panels": 1225,
+"not_finite": 0,
+"max_peak": 0.7319023609161377,
+"low": []
+},
+"CLAP": {
+"median_peak": 0.899559497833252,
+"panels": 1225,
+"not_finite": 0,
+"max_peak": 0.9000002145767212,
+"low": []
+},
+"TOM": {
+"median_peak": 0.3793143033981323,
+"panels": 1225,
+"not_finite": 0,
+"max_peak": 0.6496047973632812,
+"low": []
+}
+}

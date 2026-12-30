@@ -1,0 +1,87 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 37d1df6b..154f4843 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -983,7 +983,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
+            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
+            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
+            stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0, twice: int | None = None,
+-           sounds=None) -> None:
++           sounds=None, after=None) -> None:
+     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
+     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
+     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
+@@ -1092,6 +1092,8 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
+         # note's fade, then the new) says nothing of the block after it: half is kept, one render's cost
+         p.ld(10, twice)
+         p.ifz(10, "NE", lambda: p.lsh(8, 8, -1))
++    if after is not None:
++        after(p)                               # AUDIT TRIAL BV (report 92): may raise R8, the cost kept (keeps I5 free: it is set again below)
+     if stamp is not None:
+         p.iconst(10, 0)
+         p.iop(8, 8, "MAX", 10)
+diff --git a/src/dnfw/sampler/program.py b/src/dnfw/sampler/program.py
+index c15e2c6c..8e106193 100644
+--- a/src/dnfw/sampler/program.py
++++ b/src/dnfw/sampler/program.py
+@@ -2417,6 +2417,7 @@ SMP_FIT = True                               # ... asked 30,000 on a strike and
+ SMP_FLOOR = 30_000 if SMP_FIT else 64_000    # RIFT v0.28 (64,000): a sample voice's least cost on its trigger block. rprof's worst single render:
+                                              # ONESHOT 30,827, GRID 30,711, REPITCH 31,094, SLICE 30,719, STRETCH 12,411; a note on a
+                                              # voice still sounding renders twice (the old note's fade, then the new: QA's addendum, B1)
++SLOW_NEXT = True                             # AUDIT TRIAL BV (report 92): SMP_SLOW asked only of the block that will go sample by sample
+ SMP_SLOW = 25_000                            # 2026-12-29: a sounding voice's sample-by-sample block (~20,000 at the unit's memory prices, F160) x 1.25
+ REC_AUTO_FLOOR = 33.0 / 32767.0           # never under -60 dB (v0.30's floor)
+ REC_AUTO_MARGIN = 4.0                     # 12 dB over the quietest recent block's peak
+@@ -3991,8 +3992,42 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
+         p.iconst(12, SM.TYPE_OF["WERP"])
+         p.if_(10, "EQ", 12, lambda: p.iconst(11, 0), kind="i")
+ 
++    def slow_next(p):
++        """AUDIT TRIAL BV (report 92): after the voice ran, R8 its cost: a sounding voice whose NEXT block cannot be read a block at a time (it reaches its
++        window's end or its loop; STRETCH: always) keeps at least SMP_SLOW x 4/5, so the next block asks SMP_SLOW; any other asks its own cost x 1.25.
++        Keeps R8 else; clobbers R9-R12, I2"""
++        sounds(p)
++
++        def sounding():
++            p.iconst(11, 0)
++            v(p, 10, "mach")
++            p.iconst(12, SM.TYPE_OF["STRETCH"])
++            p.if_(10, "EQ", 12, lambda: p.iconst(11, 1), kind="i")
++
++            def reader():
++                p.ld(9, L.C["rate"])
++                p.fconst(12, 64.0)
++                p.fop(9, 9, "*", 12)
++                p.fconst(12, float(READ_FRAMES))
++                p.fop(9, 9, "MIN", 12)
++                p.trunc(10, 9)
++                p.lsh(10, 10, 1)
++                p.iconst(12, 2 * 8 - 7)
++                p.iop(10, 10, "+", 12)             # two blocks' frames and the taps, one frame of rounding
++                v(p, 9, "pos")
++                p.iop(10, 10, "+", 9)
++                p.ld(12, L.C["c"])
++                p.if_(10, "GT", 12, lambda: p.iconst(11, 1), kind="i")
++            p.ifz(11, "EQ", reader)
++
++            def keep():
++                p.iconst(10, SMP_SLOW * 4 // 5)
++                p.iop(8, 8, "MAX", 10)
++            p.ifz(11, "NE", keep)
++        p.ifz(11, "NE", sounding)
++
+     def expect(p):
+-        if READ_BLOCK:
++        if READ_BLOCK and not SLOW_NEXT:
+             # 2026-12-29: a ringing voice costs a quarter of what it did, but the block that reaches its loop or its end still goes sample by sample: one
+             # that sounds asks for that much (as its last cost x 1.25 did until now), so such a block never begins where it does not fit
+             sounds(p)
+@@ -4019,7 +4054,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
+     # (expect) and is never stopped
+     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
+              struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0,
+-             twice=L.C["add"] if SMP_TWICE else None, sounds=sounds if READ_BLOCK else None)
++             twice=L.C["add"] if SMP_TWICE else None, sounds=sounds if READ_BLOCK else None, after=slow_next if READ_BLOCK and SLOW_NEXT else None)
+     if G.CHANGE_LINE:
+         G.sample_keep(p, L.C["t"], L.C["type"], PP.BUFFERS)
+     p.jump("", nxt)

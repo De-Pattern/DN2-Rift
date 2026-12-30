@@ -1,0 +1,42 @@
+    audTEMPO track 0 type 0; fxrest.asm reads 0x2414dc at ['0xbf1333']; tempo 120 -> 90 at block 10, tuning 440 -> 432 at block 16; ok True
+      0 fxrest: 0.0 0.0 0.0 0x3f7fd51f   <- moved
+      1 entry : 120.0 120.0 120.0 0x3f7fd51f   <- moved
+      1 fxrest: 120.0 120.0 120.0 0x3f7fd51f   <- moved
+     11 entry : 90.0 90.0 90.0 0x3f7fd51f   <- moved
+     11 fxrest: 90.0 90.0 90.0 0x3f7fd51f   <- moved
+    reads a block: [('entry', 1), ('fxrest', 3)]
+    audTEMPO track 0 type 1; fxrest.asm reads 0x2414dc at ['0xbf1333']; tempo 120 -> 90 at block 10, tuning 440 -> 432 at block 16; ok True
+      0 fxrest: 0.0 0.0 0.0 0x3f7fd51f   <- moved
+      1 entry : 0.0 120.0 120.0 0x3f7fd51f   <- moved
+      1 fxrest: 0.0 120.0 120.0 0x3f7fd51f   <- moved
+     11 entry : 0.0 90.0 90.0 0x3f7fd51f   <- moved
+     11 fxrest: 0.0 90.0 90.0 0x3f7fd51f   <- moved
+    reads a block: [('entry', 1), ('fxrest', 3)]
+    audTEMPO track 0 type 2; fxrest.asm reads 0x2414dc at ['0xbf1333']; tempo 120 -> 90 at block 10, tuning 440 -> 432 at block 16; ok True
+      0 fxrest: 0.0 0.0 0.0 0x3f7fd51f   <- moved
+      1 entry : 0.0 120.0 120.0 0x3f7fd51f   <- moved
+      1 fxrest: 0.0 120.0 120.0 0x3f7fd51f   <- moved
+     11 entry : 0.0 90.0 90.0 0x3f7fd51f   <- moved
+     11 fxrest: 0.0 90.0 90.0 0x3f7fd51f   <- moved
+    reads a block: [('entry', 1), ('fxrest', 3)]
+    audTEMPO track 0 type 3; fxrest.asm reads 0x2414dc at ['0xbf1333']; tempo 120 -> 90 at block 10, tuning 440 -> 432 at block 16; ok True
+      0 fxrest: 0.0 0.0 0.0 0x3f7fd51f   <- moved
+      1 entry : 0.0 120.0 120.0 0x3f7fd51f   <- moved
+      1 fxrest: 0.0 120.0 120.0 0x3f7fd51f   <- moved
+     11 entry : 0.0 90.0 90.0 0x3f7fd51f   <- moved
+     11 fxrest: 0.0 90.0 90.0 0x3f7fd51f   <- moved
+    reads a block: [('entry', 1), ('fxrest', 3)]
+    audTEMPO track 0 type 4; fxrest.asm reads 0x2414dc at ['0xbf1333']; tempo 120 -> 90 at block 10, tuning 440 -> 432 at block 16; ok True
+      0 fxrest: 0.0 0.0 0.0 0x3f7fd51f   <- moved
+      1 entry : 0.0 120.0 120.0 0x3f7fd51f   <- moved
+      1 fxrest: 0.0 120.0 120.0 0x3f7fd51f   <- moved
+     11 entry : 0.0 90.0 90.0 0x3f7fd51f   <- moved
+     11 fxrest: 0.0 90.0 90.0 0x3f7fd51f   <- moved
+    reads a block: [('entry', 1), ('fxrest', 3)]
+    audTEMPO track 0 type 18; fxrest.asm reads 0x2414dc at ['0xbf1333']; tempo 120 -> 90 at block 10, tuning 440 -> 432 at block 16; ok True
+      0 fxrest: 0.0 0.0 0.0 0x3f7fd51f   <- moved
+      1 entry : 0.0 120.0 120.0 0x3f7fd51f   <- moved
+      1 fxrest: 0.0 120.0 120.0 0x3f7fd51f   <- moved
+     11 entry : 0.0 90.0 90.0 0x3f7fd51f   <- moved
+     11 fxrest: 0.0 90.0 90.0 0x3f7fd51f   <- moved
+    reads a block: [('entry', 1), ('fxrest', 3)]
