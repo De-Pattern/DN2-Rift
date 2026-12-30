@@ -777,7 +777,7 @@ class TG(OP.OG, FieldGen):
 
         def go_on():
             if FIELD:
-                self.f_events()
+                self.cmp(V("t"), "GT", k(0.0), self.f_events)      # (as live: nothing to do in the note's silent first block)
 
                 def resum():                     # BED's share of the levels, as the events left them
                     self.fz(c("asum"))

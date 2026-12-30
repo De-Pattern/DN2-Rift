@@ -328,7 +328,7 @@ class Voice:
         if not held and self.t > F(sprd + atk) and amax < END_LEVEL:
             self.on = False
             return out
-        if self.field:
+        if self.field and self.t > F(0.0):                   # (the note's first block is silent: its strike does without)
             self.field.block(q, setl, self.se, target, self.cpl)
             self.field.shape(target, mass, LOG2K)
         # (2-S1: and no reciprocal of a denormal between two births: under END_LEVEL, no coupling)
