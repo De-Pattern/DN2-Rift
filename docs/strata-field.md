@@ -12,7 +12,8 @@ Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.p
 
 ## Where the choice lives (design, not built)
 - **A new machine type (33)**: every table sized or switched by type changes (load_keep's 32-bit mask, the DSP's type table, pages, slides, slot names, guard). Not this unless the next fails.
-- **A mark in a word STRATA does not use** (leading): the track's words of a record in `strata.machines.UNUSED_RECORDS` reach the DSP already. An exact 16-bit mark there means
+- **A mark in a word STRATA does not use** (leading; the DSP half is built: record 237, FASCIA's VARY, slot 64, exactly 0x2B6D; on, off and changing under a note are
+  bit for bit the model, `scripts/strata_field_check.py`, `test/test_strata_field.py`): the track's words of a record in `strata.machines.UNUSED_RECORDS` reach the DSP already. An exact 16-bit mark there means
   FIELD; anything else, what every saved STRATA holds included, is STRATA. MACHINE SEL gets one more row that applies type 29 and the mark; picking STRATA clears it.
   To prove first: that no saved sound, p-lock, LFO destination or CONTROL ALL can write the mark by accident, that SAVE/LOAD, copy, kit and pattern changes carry it, and that
   changing machine clears it.

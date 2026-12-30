@@ -158,6 +158,7 @@ class Voice:
         self.light = False                                  # 2026-12-24: the next note is LIGHT (program.LIGHT; the guard says so at the strike)
         self.lit = False
         self.field = None                                   # 2026-12-30, STRATA FIELD: a field.Field, or None (STRATA)
+        self.fwas = False                                   # .. and whether this note's events have begun
 
     def note_on(self, seed_k: int, vel: int):
         self.on = True
@@ -176,8 +177,7 @@ class Voice:
             self.birth[k] = F(F(xs_bi(st) + F(1.0)) * HALF)
         self.birth[0] = F(0.0)                              # the first partial speaks at once (the voice is never silent at its start)
         self.eseed = st[0]
-        if self.field:
-            self.field.note(st[0])
+        self.fwas = False
         self.ph = [F(0.0)] * N
         self.sp = [F(0.0)] * N
         self.amp = [F(0.0)] * N
@@ -213,6 +213,9 @@ class Voice:
         out = np.zeros(n, np.float32)
         if not self.on:
             return out
+        if self.field and not self.fwas:                      # (at the note, or at the block the choice comes in under it)
+            self.field.note(self.eseed)
+        self.fwas = bool(self.field)
         q = {c: F(F(k[c]) * INV127) for c in CONTROLS}
         # -- the pitches -------------------------------------------------------------------------
         i0, i1, fr = mat_at(q["SCAN"])

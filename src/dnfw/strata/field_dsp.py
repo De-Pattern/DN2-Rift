@@ -11,6 +11,26 @@ class FieldGen:
         from .program import Fn, Kc
         self.set(self.c(name), Fn("tfu", Kc(0.0)))
 
+    def f_choice(self) -> None:
+        """after the knobs: ffld = 1 if the track's mark says FIELD; its events begin at the note, or at the block it comes in under one"""
+        from . import machines as SM
+        from .program import PP
+        from ..fascia import machines as FM
+        p, C = self.p, self.L.C
+        slot = next(s[1] for s in FM.SLOTS.values() if s[0] == SM.FIELD_RECORD)
+        p.ld(10, C["k146"])
+        PP.half(p, 4, 168 + 2 * slot, 10)
+        p.iconst(12, SM.FIELD_MARK)
+        p.iconst(0, 0)
+        p.if_(4, "EQ", 12, lambda: p.iconst(0, 1), kind="i")
+        p.st(C["ffld"], 0)
+
+    def f_begin(self) -> None:
+        """the render's start: field.Field.note if FIELD is on and this note's events have not begun"""
+        self.icmp(self.ci("ffld"), "NE", 0, lambda: self.icmp(self.Vi("fwas"), "EQ", 0, lambda: self.rt("st_fnote", self.f_note)))
+        self.ld(0, self.ci("ffld"))
+        self.st(self.Vi("fwas"), 0)
+
     def f_note(self) -> None:
         """field.Field.note (after the voice's own seeding: nrng holds eseed's word)"""
         from .program import k

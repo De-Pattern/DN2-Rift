@@ -27,6 +27,9 @@ RIDES = dict(zip(CONTROLS, list(OM.RIDES.values())[:len(CONTROLS)]))
 STOCK_TUNE = FM.STOCK_TUNE
 SLOTS = {c: (FM.SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else FM.SLOTS[RIDES[c]]) for c in CONTROLS}
 CHOICES: dict = {}
+# 2026-12-30, STRATA FIELD: the choice, a mark in the track's word of a record STRATA has no use for (237, FASCIA's VARY). Exactly this word is FIELD; any other,
+# so every STRATA saved until now, is STRATA (docs/strata-field.md)
+FIELD_RECORD, FIELD_MARK = 237, 0x2B6D
 LABELS = {c: c for c in CONTROLS}
 # (2026-12-28, Q-R-47: SIZE and SPRD were "Spread" and "Birth Spread" in the DEST list: now the knobs' own names)
 LONG_NAMES = {"SCAN": "Material Scan", "SIZE": "Size", "DENS": "Density", "MASS": "Mass", "COHE": "Coherence",

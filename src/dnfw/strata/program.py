@@ -54,7 +54,7 @@ PR = St().w("ph", "sp", "spn", "amp", "da", "walk", "lvl", "off", "birth", "cpa"
             "lr", "kf", "l2k", "jk", "nz", "ew", "es").w("mr", n=4)      # (ew, es: live.ERO_HOLD, 1.0 or 0)
 if FIELD:
     PR.w("fenv", "ftg", "fkick", "ffall", "fnow", "fpow")
-    VOICE.w("frng", "fen", "fnext", "fd", "fref", "fge", "fgt", "fkm", "fkf").w("fans", n=9)
+    VOICE.w("frng", "fen", "fnext", "fd", "fref", "fge", "fgt", "fkm", "fkf", "fwas").w("fans", n=9)
 RW = PR.n
 VOICE.w("rec", n=N * RW)
 # Off (2026-12-24): it saved 2,500 cycles a block of 17,700 and took the highs 15 to 28 dB down (HARM, STRING): too much sound for too little time
@@ -529,6 +529,8 @@ class TG(OP.OG, FieldGen):
             p.fconst(5, 1.0 / 256.0)
             p.fop(4, 4, "*", 5)
             p.st(L.A["eff"] + 4 * CTRL.index("TUNE"), 4)
+        if FIELD:
+            self.f_choice()
 
     def zeros(self) -> None:
         OP.OG.zeros(self)
@@ -623,7 +625,7 @@ class TG(OP.OG, FieldGen):
         self.ld(0, self.Vi("nrng"))
         self.st(self.Vi("eseed"), 0)
         if FIELD:
-            self.f_note()
+            self.iset(self.Vi("fwas"), 0)
 
         def reset():
             for wd in ("ph", "sp", "amp", "walk"):
@@ -653,6 +655,8 @@ class TG(OP.OG, FieldGen):
     def render(self) -> None:
         p, C, L = self.p, self.L.C, self.L
         V, c, q, e, R = self.V, self.c, self.q, self.e, self.R
+        if FIELD:
+            self.f_begin()
         # the material: i0, the fraction; MAT's row i0 (I0 in the pitch loop), the tilt
         self.set(c("pos"), q("SCAN") * k(LV.NMAT - 1))
         self.to_int("i0", c("pos"))
@@ -760,8 +764,7 @@ class TG(OP.OG, FieldGen):
             self.ld(0, self.Vi("eseed"))
             self.xor(1, 0, 1)
             p.st(C["ckey"], 1)
-        if not FIELD:
-            self.cmp(e("EROD"), "GT", k(0.0), cell)
+        self.cmp(e("EROD"), "GT", k(0.0), cell)
         self.recs(self.level)
         # the coupling: amax and asum, then each partial's partner level and ramp
         self.fz(c("amax"))
@@ -777,12 +780,13 @@ class TG(OP.OG, FieldGen):
 
         def go_on():
             if FIELD:
-                self.cmp(V("t"), "GT", k(0.0), self.f_events)      # (as live: nothing to do in the note's silent first block)
+                # (as live: nothing to do in the note's silent first block)
+                self.icmp(self.ci("ffld"), "NE", 0, lambda: self.cmp(V("t"), "GT", k(0.0), self.f_events))
 
                 def resum():                     # BED's share of the levels, as the events left them
                     self.fz(c("asum"))
                     self.recs(lambda: self.set(c("asum"), c("asum") + R("tgt")))
-                self.cmp(e("BED"), "GT", k(0.0), resum)
+                self.icmp(self.ci("ffld"), "NE", 0, lambda: self.cmp(e("BED"), "GT", k(0.0), resum))
             self.fz(c("ia"))                     # (2-S1: none under END_LEVEL, as live)
             self.cmp(c("amax"), "LT", k(LV.END_LEVEL), None, lambda: self.set(c("ia"), recip(c("amax"))))
 
@@ -798,7 +802,9 @@ class TG(OP.OG, FieldGen):
                 self.set(R("rel"), self.O("tgt") * c("ia"))
             self.recs(ramps)
             # the samples' constants and flags
-            self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159) if not FIELD else k(0.0))
+            self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159))
+            if FIELD:
+                self.icmp(self.ci("ffld"), "NE", 0, lambda: self.fz(c("cohe")))      # (its COHE is the answering)
             self.flag("fco", c("cohe"))
             self.set(c("ring"), q("RING"))
             self.flag("fri", c("ring"))
@@ -902,7 +908,7 @@ class TG(OP.OG, FieldGen):
                      lambda: self.set(R("lr"), R("lr") + R("off") * c("ow")))
             self.set(R("lr"), R("lr") + (R("walk") * c("wsc")) * (k(1.0) + R("kf") * k(float(F(F(1.0) / F(6.0))))))
             if FIELD:
-                self.f_lift()
+                self.icmp(self.ci("ffld"), "NE", 0, self.f_lift)
         self.icmp(self.Ri("nz"), "NE", 0, upper)
         self.set(c("hz"), c("f0") * exp2f(R("lr")))
         self.icmp(self.Ri("nz"), "NE", 0, lambda: self.set(c("hz"), c("hz") + c("shift")))
@@ -980,8 +986,8 @@ class TG(OP.OG, FieldGen):
                 self.cmp(c("te"), "GT", c("atk"), lambda: self.set(R("rel"), k(1.0)))
         if LV.ERO_SLEW:
             self.fz(R("rel"))
-        if not FIELD:
-            self.cmp(e("EROD"), "GT", k(0.0), lambda: self.icmp(self.Ri("nz"), "NE", 0, erode))
+        eroded = lambda: self.cmp(e("EROD"), "GT", k(0.0), lambda: self.icmp(self.Ri("nz"), "NE", 0, erode))      # noqa: E731
+        self.icmp(self.ci("ffld"), "EQ", 0, eroded) if FIELD else eroded()
         self.set(R("tgt"), c("a"))
 
     def tick(self) -> None:
