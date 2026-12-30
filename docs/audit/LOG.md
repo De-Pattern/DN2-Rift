@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-30
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 08:15 | this row's commit | **A firing at 08:12 ET, a minute after `24027590` landed on `rc/v0.62-t20`; no message reached the session: started.** The last row is "stopped" (the 19:47 pass, report 92): no overlap. New since `8ddbe57d`: `rc/v0.62-t20` to `24027590` (`56af3311` `fxrest.TEMPO` at 0x257E80; `0f889e9e` fxrest's scene with FASCIA on track 1, F165, and report 92's three decided; `b8cc1a4c`, `271faa37` the block reader's shapes and length registers; FELT, a new filter, `ba6ab1d4` to `97d78a85`; TAKEN-v0.62-t20). A pass is being written; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-29
 
 | time (ET) | commit | what | why | what it changes |
