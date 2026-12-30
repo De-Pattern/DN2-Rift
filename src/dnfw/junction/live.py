@@ -31,6 +31,10 @@ EVEN_PUSH = 3.0                           # 2026-12-29: INJ SCATTER with BEHV CO
 #                                           (PICK CURR, DIFF, EDGE; KICK's and CLAP's own) heard nothing, or 23 to 29 dB less: node 0 is then pushed three times
 #                                           as hard. Any other panel, HAT and CYMBAL: as before. 0: off
 EVEN_TYPES = {"KICK": (0, 2, 3, 5), "SNARE": (2, 3, 5), "CLAP": (0, 2, 3, 5), "TOM": (2, 3, 5)}      # type: the PICKs (0 = the type's own)
+LAM_JOIN = True                           # 2026-12-29 (the auditor's F163): TOPO LAM at QUAL ECO keeps no rung on a type of six nodes: two chains that never meet.
+#                                           PICK EDGE read the second one's last edge, silent when the hit goes into the first (exactly 0 on SNARE, TOM and a soft
+#                                           CLAP): it hears the first chain's last edge too. SNARE's BUS there leans as LEAN_TYPES'. Any other panel: as before
+LAM_TYPES = ("SNARE", "CLAP", "TOM")      # (KICK's keeps a rung; HAT is struck on every node)
 LEAN_TYPES = ("KICK", "TOM")              # (SNARE is quiet there, not silent: left alone)
 RETRIG_FADE = True                        # RIFT v0.50 (the v0.49 review's 2P-B1); False: v0.49's cut
 FADE_TYPES = ("KICK", "SNARE", "CLAP", "TOM")      # (the v0.50 review's R-B1: HAT's and CYMBAL's strike is their edge)
@@ -236,6 +240,8 @@ class Hit:
                 pv[0] = F(amt * F(0.25))
             elif pick == "EDGE":
                 pj[E - 1] = amt
+                if LAM_JOIN and st["TOPO"] == 6 and st["QUAL"] == 1 and ty in LAM_TYPES:
+                    pj[1] = amt
             else:                               # BUS
                 pv = [F(amt * recip(F(N)))] * N + [F(0.0)] * (N_MAX - N)
         drop, tr, loss, jit = A["drop"], A["tr"], A["loss"], A["jit"]
@@ -257,7 +263,7 @@ class Hit:
                 inj[0] = F(inj[0] * F(EVEN_PUSH))
         elif behv == "LTCH":
             hy = [F(0.05)] * E
-        if BUS_LEAN and pick == "BUS" and ty in LEAN_TYPES:     # (the injections cancel: their plain sum never moves)
+        if BUS_LEAN and pick == "BUS" and (ty in LEAN_TYPES or (LAM_JOIN and ty == "SNARE" and st["TOPO"] == 6 and st["QUAL"] == 1)):     # (the injections cancel: their plain sum never moves)
             tot, net = F(0.0), F(0.0)
             for i in range(N):
                 tot, net = F(tot + F(abs(inj[i]))), F(net + inj[i])

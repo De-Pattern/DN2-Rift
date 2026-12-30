@@ -63,8 +63,8 @@ TEMPO_OFFSET = 216                        # the frame's tempo word: BPM x 120 (d
 
 
 class Layout:
-    def __init__(self, state: int, scratch: int, pool: int, exp2: int, tables: int = 0, dec: int = 0):
-        self.state, self.pool, self.exp2, self.dec = state, pool, exp2, dec
+    def __init__(self, state: int, scratch: int, pool: int, exp2: int, tables: int = 0, dec: int = 0, fast: int = 0):
+        self.state, self.pool, self.exp2, self.dec, self.fast = state, pool, exp2, dec, fast     # FAST: READ_WORDS words of L1 (read_block)
         self.C = {w: scratch + 4 * k for k, w in enumerate(SC_WORDS)}
         self.C.update(SM.MDRV_AT)                 # RIFT v0.56: MSTR DRIVE's words (and pvmix's extra saves) in L2
         # PM.exp2 reads the table through L.T; v0.18: the DT2 reader's tables (tables_bytes)
@@ -236,6 +236,30 @@ def tofloat(p: Prog, d: int, a: int, scale: float = 1.0) -> None:
         p.fop(d, d, "*", 12)
 
 
+# 2026-12-29 (8 RIFT beside 8 samples): a sample track with nothing sounding and no note this block writes its 32 zeros and is done. Until now it worked
+# out its note, TUNE, level and machine first, every block (about 1,800 cycles a silent track): scratch words, written again before anything reads them.
+# SMEAR (rendered elsewhere) and a WERP run (its clock counts while it rests) take the whole way. False: every track does
+REST_FAST = True
+
+
+def resting(p: Prog, L: Layout, full) -> None:
+    """after relatch (C['trig'] is this block's): the zeros alone, or FULL()"""
+    p.ld(13, L.C["trig"])
+    v(p, 0, "on")
+    p.iop(13, 13, "OR", 0)
+    p.iconst(12, SM.TYPE_OF["WERP"])
+    p.ld(0, L.C["type"])
+    p.if_(0, "EQ", 12, lambda: p.iconst(13, 1), kind="i")
+    v(p, 0, "mach")
+    p.if_(0, "EQ", 12, lambda: p.iconst(13, 1), kind="i")
+
+    def zeros():
+        buffer(p, L)
+        p.iconst(6, 0)
+        p.loop_par(10, 8, lambda: [p.stpost(4, 6) for _ in range(4)], one=12)
+    p.ifz(13, "EQ", zeros, full)
+
+
 def voice(p: Prog, L: Layout, t: int | None = None) -> None:
     C = L.C
     if p.run:
@@ -255,6 +279,15 @@ def voice(p: Prog, L: Layout, t: int | None = None) -> None:
     p.iop(0, 0, "AND", 1)
     p.st(C["trig"], 0)
     relatch(p, L)                            # v0.28: a SLICE/GRID note whose slice came a block late
+    if REST_FAST:
+        resting(p, L, lambda: controls(p, L))
+    else:
+        controls(p, L)
+
+
+def controls(p: Prog, L: Layout) -> None:
+    """voice, past its trigger: a voice that sounds, or starts"""
+    C = L.C
     # the controls this block
     p.ld(9, C["t"])
     PP.t146(p, 10, 9)
@@ -363,15 +396,11 @@ def voice(p: Prog, L: Layout, t: int | None = None) -> None:
             p.iconst(12, SM.TYPE_OF["REPITCH"])
             # REPITCH: the region in BARS, no TUNE, no note (as the DT2's)
             p.if_(0, "EQ", 12, lambda: (p.ld(4, C["sr"]), p.st(C["rate"], 4)), kind="i")
+            # (2026-12-29: until now a WERP latch had a second copy of `render` here, the same code: 319 instructions)
             v(p, 0, "mach")
-            p.iconst(12, SM.TYPE_OF["WERP"])
+            p.iconst(12, SM.TYPE_OF["STRETCH"])
             p.e("COMP(R0, R12);")
-
-            def not_werp():
-                p.iconst(12, SM.TYPE_OF["STRETCH"])
-                p.e("COMP(R0, R12);")
-                p._branch(lambda: p.r[0] == p.r[12], "EQ", lambda: render_stretch(p, L), lambda: render(p, L))
-            p._branch(lambda: p.r[0] == p.r[12], "EQ", lambda: render(p, L), not_werp)
+            p._branch(lambda: p.r[0] == p.r[12], "EQ", lambda: render_stretch(p, L), lambda: render(p, L))
         p.loop(C["lp"], 2, a_pass)
     p.if_(0, "EQ", 12, lambda: smear_glue(p, L), rest, kind="i")
 
@@ -1397,6 +1426,258 @@ def dec_at(p: Prog, L: Layout) -> None:
     p.seti(5, 5)
 
 
+# 2026-12-29 (the owner's goal, 8 RIFT machines beside 8 sample machines): the reader a block at a time. A ringing ONESHOT took 8,300 instructions and
+# 224 DDR reads a block (six taps each from DDR for each of 64 points, and a leaf's setup every time). Here the block's frames are read from DDR
+# once, as floats, into L1; then the 64 points; then the decimator over lines with their history before them (no shifting). The same operations in
+# the same order: the same samples, bit for bit. Only for a block that plays forward inside its window, that no note or end fades and that adds to
+# nothing: any other goes through `sample` below, as before. False: always `sample`
+READ_BLOCK = True
+# ... and the block a note starts on, a retrigger's two and an end's fade too: rendered into a line, then the ramps and the sum over it
+# (ramped_out), in `sample`'s order. False: those go sample by sample
+READ_RAMPS = True
+READ_FRAMES = 136                         # the frames a block may span: 64 points at up to 2 frames each (TUNE up two octaves at 48 kHz)
+READ_WORDS = READ_FRAMES + 2 + 2 * 36 + 36 + 32     # frames (and a pair's spare half), the points with 4 pairs before them, the all-pass's outputs with 4, a line for the ramps
+
+
+def read_frames(p: Prog, L: Layout) -> None:
+    """R11 of the latched sample's frames from R9 (inside it), as floats, into L1 at L.fast (READ_FRAMES + 2 words): R3 = where s[R9] lies.
+    Clobbers R0, R1, R8, R10-R14, I1, I3."""
+    v(p, 10, "base")
+    v(p, 8, "fmt")
+    p.iconst(3, L.fast)
+    p.seti(3, 3)
+
+    def f32():
+        p.lsh(12, 9, 2)
+        p.iop(12, 10, "+", 12)
+        p.seti(1, 12)
+        p.ipass(10, 11)
+        p.ldpost(0, 1)
+        p.loop_par(10, None, lambda: p.stpost(3, 0), one=12, tail=("ld", 0, 1))
+
+    def i16():
+        p.lsh(12, 9, 1)
+        p.iop(12, 10, "+", 12)            # s[pos]'s byte address
+        p.iconst(13, 2)
+        p.iop(13, 12, "AND", 13)          # 2: a word's upper half, one float on
+        p.lsh(13, 13, 1)
+        p.iop(3, 13, "+", 3)
+        p.iconst(14, -4)
+        p.iop(12, 12, "AND", 14)
+        p.seti(1, 12)
+        p.iconst(12, 2)
+        p.iop(11, 11, "+", 12)
+        p.lsh(10, 11, -1)                 # words: the frames, and one for the half before
+        p.iconst(8, -31)
+        p.iconst(14, 0xFFFF0000 - (1 << 32))
+
+        def two():
+            p.ldpost(0, 1)
+            p.lsh(1, 0, 16)
+            p.float_(1, 1, 8)
+            p.stpost(3, 1)
+            p.iop(0, 0, "AND", 14)
+            p.float_(0, 0, 8)
+            p.stpost(3, 0)
+        p.loop_par(10, None, two, one=12)
+    p.ifz(8, "NE", i16, f32)
+
+
+def ramped_out(p: Prog, L: Layout, line: int) -> None:
+    """LINE's 32 samples into the slot's buffer: x V['fg'] (1 -> 0 when V['fade']), x V['fig'] (0 -> 1 when V['fin']), + the buffer when C['add']: faded,
+    render's fade_in and out over a block. A ramp that is not on is 1 with a step of 0. Clobbers R0-R15, I1, I4."""
+    buffer(p, L)
+    p.iconst(0, line)
+    p.seti(1, 0)
+    p.fconst(14, 0.0)
+    p.fconst(15, 1.0)
+    p.fconst(13, 1.0 / 31.0)
+
+    def ramp(gain: int, step: int, on: str, at: str):
+        p.fpass(gain, 15)
+        p.fpass(step, 14)
+        v(p, 0, on)
+        p.ifz(0, "NE", lambda: (v(p, gain, at), p.fpass(step, 13)))
+    ramp(5, 7, "fade", "fg")
+    ramp(6, 8, "fin", "fig")
+    p.iconst(9, 0)
+    p.ld(0, L.C["add"])
+    p.ifz(0, "NE", lambda: p.iconst(9, -1))
+
+    def one():
+        p.ldpost(0, 1)
+        p.fop(0, 0, "*", 5)
+        p.fop(0, 0, "*", 6)
+        p.ldi(1, 0, 4)
+        p.iop(1, 1, "AND", 9)
+        p.fop(0, 0, "+", 1)
+        p.stpost(4, 0)
+        p.fop(5, 5, "-", 7)
+        p.fop(5, 5, "MAX", 14)
+        p.fop(6, 6, "+", 8)
+        p.fop(6, 6, "MIN", 15)
+    p.loop_par(10, 32, one, one=11)
+    vs(p, "fg", 5)
+    v(p, 0, "fin")
+    p.ifz(0, "NE", lambda: vs(p, "fig", 6))
+
+
+def read_block(p: Prog, L: Layout, slow) -> None:
+    """render's 32 output samples, C['tmp'] their gain, C['rate'] frames a point, I4 the slot's buffer: here if they can be, else SLOW()."""
+    C = L.C
+    X = L.fast + 4 * (READ_FRAMES + 2)
+    H = X + 4 * 72
+    # -- may it? R11 = the frames it will read; R13 stays 0 if so
+    p.iconst(13, 0)
+    v(p, 0, "on")
+    p.ifz(0, "EQ", lambda: p.iconst(13, 1))
+    p.iconst(14, 0)                           # R14: a ramp or a sum, over the block's line
+    for w in ("fade", "fin"):
+        v(p, 0, w)
+        p.iop(14, 14, "OR", 0)
+    p.ld(0, C["add"])
+    p.iop(14, 14, "OR", 0)
+    if not READ_RAMPS:
+        p.iop(13, 13, "OR", 14)
+    p.st(C["y"], 14)
+    v(p, 0, "mode")
+    p.iconst(12, 2)
+    p.if_(0, "LT", 12, lambda: p.iconst(13, 1), kind="i")
+    p.ld(0, C["rate"])
+    p.fconst(12, 64.0)
+    p.fop(0, 0, "*", 12)
+    p.fconst(12, float(READ_FRAMES))
+    p.fop(0, 0, "MIN", 12)                    # (a rate past any int is past the room too)
+    p.trunc(11, 0)
+    p.iconst(12, 8)
+    p.iop(11, 11, "+", 12)
+    p.iconst(12, READ_FRAMES)
+    p.if_(11, "GT", 12, lambda: p.iconst(13, 1), kind="i")
+    v(p, 9, "pos")
+    p.ld(12, C["b"])
+    p.if_(9, "LT", 12, lambda: p.iconst(13, 1), kind="i")
+    p.iop(12, 11, "+", 9)
+    p.ld(0, C["c"])
+    p.if_(12, "GT", 0, lambda: p.iconst(13, 1), kind="i")
+
+    def fast():
+        read_frames(p, L)                     # R3 = where s[pos] lies in L1
+        # -- the 64 points: _tick and advance
+        p.iconst(0, X + 32)
+        p.seti(0, 0)
+        v(p, 14, "frac")
+        p.ld(7, C["rate"])
+        p.fconst(5, 256.0)
+        p.fconst(6, 32768.0)
+        p.iconst(9, L.T["poly"])
+        p.iconst(15, 24)
+        p.iconst(2, 0)
+        p.ipass(13, 3)
+        p.seti(1, 13)
+
+        def point():
+            p.fop(1, 14, "*", 5)
+            p.trunc(1, 1)
+            p.mul_ssi(1, 1, 15)               # the row: 24 bytes each
+            p.iop(1, 9, "+", 1)
+            p.seti(3, 1)
+            p.ldpost(0, 1)
+            p.ldpost(4, 3)
+            p.par(("*", 8, 0, 4), ("ld", 0, 1))
+            p.ldpost(4, 3)
+            p.par(("*", 12, 0, 4), ("ld", 0, 1))
+            for _ in range(3):
+                p.ldpost(4, 3)
+                p.par(("*", 12, 0, 4), ("+", 8, 8, 12), ("ld", 0, 1))
+            p.ldpost(4, 3)
+            p.par(("*", 12, 0, 4), ("+", 8, 8, 12))
+            p.fop(8, 8, "+", 12)
+            p.fop(8, 8, "*", 6)
+            p.trunc(1, 8)
+            p.float_(3, 1, 2)
+            p.if_(8, "LT", 3, lambda: p.dec(1))
+            p.iconst(3, -15)
+            p.float_(1, 1, 3)
+            p.stpost(0, 1)
+            p.fop(14, 14, "+", 7)
+            p.trunc(1, 14)
+            p.float_(3, 1, 2)
+            p.fop(14, 14, "-", 3)
+            p.lsh(1, 1, 2)
+            p.iop(13, 13, "+", 1)
+            p.seti(1, 13)
+        p.ipass(12, 13)
+        p.st(C["x"], 12)                      # (where it began)
+        p.loop_par(10, 64, point, one=11)
+        vs(p, "frac", 14)
+        p.ld(1, C["x"])
+        p.iop(13, 13, "-", 1)
+        p.lsh(13, 13, -2)
+        v(p, 9, "pos")
+        p.iop(9, 9, "+", 13)
+        vs(p, "pos", 9)
+        # -- the decimator: _decimate over lines. I5: its twelve words (dec_at), e1..e4, h1..h4, r0..r3, the newest first
+        p.iconst(0, X)
+        p.seti(1, 0)
+        p.iconst(0, H)
+        p.seti(3, 0)
+        for k in range(4):
+            p.ldi(0, 3 - k, 5)
+            p.stpost(1, 0)
+            p.ldi(0, 11 - k, 5)
+            p.stpost(1, 0)
+            p.ldi(0, 7 - k, 5)
+            p.stpost(3, 0)                    # (I3 ends at the first output's place)
+        p.iconst(0, X)
+        p.seti(1, 0)
+        p.iconst(12, L.T["decim"])
+        p.seti(0, 12)
+        for k in range(4):
+            p.ldi(4 + k, k, 0)
+        p.fconst(15, 0.5)
+        if READ_RAMPS:
+            p.ld(0, C["y"])
+            p.ifz(0, "NE", lambda: (p.iconst(0, H + 4 * 36), p.seti(4, 0)))
+        p.ld(9, C["tmp"])
+
+        def one():
+            p.ldi(0, 8, 1)                    # xe
+            p.fop(8, 0, "*", 7)
+            p.ldi(0, 6, 1)                    # e1
+            p.fop(12, 0, "*", 6)
+            p.ldi(0, 4, 1)                    # e2
+            p.par(("*", 12, 0, 5), ("+", 8, 8, 12))
+            p.ldi(0, 2, 1)                    # e3
+            p.par(("*", 12, 0, 4), ("+", 8, 8, 12), ("ld", 14, 1))       # e4
+            p.ldi(0, -1, 3)                   # h1
+            p.par(("*", 12, 0, 4), ("+", 8, 8, 12), ("ld", 13, 1))       # the odd sample four outputs back
+            p.ldi(1, -2, 3)
+            p.fop(8, 8, "+", 14)
+            p.ldi(2, -3, 3)
+            p.par(("*", 12, 1, 5), ("-", 8, 8, 12))
+            p.ldi(3, -4, 3)
+            p.par(("*", 12, 2, 6), ("-", 8, 8, 12))
+            p.par(("*", 12, 3, 7), ("-", 8, 8, 12))
+            p.fop(8, 8, "-", 12)
+            p.stpost(3, 8)
+            p.fop(8, 8, "+", 13)
+            p.fop(8, 8, "*", 15)
+            p.fop(8, 8, "*", 9)
+            p.stpost(4, 8)
+        p.loop_par(10, 32, one, one=11)
+        for k in range(4):                    # (I1 at the last four pairs, I3 past the last output)
+            p.ldi(0, 6 - 2 * k, 1)
+            p.sti(k, 5, 0)
+            p.ldi(0, 7 - 2 * k, 1)
+            p.sti(8 + k, 5, 0)
+            p.ldi(0, -1 - k, 3)
+            p.sti(4 + k, 5, 0)
+        if READ_RAMPS:
+            p.ld(0, C["y"])
+            p.ifz(0, "NE", lambda: ramped_out(p, L, H + 4 * 36))
+    p.ifz(13, "EQ", fast, slow)
+
+
 def render(p: Prog, L: Layout) -> None:
     """ONESHOT, REPITCH and GRID (v0.18): the DT2's reader. Each output sample is two
     96 kHz samples of the six-tap interpolator (`tick`), stepping half the block's rate,
@@ -1457,7 +1738,10 @@ def render(p: Prog, L: Layout) -> None:
             vs(p, "fig", 6)
         p.ifz(5, "NE", fade_in)
         out(p, L, 0)
-    p.loop(C["count"], 32, sample)
+    if READ_BLOCK and L.fast:
+        read_block(p, L, lambda: p.loop(C["count"], 32, sample))
+    else:
+        p.loop(C["count"], 32, sample)
     p.iconst(0, 0)
     vs(p, "fin", 0)
     v(p, 0, "fade")
@@ -1763,6 +2047,74 @@ def faded(p: Prog, L: Layout, x: int) -> None:
     p.ifz(5, "NE", ramp)
 
 
+def stretch_block(p: Prog, L: Layout, slow) -> None:
+    """2026-12-29: STRETCH between two crossfades (15 blocks of 16), as read_block: the old head's gain is 0, so one head, two taps, 32 samples. 5,739
+    instructions and 128 DDR reads a block before. Forward inside the region, not fading, adding to nothing; else SLOW(). Same samples (a zero's sign
+    aside: the old head's silence was added)."""
+    C = L.C
+    p.iconst(13, 0)
+    v(p, 0, "on")
+    p.ifz(0, "EQ", lambda: p.iconst(13, 1))
+    for w in ("fade", "dg", "gp1"):               # (0.0 is the word 0)
+        v(p, 0, w)
+        p.iop(13, 13, "OR", 0)
+    p.ld(0, C["add"])
+    p.iop(13, 13, "OR", 0)
+    v(p, 0, "mode")
+    p.iconst(12, 2)
+    p.if_(0, "LT", 12, lambda: p.iconst(13, 1), kind="i")
+    p.ld(0, C["rate"])
+    p.fconst(12, 32.0)
+    p.fop(0, 0, "*", 12)
+    p.fconst(12, float(READ_FRAMES))
+    p.fop(0, 0, "MIN", 12)
+    p.trunc(11, 0)
+    p.iconst(12, 4)
+    p.iop(11, 11, "+", 12)
+    p.iconst(12, READ_FRAMES)
+    p.if_(11, "GT", 12, lambda: p.iconst(13, 1), kind="i")
+    v(p, 9, "pos")
+    p.ifz(9, "LT", lambda: p.iconst(13, 1))
+    p.iop(12, 11, "+", 9)
+    v(p, 0, "hi")
+    p.if_(12, "GT", 0, lambda: p.iconst(13, 1), kind="i")
+
+    def fast():
+        read_frames(p, L)
+        v(p, 14, "frac")
+        p.ld(7, C["rate"])
+        p.ld(5, C["lev"])
+        p.iconst(2, 0)
+        p.ipass(13, 3)
+        p.st(C["x"], 13)
+        p.seti(1, 13)
+
+        def one():
+            p.ldpost(0, 1)
+            p.ldpost(1, 1)
+            p.fop(1, 1, "-", 0)
+            p.fop(1, 1, "*", 14)
+            p.fop(0, 0, "+", 1)
+            p.fop(0, 0, "*", 5)
+            p.stpost(4, 0)
+            p.fop(14, 14, "+", 7)
+            p.trunc(1, 14)
+            p.float_(3, 1, 2)
+            p.fop(14, 14, "-", 3)
+            p.lsh(1, 1, 2)
+            p.iop(13, 13, "+", 1)
+            p.seti(1, 13)
+        p.loop_par(10, 32, one, one=11)
+        vs(p, "frac", 14)
+        p.ld(1, C["x"])
+        p.iop(13, 13, "-", 1)
+        p.lsh(13, 13, -2)
+        v(p, 9, "pos")
+        p.iop(9, 9, "+", 13)
+        vs(p, "pos", 9)
+    p.ifz(13, "EQ", fast, slow)
+
+
 def render_stretch(p: Prog, L: Layout) -> None:
     """STRETCH as the DT2's (its reader at 0x1c5576, docs/sampler.md): one read head moves
     at the note's pitch (C['rate'] frames a sample); every 2048 samples it jumps by
@@ -1925,7 +2277,10 @@ def render_stretch(p: Prog, L: Layout) -> None:
             p.iconst(6, 0)
             out(p, L, 6)
         p.ifz(0, "NE", play, rest)
-    p.loop(C["count"], 32, sample)
+    if READ_BLOCK and L.fast:
+        stretch_block(p, L, lambda: p.loop(C["count"], 32, sample))
+    else:
+        p.loop(C["count"], 32, sample)
     v(p, 0, "fade")
     p.ifz(0, "NE", lambda: (p.iconst(0, 0), vs(p, "on", 0)))
 
@@ -2062,6 +2417,7 @@ SMP_FIT = True                               # ... asked 30,000 on a strike and 
 SMP_FLOOR = 30_000 if SMP_FIT else 64_000    # RIFT v0.28 (64,000): a sample voice's least cost on its trigger block. rprof's worst single render:
                                              # ONESHOT 30,827, GRID 30,711, REPITCH 31,094, SLICE 30,719, STRETCH 12,411; a note on a
                                              # voice still sounding renders twice (the old note's fade, then the new: QA's addendum, B1)
+SMP_SLOW = 25_000                            # 2026-12-29: a sounding voice's sample-by-sample block (~20,000 at the unit's memory prices, F160) x 1.25
 REC_AUTO_FLOOR = 33.0 / 32767.0           # never under -60 dB (v0.30's floor)
 REC_AUTO_MARGIN = 4.0                     # 12 dB over the quietest recent block's peak
 REC_AUTO_RISE = 1.0005                    # how fast the floor creeps up: +6.5 dB a second at 1500 blocks
@@ -3623,7 +3979,28 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
         p.iconst(12, SM.TYPE_OF["WERP"])
         p.if_(0, "NE", 12, end, kind="i")
 
+    def sounds(p):
+        """R11: the slot's voice is on (guard.around; keeps R8, R9, I5). A SMEAR slot is its glue: 0"""
+        p.ld(10, L.C["t"])
+        p.lsh(12, 10, 7)
+        p.iconst(11, L.state)
+        p.iop(12, 11, "+", 12)
+        p.seti(2, 12)
+        v(p, 11, "on")
+        p.ld(10, L.C["type"])
+        p.iconst(12, SM.TYPE_OF["WERP"])
+        p.if_(10, "EQ", 12, lambda: p.iconst(11, 0), kind="i")
+
     def expect(p):
+        if READ_BLOCK:
+            # 2026-12-29: a ringing voice costs a quarter of what it did, but the block that reaches its loop or its end still goes sample by sample: one
+            # that sounds asks for that much (as its last cost x 1.25 did until now), so such a block never begins where it does not fit
+            sounds(p)
+
+            def slow():
+                p.iconst(10, SMP_SLOW)
+                p.iop(9, 9, "MAX", 10)
+            p.ifz(11, "NE", slow)
         # RIFT (the same report): the glue is expected to cost SMEAR_GLUE, not a voice's FLOOR. It was
         # held to 60,000 free cycles for about a thousand instructions (the latch and fifteen words),
         # so with the frame short it was left out: its block zeroed, and a note on that block lost
@@ -3642,7 +4019,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     # (expect) and is never stopped
     G.around(p, L.C["t"], G.COST_SMP, PP.BUFFERS, lambda: voice(p, L),   # v0.27: if it fits in the frame
              struck=G.STRUCK, stop=stop, grow=2, trig=PP.TRIG_WORD, floor=SMP_FLOOR, expect=expect, to_hard=SMP_FLOOR if SMP_FIT else 0,
-             twice=L.C["add"] if SMP_TWICE else None)
+             twice=L.C["add"] if SMP_TWICE else None, sounds=sounds if READ_BLOCK else None)
     if G.CHANGE_LINE:
         G.sample_keep(p, L.C["t"], L.C["type"], PP.BUFFERS)
     p.jump("", nxt)
