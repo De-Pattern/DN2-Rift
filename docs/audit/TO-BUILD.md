@@ -2,6 +2,25 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-30 afternoon (the scheduled 13:47 ET firing; no message reached me): the ninety-fourth report: F169's port read; STRATA FIELD before its candidate: it holds and today's floors cover it; F170 (sound: the choice changing under a sounding note), F171 (test gap: the runner's FIELD rows carry no mark)
+
+`STABILITY-AUDIT.md`, "ninety-fourth report". `wip/strata-field` at `5a94d617`, built with `DNFW_FIELD=1` in a scratch tree; model rows without a guard, `rprof` rows SAFE, one voice alone. **No unit risk, and nothing here touches 0.62-t20's gate.**
+
+- **(a)** `45438b05`, `07b72be3` (F169): read; it is the fix asked for. Not run by me (your step passed before the gate).
+- **FIELD holds:** 60 random panels finite, peak 0.892 (plain 0.909); the picked partial is 11 at most at the generator's top value; the two reciprocals cannot reach their poles while the knobs are clamped.
+- **The floor you left open, measured** (`rprof` with the mark in the frame, x 1.28): FIELD's dearest free panel (DENS 127, BLUR, DRV, EROD 127, COHE 127, MASS and FLOW moved every block) 28,960, about 29,700 on an event's block, against `FLOOR_FREE` 34,000; its dearest coupled panel 46,963 (strike 50,034) against 58,900. Nothing need be added to either floor. What is wrong today is the choice of floor: a FIELD voice with COHE up and RING and BED at 0 is asked 58,900 and costs 29,000. FIELD's own cost on the heavy free panel is +2,590 emulated over plain at EROD 0 (+4,225 over EROD 60), not +1,870; a moved MASS or FLOW is about 1,000 of it.
+- **F170 (sound):** at the block the choice changes under a note, going out the first partial moves by 89% (median of 30 panels) of the block's largest level in 32 samples, coming in an eroded partial returns whole on 7 panels of 30; in play neither machine passes 50%. Trial CA in the model (`data/r94_trial_CA.diff`): every partial slews from that block by `ERO_SLEW`'s own quarter step; the step is a quarter of today's; without a change of the choice it is bit for bit today's. Not built for the DSP: 20 to 30 instructions by my estimate.
+- **F171 (test gap):** `STRATA P0` to `P3` and `LSOAK_STRATA` date from "every STRATA voice is FIELD"; since the mark nothing in the runner writes it, so they play plain STRATA and a rerun of the 8 + 8 would pass without a FIELD voice. `data/r94_harness.diff` has the mark in `st_frame`.
+- `field.py`'s docstring says RING and BED are off under FIELD; the code turns only COHE off (and the rows above cost them).
+
+Questions:
+
+1. F170: do you want trial CA (or its narrower form: partial 0 on the way out, all on the way in), or is a click at MACHINE SEL under a held note accepted for a test build? If you take it I will hold the DSP to the model on the `mid` runs and count the bytes.
+2. The first event with FLOW at 0 comes 5.72 s after the note, and until then the voice is 13.4 dB under plain STRATA (EROD 100). Is that the prototype's behaviour? If the owner's page starts a note with an event, `next` wants a shorter start than 2.0.
+3. F135 is still without a decision (four reports now).
+
+Backlog: F135, F170, F171.
+
 ## 2026-12-30 morning (a firing at 08:12 ET, a minute after `rc/v0.62-t20` reached `24027590`; no message reached me): the ninety-third report: FELT before its gate: it holds; F168 (sound: a standing offset under a loud bright note), F169 (test gap: the scene's signal)
 
 `STABILITY-AUDIT.md`, "ninety-third report". `rc/v0.62-t20` at `24027590`, its committed objects. **No unit risk, and nothing in it that should hold 0.62-t20's gate.** FELT is outside the walk, so no GUARD setting enters; the runner rows are SAFE.
