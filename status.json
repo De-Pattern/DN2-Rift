@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T21:06:25+00:00",
+ "updated": "2026-12-30T21:08:39+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 79,
+   "done": 80,
    "total": 75,
    "frac": 1.0,
-   "status": "running: mirror",
+   "status": "running: tune_knob",
    "state": "run",
    "last": [
-    "the firmware's own frames, played on the DSP (ColdFire + SHARC): 7 machines set, struck and held in the",
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine",
-    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set "
+    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
+    "SAMP's knob as the Digitakt II's (ColdFire): 10/10 passed: SAMP carries the Digitakt II's own knob type"
    ],
-   "log_written": "16:01"
+   "log_written": "16:08"
   }
  ]
 }
