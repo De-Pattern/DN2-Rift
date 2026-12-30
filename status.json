@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T20:31:19+00:00",
+ "updated": "2026-12-30T20:33:31+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 72,
+   "done": 73,
    "total": 75,
-   "frac": 0.96,
+   "frac": 0.973,
    "status": "running: mirror",
    "state": "run",
    "last": [
-    "voice budget: the DSP knows which track plays each voice and which are locked (coupled): on the ColdFir",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
-    "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire): "
+    "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire): ",
+    "CONTROL ALL from a RIFT page: every track moves its own machine's setting under that knob (ColdFire): ["
    ],
-   "log_written": "15:25"
+   "log_written": "15:33"
   }
  ]
 }
