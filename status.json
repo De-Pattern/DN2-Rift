@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-30T21:39:33+00:00",
+ "updated": "2026-12-30T21:41:44+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t20, source 07b72be).",
  "gates": [
   {
    "label": "v0.62-t20 \u00b7 full gate (laptop)",
-   "done": 83,
+   "done": 84,
    "total": 75,
    "frac": 1.0,
-   "status": "running: erase",
+   "status": "running: build_export_soak",
    "state": "run",
    "last": [
-    "SAMP's knob as the Digitakt II's (ColdFire): 10/10 passed: SAMP carries the Digitakt II's own knob type",
     "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
     "RIFT machines' TUNE against a stock track's TUNE (ColdFire): 30/30 turns: FASCIA, CONTOUR, JUNCTION, SP",
-    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p"
+    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
+    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458"
    ],
-   "log_written": "16:26"
+   "log_written": "16:41"
   }
  ]
 }
