@@ -28,3 +28,20 @@
   so stock, DN2 mk2 and older RIFT open it as Lowpass 4 (`emu_felt_load.py`, in the `machines` step). Bit for bit its model (scene `felt`, the memory map with it); about 2,130 instructions
   a voice; tracks on the stock filters the same output and instructions. 8 + 8 with every track on it: 0 of 96 notes lost.
 - F165 (audit report 92): **taken**; `fxrest` now runs with a RIFT voice on track 1. F166, F167: **deferred** to 0.62-t21.
+
+## The release review (`qa/v0.62-t20`, 79705dbb), before the gate
+
+| item | decision | why, and where |
+|---|---|---|
+| B1 the mark is a live knob on other filters | **taken**: MARK is 0x006D, not 0x2B6D | run by key on stock and on this build: a pick of another filter keeps slot 66, so its third knob would have read 43. Now it reads 0 on each, in range on type 4 too. Stock carries its own values over the same way |
+| B2 the turns at low FREQ, with a control | **taken** | scene `felt`: FREQ 30, RESO 127, by twos and threes, at most 1.5 times the louder of the two alone. The shared words filled with 0.5 before a change's block: the output bit for bit the same (stock's setup clears them, both ways); filled a block later it is not (the control) |
+| B3 S[17], S[18] | **taken** | they are stock's: the states of its Lowpass 4 loop's first section, and that loop does not run on a FELT track. All 59 words compared for 24 blocks: only FELT's own and that loop's states differ, the latter 0 throughout. In `felt/program.py` |
+| B4 nothing on the FLTR page says FELT | **declined** for now | the owner's terms: Lowpass 4's page, labels and knobs unchanged |
+| B5 F166 with a count | **deferred** to 0.62-t21, with the count asked for | |
+| B6 the lost take | open, as before | |
+| C1 a fine value in slot 66 | **taken** with B1 | a knob leaves a low byte of 0, a 14-bit MIDI value an even word; the mark is odd |
+| C2 a lower bound on `read_block`'s count | **deferred** to 0.62-t21 | no way found to such a rate, and it changes every sample voice's code after 85 parts passed on it |
+| C3 a control for `emu_felt_load`; the limit 2,300 | **taken** | without our SAVE stock does not read Lowpass 4, and the step says so |
+| C3 the level FELT is given | **deferred** | the owner's ears first |
+| C4 the swapped pair, a comment | **taken** | the rest: noted |
+| the announcement | **taken** | both lines are in it |

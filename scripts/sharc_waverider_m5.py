@@ -4576,7 +4576,7 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     from dnfw.felt import program as FP             # noqa: PLC0415
     from dnfw.image import bootstream               # noqa: PLC0415
     from dnfw.perc.dsl import Mem as Mem_           # noqa: PLC0415
-    FELT_ROOM, FELT_MOST, N = 80, 3_500, 8          # (measured 65.5; the owner's limit a voice a block)
+    FELT_ROOM, FELT_MOST, N = 80, 2_300, 8          # (measured 65.5 and 2,130; the owner's limit a voice a block is 3,500)
     keep = [f"R{r}" for r in FP.KEPT] + [f"I{i}" for i in (0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15)] + \
         ["M0", "M1", "M2", "M3", "M5", "M6", "M7", "L4"]
     built = dsp.section7(m1.dn2_section7(m4.IMAGE))
@@ -4629,6 +4629,62 @@ def step_felt(sound, machines, snap, m2mach, dk) -> dict:
     top = max((abs(x) for b in r["buffers"] for x in b[0]), default=9e9) if r["ok"] else 9e9
     checks["Lowpass 4 and FELT by turns at full RESO: the model's words, finite, peak under 4"] = r["ok"] and len(seen) == 5 and not bad and top < 4
     print(f"    felt: changed by turns, {len(seen)} blocks of FELT, peak {top:.3f}", flush=True)
+
+    # REVIEW-v0.62-t20 B2, B3: S, the record the two share. The turns again where a stale state rings longest (FREQ 30, RESO 127, a change on the
+    # block after a strike too), against the louder of the two alone; a control: FELT's last states left in the words Lowpass 4 starts from
+    where = []
+
+    def low_frame(ftype, b):
+        f = FR.init_frame(sound, 1, cf_filter=ftype, trigger=b in (0, 5, 13),
+                          track0={**machines.get(1, {}), 67: (30 + (b % 5)) * 256, 68: 127 * 256, 69: 0x5000, 79: 0})
+        return f.to_bytes()
+
+    def at_loop(r):
+        where.append((m2.word(r.state, m2.word_reg(r, "I6") - 20) + m2.word_reg(r, "I11")) & 0xFFFFFFFF)
+
+    def turns(types, spoil=None):
+        """24 blocks, a block's filter type TYPES(b), one at a time: (the peak, the outputs' words, S's 59 words after each); SPOIL(state, S, b)
+        before a block"""
+        st, pk, out, recs = inits["built"], 0.0, [], []
+        for b in range(24):
+            if spoil and b:
+                spoil(st.state, where[0], b)
+            rr = run_blocks(st, lambda _b, b=b: low_frame(types(b), b), 1, extra_hooks={dsp.FELT_SW: at_loop})
+            if not rr["ok"]:
+                return 9e9, out, recs
+            st = rr["state"]
+            pk = max(pk, max(map(abs, rr["buffers"][0][0])))
+            out.append(list(rr["buffers"][0][0]))
+            recs.append([m2.word(st.state, where[0] + 4 * w_) for w_ in range(59)])
+        return pk, out, recs
+    OURS = {*range(5, 13), 17, 18}                      # the words FELT writes
+    twos = lambda b: 1 if b % 4 < 2 else dsp.FELT_TYPE           # noqa: E731  (a change lands a block late: at b % 4 = 3 and 1)
+    run_blocks(inits["built"], lambda b: low_frame(dsp.FELT_TYPE, b), 2, extra_hooks={dsp.FELT_SW: at_loop})      # (where S is)
+    fe_, _, rec_f = turns(lambda b: dsp.FELT_TYPE)
+    lp_, out_l, rec_l = turns(lambda b: 1)
+    by2, out_2, rec_2 = turns(twos)
+    by3, _, _ = turns(lambda b: 1 if b % 6 < 3 else dsp.FELT_TYPE)
+
+    def fill(when):
+        def f(st, s_, b):
+            for i_ in sorted(OURS) if b % 2 == when else ():
+                m2.poke(st, s_ + 4 * i_, 0x3F000000 + 4099 * b + i_)
+        return f
+    _, out_c, rec_c = turns(twos, fill(1))              # the blocks a change lands on: stock's setup clears the record first
+    _, out_n, _ = turns(twos, fill(0))                  # the control: the blocks between, where nothing clears it
+    moved = sorted({w_ for x, y in zip(rec_f, rec_l) for w_ in range(59) if x[w_] != y[w_]})
+    print(f"    felt: FREQ 30, RESO 127: peak on Lowpass 4 {lp_:.4f}, FELT {fe_:.4f}, by twos {by2:.4f}, by threes {by3:.4f}; the record's words that differ "
+          f"between a note on FELT and the same on Lowpass 4: {moved}; FELT's words filled with 0.5 before a change's block: the output "
+          f"{'the same' if out_c == out_2 else 'NOT the same'}, before the block after: {'the same' if out_n == out_2 else 'not the same'}", flush=True)
+    checks["Lowpass 4 and FELT by turns at FREQ 30: never over 1.5 times the louder of the two alone"] = 0 < max(by2, by3) <= 1.5 * max(lp_, fe_)
+    checks["the words FELT writes are cleared by stock's setup when the type changes, both ways (what was in them is not heard)"] = \
+        len(out_2) == 24 and out_c == out_2 and rec_c == rec_2
+    checks["... and filled a block later they are (the control)"] = out_n != out_2
+    # what else differs is stock's loop's own: the states of its six sections (17..19, 24..26 and on by 7), at 0 through a note on FELT
+    loop = {17 + 7 * n_ + i_ for n_ in range(6) for i_ in range(3)}
+    checks["a note on FELT leaves every other word of the record (FREQ, RESO, the envelope and their smoothing) as Lowpass 4 does"] = \
+        len(rec_f) == 24 and OURS <= set(moved) <= OURS | loop
+    checks["... and stock's loop's own states stay 0 through it"] = not any(r_[w_] for r_ in rec_f for w_ in loop - OURS)
     counts, undo = _count_memory()
     counts["nohook"] = True
 

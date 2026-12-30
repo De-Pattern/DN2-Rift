@@ -10,7 +10,7 @@ The owner's, 2026-12-29, from his listening page: a four-pole lowpass whose step
 | Cost | about 2,130 instructions a voice a block, as Lowpass 4 within 80 with the walk's check of the slot; no memory but the track's own buffer |
 | Other types | the same output and the same instructions as without FELT (scene `felt`) |
 
-**In a saved sound** it is Lowpass 4 with a mark: filter byte 1, and 0x2B6D in the stored word of parameter slot 66, which Lowpass 4 does not have. Stock, DN2 mk2 and
+**In a saved sound** it is Lowpass 4 with a mark: filter byte 1, and 0x006D in the stored word of parameter slot 66, which Lowpass 4 does not have. Stock, DN2 mk2 and
 older RIFT load it as Lowpass 4 at the same FREQ and RESO. RIFT from 0.62-t20 on makes it FELT again. A stored 6 of RIFT v0.18 to v0.45 goes on loading as Multi-Mode.
 A sound saved again on another firmware as Lowpass 4 keeps the mark, and is FELT when it comes back.
 

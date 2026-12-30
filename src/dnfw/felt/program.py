@@ -12,7 +12,9 @@ smoothing, and the clearing when a track's type changes), so only the last step 
 
 **What it reads**: Lowpass 4's record of the track, S (59 words): S[1] = G = g/(1+g), g = tan(pi f0/fs); S[14] = k, 3.4453 (RESO/127)^2.
 **What it writes**: S[9..12] the four stages' states, S[5..8] the last block's G (all 0 after a change of type: then there is nothing to glide
-from), and the track's 32 floats in place. The states are kept divided by T.
+from), S[17] and S[18] the last block's kx and kz, and the track's 32 floats in place. The states are kept divided by T.
+S[17..19], S[24..26] and on by 7 are the states of the six sections of stock's Lowpass 4 loop, which doesn't run on a FELT track; stock's setup clears
+them and S[5..12] on the block a type change lands on, both ways, and reads none of them (the runner's scene `felt`, REVIEW-v0.62-t20 B2, B3).
 
 The coefficients are worked out once a block and stepped four times through it (every 8 samples, a straight line from the last block's).
 
@@ -163,7 +165,7 @@ def core(p: Prog, L: Layout) -> None:
             p.ld(12, c[f"d{i}"])
             p.fop(i, i, "+", 12)
             p.st(c[f"g{i}"], i)
-        for r, n in ((10, "kz"), (11, "kx")):
+        for r, n in ((10, "kz"), (11, "kx")):                    # (the sample loop has these two the other way round from glide's)
             p.ld(r, c[n])
             p.ld(12, c["d" + n])
             p.fop(r, r, "+", 12)

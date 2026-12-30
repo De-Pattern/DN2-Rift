@@ -20,7 +20,9 @@ from ..glass import coldfire as _G
 
 TYPE, CLONE = 6, 1                          # Lowpass 4
 LONG, SHORT = "Felt", "FELT"
-MARK = 0x2B6D                               # not a value a knob, a p-lock or a stock default leaves there
+MARK = 0x006D                               # not a value a knob, a p-lock or a stock default leaves there (knobs leave a low byte of 0, a 14-bit MIDI value
+#                                             an even word). REVIEW-v0.62-t20 B1: a pick of another filter keeps the word (run, on stock and here), and there it is
+#                                             that filter's third knob: this one reads 0 on each of them, in the range of all
 LOAD, END = _G.LOAD, _G.END
 LIST = _G.LIST_STOCK + (TYPE,)
 STORED_TYPE, STORED_66, LIVE_TYPE, LIVE_66 = 245, 0x1C + 2 * 73, 223, 0x14 + 2 * 66
