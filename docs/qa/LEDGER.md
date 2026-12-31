@@ -142,3 +142,5 @@ effects in use, 48 notes, one run each:
 | `wip/smp` 81e7f1e6 (SMP_FIT, SMR_FIT) | 3 (0) | 12 of 12 on their block | 6 of 6, 0 or 1 block late | 294,116 |
 
 FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a block in all, about 900 a voice; nothing while it stands still.
+
+0.62-t21 (rc, `f275f3ef`), the review's count, 2026-12-31 (`REVIEW-v0.62-t21.md`): objects from `sharc_code.json` against the source 0.62-t20 was gated from (`07b72be3`): `fascia` 132,324 -> 136,658 bytes (+4,334, STRATA FIELD), `smp` 25,032 -> 25,166 (+134); every other object the same; all objects 195,116 -> 199,584 (+4,468). **No cycle and no room in the image was measured by the review** (no runner in its session).
