@@ -1109,6 +1109,166 @@
     "felt"
    ],
    "why": "0.62-t20: FELT (filter type 6) runs on stock's own Lowpass 4 record: stock's setup writes its coefficients, stock's type change zeroes its states, and felt.asm keeps its four states, its last coefficients and its last FREQ and RESO in the words Lowpass 4's loop keeps its own in. One loop or the other runs for a track in a block, never both"
+  },
+  {
+   "lo": "0x82714000",
+   "hi": "0x82714004",
+   "name": "SMEAR's kept state, voice 0: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714200",
+   "hi": "0x82714204",
+   "name": "SMEAR's kept state, voice 1: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714400",
+   "hi": "0x82714404",
+   "name": "SMEAR's kept state, voice 2: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714600",
+   "hi": "0x82714604",
+   "name": "SMEAR's kept state, voice 3: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714800",
+   "hi": "0x82714804",
+   "name": "SMEAR's kept state, voice 4: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714a00",
+   "hi": "0x82714a04",
+   "name": "SMEAR's kept state, voice 5: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714c00",
+   "hi": "0x82714c04",
+   "name": "SMEAR's kept state, voice 6: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82714e00",
+   "hi": "0x82714e04",
+   "name": "SMEAR's kept state, voice 7: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715000",
+   "hi": "0x82715004",
+   "name": "SMEAR's kept state, voice 8: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715200",
+   "hi": "0x82715204",
+   "name": "SMEAR's kept state, voice 9: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715400",
+   "hi": "0x82715404",
+   "name": "SMEAR's kept state, voice 10: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715600",
+   "hi": "0x82715604",
+   "name": "SMEAR's kept state, voice 11: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715800",
+   "hi": "0x82715804",
+   "name": "SMEAR's kept state, voice 12: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715a00",
+   "hi": "0x82715a04",
+   "name": "SMEAR's kept state, voice 13: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715c00",
+   "hi": "0x82715c04",
+   "name": "SMEAR's kept state, voice 14: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
+  },
+  {
+   "lo": "0x82715e00",
+   "hi": "0x82715e04",
+   "name": "SMEAR's kept state, voice 15: its mark",
+   "owners": [
+    "fascia",
+    "smear"
+   ],
+   "why": "0.62-t22 (DN2 mk2's F97): the walk's sanitizer clears the mark of a slot whose block it wiped (fascia.program._sanitize_slot), so SMEAR starts that voice afresh; both run in the same block, one after the other"
   }
  ]
 }

@@ -1549,6 +1549,7 @@
   "smp_slot_empty": 1185687844,
   "smp_slot_frames": 1185695306,
   "smp_tables": 1185893992,
+  "smp_tail_raw": 1185894286,
   "smp_tdm_heard": 1185894692,
   "smp_tdm_sent": 1185894696,
   "smp_tempo_held": 1185767864,
