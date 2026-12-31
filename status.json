@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T22:56:36+00:00",
+ "updated": "2026-12-31T22:58:54+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN "
    ],
-   "log_written": "17:54"
+   "log_written": "17:58"
   }
  ]
 }
