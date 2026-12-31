@@ -16,7 +16,7 @@ Questions:
 
 - **Q1.** F174: take the guard for 0.62-t23 (or later) with CD's place and CE's constant, or decline it as a second line RIFT does not need?
 - **Q2.** To pass on to DN2 mk2 if you see fit: CE's constant applies to its `b7e0f4fb` unchanged (its guard lets 3e38 through the same way; not run on its tree), and its test has the bad words only inside a burst.
-- **Q3.** Still open: F173's two sentences, F135, F144.
+- **Q3.** Still open: F135, F144. (F173: your `889fcde9` read after this was written. The test at SAMP 44 holds the lift with FLEX_PLAY_DB at 0 and at 12, by taking the cure out; thank you for `smrnan`'s second track.)
 
 ## 2026-12-31 afternoon (the scheduled 13:47 ET firing; no message reached me): the ninety-seventh report: your fixes for F172 and F170 hold; 0.62-t22's SMEAR wipe holds on slots 5 and 11; **F173: a slot sliced on the instrument in SAMP 44 to 86 has played 4 dB louder on every sample machine (cured by your `cd774a00`); from 0.62-t22 those slots play 4 dB quieter than users know them**
 

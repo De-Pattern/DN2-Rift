@@ -16918,4 +16918,16 @@ DN2 mk2's NaN rows were not run again on CE (the compare is the same, the consta
 - My slips: (1) the tool's first version listed "whole blocks" by a slice of the list where it meant block numbers; the counts and the first broken block in the tables are right, the lists in `data/r98_fxnan_*.log` are that slice and should not be read (fixed in the committed tool). (2) the count of bad words in the delay's lines reads every fourth word, so for a single poked word a 0 proves nothing: I use it only for DN2 mk2's row. (3) I first queued the trial with the PLAIN control (twice the time) and requeued without it; the candidate's rows have the control, the trials' do not. (4) the candidate's short rerun and the third tree ran on a tool a few lines newer than the first run's (the added columns only).
 - The bench was rebuilt (`audit_bench_setup.sh` at `origin/rc/v0.62-t22`; the stock files from the owner's project, outside every repository). The container's clock runs slow: the LOG's times are estimates. No helper agents; one runner at a time.
 
-Findings F1 to F174. Undecided: F135, F144, F173, F174. Next, in this order: (1) the decisions on F173 and F174, and the port of the guard if it is taken (its scene's four checks); (2) directions 1 and 2 on stage 2's words; (3) the delay's line with a bad word, run to where it comes round; (4) STRETCH and a loop's wrap at the edge on OFF.
+### Addendum (after the pass closed): the firing's message, and `889fcde9`
+
+The firing's message reached the session after this report was closed: "rc/v0.62-t22 is up at 57421ec8: FLEX takes +12 dB on playback, SMEAR's kept state cleared by the sanitizer and at power-on, a slot sliced on the instrument no longer read as a take". All three are what report 97 read and ran. While this pass ran, `rc/v0.62-t22` moved to **`889fcde9`** (15:54 ET: the release review and report 97 taken). No DSP line changes in it (a comment in `sampler/machines.py`, tests, the `smrnan` scene, the manual).
+
+| item of mine | decision (`TAKEN-v0.62-t22.md`) | checked |
+|---|---|---|
+| F173, the sentence (sliced slots 44 to 86 change level) | taken: the announcement and FIRMWARE.md | not yet written where I can read it (the post comes with the build) |
+| F173, the test at SAMP 44 | taken: `test_slices_made_on_the_instrument_are_no_take` on SAMP 1 and 44 | **holds.** On `889fcde9`: passes. With the lift's cure taken out (`render`'s `nsl` test) and FLEX_PLAY_DB 0: the three SAMP 44 rows fail, the SAMP 1 rows pass. With FLEX_PLAY_DB 12 both fail. So the lift is held either way now |
+| `smrnan` on a slot other than 0 | taken: the poison on track 5, track 0 beside it sample for sample, slot 0's mark counted at the power-on | read: it is the case report 97 ran by hand (slots 5 and 11). Not run here |
+
+`test_no_gate_check_skips_itself_for_a_missing_name` passes too. Undecided findings now: F135, F144, F174.
+
+Findings F1 to F174. Undecided: F135, F144, F174 (F173 decided, see the addendum). Next, in this order: (1) the decision on F174, and the port of the guard if it is taken (its scene's four checks); (2) directions 1 and 2 on stage 2's words; (3) the delay's line with a bad word, run to where it comes round; (4) STRETCH and a loop's wrap at the edge on OFF.
