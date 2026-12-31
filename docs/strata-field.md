@@ -19,6 +19,9 @@ With the mark, on one build (2026-12-30, `rprof`, cases P: plain, F: FIELD; emul
 
 Its floor in the guard is 36,000 (plain: 34,000, or 58,900 with COHE, RING or BED up).
 
+With the mark, 8 + 8 pattern, 1,000 blocks, 96 notes (unit's memory prices, ENTRY 25K, TAIL 310K): EROD 110, COHE 94, FLOW 80, TURB 70: FIELD 0 lost, 92 on their block, worst end 322,786
+of 356,667; plain 0 lost, 87 on their block; the default panel on FIELD 0 lost, 92.
+
 Before the mark, every STRATA of a FIELD build on FIELD: 8 + 8 pattern (340 blocks, unit's memory prices, ENTRY 25K, TAIL 310K): 0 of 32 notes lost with FIELD, 0 of 32 on the default panel.
 
 ## Where the choice lives
@@ -34,7 +37,7 @@ Before the mark, every STRATA of a FIELD build on FIELD: 8 + 8 pattern (340 bloc
   would take it away): `fmt.c` smp_quant keeps the word on a STRATA track unless MACHINE SEL writes. Its modulation mask is 0: no LFO destination. Run on the trial build's own code (`scripts/emu_field_mark.py`), with stock's
   SAVE and LOAD, which carry the word.
   By key: a FIELD track copied and pasted on another is FIELD there with its knobs; [TRK] + [PLAY] (clear) gives plain STRATA
-  (`emu_field_row.py --copy`). Still to prove: a kit and pattern change carries it (SAVE and LOAD of a sound do); a recorded p-lock of CC 77 (it would play that step as plain STRATA).
+  (`emu_field_row.py --copy`). [PTN] + [TRIG 2] and back: every word of the sound as it was (`--pattern`). Left: a recorded p-lock of CC 77 (it would play that step as plain STRATA).
 - If neither is safe by 2027-01-05 it waits (the owner's terms).
 
 ## Left

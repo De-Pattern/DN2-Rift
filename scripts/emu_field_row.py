@@ -24,6 +24,7 @@ def main() -> int:
     p.add_argument("--png-dir", default=None)
     p.add_argument("--part", default=None, metavar="I/N", help="only every machine whose place in the list is I modulo N, after FIELD (the parts run at once)")
     p.add_argument("--copy", action="store_true", help="only the copies: [TRK] + [RECORD], another track, [TRK] + [STOP]; [TRK] + [PLAY] clears")
+    p.add_argument("--pattern", action="store_true", help="only pattern changes, stopped: [PTN] + [TRIG 2] (another kit) and back to [TRIG 1]")
     a = p.parse_args()
     part = [int(x) for x in a.part.split("/")] if a.part else None
     from dnfw.strata import machines as SM                        # noqa: PLC0415
@@ -105,6 +106,29 @@ def main() -> int:
         told(words(track) == src, "the track it came from is as it was")
         trk(PLAY, "cleared")
         told(r.types()[to] == S and words(to)[KNOB] != 0x3300, f"[TRK] + [PLAY] there: type {r.types()[to]}, slot 64 {words(to)[64]:#x}, the knob {words(to)[KNOB]:#x}")
+        return done()
+    if a.pattern:
+        PTN = (2, 6)
+
+        def ptn(n, name):
+            r.step = name
+            r.panel.hold(PTN, 3_000_000)
+            r.panel.tap(((24 + n - 1) // 8, (24 + n - 1) % 8))
+            r.panel.let_go(PTN, 3_000_000)
+            r.panel.settle(40_000_000)
+            r.panel.screen(name)
+            return r.types()[track], slots()
+        r.m.write(sound() + 0x14 + 2 * KNOB, struct.pack(">H", 0x3300))
+        r.panel.tap(DOWN)
+        yes("field")
+        r.panel.tap(NO)
+        t1, a1 = r.types()[track], slots()
+        r.m.write(sound() + 0x14 + 2 * KNOB, struct.pack(">H", 0x3300))
+        t2, a2 = ptn(2, "a02")
+        told((t2, a2) != (t1, a1) and a2[64] != SM.FIELD_MARK, f"A02 has its own kit: type {t2}, slot 64 {a2[64]:#x}, the knob {a2[KNOB]:#x}")
+        t3, a3 = ptn(1, "a01")
+        told((t3, a3[64], a3[KNOB]) == (S, SM.FIELD_MARK, 0x3300), f"A01 again: type {t3}, slot 64 {a3[64]:#x}, the knob {a3[KNOB]:#x}")
+        told(a3 == a1, f"... every word of the sound as it was {[(k, hex(x), hex(y)) for k, (x, y) in enumerate(zip(a1, a3)) if x != y]}")
         return done()
     if part:
         r.panel.tap(DOWN)
