@@ -863,7 +863,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,stfield,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1121,6 +1121,8 @@ def main(argv=None):
                                 lambda: step_spall(warm(), sound, machines)),
                                ("strata", "STRATA bit-exact to live.Voice, in FASCIA's walk (RIFT v0.41)",
                                 lambda: step_strata(warm(), sound, machines)),
+                               ("stfield", "STRATA FIELD bit-exact to live.Voice with field.Field, in FASCIA's walk (0.62-t21)",
+                                lambda: step_stfield(warm(), sound, machines)),
                               ("qr12", "Q-R-12: FASCIA and STRATA held under another track's notes, then a fresh note: heard (RIFT v0.52)",
                                lambda: step_qr12(warm(), sound, machines)),
                               ("qwrap", "Q-R-12's 64 steps: held FASCIA and STRATA across three pattern wraps with a burst past the deadline (RIFT v0.53)",
@@ -6568,7 +6570,7 @@ def step_spall(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 
-def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=None, field=()) -> bytes:
+def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=None, field=(), field_word=None) -> bytes:
     """RIFT v0.41: a frame: SPL = {t: (knobs, note)} on STRATA, FASCIAS = {t: (panel, note, vel)} on FASCIA;
     RIFT v0.52: SILTS = {t: (knobs, note)} on SILT; FIELD: the STRATA tracks with STRATA FIELD's mark (2026-12-30)"""
     from dnfw.fascia import bench as FB          # noqa: PLC0415
@@ -6581,7 +6583,7 @@ def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=N
         for w, c_ in zip(SB.knobs_words(kn), SB.DM.CONTROLS):
             f.param(t, SB.DM.SLOTS[c_][1], w)
         if t in field:
-            f.param(t, STM.FIELD_SLOT, STM.FIELD_MARK)
+            f.param(t, STM.FIELD_SLOT, STM.FIELD_MARK if field_word is None else field_word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, 127 << 8)
     for t, (panel, note, vel) in (fascias or {}).items():
@@ -6606,14 +6608,19 @@ def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=N
     return f.to_bytes()
 
 
-def st_live(knobs_of, notes: dict, blocks: int, skew=0, slot=0):
-    """live.Voice(slot): KNOBS_OF(b), NOTES = {block: note}. SKEW (the negative control) moves TUNE in live only"""
+def st_live(knobs_of, notes: dict, blocks: int, skew=0, slot=0, field=None):
+    """live.Voice(slot): KNOBS_OF(b), NOTES = {block: note}. SKEW (the negative control) moves TUNE in live only. FIELD(b): STRATA FIELD in block b"""
     import numpy as np                           # noqa: PLC0415
     from dnfw.fascia import bench as FB          # noqa: PLC0415
     from dnfw.strata import bench as SB, live as SPV   # noqa: PLC0415
     v = SPV.Voice(slot)
+    if field:
+        from dnfw.strata.field import Field      # noqa: PLC0415
+        ev = Field()
     out, note = [], 60.0
     for b in range(blocks):
+        if field:
+            v.field = ev if field(b) else None
         seen = list(SB.knobs_seen(SB.knobs_words(knobs_of(b))))
         seen[10] = seen[10] + 96 * skew if SB.DM.STOCK_TUNE else min(127, seen[10] + skew)   # TUNE (2026-12-21: stock's word, the old knob step)
         if b in notes:
@@ -6727,6 +6734,52 @@ def step_strata(init, sound, machines) -> dict:
             res["negative control: TUNE + 1 in live only"]["ok"],
         "a track switched from FASCIA to STRATA: a fresh voice, bit-exact": ok_sw,
     }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": res}
+
+
+def step_stfield(init, sound, machines) -> dict:
+    """0.62-t21: STRATA FIELD (the mark in slot 64 of a STRATA track) against live.Voice with field.Field, bit for bit, in the walk: its panels, the
+    choice turned on and off under a held note, beside a plain STRATA; one bit off the mark is plain STRATA. Controls: the model without FIELD, and
+    FIELD's model against an unmarked track, must be told apart."""
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.strata import bench as SB, machines as STM           # noqa: PLC0415
+    res, bad = {}, []
+
+    def judge(name, rr, want, t=0):
+        ex = fsc_exact(rr)
+        lb, dmax = fsc_vs_live(rr, t, want)
+        got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
+        pk = float(max((np.max(np.abs(g)) for g in got), default=0.0))
+        ok = bool(rr["ok"] and ex[1:] == (0, 0) and lb == 0 and pk > 0.001)
+        res[name] = {"ok": ok, "model_mismatch": ex[1:], "live_blocks_differing": lb, "max_abs_diff": dmax, "peak": pk, "halt": rr.get("halt")}
+        if not ok:
+            bad.append(name)
+        print(f"    strata field {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}, peak {pk:.3g})", flush=True)
+    n = 24
+    always = lambda b: True                      # noqa: E731
+    apart = 0
+    for nm, kw in (("EROD 0", {}), ("EROD 100", dict(EROD=100)), ("EROD 110, COHE 94", dict(EROD=110, FLOW=80, TURB=70, COHE=94)),
+                   ("everything up", dict(DENS=127, BLUR=127, DRV=127, EROD=127, FLOW=127, MRPH=40, FORM=100, SETL=20, TURB=127, DETH=127, COHE=127)),
+                   ("with BED and RING", dict(EROD=90, BED=60, RING=40, FLOW=100, COHE=80))):
+        ks = SB.panel_knobs(**kw)
+        rr = run_blocks(init, lambda b, ks=ks: st_frame(sound, machines, {0: (ks, 50.0)}, trig=(0,) if b in (1, 16) else (), field=(0,)), n)
+        judge(nm, rr, st_live(lambda b, ks=ks: ks, {1: 50.0, 16: 50.0}, n, field=always))
+        if nm == "EROD 110, COHE 94":
+            apart = fsc_vs_live(rr, 0, st_live(lambda b, ks=ks: ks, {1: 50.0, 16: 50.0}, n))[0]
+    ke = SB.panel_knobs(EROD=100, COHE=60, FLOW=80)
+    turns = lambda b: (b // 8) % 2 == 0          # noqa: E731
+    rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (ke, 50.0)}, trig=(0,) if b == 1 else (), field=(0,) if turns(b) else ()), 32)
+    judge("on, off, on and off under one note", rr, st_live(lambda b: ke, {1: 50.0}, 32, field=turns))
+    rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (ke, 45.0), 1: (ke, 57.0)}, trig=(0, 1) if b == 1 else (), field=(1,)), 16)
+    judge("a plain STRATA beside it (track 1)", rr, st_live(lambda b: ke, {1: 45.0}, 16))
+    judge("FIELD beside a plain STRATA (track 2)", rr, st_live(lambda b: ke, {1: 57.0}, 16, slot=1, field=always), t=1)
+    apart2 = fsc_vs_live(rr, 0, st_live(lambda b: ke, {1: 45.0}, 16, field=always))[0]
+    rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (ke, 50.0)}, trig=(0,) if b == 1 else (), field=(0,), field_word=STM.FIELD_MARK ^ 1), 16)
+    judge("one bit off the mark: plain STRATA", rr, st_live(lambda b: ke, {1: 50.0}, 16))
+    res["controls"] = {"field_told_from_plain": apart, "plain_told_from_field": apart2}
+    print(f"    strata field controls: {apart} and {apart2} blocks told apart", flush=True)
+    checks = {"FIELD bit-exact to its model, turned on and off under a note, and beside a plain STRATA; one bit off the mark is STRATA": not bad,
+              "the comparison tells FIELD from STRATA both ways (controls)": apart > 0 and apart2 > 0}
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 

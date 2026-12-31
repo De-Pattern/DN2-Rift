@@ -87,6 +87,7 @@ GROUPS = (("dlall",),             # 2026-12-23: every engine cut at its own dead
           ("functime",),          # RIFT v0.42 (its review's C2): the FUNC line's units
           ("contour",),           # RIFT v0.20: CONTOUR (type 25) bit-exact, every surface, two at once, a switch, a negative control
           ("strata",),            # RIFT v0.41: STRATA (type 29) bit-exact, its mechanisms, two at once, a switch, a negative control, the quiet rest
+          ("stfield",),           # 0.62-t21: STRATA FIELD bit-exact, turned on and off under a note, beside a plain STRATA; two controls
           ("spall",),             # RIFT v0.25: SPALL (type 26) bit-exact, every type and algorithm, two at once, a switch, a negative control
           ("contact",),           # RIFT: CONTACT (type 27), the FX machine's phase 0: bit-exact, its sources, one voice a track, garbage, beside FASCIA
           ("a2f",),               # RIFT v0.45: ANALOG 2's filters (6..10) bit-exact at the walk's end, stock filters untouched, a negative control

@@ -203,7 +203,7 @@ TESTS = ["test/test_lock_order.py", "test/test_shift_fix.py", "test/test_guard_c
          "test/test_mon.py", "test/test_tunings.py",
          # RIFT v0.20: the v0.17..v0.19 machines' programs (run mode = live.py) and GLASS's ColdFire side
          "test/test_plateau_program.py", "test/test_glass_program.py", "test/test_glass_coldfire.py", "test/test_rubber_pulled.py", "test/test_felt.py", "test/test_felt_coldfire.py",
-         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_strata_program.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
+         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_strata_program.py", "test/test_strata_field.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
          "test/test_mverb_program.py",
          # RIFT v0.42 (DN2 mk2 v0.79, oksami's PR #6): the slide lock scan and tuning's idle path, compiled and run
          # under Unicorn (the gate's python has unicorn==2.1.4: the bench's setup.sh)
@@ -4594,6 +4594,10 @@ def main() -> int:
             if good:
                 rc, out = run("machines: a FELT sound on stock", fl_cmd, logs, env=MB_ENV, trace=tdir)
                 good = rc == 0 and "felt load: PASS" in out
+            for k, (cmd_, want_) in enumerate(sf_cmds):    # 0.62-t21: STRATA FIELD's row and mark
+                if good:
+                    rc, out = run(f"machines: STRATA FIELD {k}", cmd_, logs, env=MB_ENV, trace=tdir)
+                    good = rc == 0 and want_ in out
             return good, (f"a power-on with types {mb_types} on the tracks, each track of ours drawn, and all "
                           f"{len(_cfm.LIST_NEW)} rows of MACHINE SEL's own list picked (VOICES 1 after a pick of "
                           f"types {list(_pgm.ONE_VOICE_TYPES())}, DYN after any other): no read below 0x40000000 "
@@ -4604,10 +4608,15 @@ def main() -> int:
         fp_cmd = [a.venv, "-u", "scripts/emu_felt_page.py", "--snapshot", mb_snap, "--stock", stock_sec, "--png-dir", work / "felt", "--json", work / "felt.json"]
         fl_cmd = [a.venv, "-u", "scripts/emu_felt_load.py", "--build", bdir / "section_3_MAIN_OS.bin", "--stock", stock_sec,
                   "--snapshot", ROOT.parent / "digikit/out/snapshots/dn2-1.11/boot400M.snap"]
+        # 0.62-t21: STRATA FIELD's row by key; copy, paste and clear; a pattern change and back; only MACHINE SEL writes the mark, SAVE and LOAD carry it
+        from dnfw.strata import machines as _stm            # noqa: PLC0415
+        sf_ = [a.venv, "-u", "scripts/emu_field_row.py", "--snapshot", mb_snap, "--stock", stock_sec, "--png-dir", work / "field"]
+        sf_cmds = [(sf_, "field row: PASS"), ([*sf_, "--copy"], "field row: PASS"), ([*sf_, "--pattern"], "field row: PASS"), ([*sf_, "--part", "0/4"], "field row: PASS"),
+                   ([a.venv, "-u", "scripts/emu_field_mark.py", *fl_cmd[3:]], "field mark: PASS")] if _stm.FIELD else []
         rt_cmd = [a.venv, "-u", "scripts/emu_route_screen.py", "--snapshot", mb_snap, "--stock", stock_sec,
                   "--png-dir", work / "route", "--json", work / "route.json"]
         later("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdFire)",
-              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, mb3_cmd, ms_cmd, rt_cmd, fp_cmd, fl_cmd, sorted(MB_ENV.items())], mb_body)
+              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, mb3_cmd, ms_cmd, rt_cmd, fp_cmd, fl_cmd, sf_cmds, sorted(MB_ENV.items())], mb_body)
 
         # 6q. v0.33: the sample pages driven at random (scripts/emu_fuzz_ui.py: SAMP turns,
         # the list, the browser and its menu, page and [TRIG] keys, MACHINE SEL, the machine

@@ -1,6 +1,6 @@
 # STRATA FIELD (0.62-t21, trial)
 
-Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.py` (DSP, bit for bit), switch `DNFW_FIELD=1` at build (off: STRATA untouched).
+Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.py` (DSP, bit for bit), switch `strata.machines.FIELD` (`DNFW_FIELD=0` at build: STRATA untouched).
 
 | one voice, emulated cycles over today's default panel | ringing | strike |
 |---|---|---|

@@ -23,7 +23,10 @@ def test_the_program_is_the_model(name, blocks, mode):
 
 
 def test_off_at_build_strata_is_as_it_was():
-    assert not P.FIELD and P.VOICE_WORDS == 319 and "frng" not in P.VOICE.off
+    code = "from dnfw.strata import program as P; assert not P.FIELD and P.VOICE_WORDS == 319 and 'frng' not in P.VOICE.off"
+    src = str(CHECK.parent.parent / "src")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={**os.environ, "DNFW_FIELD": "0", "PYTHONPATH": src})
+    assert r.returncode == 0, r.stderr[-800:]
 
 
 def test_at_erod_0_field_is_strata():
@@ -40,11 +43,7 @@ def test_the_cheap_curves_are_near_the_prototypes():
 
 def test_the_guards_floor_with_field():
     """FIELD's COHE does not couple: it is asked FIELD's own floor whatever COHE reads; RING or BED ask the full one, as on STRATA; an unmarked track as before"""
-    if not P.FIELD:                            # (the switch is read at import: the same test again with it on)
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", __file__, "-k", "guards_floor"], capture_output=True, text=True,
-                           env={**os.environ, "DNFW_FIELD": "1"})
-        assert r.returncode == 0 and "1 passed" in r.stdout, r.stdout[-800:]
-        return
+    assert P.FIELD
     from dnfw.fascia import bench as FB
     from dnfw.perc.dsl import Mem, Prog
     from dnfw.strata import machines as SM
