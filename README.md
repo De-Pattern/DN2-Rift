@@ -40,6 +40,7 @@ with DN2 mk2: [the patcher's Features section](https://de-pattern.github.io/dn2m
 
 **Only in this firmware**
 
+- **STRATA FIELD** *(TEST build)*: A second way to play STRATA, on its own row in MACHINE SEL: single tones wake up inside the sound and answer each other.
 - **The FELT filter** *(TEST build)*: A warm lowpass for any track that gets darker the harder you drive it, on Lowpass 4's page. Its sounds open as Lowpass 4 on other firmware.
 - **MSTR DRIVE TAPE**: The master overdrive knob drives a tape saturation and soft clipper instead of the stock overdrive. Chosen per project.
 - **FLEX records a bus**: SRC BUS records the sum of any tracks you pick with the [TRIG] keys.
