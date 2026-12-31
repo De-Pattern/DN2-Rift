@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-31
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 13:50 | this row's commit | **The scheduled 13:47 ET firing; no message: started.** The last row is "stopped" (the 23:11 pass, report 96): no overlap. New since `f275f3ef`: `rc/v0.62-t21` to `02293458` (report 96 and the review taken: F172, F170, scenes for both), 0.62-t21 cleared and published (12:40); `wip/v0.62-t22` to `57421ec8` (`4db07c9b` a wiped SMEAR voice starts afresh and SMEAR's kept states cleared at power-on, scene `smrnan`; `15f7b571`, `cd774a00` FLEX takes; `57421ec8` SMEAR's memory map). A pass is being written; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-30
 
 | time (ET) | commit | what | why | what it changes |
