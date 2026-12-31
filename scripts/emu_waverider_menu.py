@@ -1505,6 +1505,19 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             facts["a second while one is under way: reason 2, the first's answer still to come, keep cleared"] = (
                 why() == 2 and sv() == 0 and long("smp_save_keep") == 0)
             facts["the first then saves"] = run_(lambda: sv() != 0) and sv() == 1
+            # 0.62-t23 (link.c KEEP_LEVEL): the slot's entry says the frames are a FLEX take's (byte 14: 2), and one of MAIN or IN (6); a RECORDER take none
+            ends = {}
+            for j_, keep_ in enumerate((3, 7, 0)):
+                machine.write(syms["smp_save_keep"], struct.pack(">I", keep_))
+                take(70 + j_, (14 + j_) << 20)
+                ok_ = run_(lambda: sv() != 0) and sv() == 1
+                e_ = SM.MIRROR + 8 + 16 * (70 + j_)
+                d_ = b"".join(disk.get(STORE_SECTOR + 1 + k, bytes(512)) for k in range(8))[8 + 16 * (70 + j_):][:16]
+                ends[keep_] = ok_ and bytes(machine.read(e_ + 12, 4)) == d_[12:16] and d_[12:16].hex()
+            facts["a slot saved from FLEX says so in its entry, in RAM and on the +Drive; the RECORDER's not"] = ends == {
+                3: "01000200", 7: "01000600", 0: "01000000"}
+            if ends != {3: "01000200", 7: "01000600", 0: "01000000"}:
+                print("    entries:", ends, flush=True)
             # the +Drive refuses the write: said; then again, from the DSP's frames, whole on the +Drive
             sec_ = STORE_SECTOR + 1 + (SM.REC_OFFSET + (12 << 20)) // 512
             io["refused_w"] = 0

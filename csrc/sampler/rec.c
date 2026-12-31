@@ -583,7 +583,8 @@ void bn_save(void)
     }
     u32 frames = bytes / 2u;
     extern u32 smp_save_keep;
-    smp_save_keep = 1;                               /* v0.63: kept as it lies, never normalised */
+    extern int rt_take_main(u32 t);
+    smp_save_keep = 3u | (rt_take_main(UI_TRACK_B) ? 4u : 0u);   /* v0.63: kept as it lies, never normalised; 0.62-t23: its level (link.c KEEP_LEVEL) */
     if (slot >= 0 && slot < 127)
         smp_rec_fate[slot] = 0;                 /* RIFT v0.47: a new take: kept until ASSIGN says otherwise */
     smp_save_recording(slot, place, frames);

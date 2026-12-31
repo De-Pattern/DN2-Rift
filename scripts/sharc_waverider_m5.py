@@ -3602,7 +3602,7 @@ def step_mainmark(init, sound, machines) -> dict:
         for kk, word in enumerate((seq, cmd, src, chan, 33 | steps << 16, dest << 24 | frames)):
             m2.poke(r.state, cmd_at + 4 * kk, word)
 
-    def run(src, clear_mark=False, as_slot=False):
+    def run(src, clear_mark=False, as_slot=False, level=0):
         state = {"b": 0}
 
         def at_dispatch(r):
@@ -3620,7 +3620,7 @@ def step_mainmark(init, sound, machines) -> dict:
                 m2.poke(r.state, dir0 + 8, (m2.word(r.state, dir0 + 8) or 0) & ~SM.MAIN_MARK)
             if b == n + 1 and as_slot:           # 0.62-t22: the same frames as a RECORDER slot's, no take: what a saved copy plays
                 ent_ = dsp.SMP_POOL_DDR + 8 + 16 * SM.REC_FIRST
-                for kk, x in enumerate((m2.word(r.state, dir0) or 0, m2.word(r.state, dir0 + 4) or 0, 0x3F800000, SM.FMT_I16)):
+                for kk, x in enumerate((m2.word(r.state, dir0) or 0, m2.word(r.state, dir0 + 4) or 0, 0x3F800000, SM.FMT_I16 | level << 16)):
                     m2.poke(r.state, ent_ + 4 * kk, x)
             state["b"] += 1
 
@@ -3649,12 +3649,13 @@ def step_mainmark(init, sound, machines) -> dict:
         return {"steps_word": steps_word, "frames": ent[1], "take": take,
                 "play": list(ren[p0 + BLOCK: p0 + w * BLOCK])}
     main, trk, cleared, inp, slot = run(1), run(2), run(1, clear_mark=True), run(0), run(1, as_slot=True)
+    saved, saved_main = run(1, as_slot=True, level=2), run(1, as_slot=True, level=6)      # 0.62-t23: the copy FUNC + YES saves (link.c KEEP_LEVEL)
     k = 10.0 ** (SM.MAIN_PLAY_DB / 20.0)
 
     def louder(a, b, k=k):
         pairs = [(x, y) for x, y in zip(b["play"], a["play"]) if abs(x) >= 1e-4]
         return len(pairs) >= 100 and all(abs(y / x - k) <= 0.001 * k for x, y in pairs)
-    ok_runs = all(r is not None for r in (main, trk, cleared, inp, slot))
+    ok_runs = all(r is not None for r in (main, trk, cleared, inp, slot, saved, saved_main))
     k12 = 10.0 ** (SM.FLEX_PLAY_DB / 20.0)
     checks = {
         "a FLEX take of MAIN marks its buffer half (MAIN_MARK in the steps word), its steps kept":
@@ -3669,11 +3670,13 @@ def step_mainmark(init, sound, machines) -> dict:
             ok_runs and louder(main, cleared),
         f"0.62-t22: an unmarked take plays FLEX_PLAY_DB ({SM.FLEX_PLAY_DB} dB) over the same frames as a slot's (a saved copy, the RECORDER), a marked one both, and the frames are the same":
             ok_runs and louder(cleared, slot, k12) and louder(main, slot, k12 * k) and slot["take"] == main["take"],
+        "0.62-t23: a slot saved from the buffer plays as the buffer does, sample for sample: a track's take, and MAIN's":
+            ok_runs and saved["play"] == cleared["play"] and saved_main["play"] == main["play"] and saved["take"] == main["take"],
         "negative control: the same comparison at 0 dB is refused":
             ok_runs and not (lambda kk: all(abs(y - x) <= 0.001 * abs(x) for x, y in zip(cleared["play"], main["play"])
                                             if abs(x) >= 1e-4))(None),
     }
-    for r in (main, trk, cleared, inp, slot):
+    for r in (main, trk, cleared, inp, slot, saved, saved_main):
         if r:
             r["take_peak"] = max((abs(v) for v in r["take"]), default=0.0)
             r["play_peak"] = max((abs(v) for v in r["play"]), default=0.0)
