@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T15:27:48+00:00",
+ "updated": "2026-12-31T15:30:03+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t21, source 0229345).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
     "stock tracks: every value as stock keeps it across a power-on load, the UI and MACHINE SEL (ColdFire): "
    ],
-   "log_written": "10:25"
+   "log_written": "10:28"
   }
  ]
 }
