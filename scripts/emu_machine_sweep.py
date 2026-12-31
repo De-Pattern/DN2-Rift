@@ -44,7 +44,7 @@ import struct
 import sys
 
 HERE = pathlib.Path(os.environ.get("DNFW_SCRIPTS", pathlib.Path(__file__).resolve().parent))
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
 
 from emulib.machine import Machine                              # noqa: E402
 from emulib.panel import DOWN, NO, UP, YES, Panel               # noqa: E402
@@ -198,8 +198,12 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
         r.panel.tap(UP)
     prev_one, prev_synth, put3 = False, False, True
     kept_cases = 0
+    from dnfw.strata import machines as SM                    # noqa: PLC0415
+    # 0.62-t21: STRATA FIELD's row: the track stays STRATA, its mark in slot 64 is the choice, and no other row leaves one
+    order_rows, order = order, [SM.TYPE if SM.FIELD and t == SM.FIELD_ROW else t for t in order]
     for i, t in enumerate(order):
-        r.step = f"pick {i} (type {t})"
+        field = order_rows[i] != t
+        r.step = f"pick {i} (type {order_rows[i]})"
         if i:
             r.machine_sel()
             r.panel.tap(DOWN)
@@ -210,7 +214,7 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
                 before = r.voices(track, put=0)
             elif prev_synth and t in one_synth:         # (v0.38, M-C1: a player's 2, kept from one synth to another)
                 before = r.voices(track, put=2)
-                kept_cases += 1
+                kept_cases += not field                   # (STRATA to STRATA FIELD is no change of machine: the case below still runs)
             elif prev_one and t not in one_voice and put3:
                 before, put3 = r.voices(track, put=3), False
             else:
@@ -219,7 +223,8 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
         r.panel.settle(10_000_000)
         got = r.types()[track]
         after = r.voices(track) if one_voice else None
-        shot = r.panel.screen(f"pick{i:02d}_{t}")
+        mark = int.from_bytes(r.m.read(r.m.long(KIT) + 52 + 1163 * track + 0x14 + 2 * SM.FIELD_SLOT, 2), "big") == SM.FIELD_MARK
+        shot = r.panel.screen(f"pick{i:02d}_{order_rows[i]}")
         r.panel.tap(NO)
         closed = r.frame()
         r.tap(FLTR)
@@ -228,7 +233,7 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
         syn = r.frame()
         row = {"i": i, "want": t, "got": got, "menu_closed": closed != menu,
                "fltr_drawn": fltr != closed, "syn_drawn": syn != fltr, "screen": shot}
-        row["ok"] = got == t and row["menu_closed"] and row["fltr_drawn"] and row["syn_drawn"]
+        row["ok"] = got == t and mark == field and row["menu_closed"] and row["fltr_drawn"] and row["syn_drawn"]
         if one_voice:
             row["voices"] = (before, after)
             want = (before if prev_synth and t in one_synth else 1) if t in one_voice else (0 if prev_one and before == 1 else before)
@@ -238,7 +243,7 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
             row["ok"] = row["ok"] and row["voices_ok"]
         ok = ok and row["ok"]
         picks.append(row)
-        print(f"  {'ok  ' if row['ok'] else 'FAIL'}  pick {i:2d}: type {t:2d} -> track {track + 1} has {got}"
+        print(f"  {'ok  ' if row['ok'] else 'FAIL'}  pick {i:2d}: type {order_rows[i]:2d} -> track {track + 1} has {got}"
               f"{'' if not one_voice else f'; VOICES {before} -> {after}'}"
               f"{'' if row['menu_closed'] else '; the menu did not close'}"
               f"{'' if row['fltr_drawn'] and row['syn_drawn'] else '; a page did not draw'}", flush=True)

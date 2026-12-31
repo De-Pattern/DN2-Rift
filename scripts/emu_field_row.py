@@ -76,6 +76,10 @@ def main() -> int:
     r.machine_sel()
     for _ in range(len(order) + 4):
         r.panel.tap(UP)
+    if r.types()[track] == S:                      # (the gate's snapshot: YES on the row a track is on would close the menu)
+        assert order[0] != S
+        t, _m, _w = yes("another_first")
+        told(t == order[0], f"the track was STRATA: type {t} first")
     for _ in range(at):
         r.panel.tap(DOWN)
     t, m, fresh = yes("strata")

@@ -112,8 +112,9 @@ def test_coldfire_type_18():
         from dnfw.ligature import machines as LGM
         from dnfw.junction import machines as RSM
         from dnfw.plateau import machines as PLM
-        assert lst.index(F.TYPE) == lst.index(3) + 1 == lst.index(9) - (5 + LGM.LISTED + RSM.LISTED + PLM.LISTED + __import__('dnfw.contact.machines', fromlist=['x']).LISTED + __import__('dnfw.chorus.machines', fromlist=['x']).LISTED + __import__('dnfw.strata.machines', fromlist=['x']).LISTED)   # RIFT v0.33: (CHORUS,); RIFT: then ORGAN, SILT, (LIGATURE,) (DIGIDRUM,) (PLATEAU,) (CONTACT,) the samples (v0.18: SMEAR first)
-        assert 23 not in lst                    # RIFT v0.17: THOLET's 23 never listed (a saved one loads as FM Tone)
+        assert lst.index(F.TYPE) == lst.index(3) + 1 == lst.index(9) - (5 + LGM.LISTED + RSM.LISTED + PLM.LISTED + __import__('dnfw.contact.machines', fromlist=['x']).LISTED + __import__('dnfw.chorus.machines', fromlist=['x']).LISTED + __import__('dnfw.strata.machines', fromlist=['x']).LISTED + __import__('dnfw.strata.machines', fromlist=['x']).FIELD)   # RIFT v0.33: (CHORUS,); RIFT: then ORGAN, SILT, (LIGATURE,) (DIGIDRUM,) (PLATEAU,) (CONTACT,) the samples (v0.18: SMEAR first)
+        # RIFT v0.17: THOLET's 23 never listed (a saved one loads as FM Tone); 0.62-t21: STRATA FIELD's row, a number no sound holds
+        assert (23 in lst) == __import__('dnfw.strata.machines', fromlist=['x']).FIELD
     else:
         assert lst.index(F.TYPE) == lst.index(MM.TYPES[-1]) + 1 == lst.index(8) - 1   # after the MnM's, before the samples
     assert not CF.SAMPLER_FIRST <= F.TYPE <= CF.SAMPLER_LAST                   # the synth group: no divider

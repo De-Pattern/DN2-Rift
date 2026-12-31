@@ -136,7 +136,8 @@ def test_the_list_offers_our_machines_then_the_sample_machines_before_midi(appli
     if PP.RIFT:   # RIFT (owner, 2026-11-13): no PERC or Monomachine machine; FASCIA after the stock four
         from dnfw.plateau import machines as PLM
         from dnfw.contact import machines as CNM
-        assert types == [0, 2, 1, 3, 18, 19, 20, *([21] if LGM.LISTED else []), 25, 26, 29, *([22] if RSM.LISTED else []), *([24] if PLM.LISTED else []), *([27] if CNM.LISTED else []), 28, 9, 8, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]   # RIFT v0.18: SMEAR (9) first of the sample machines; v0.25: SPALL (26) after CONTOUR; v0.41: STRATA (29) after SPALL; v0.4: ORGAN after FASCIA; v0.6: SILT after ORGAN; v0.7: LIGATURE after SILT
+        from dnfw.strata import machines as STM
+        assert types == [0, 2, 1, 3, 18, 19, 20, *([21] if LGM.LISTED else []), 25, 26, 29, *([STM.FIELD_ROW] if STM.FIELD else []), *([22] if RSM.LISTED else []), *([24] if PLM.LISTED else []), *([27] if CNM.LISTED else []), 28, 9, 8, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]   # RIFT v0.18: SMEAR (9) first of the sample machines; v0.25: SPALL (26) after CONTOUR; v0.41: STRATA (29) after SPALL; v0.4: ORGAN after FASCIA; v0.6: SILT after ORGAN; v0.7: LIGATURE after SILT
         assert not set(types) & {5, *MM.TYPES}
     else:
         assert types == [0, 2, 1, 3, 5, *MM.TYPES, *([18] if FM.LISTED else []), 8, 9, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]
@@ -229,6 +230,7 @@ def _run_group(code: bytes, t: int) -> int:
 
 
 def test_machine_sel_asks_for_the_real_type(applied, stock):
+    from dnfw.strata import machines as STM
     # MACHINE SEL marks and places its cursor on 0x4003134e(model, track), which ends in
     # a tail jump to getMachineType(track). That jump must reach raw_track (the real type),
     # not the canonicalising getMachineType: otherwise YES on WAVERIDER marks WAVETONE.
@@ -237,7 +239,18 @@ def test_machine_sel_asks_for_the_real_type(applied, stock):
     assert at(stock, CF.MODEL_TRACK_TYPE_JMP, 6) == bytes.fromhex("4ef94004b7f2")
     assert at(main, CF.MODEL_TRACK_TYPE_JMP, 6) == bytes.fromhex("4ef9") + struct.pack(">I", raw)
     for site in (0x4005A5C6, 0x4005A632, 0x4005A9C8, 0x4005B6C2):     # MACHINE SEL's callers
-        assert at(main, site, 6) == bytes.fromhex("4eb94003134e")
+        assert at(stock, site, 6) == bytes.fromhex("4eb94003134e")
+        assert at(main, site, 6) == at(main, 0x4005A5C6, 6)
+    if STM.FIELD:
+        # 0.62-t21: through str_field_type (rec.c), one routine for the four, which asks the same model and then names a marked STRATA by STRATA
+        # FIELD's row (emu_field_row.py runs it)
+        op, to = struct.unpack(">HI", at(main, 0x4005A5C6, 6))
+        c = waverider.SPEC["c_chunk"]
+        code, base = bytes.fromhex(c["code"]) if isinstance(c["code"], str) else bytes(c["code"]), c["load"]
+        assert op == 0x4EB9 and base <= to < base + len(code)
+        assert bytes.fromhex("4003134e") in code[to - base:to - base + 96]
+    else:
+        assert at(main, 0x4005A5C6, 6) == bytes.fromhex("4eb94003134e")
     # ... and raw_track is still the stock getMachineType's body, reading sound+0xDE
     assert _chunked(raw, 4) == bytes.fromhex("2f0a246f")
 
