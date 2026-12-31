@@ -6,19 +6,20 @@ Reviewer's pass of 2026-12-31, before the gate. Advisory: the build session deci
 review, so it was taken, against the source 0.62-t20 was gated from (`07b72be3`, the commit `6d3928c3` names): 22
 commits, 26 hand-written files.
 
-**How it was done: by reading, with three small measurements on the model.** This session has no emulator, no selas
+**How it was done: by reading, with four small measurements.** This session has no emulator, no selas
 and no bench (`De-Pattern/DN2-Rift-bench` is not among this task's repositories: the users' reports are QA's assessment
 of 2026-12-30 from the project, by id). No gate step, runner scene or unit test ran (`dnfw.strata.program` does not
 import here: it wants a file the bench has). Measured here, on `strata/live.py` with `strata/field.py` (the float32
 model, numpy): STRATA FIELD's first event and level (B3), the partials' levels at a change of the choice (B2), and the
-DSP objects' sizes; and `guard.around` in the DSL's own run mode with a stub voice (B1). Every other statement is from the source, with its file.
+DSP objects' sizes; and `guard.around` in the DSL's own run mode with a stub voice (B1). Every other statement is from
+the source, with its file.
 
 Read whole: `strata/field.py`, `rec.c`'s `str_field_*`, `fmt.c`'s new guard, the diffs of `strata/live.py`,
 `strata/program.py`, `strata/machines.py`, `perc/guard.py`, `sampler/program.py`, `coldfire.py`, `cpage.py`,
-`ship_gate.py`, `gate_sharc.py`; `emu_field_row.py`, `emu_field_mark.py`, `strata_field_check.py`,
+`ship_gate.py`, `gate_sharc.py`; `strata/field_dsp.py` (after the first push); `emu_field_row.py`, `emu_field_mark.py`, `strata_field_check.py`,
 `test_strata_field.py`; the runner's `step_stfield` and `smpfull`'s new cases; `docs/strata-field.md`,
 `TAKEN-v0.62-t21.md`; the auditor's report 94 (it attacked FIELD at `5a94d617`, before the candidate). **Not read**:
-`strata/field_dsp.py` past `f_choice` and `f_begin` (see "Still to come"), the generated objects, `test_waverider_mod.py`,
+the generated objects, `test_waverider_mod.py`,
 `emu_waverider_menu.py`.
 
 ## Headline
@@ -34,7 +35,8 @@ is held under its stride by an assert at build.
 
 What a tester will meet besides, in order:
 
-1. **Switching between STRATA and STRATA FIELD under a ringing note clicks** (B2). It is the auditor's F170, found
+1. **Switching between STRATA and STRATA FIELD under a ringing note moves most of a partial's level in one block:
+   a click by the tree's own measure** (B2). It is the auditor's F170, found
    before the candidate; nothing in this tree answers it and `TAKEN-v0.62-t21.md` has no line for it. STRATA loads at
    DETH 127, so the note is ringing while MACHINE SEL is open: comparing the two rows is the first thing a tester
    will do with this build.
@@ -307,10 +309,25 @@ None made: no bench, so no cost or likeness could be measured. Nothing proposed 
 8. `field.py`'s docstring, `strata-field.md`'s heading and "Left" (C2).
 9. Preflight's room in the image, into the ledger.
 
-## Still to come from this pass
+## Added after the first push: `strata/field_dsp.py` read whole against `field.py`
 
-`strata/field_dsp.py` read whole against `field.py` (state that does not start clean: `fwas`, the three pending
-answers, the partials' six new words on a slot's first note), as a second commit on this branch.
+Nothing found; what was looked for and how it stands:
+
+- **State that does not start clean.** `fwas` is cleared at every strike and holds the choice of the block before, so
+  `f_note` runs at the note, and again at the block FIELD comes in under one, as the model. `f_note` writes every word
+  FIELD reads later: the generator, `fen`, `fnext`, `fd`, the group envelope, the three answers (wait -1, strength,
+  partial), `fref`, each partial's `fenv`, `ftg`, `fkick` and `ffall`. `fkm` and `fkf` start at -9, so the powers and
+  AFTERIMAGE's falls are worked out on the first block that needs them; both are remembered by the knob's value and
+  depend on nothing else that moves.
+- **Where an event may write.** The pick is `1 + trunc(u x 11)` by `p.trunc` (11 at most); an answer's partial is the
+  note's own partner word, 0 read as 1; `f_mod3` is right for 0 to 11. The voice is 1,640 bytes by count (319 words and FIELD's 91) of a 3,968-byte
+  stride (`fascia/program.py:224`), so even a thirteenth record would stay inside its own slot. No road to another
+  slot's words was found.
+- **The early way out.** With EROD at 0 and `fd` run down, neither the events nor the shaping run, as the model; the
+  first partial's own envelope words stay 0 because no pick or answer can name partial 0.
+- **For B5, the lines that only an event runs:** `f_hit`'s indexed stores into the answers (`sti(6, 0, 0)`,
+  `Mv("i", 0, 3)`), `f_mod3`'s two multiplies, the six-look loop and the waits' quotient. Whether the ledger of
+  instruction shapes (`54da0680`) lists what they assemble to was not checked.
 
 ## Not checked
 
