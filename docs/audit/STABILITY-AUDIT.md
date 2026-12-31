@@ -16738,3 +16738,94 @@ The gate's own `smpfull` on trial CC: 29 checks, all pass (646 s), the four "fra
 
 - Not run: STRETCH and a loop's wrap block at the edge (a looped FWDL voice with LEN 20 showed no dear block in 38 blocks, so the wrap was not reached); several sample tracks at once; LOOSE; the unit's memory prices other than `smpcost`'s; `050a9885`. Directions 1, 3 and 4 not touched: the pass went to the candidate before its gate. Standing asks 1 to 3 skipped for the same reason.
 - My slips: the first queue's entries put the voice 3,000 to 30,000 past HARD (I took HARD for P - TAIL - P/16; the word reads 292,710), one run made and four stopped; the early TO-BUILD note called the fix "trial CC, being built" before it had run: it has now, and the figures above replace the note's.
+
+## 2026-12-31 afternoon (the scheduled 13:47 ET firing; no message): the ninety-seventh report: the fixes for F172 and F170 hold; 0.62-t22's SMEAR wipe checked on slots other than 0: it holds; **F173 (sound, already cured on `wip/v0.62-t22`): a slot sliced on the instrument in SAMP 44 to 86 has played 4 dB louder on every sample machine; from 0.62-t22 it plays 4 dB quieter than users have heard it**
+
+Measured on `wip/v0.62-t22` at `57421ec8` (its committed objects; F172's and F170's fixes are `02293458`, which it contains), and one comparison on `rc/v0.62-t21` at `02293458`, the build published today. The GUARD setting is in each table. **No unit risk.** No correction to report 96.
+
+### (a) What landed since report 96
+
+| commit | what I did | result |
+|---|---|---|
+| `02293458`, F172 (`guard.around`: the asking stored before the mask) | read; run SAFE and OFF at the edge, section 1 | **holds**: it is trial CC's store; OFF and SAFE start and refuse the same notes |
+| `02293458`, F170 (`es` = 2 on every partial at the block the choice changes) | read; the model on report 94's 30 panels, section 2 | **holds**: every partial goes a quarter of the way a block, both ways |
+| `4db07c9b` (DN2 mk2's F97, F98 on RIFT: the sanitizer clears a wiped slot's SMEAR mark; power-on clears all 16) | read; run on slots 5 and 11 with two other SMEAR tracks sounding, section 3 | **holds**. The gate's `smrnan` poisons slot 0 only, where the index is 0; the index is right on 5 and 11 |
+| `cd774a00` (a slot sliced on the instrument is no take) | read; the model by slot on this tree and on 0.62-t21, section 4 | holds, and cures more than its message says: **F173** |
+| `15f7b571` (FLEX takes 12 dB louder on playback; R.LEN's FUNC steps) | the DSP lines read | a take at full scale leaves the voice at 3.98 (6.31 with the MAIN mark): far under the sanitizer's 64. Not run. `rec.c` not checked (ColdFire) |
+| `57421ec8`, `9c6b7cfe` | not checked | the memory map's lists and a document |
+
+Decisions since report 96 (`TAKEN-v0.62-t21.md`): F172 and F170 taken; F171 taken; F135 and F144 stay open. Undecided findings of mine: 2 at the start, 3 with F173 (which asks for a sentence, not for code).
+
+### 1. F172's fix (GUARD SAFE and OFF)
+
+`scripts/audit_smp_cost.py` as in report 96: one ONESHOT track, PLAY REV unless said, notes at blocks 6, 20, 34, K 1.28 with the memory counted, TAIL 348,000; the line P - TAIL is 318,667 and HARD reads 292,710. The tool's ENTRY is the poked figure; the voice begins about 33,400 after it.
+
+| play | ENTRY | the voice begins | GUARD | on 0.62-t21's first candidate (`f275f3ef`, report 96) | **on `57421ec8`** |
+|---|---|---|---|---|---|
+| REV | 258,500 | HARD - 800 | OFF | every block played; a note over the sounding one ended 15,090 past the line | nothing starts; worst end 300,272 (18,395 inside) |
+| REV | 258,500 | HARD - 800 | SAFE | nothing starts | nothing starts; 300,269 |
+| REV | 250,000 | HARD - 9,300 | OFF | played; 6,590 past the line | nothing starts; 291,772 |
+| REV | 228,000 | HARD - 31,300 | OFF | (trial CC: every note, 303,258) | every note from the second; worst end 303,266 (15,401 inside) |
+| REV | 228,000 | HARD - 31,300 | SAFE | (trial CC: 303,254) | the same blocks as OFF; 303,262 |
+| FWD | 258,500 | HARD - 800 | OFF | played, 3,385 inside | nothing starts; 300,272 |
+
+OFF and SAFE now treat a sample voice alike at these four entries, to within 4 cycles. The first note of the 228,000 rows (block 6) is not heard on either setting, as on trial CC (the slot's first strike is asked more than the room). Block 0 of every run ends late (the harness's start-up block, a harness limit, in every report's rows).
+
+### 2. F170's fix (the model; no guard enters)
+
+`PYTHONPATH=src python3 scripts/audit_field_model.py jump 30 3`, report 94's 30 panels (no BED, RING, BLUR, DRV; a held C2; FIELD on at block 150, off at 300). Two measures, because mine of report 94 misleads once a partial slews: it divides the step by the largest level in that block, and a root rising from a tenth of its level makes that small.
+
+| the largest change of one partial's level over a block | `5a94d617` (before) | `57421ec8` |
+|---|---|---|
+| going out, as a share of the block's largest level (report 94's measure), median of 30 | 89% | 62% |
+| going out, as a share of the note's largest level (the unit test's measure) | not measured then | median 0.215, **largest 0.233** |
+| coming in, share of the note's largest level | not measured then | median 0.017, largest 0.305 (one panel over 0.26; 0.258 next) |
+| the same measure in ordinary play, plain / FIELD, largest | | 0.252 / 0.167 |
+
+Read block by block on four panels (the two worst and two best): from the change every partial moves a quarter of the remaining way each block and `es` returns to 0 or 1 when it has arrived; the root going out reads 0.149, 0.662, 1.047, 1.335, 1.551 toward 2.2. That is the slew `ERO_SLEW` already gives an eroded partial, which the tree judged free of a click on 12-26. The one panel at 0.305 is slewed too (a partial at 0.161 of its way to a level that then falls). The unit test holds one panel to 0.26; the 30 here would pass it going out and fail it on one coming in, at a figure plain play itself nearly reaches. Not rendered through the DSP by me (`strata_field_check mid` holds it to this model).
+
+### 3. The SMEAR wipe on slots other than 0 (GUARD SAFE, the runner's frame)
+
+`scripts/audit_smr_wipe.py` (new): SMEAR with dense grains on tracks 3, 5 and 11, voice v on track v, notes at blocks 2 and 24; at block 12 the limiter word of one track's kept state is made NaN, as `smrnan` does on track 0. Three runs (calm, track 5, track 11), 40 blocks each.
+
+| poisoned | its block 12 | its mark before block 13 | its blocks 13 on | the other two tracks | every block finite |
+|---|---|---|---|---|---|
+| none | 0.0143 | set | play | | yes |
+| track 5 | 0.0025 (wiped; the filter's tail) | **cleared** | plays on at once (0.023, 0.040, 0.057), and its next note sounds | marks kept; every block's peak the calm run's, bit for bit | yes |
+| track 11 | 0.0025 | **cleared** | the same | the same | yes |
+
+So the sanitizer's `SMEAR_STATE_DDR + 512 x slot` lands on the right state for a slot that is not 0, and touches no neighbour. Read: SMEAR's stage and the sanitizer both index by the walk's slot (the voice), so the two agree when a track's voice is not the track's number. A harness limit met on the way: without `_route_identity` the runner puts every voice on track 0 and SMEAR's one-voice rule silences all but the highest; my first three runs showed one track sounding and were thrown away.
+
+**A scene line that would hold it:** `smrnan`'s poison on a second track (say 5) with track 0 left calm: track 5's mark cleared, track 0's kept. Without it a wrong multiplier or index passes the gate.
+
+### 4. F173 (sound; cured on the working branch by `cd774a00`, not in any build yet): a slot sliced on the instrument in SAMP 44 to 86 played 4 dB louder
+
+**What.** `start()` keeps one word, `sla`, for two things: the address of the slot's slice table when the slices were made on the instrument (in DDR at 0x84000000 and up, so negative as an integer), and a take's steps tagged negative. `render()` took "negative" for "a take" and then tested bit 15 (MAIN_MARK) to lift the voice by MAIN_PLAY_DB. The table's address is pool + SLICE_AREA + 768 x (slot - 1): bit 15 is set for slots 44 to 86 and clear for 1 to 43 and 87 up. So on those 43 slots a sample sliced on the instrument played x 1.585 on every sample machine (the lift is in the common render), and on the others it did not. `tempo()` made the same mistake, which is what `cd774a00` was written for (REPITCH and STRETCH fitting such a slot to a wrong length).
+
+**Smallest reproduction** (the model, a minute; `PYTHONPATH=src python3 scripts/audit_slice_lift.py`, new: a 200 Hz sine at 0.4 in a hundred slots, the slot's entry marked as sliced on the instrument with one slice over the whole sample, ONESHOT and GRID, peak against the same slot unsliced):
+
+| SAMP | `rc/v0.62-t21` `02293458` (published today) | `wip/v0.62-t22` `57421ec8` |
+|---|---|---|
+| 1, 2, 43 | 1.000 | 1.000 |
+| **44, 45, 60, 86** | **1.585 (+4.00 dB)**, ONESHOT and GRID alike | 1.000 |
+| 87, 88, 100 | 1.000 | 1.000 |
+
+No guard enters (the model alone; the DSP is held to it bit for bit by `smp`). By the comments the two meanings have shared the word since instrument slices came (v0.23) and the lift has been 4 dB since v0.21; I measured 0.62-t21 only.
+
+**Severity: sound.** Nothing can overrun or go non-finite (a factor of 1.585). A player hears a chopped break in slot 50 louder than the same break in slot 10, or a sample that gets louder when sliced; into a filter with drive or MSTR DRIVE that is 4 dB more drive, which may be heard as distortion. **Whether this is the owner's "slight distortion on the sample" of 12-10 I cannot tell**: his note does not say which slot or whether it was sliced (TODO-owner, item 50).
+
+**The fix** is `cd774a00` as committed (the lift and `tempo()` both ask `nsl == 0`). I read every reader of `sla` (three: `slice_bounds`, `render`, `tempo`): none is left unguarded. Its DSP bytes I did not measure.
+
+**What is left for the build session (two sentences, no code):**
+
+- **The announcement and FIRMWARE.md's known changes for 0.62-t22:** samples sliced on the instrument in slots 44 to 86 play 4 dB quieter than on every earlier RIFT, on every sample machine. A user's project that leans on such a slot changes level when he flashes it. `TAKEN-v0.62-t22.md`'s row says only "would have played FLEX_PLAY_DB louder"; the 4 dB that did play is not in it.
+- **The test:** `test_slices_made_on_the_instrument_are_no_take` uses slot 1, whose address has bit 15 clear. It holds the lift today only because every take is now lifted by FLEX_PLAY_DB; with that at 0 (its "as before" switch) the ONESHOT and GRID rows would pass on the old code. The same test at SAMP 44 holds it either way.
+
+### Not done, and my slips
+
+- Not run: `smrnan` and `smpfull` themselves on `57421ec8` (the build session's, done by the bench's RESUME); the 12 dB lift on the DSP; STRETCH and a loop's wrap at the edge (named in report 96, again not reached); F170 on the DSP; the ColdFire half of anything. Directions 1, 2 and 4 not touched; direction 3 only as F173 (a named cause for a level difference on sample slots).
+- Standing asks: 1 nothing drafted (DN2 mk2 found the `sla` fault first on its own tree, by `REPLY-dn2mk2-to-rift-sliced-slot-read-as-a-take-taken-2026-12-31`; whether its slots 44 to 86 had the 4 dB is the mk2 session's to check: said in TO-BUILD). 2 the ledger read: ten rows "no answer found", the same RIFT rows as report 95 plus today's sliced-slot row (answered by the reply doc above); nothing new to flag. 3 nothing new.
+- My slips: the first queue started before the bench's start-up snapshot was built, so all eight runs ended in two seconds and were requeued; its reverse rows were first queued with the wrong PLAY word (caught before a run was used); the SMEAR tool's first three runs had every voice on track 0 (above); a `git checkout <branch> -- src` in the audit clone staged another branch's files and was undone before any commit.
+- The container's clock runs slow; the LOG's times are estimates. No helper agents; one runner at a time.
+
+Findings F1 to F173. Undecided: F135, F144, F173. Next, in this order: (1) the decision on F173's two sentences, and 0.62-t22's candidate when it is pushed (its new DSP lines are read; `smrnan` on a second slot if the scene gets the line); (2) directions 1 and 2 on stage 2's words, which the last five passes gave to the candidates; (3) STRETCH and a loop's wrap at the edge on OFF; (4) FIELD on the unit's memory clock, the 8 + 8 with the mark.
