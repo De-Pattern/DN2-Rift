@@ -1200,3 +1200,26 @@ def test_the_grids_cells_meet_on_a_long_sample():
             h.words[h.L.pool + 12] = frames            # the directory's first entry: its frames
             got = _region(h, "GRID", {SM.GRID_REC: 96, SM.SLICE_REC: 127 if k == 64 else 2 * k})
             assert got == ((k - 1) * frames // 64, k * frames // 64), (frames, k, got)
+
+
+@pytest.mark.parametrize("name", ["REPITCH", "STRETCH", "GRID", "ONESHOT"])
+def test_slices_made_on_the_instrument_are_no_take(name):
+    """0.62-t22: the slice area's address is negative as a FLEX take's tag is: read as one, a sliced slot was fitted to a wrong length (tempo()), and would
+    have played FLEX_PLAY_DB louder. With slices or without, these machines play the slot the same"""
+    n = 24_000
+    wave = [0.4 * math.sin(2 * math.pi * 200 * k / 48000) for k in range(n)]
+
+    def play(cut):
+        h = SL.Harness(0, samples=[wave], rates=[1.0], fmts=[0])
+        h.defaults()
+        ent = h.L.pool + 8
+        if cut:
+            h.mem.put(ent + 12, h.mem.get(ent + 12) | 1 << 8 | 1 << 16)
+            for w, x in enumerate((0, n, 0)):
+                h.mem.put(h.L.pool + SM.SLICE_AREA + 4 * w, x)
+        out = []
+        for b in range(60):
+            out += h.block(SM.TYPE_OF[name], 60.0, b == 1)
+        return out
+    a, b = play(False), play(True)
+    assert max(map(abs, a)) > 0.01 and a == b

@@ -734,7 +734,7 @@ def start(p: Prog, L: Layout) -> None:
                 p.iop(9, 12, "+", 4)
             p.ifz(9, "NE", area)
             # v0.44: a BOUNCE take (steps in C['x']) has no slices; its steps go in 'sla',
-            # tagged negative (an address never is), for tempo(): STRETCH fits the take to
+            # tagged negative (as the slice area's address is: a take is told by having no slices), for tempo(): STRETCH fits the take to
             # them. (slice_bounds reads 'sla' only with slices, which a take never has)
             p.ld(13, C["x"])
             p.ifz(13, "NE", lambda: (p.iconst(12, -0x80000000), p.iop(9, 13, "OR", 12), p.iconst(12, 0), vs(p, "nsl", 12)))
@@ -1717,7 +1717,9 @@ def render(p: Prog, L: Layout) -> None:
         p.ld(0, C["tmp"])
         p.fop(0, 0, "*", 12)
         p.st(C["tmp"], 0)
-    p.ifz(9, "LT", take)
+    # (0.62-t22: and no slices: a slot sliced on the instrument has its table's address in sla, DDR, negative too)
+    v(p, 10, "nsl")
+    p.ifz(10, "EQ", lambda: p.ifz(9, "LT", take))
     dec_at(p, L)
 
     def sample():
@@ -1865,7 +1867,9 @@ def _tempo(p: Prog, L: Layout) -> None:
         tofloat(p, 8, 11)
         p.fconst(12, 60 * 48000 * 120.0 / 4)
         p.fop(8, 8, "*", 12)
-    p.ifz(11, "LT", steps)
+    # (0.62-t22: not a slot sliced on the instrument: its slice table's address is negative too, and was read as a take's steps)
+    v(p, 10, "nsl")
+    p.ifz(10, "EQ", lambda: p.ifz(11, "LT", steps))
     p.iconst(10, 0)
     PP.half(p, 6, TEMPO_OFFSET, 10)
     p.ifz(6, "EQ", lambda: p.iconst(6, 120 * 120))
