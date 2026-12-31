@@ -6531,6 +6531,23 @@ def step_spall(init, sound, machines) -> dict:
     m = 14
     rr = run_blocks(init, lambda b: sp_frame(sound, machines, {0: (moving(b), 48.0)}, trig=(0,) if b in (1, 8) else ()), m)
     judge("every knob moving", rr, sp_live(moving, {1: 48.0, 8: 48.0}, m), need_sound=False)
+    # 0.62-t23 (live.FINE): both filters, RING and the rest under an LFO, with fractions
+    if SB.LV.FINE:
+        def lfo(b):
+            w = math.sin(2 * math.pi * min(b, 12) / 45)
+            return SB.panel_knobs(FRQA=60 + 30 * w, FRQB=96 - 20 * w, RING=60 + 20 * w, COUP=20 + 15 * w, MIX=80 + 20 * w, SIZE=70 + 9 * w, GAP=40 + 30 * w,
+                                  EDGE=90 - 30 * w, SPRD=30 + 9 * w, LEV=100 - 20 * w)
+        rr = run_blocks(init, lambda b: sp_frame(sound, machines, {0: (lfo(b), 48.0)}, trig=(0,) if b == 1 else ()), 15)
+        judge("under an LFO, fractions and all", rr, sp_live(lfo, {1: 48.0}, 15))
+        fine_, SB.LV.FINE = SB.LV.FINE, ()
+        try:
+            steps_ = sp_live(lfo, {1: 48.0}, 15)
+        finally:
+            SB.LV.FINE = fine_
+        told = fsc_vs_live(rr, 0, steps_)[0]
+        res["control: whole knobs only is another model"] = {"ok": told > 5, "blocks": told}
+        if not told > 5:
+            bad.append("the fractions' control")
     for seed in range(3):
         r0 = random.Random(seed)
         kx = [r0.choice([0, 127, r0.randrange(128)]) for _ in range(16)]

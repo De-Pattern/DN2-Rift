@@ -50,6 +50,9 @@ PAGE2 = ("TUNE", "SPRD", "ALG", "FRQA", "FRQB", "RING", "COUP", "MIX")
 CONTROLS = PAGE1 + PAGE2
 TYPES = ("IMP", "DUST", "TONE", "CHIP")
 ALGS = ("SUM", "RING", "SCAN")
+# 0.62-t23: as CONTOUR's and STRATA's: these knobs keep the frame word's fraction while an LFO, a slide or a hand moves them (the two filters' frequencies
+# stepped); a knob that stands has none, so its sound is as before. TUNE is stock's word already; DENS, CLMP and MEM count in whole steps. (): as before
+FINE = ("SIZE", "GAP", "EDGE", "LEV", "SPRD", "FRQA", "FRQB", "RING", "COUP", "MIX")
 DEFAULTS = dict(TYPE=0, SIZE=40, DENS=56, GAP=40, EDGE=90, CLMP=30, MEM=0, LEV=100,
                 TUNE=64, SPRD=30, ALG=90, FRQA=60, FRQB=96, RING=60, COUP=20, MIX=80)
 INV127 = F(F(1.0) / F(127.0))

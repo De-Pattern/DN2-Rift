@@ -350,7 +350,7 @@ class SG(OP.OG):
             self.bump("kep", 4)
         if PP.KNOBS_FAST:
             p.ipass(9, 10)
-            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word, fine=tuple(CTRL.index(c_) for c_ in LV.FINE))
         else:
             self.ivloop("cnt1", one)
         from . import machines as SM
