@@ -19,3 +19,24 @@ code reads the same byte (its bit 0x20, "the software reset it"). `R20` after an
 likely the power was gone for longer. The other bits are not confirmed. It is a read of a status byte; nothing is written.
 
 **On a unit:** switch off and on, read `Rxx` (the figure for a normal power-on). After an unexpected restart, before switching off: read it again.
+
+## Every way stock's main OS resets the unit (2026-12-31)
+
+The owner (2026-12-31) doesn't think the supply dipped on 21 December. So the whole main OS was searched for the reset register (0xec090000) as an absolute address. It is written at seven
+places. By reading, in stock 1.11's code; nothing was tried on a unit:
+
+| where | what leads there | in a long save? |
+|---|---|---|
+| 0x40001aba, 0x400f1662, 0x400f1d28 | the input pin above: at once, by the +Drive's reset routine, or when the +Drive access has ended | **possible** |
+| 0x40005652 | an item of the start-up menu | no |
+| 0x400ce218, 0x400ce27c | the debug commands `#REBOOT` and `#REBOOT_INTO_MAINTENANCE_MODE` | only if sent to it |
+| 0x40138f5c | the end of an OS update, after "Success! Rebooting" | no |
+
+- **No watchdog:** the core watchdog's registers (0xfc040016, 0xfc04001b) are named nowhere. Had the bootstrap switched it on, the OS would have to serve it there, and every unit would restart.
+  An address built in two steps would escape this search.
+- **RIFT writes none of these registers** and touches neither the pin nor its interrupt; its one use is the read behind `Rxx`.
+- **The pin does not need a dip anyone would notice.** The handler acts on an edge and resets as soon as it reads the pin high again, so a very short glitch is enough, from the socket, the plug
+  or inside the unit. That this pin watches the supply is itself a reading of the code, not known from a schematic.
+- **Not covered:** a reset from outside the main OS's code (the processor's own, or another chip's), and a jump into the start-up code by a fault.
+
+So the reading still points at that pin, and does not say what moved it. `Rxx` after the next unexpected restart is what tells: `R20` for any of the seven above, anything else for a cause outside them.
