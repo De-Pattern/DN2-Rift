@@ -1712,8 +1712,11 @@ def render(p: Prog, L: Layout) -> None:
     def take():
         p.iconst(12, SM.MAIN_MARK)
         p.iop(9, 9, "AND", 12)
-        p.ifz(9, "NE", lambda: (p.ld(0, C["tmp"]), p.fconst(12, 10.0 ** (SM.MAIN_PLAY_DB / 20.0)),
-                                 p.fop(0, 0, "*", 12), p.st(C["tmp"], 0)))
+        p.fconst(12, 10.0 ** (SM.FLEX_PLAY_DB / 20.0))       # 0.62-t22: every take; a marked one MAIN_PLAY_DB more
+        p.ifz(9, "NE", lambda: p.fconst(12, 10.0 ** ((SM.FLEX_PLAY_DB + SM.MAIN_PLAY_DB) / 20.0)))
+        p.ld(0, C["tmp"])
+        p.fop(0, 0, "*", 12)
+        p.st(C["tmp"], 0)
     p.ifz(9, "LT", take)
     dec_at(p, L)
 

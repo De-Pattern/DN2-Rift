@@ -253,6 +253,10 @@ TRK_LEVEL_UNITY = 100
 # RIFT v0.21 (the mod's v0.71, a tester's numbers): a MAIN take on v0.67 (12) needed GAIN -8 to peak at
 # its source's -24 dBFS: 12 - 8 = 4. (Applied when a marked take plays: earlier takes follow)
 MAIN_PLAY_DB = 4
+# 0.62-t22 (the owner, 2026-12-31: "flex record gain needs to be boosted by +12db by default"): every FLEX take (a buffer half, whatever its source) plays
+# FLEX_PLAY_DB louder, a marked one on top of MAIN_PLAY_DB. On playback, never in the recording: nothing is clipped into a take, and takes already
+# recorded follow. A copy saved to a slot keeps the frames as they lie, so it plays that much quieter than the buffer. The RECORDER is as it was. 0: as before
+FLEX_PLAY_DB = 12
 MAIN_MARK = 0x8000
 GAIN_ZERO = 25                             # the index of 0 dB: 1..63 is -24..+38 dB
 CMD_OFFSET = 0xF00                         # the command block in the pool's directory page:

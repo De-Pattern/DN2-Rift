@@ -1185,12 +1185,17 @@ __attribute__((optimize("no-jump-tables"))) static void knob(int index, int delt
         else if (index == 5)
             rt_knob(7, delta);                  /* ARM: four detents a choice */
         else if (index == 4) {
-            /* v0.54 (owner): FUNC + turn moves R.LEN a bar (16 steps) a detent, onto the bars:
-             * 0 (MAX), 16, 32 .. 128; from 20, up is 32 and down 16 */
+            /* v0.54 (owner): FUNC + turn moves R.LEN onto the bars. 0.62-t22 (owner, 2026-12-31): 16, 32 .. 128, then MAX (0), each in turn: one bar an
+             * item, whatever its count (one item of a quick turn carries several detents, which jumped bars); from 20, up is 32 and down 16; under 16, down stays */
             extern int smp_func_held;
-            if (smp_func_held && delta)
-                rec_rlen = clamp(delta > 0 ? (rec_rlen / 16 + delta) * 16
-                                           : ((rec_rlen + 15) / 16 + delta) * 16, 0, 128);
+            if (smp_func_held && delta) {
+                if (delta > 0)
+                    rec_rlen = rec_rlen <= 0 || rec_rlen >= 128 ? 0 : (rec_rlen / 16 + 1) * 16;
+                else if (rec_rlen <= 0)
+                    rec_rlen = 128;
+                else if (rec_rlen > 16)
+                    rec_rlen = (rec_rlen - 1) / 16 * 16;
+            }
             else
                 rec_rlen = clamp(rec_rlen + delta, 0, 128);
         } else if (index == 3)
