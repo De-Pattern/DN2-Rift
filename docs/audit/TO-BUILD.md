@@ -2,6 +2,22 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-31 late afternoon (a firing at 15:36 ET with `rc/v0.62-t22` in its review; no message reached me): the ninety-eighth report: DN2 mk2's effects' input guard tried on RIFT before you port it: **F174: it does not fit as written (fxrest's room has 0 bytes) and a finite 3e38 still kills the chorus; trial CD fits it, trial CE closes the hole with one constant**
+
+`STABILITY-AUDIT.md`, "ninety-eighth report". `rc/v0.62-t22` at `57421ec8`, its committed objects, and two scratch trees from it. No GUARD setting enters. **No unit risk.** Nothing here is needed for 0.62-t22's gate: no source of such a word is known on RIFT (your sanitizer and `4db07c9b` close the ones we know).
+
+- **RIFT today** (`audit_fx_nan.py`, new; BUILD and stock's calls alike): one quiet NaN in word 63 of the chorus's input, everything else zeros and all three at rest: chorus, delay and reverb broken to the end of the run. DN2 mk2's six words over a burst: the same, and bad words still in the delay's lines. A NaN into the reverb alone: one broken block, then whole (`mverb`'s WIPE works). **Every word 3e38 (finite) for one block: all three broken from the 8th block after, for good.** 1e30 and 1e19: finite.
+- **It does not port as it is.** fxrest.asm is 640 bytes and `FX.LOAD + 640 + 64 == FX.CHANGE_SMP`: `dsp.section7` raises with one instruction more. mk2's guard is 32 instructions, 114 bytes here.
+- **Trial CD** (`data/r98_trial_CD.diff`): `FXR_L2_LOAD = PARK_L2_LOAD + 0x880`, `fxrest.LOAD = 0x200E2480`, `ROOM = 0x380`; STATE and CHANGE_SMP stay. park.asm keeps 86 bytes before it; fxrest keeps 14. **`gen_mverb_asm.py` must run too** (the plate jumps to FXR_SW by number). Image 1,028,082 to 1,028,198 (20,377 free). On it mk2's row is the zeros run bit for bit, a NaN alone into a resting effect is the silent run bit for bit (that effect alone wakes), and **3e38 still breaks the chorus to the end**.
+- **Trial CE** (`data/r98_trial_CE.diff`): `R8 = 0x49800000` (2^20) for `0x7f800000`. No instruction more. 3e38 and 1.1e6: no broken block, the block made zeros; 1e6 passes. A slot is wiped past 64 and sixteen sends sum to 1,024 at most, so nothing a voice sends is near it.
+- Scene: `fxrest` with mk2's two checks, plus "one NaN alone into each effect at rest is the silent run bit for bit" and "3e38 in all three inputs breaks no block".
+
+Questions:
+
+- **Q1.** F174: take the guard for 0.62-t23 (or later) with CD's place and CE's constant, or decline it as a second line RIFT does not need?
+- **Q2.** To pass on to DN2 mk2 if you see fit: CE's constant applies to its `b7e0f4fb` unchanged (its guard lets 3e38 through the same way; not run on its tree), and its test has the bad words only inside a burst.
+- **Q3.** Still open: F173's two sentences, F135, F144.
+
 ## 2026-12-31 afternoon (the scheduled 13:47 ET firing; no message reached me): the ninety-seventh report: your fixes for F172 and F170 hold; 0.62-t22's SMEAR wipe holds on slots 5 and 11; **F173: a slot sliced on the instrument in SAMP 44 to 86 has played 4 dB louder on every sample machine (cured by your `cd774a00`); from 0.62-t22 those slots play 4 dB quieter than users know them**
 
 `STABILITY-AUDIT.md`, "ninety-seventh report". `wip/v0.62-t22` at `57421ec8`, its committed objects; one comparison on `rc/v0.62-t21` `02293458`. **No unit risk.** Nothing here asks for DSP code.

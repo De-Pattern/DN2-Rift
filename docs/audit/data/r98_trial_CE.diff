@@ -1,0 +1,66 @@
+diff --git a/scripts/gen_fxrest_asm.py b/scripts/gen_fxrest_asm.py
+index 187393bb..8dfb0a82 100644
+--- a/scripts/gen_fxrest_asm.py
++++ b/scripts/gen_fxrest_asm.py
+@@ -178,6 +178,32 @@ def emit() -> str:
+     lab("wr_fx_iloud")
+     a("      R0 = 0x0;")
+     a(f"      DM({FX.R_AGE}, I4) = R0;")
++    a(f"      R0 = DM({FX.R_IN}, I4);")
++    a("      I0 = R0;")
++    a("      R1 = 0x7fffffff;")
++    a("      R2 = 0x0;")
++    a("      R12 = 0x10;")
++    lab("wr_fx_nscan")
++    for _ in range(4):
++        a("      R4 = DM(I0, M6);")
++        a("      R4 = R4 AND R1;")
++        a("      R2 = MAX(R2, R4);")
++    a("      R12 = R12 - 1;")
++    jmp("IF NE", "wr_fx_nscan")
++    a("      R8 = 0x49800000;                 // 2^20: no number, or a finite word no voice can send (trial CE)")
++    a("      COMP(R2, R8);")
++    jmp("IF LT", "wr_fx_run")
++    a("      I0 = R0;")
++    a("      R0 = 0x0;")
++    a("      R12 = 0x40;")
++    lab("wr_fx_nfix")
++    a("      R2 = DM(0, I0);")
++    a("      R4 = R2 AND R1;")
++    a("      COMP(R4, R8);")
++    a("      IF GE R2 = R0;")
++    a("      DM(I0, M6) = R2;")
++    a("      R12 = R12 - 1;")
++    jmp("IF NE", "wr_fx_nfix")
+     lab("wr_fx_run")
+     a(f"      R0 = DM({FX.THIS:#x});")
+     a(f"      DM({FX.RAN:#x}) = R0;")
+diff --git a/src/dnfw/waverider/dsp.py b/src/dnfw/waverider/dsp.py
+index 87fcb8a5..fe23834e 100644
+--- a/src/dnfw/waverider/dsp.py
++++ b/src/dnfw/waverider/dsp.py
+@@ -307,7 +307,7 @@ METRO_SITE_SW, METRO_PLAYER_SW = 0x1C3093, 0x1CA84E
+ # when nothing is sent to them. fxrest.asm stands at the engine's three calls (CJUMP; its two pushes stay) and at mverb.asm's end; its code and state are in
+ # park.asm's room, between it and metro.asm. False: stock's calls, the guard's tail as it was
+ FXREST = True
+-FXR_L2_LOAD = PARK_L2_LOAD + 0x900                       # 0x200e2500 (park.asm is 2,068 bytes since F72; 0x200e2400 until then)
++FXR_L2_LOAD = PARK_L2_LOAD + 0x880                       # 0x200e2500 (park.asm is 2,068 bytes since F72; 0x200e2400 until then)
+ FXR_SW = 0xB80000 + (FXR_L2_LOAD - 0x20000000) // 2
+ # 2026-12-26 (docs/stability/idle-chain.md): stock's track chain, two stages left out while they do nothing, bit for bit: a track's overdrive with OVER at 0
+ # (its two calls), and its sends with the three at 0 (a jump in the mixer). Its code is between fxrest.asm's state and metro.asm. False: stock's code
+diff --git a/src/dnfw/waverider/fxrest.py b/src/dnfw/waverider/fxrest.py
+index cc0feecb..1b4494a0 100644
+--- a/src/dnfw/waverider/fxrest.py
++++ b/src/dnfw/waverider/fxrest.py
+@@ -37,9 +37,9 @@ QUIET_EXP = -25
+ QUIET_BITS = struct.unpack("<I", struct.pack("<f", 2.0 ** QUIET_EXP))[0]
+ 
+ COST_MOST = 160_000                        # the most one effect's record holds: twice the reverb's 78,800 in the runner
+-ROOM = 0x300                               # the code, then the state (zeros but for the records' constants), which stays at 0x200e2800
++ROOM = 0x380                               # the code, then the state (zeros but for the records' constants), which stays at 0x200e2800
+ STATE_BYTES = 0x100
+-LOAD = 0x200E2500                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)
++LOAD = 0x200E2480                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)
+ STATE = LOAD + ROOM
+ SAVE_R4, SAVE_R8, SAVE_R12, SAVE_I0 = (STATE + 4 * k for k in range(4))
+ THIS, RAN, T0, SPENT = (STATE + 0x10 + 4 * k for k in range(4))

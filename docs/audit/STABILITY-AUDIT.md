@@ -16829,3 +16829,93 @@ No guard enters (the model alone; the DSP is held to it bit for bit by `smp`). B
 - The container's clock runs slow; the LOG's times are estimates. No helper agents; one runner at a time.
 
 Findings F1 to F173. Undecided: F135, F144, F173. Next, in this order: (1) the decision on F173's two sentences, and 0.62-t22's candidate when it is pushed (its new DSP lines are read; `smrnan` on a second slot if the scene gets the line); (2) directions 1 and 2 on stage 2's words, which the last five passes gave to the candidates; (3) STRETCH and a loop's wrap at the edge on OFF; (4) FIELD on the unit's memory clock, the 8 + 8 with the mark.
+
+## 2026-12-31 late afternoon (a firing at 15:36 ET, as `rc/v0.62-t22` went to its review; no message reached the session): the ninety-eighth report: DN2 mk2's guard at the send effects' inputs, tried on RIFT before anyone ports it: **F174: it does not fit as it is (fxrest's room has 0 bytes; the build refuses it), and as written a finite word of 3e38 still kills the chorus until power-off; trial CD fits it (116 bytes of image), trial CE closes the hole at no further cost**
+
+Measured on `rc/v0.62-t22` at `57421ec8` (its committed objects) and on two scratch trees made from it (trials CD and CE, assembled with selas at the bench's pin; thrown away after the runs). **No GUARD setting enters any row**: the effects' inputs are poked where stock calls the first effect, and fxrest's rest logic does not read GUARD. **No unit risk.** One correction to report 97's tooling is at the end; no correction to its findings.
+
+### (a), (b) What is new since report 97
+
+Nothing new on `rc/*`, `wip/*` or `stab/*`: `rc/v0.62-t22` was pushed at the commit report 97 measured. No decision on F173, F135 or F144 yet (the candidate is in its review). No question to me. One new project doc, `claude/HANDOFF-dn2mk2-to-rift-and-auditor-effects-input-guard-2026-12-31.md` (15:09 ET): DN2 mk2 has put a guard at the three send effects' inputs (`rel/v123` `b7e0f4fb`) and says RIFT "should port as it is (your addresses)". This pass is that port, tried and attacked before the build session spends time on it.
+
+### 1. What RIFT does today (the reproduction; `57421ec8`)
+
+`scripts/audit_fx_nan.py` (new): RIFT's `step_fxrest` with rows of its own; 40 settling blocks, the bad words on block 8 or 9, 40 blocks after. BUILD is the candidate; PLAIN is the same image with stock's three calls back. An output block is "broken" when one of its 64 words has an exponent of all ones.
+
+| what goes in, for ONE block | chorus | delay | reverb |
+|---|---|---|---|
+| DN2 mk2's six words (NaN, signalling NaN, both infinities) over a burst, all three inputs | broken on that block, whole for 7, **broken from the 8th block after to the end** | the same | the same |
+| ONE quiet NaN, word 63 of the **chorus's** input, everything else zeros, all three at rest | **broken to the end** (33 of 41 blocks) | **the same** (it woke; nothing was sent to it) | **the same** |
+| the same, the effects awake | the same | the same | the same |
+| one NaN into the **delay's** input alone | whole | 1 block broken, then whole for the 40 blocks I ran | 1 block broken |
+| one NaN into the **reverb's** input alone | whole | whole | 1 block broken, then whole |
+| every word 1e19, all three inputs | finite; still 8.8e15 forty blocks later | finite | finite, silent |
+| every word 1e30 | finite; 8.8e26 forty blocks later | finite | finite, silent |
+| **every word 3e38 (a finite float)** | **broken from the 8th block after to the end** | **the same** | **the same** |
+
+BUILD and PLAIN give the same counts in every row. So on RIFT today:
+
+- **One bad word in the chorus's input silences all three send effects for good**, with every send between them at 0 (0 x NaN is NaN: DN2 mk2's finding, now measured on RIFT's image). After DN2 mk2's row the delay's two lines still hold bad words when the run ends (7 and 8 of every fourth word I read).
+- **RIFT's plate does heal itself** (`mverb.program.WIPE`): a bad word into the reverb alone costs one output block. It does not save the reverb while the chorus feeds it bad words every block.
+- **A finite word is enough.** 3e38 in the inputs for one block becomes "no number" inside the chorus eight blocks later (its line coming round) and stays. 1e30 does not.
+- The delay rows are short of proof either way: its line is 524,288 samples and my run is 2,624. That it stays whole for 40 blocks says nothing about when the line comes round. **Harness limit.**
+
+**What can put such a word there on RIFT.** Nothing I can name today. Every slot RIFT's machines write is wiped when it is not finite or past 64 before stock's chain reads it (`fascia.program.sanitize`), SMEAR's kept state since `4db07c9b`. What the sanitizer does not see: a stock FM track's own slot (types 0 to 4), and whatever stock's per-track chain (filter, overdrive, the sends' own sum) makes of a finite block. So this is a second line, not a known bug: **severity "function", latent**. Its cost if it ever happens is the worst a send effect can do short of a crash: no chorus, delay or reverb until the unit is switched off, and no setting brings them back.
+
+### 2. F174, first half: the port as DN2 mk2 wrote it does not fit
+
+`dsp.section7` raises `DspError` when `FX.LOAD + len(fxrest) + 64 > FX.CHANGE_SMP`. On `57421ec8` fxrest.asm is 142 instructions, **640 bytes**, and that sum is equal to `CHANGE_SMP` (0x200E27C0, the sixteen words `guard.sample_keep` uses, which RIFT added at the end of this room and DN2 mk2 does not have). **The room has 0 bytes.** DN2 mk2's guard is 32 instructions, 114 bytes on RIFT's code (754 in all): the build stops.
+
+**Trial CD (`data/r98_trial_CD.diff`): the code loads 128 bytes earlier.** `dsp.FXR_L2_LOAD = PARK_L2_LOAD + 0x880`, `fxrest.LOAD = 0x200E2480`, `fxrest.ROOM = 0x380`; `STATE`, the records and `CHANGE_SMP` stay where they are, so no other object's addresses move. park.asm ends 214 bytes before today's load: 86 are left (the check asks for 64). After it fxrest has 14 bytes of room.
+
+- **mverb.asm must be regenerated too** (`gen_mverb_asm.py`): it jumps to `FXR_SW` by number (0xbf1280 to 0xbf1240). `gen_fxrest_asm.py` and `--assemble` alone leave the plate jumping 64 words into the new code. Everything else reassembles unchanged.
+- **Cost: 116 bytes of the DSP image** (1,028,082 to 1,028,198 unpacked, by `dsp.section7`; **20,377 bytes free after it**). My standing brief says the image has under 200 bytes free; on this candidate it has 20,493.
+- `docs/memmap-footprint.json` will want fxrest's and park's rows again (the code's place moved).
+- **Time, by reading, not measured:** an effect whose input is loud scans its 64 words four a turn: about 232 instructions a block for each such effect, in the stretch between fxrest's two clock reads that no record counts (the input scan is there already: up to 448 instructions when the input is silent and the effect awake, a few when it is loud). So the dearest case does not grow; the loud case grows by about 700 cycles a block for three effects. The guard holds tens of thousands for them.
+
+**Trial CD run (the same rows; BUILD only):**
+
+| row | result on CD |
+|---|---|
+| DN2 mk2's six words over a burst | no broken block in any of the three; **bit for bit the run with zeros in those six places**; no bad word left in the delay's lines |
+| one NaN alone into the chorus, at rest | no broken block; the chorus alone wakes (it ran 41 blocks on zeros); **bit for bit the silent run** |
+| the same into the delay, into the reverb | the same, each alone |
+| the three rows with the effects awake | no broken block |
+| 1e19, 1e30 | as today (finite) |
+| **3e38, all three inputs** | **the chorus broken from the 8th block after to the end.** The delay and the reverb stay whole: the guard at their inputs stops what the chorus sends them |
+
+So DN2 mk2's guard does what it says, also for a bad word that arrives alone into a resting effect (the scan's float compare takes a NaN as loud in the emulator; their own test has it only inside a burst). **Harness limit:** that a NaN counts as loud rests on the emulator's `COMP(F4, F1)`; by the processor's manual a compare with a NaN clears AZ and AN, which is "GE" too, but I cannot run it on a unit.
+
+### 3. F174, second half: a finite word gets through; trial CE
+
+The guard asks "is the exponent all ones". The chorus needs no such word to break: 3e38 is finite and goes through (row above). A voice that runs away passes through large finite values on its way to infinity, so the block before the one the guard catches is the one that does the harm.
+
+**Trial CE (`data/r98_trial_CE.diff`): one constant.** `R8 = 0x49800000` (2^20) where CD has `0x7f800000`. The same two loops then stop any word whose |bits| are 2^20's or more: every NaN and infinity (their bits are larger) and every finite word no voice can send. **No instruction more, the same 754 bytes.** Why 2^20: a slot is wiped past 64, sixteen tracks at a send of 1 sum to 1,024 at most, the engine's tracks run at 1/46 of full scale; 2^20 is a thousand times that sum and at least 1e24 times under where the chorus breaks (1e30 does not break it).
+
+| every word of all three inputs, one block (CE) | chorus | delay | reverb |
+|---|---|---|---|
+| 3e38 | whole, silent | whole | whole |
+| 1.1e6 (over 2^20) | whole, silent: the block was made zeros | whole | whole |
+| 1e6 (under) | passes: 884 forty blocks later, finite | whole | whole |
+
+DN2 mk2's NaN rows were not run again on CE (the compare is the same, the constant smaller: a word CD stops, CE stops).
+
+**F174, in one line.** Severity: function, latent (no source known on RIFT). Smallest reproduction: `AUD_ROWS=alone` (one NaN, word 63 of the chorus's input) and `AUD_ROWS=big AUD_BIG=3e38` on the candidate. Before: all three effects broken to the end of the run in both. After (CE): no broken block in either. Fix: CD's three constants plus DN2 mk2's 32 instructions with CE's constant; 114 bytes of fxrest, 116 of the image; mverb regenerated. **The runner scene that would hold it:** `fxrest` with DN2 mk2's two checks (their `bad=` rows and the control on stock's calls), and two more: one NaN alone into each effect at rest is the silent run bit for bit; 3e38 in all three inputs breaks no block.
+
+**What it leaves open, as DN2 mk2 says of its own:** the dry path (a bad word in a track's block still reaches the mix; the one broken reverb block in section 1 is of that kind), and an effect that is already broken before the guard is flashed stays so until power-off (its lines are not looked at).
+
+### 4. Directions
+
+- **Direction 1** (stage 2's design): not touched.
+- **Direction 2:** fxrest's guard adds no word that is kept between blocks. Nothing poked this pass.
+- **Direction 3:** nothing reproduced. The dead-effects case above matches no report I know of.
+- **Direction 4:** not touched.
+
+### Not done, and my slips
+
+- Not run: the delay's line coming round with a bad word in it (a run of 16,384 blocks, or the scene's own `echo` graft); DN2 mk2's NaN rows on CE; the memory map on either trial; the cost on the clock (read, not measured); `fxrest`'s own checks on CD or CE (my tool returns before them: the build session's step would run them on a port); anything on the ColdFire side. Report 97's list (STRETCH and a loop's wrap at the edge on OFF; FIELD on the unit's memory clock) is again not reached.
+- Standing asks: 1: this report is the draft for DN2 mk2 as well (trial CE's constant applies to its guard unchanged, and its own fxrest room should be checked for the same reason); a line in TO-BUILD for the build session to pass on. 2: the ledger not re-read this pass (two hours since report 97 read it). 3: nothing new.
+- My slips: (1) the tool's first version listed "whole blocks" by a slice of the list where it meant block numbers; the counts and the first broken block in the tables are right, the lists in `data/r98_fxnan_*.log` are that slice and should not be read (fixed in the committed tool). (2) the count of bad words in the delay's lines reads every fourth word, so for a single poked word a 0 proves nothing: I use it only for DN2 mk2's row. (3) I first queued the trial with the PLAIN control (twice the time) and requeued without it; the candidate's rows have the control, the trials' do not. (4) the candidate's short rerun and the third tree ran on a tool a few lines newer than the first run's (the added columns only).
+- The bench was rebuilt (`audit_bench_setup.sh` at `origin/rc/v0.62-t22`; the stock files from the owner's project, outside every repository). The container's clock runs slow: the LOG's times are estimates. No helper agents; one runner at a time.
+
+Findings F1 to F174. Undecided: F135, F144, F173, F174. Next, in this order: (1) the decisions on F173 and F174, and the port of the guard if it is taken (its scene's four checks); (2) directions 1 and 2 on stage 2's words; (3) the delay's line with a bad word, run to where it comes round; (4) STRETCH and a loop's wrap at the edge on OFF.
