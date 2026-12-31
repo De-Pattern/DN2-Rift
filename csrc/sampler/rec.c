@@ -1540,7 +1540,7 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
 /* 0.62-t21, STRATA FIELD (dnfw.strata.field): a row of its own in MACHINE SEL, never a machine number in a sound. The track is STRATA (29) with a mark in a
  * record STRATA does not use, which the DSP reads. Picked from the other of the two, the sound stays as it is and only the mark changes; from any other
  * machine it is STRATA's commit, then the mark. MACHINE SEL asks str_field_type what a track holds, so the right row is marked and a YES on it closes */
-#define STR_T 29
+#define STR_T WR_STR_TYPE
 #define FIELD_WORD(t) (*(volatile unsigned short *)(KIT + 52u + 1163u * (u32)(t) + 0x14u + 2u * WR_STR_FIELD_SLOT))
 #define TYPE_OF ((u32 (*)(u32, u32))0x4003134Eu)
 static void str_field_set(u32 track, u32 v)

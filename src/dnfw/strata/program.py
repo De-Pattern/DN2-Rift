@@ -985,7 +985,8 @@ class TG(OP.OG, FieldGen):
             if LV.ERO_SLEW:                          # (rel is the ramps' to write, after this: until then the partial's leave to slew)
                 self.cmp(c("te"), "GT", c("atk"), lambda: self.set(R("rel"), k(1.0)))
         if LV.ERO_SLEW:
-            self.fz(R("rel"))
+            # (es is 2 from a change of FIELD under the note until the level has arrived: leave to slew wherever erosion is not in play)
+            self.set(R("rel"), R("es") - k(1.0)) if FIELD else self.fz(R("rel"))
         eroded = lambda: self.cmp(e("EROD"), "GT", k(0.0), lambda: self.icmp(self.Ri("nz"), "NE", 0, erode))      # noqa: E731
         self.icmp(self.ci("ffld"), "EQ", 0, eroded) if FIELD else eroded()
         self.set(R("tgt"), c("a"))

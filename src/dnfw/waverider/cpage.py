@@ -110,7 +110,7 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["WR_LIG_EDIT"] = 0
         from ..strata import machines as _stm       # 0.62-t21: STRATA FIELD's row (rec.c str_field_*)
         defines.update({"WR_STR_FIELD": int(_stm.FIELD), "WR_STR_FIELD_REC": _stm.FIELD_RECORD, "WR_STR_FIELD_MARK": hex(_stm.FIELD_MARK) + "u",
-                        "WR_STR_FIELD_ROW": _stm.FIELD_ROW, "WR_STR_FIELD_SLOT": 64})
+                        "WR_STR_FIELD_ROW": _stm.FIELD_ROW, "WR_STR_FIELD_SLOT": _stm.FIELD_SLOT, "WR_STR_TYPE": _stm.TYPE})
         defines["WR_RIFT"] = int(_pp.RIFT)       # RIFT v0.17: md_page.c, the Machinedrum's and Monomachine's pages, left out
         _ = _pp
         from ..ligature import wire as _lw          # RIFT v0.12: LIGATURE's wirings (link.c, pools.c)

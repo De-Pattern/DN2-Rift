@@ -1060,12 +1060,14 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.iconst(11, floor))
+        if off_ask is not None:                # 0.62-t21 (F167; before the setting's mask: F172, REVIEW-v0.62-t21 B1): what SAFE asks: OFF's margin
+            p.iop(12, 9, "MAX", 11)            # before HARD below, so OFF is never the stricter, and never without one
+            p.st(off_ask, 12)
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
     if expect is not None:
         expect(p)                              # RIFT v0.20: may raise R9 (keeps R8)
-    if off_ask is not None:
-        p.st(off_ask, 9)                       # 0.62-t21 (F167): what SAFE asks: OFF's margin before HARD below, so OFF is never the stricter
     if trig is None:
+        assert off_ask is None
         mode(p)                                # RIFT v0.31: the GUARD setting
     else:
         _mask_only(p, floor)                   # RIFT v0.41: OFF expects nothing of a sounding voice; a strike its floor less P/8

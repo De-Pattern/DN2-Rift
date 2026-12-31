@@ -18,6 +18,7 @@ class FieldGen:
         from ..fascia import machines as FM
         p, C = self.p, self.L.C
         slot = next(s[1] for s in FM.SLOTS.values() if s[0] == SM.FIELD_RECORD)
+        assert slot == SM.FIELD_SLOT
         p.ld(10, C["k146"])
         PP.half(p, 4, 168 + 2 * slot, 10)
         p.iconst(12, SM.FIELD_MARK)
@@ -26,7 +27,16 @@ class FieldGen:
         p.st(C["ffld"], 0)
 
     def f_begin(self) -> None:
-        """the render's start: field.Field.note if FIELD is on and this note's events have not begun"""
+        """the render's start: a change of the choice under the note lets every partial slew (es 2, live); field.Field.note if FIELD is on and this
+        note's events have not begun"""
+        from .program import k
+        p = self.p
+
+        def turned():
+            self.ld(0, self.ci("ffld"))
+            self.ld(1, self.Vi("fwas"))
+            p.if_(0, "NE", 1, lambda: self.recs(lambda: self.set(self.R("es"), k(2.0))), kind="i")
+        self.cmp(self.V("t"), "GT", k(0.0), turned)
         self.icmp(self.ci("ffld"), "NE", 0, lambda: self.icmp(self.Vi("fwas"), "EQ", 0, lambda: self.rt("st_fnote", self.f_note)))
         self.ld(0, self.ci("ffld"))
         self.st(self.Vi("fwas"), 0)

@@ -6770,6 +6770,22 @@ def step_stfield(init, sound, machines) -> dict:
     turns = lambda b: (b // 8) % 2 == 0          # noqa: E731
     rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (ke, 50.0)}, trig=(0,) if b == 1 else (), field=(0,) if turns(b) else ()), 32)
     judge("on, off, on and off under one note", rr, st_live(lambda b: ke, {1: 50.0}, 32, field=turns))
+    # (REVIEW-v0.62-t21 B5: the panels above end before the first event: FLOW 127's comes at block 60. Here events, answers, waits and kicks run)
+    from dnfw.strata import field as FDl         # noqa: PLC0415
+    kv, events, hit0 = SB.panel_knobs(EROD=127, FLOW=127, COHE=127, TURB=90), [], FDl.Field.hit
+
+    def hit(self, j, st, q, cpl, answer):
+        events.append(bool(answer))
+        return hit0(self, j, st, q, cpl, answer)
+    rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (kv, 50.0)}, trig=(0,) if b == 1 else (), field=(0,)), 160)
+    FDl.Field.hit = hit
+    try:
+        want = st_live(lambda b: kv, {1: 50.0}, 160, field=always)
+    finally:
+        FDl.Field.hit = hit0
+    judge("160 blocks with events", rr, want)
+    res["events"] = {"all": len(events), "answers": sum(events)}
+    print(f"    strata field events: {len(events)}, {sum(events)} of them answers", flush=True)
     rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (ke, 45.0), 1: (ke, 57.0)}, trig=(0, 1) if b == 1 else (), field=(1,)), 16)
     judge("a plain STRATA beside it (track 1)", rr, st_live(lambda b: ke, {1: 45.0}, 16))
     judge("FIELD beside a plain STRATA (track 2)", rr, st_live(lambda b: ke, {1: 57.0}, 16, slot=1, field=always), t=1)
@@ -6779,6 +6795,7 @@ def step_stfield(init, sound, machines) -> dict:
     res["controls"] = {"field_told_from_plain": apart, "plain_told_from_field": apart2}
     print(f"    strata field controls: {apart} and {apart2} blocks told apart", flush=True)
     checks = {"FIELD bit-exact to its model, turned on and off under a note, and beside a plain STRATA; one bit off the mark is STRATA": not bad,
+              "the long panel has events and answers": len(events) > sum(events) > 0,
               "the comparison tells FIELD from STRATA both ways (controls)": apart > 0 and apart2 > 0}
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
@@ -9843,7 +9860,7 @@ def step_smpfull(init, sound, machines) -> dict:
             b_now["b"] = b
             if memory:                         # (steps_n starts again with each block's frame, so these do too)
                 counts.update({"L1": 0, "L2": 0, "DDR": 0})
-            f = base_frame(sound, machines, t0=SMg.TYPE_OF[name], overrides=smp_words(w), trigger=b in hits)
+            f = base_frame(sound, machines, t0=SMg.TYPE_OF[name], overrides=smp_words(w(b) if callable(w) else w), trigger=b in hits)
             f.put(SP.TEMPO_OFFSET, 120 * 120)
             return f.to_bytes()
         try:
@@ -9854,7 +9871,8 @@ def step_smpfull(init, sound, machines) -> dict:
         on = [v > 3e-3 for v in pk]
         print(f"    smpfull {name} ENTRY {E} mode {mode}{' memory counted' if memory else ''}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
               f"(line {P - TAILP})", flush=True)
-        last.update(words=costs, pk=pk, bits=[bytes(np.asarray(blk[0], np.float32)) for blk in rr["buffers"]])
+        last.update(words=costs, pk=pk, ends=ends[hits[0]:],     # (from the first note on: block 0 has the start-up's copies from DDR)
+                     bits=[bytes(np.asarray(blk[0], np.float32)) for blk in rr["buffers"]])
         slow = SPg.SMP_SLOW * 4 // 5             # (F166: the word kept before a block that goes sample by sample, no block's cost)
         return rr["ok"], on, max(c for c in costs if c != slow), max(ends)
     import numpy as np                           # noqa: PLC0415
@@ -9891,6 +9909,23 @@ def step_smpfull(init, sound, machines) -> dict:
     ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 270_000)
     checks["control (270,000, no room): silent"] = ok and not any(on)
     checks[f"control: our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
+    # 0.62-t21 (the auditor's F172, REVIEW-v0.62-t21 B1, B4): the dear blocks (PLAY at REV goes sample by sample, a note over the sounding one is two renders)
+    # near HARD, the memory counted: whatever starts ends inside the line, on OFF as on SAFE; and PLAY turned to REV under the note, which the cost kept from
+    # the block before cannot know (asked 12,000)
+    rev = {SMg.SAMP_REC: 1, SMg.PLAY_REC: 0, SMg.STRT_REC: 0}
+    ok, on, _dear, end = run("ONESHOT", cases["ONESHOT"], 270_000, mode=2)
+    checks["control on GUARD OFF (270,000, no room): silent"] = ok and not any(on)
+    for E in (222_000, 229_000, 240_000, 258_500):    # (a strike is let in until ENTRY 229,300 or so; from there on nothing starts)
+        ok, on, _dear, _end = run("ONESHOT", rev, E, mode=2, memory=True)
+        end = max(last["ends"])
+        checks[f"ONESHOT in reverse at {E:,} on GUARD OFF, a note over the sounding one: our part ends by P - TAIL (worst {end})"] = ok and end <= P - TAILP
+        if E <= 229_000:
+            checks[f"... and at {E:,} every note is heard within two blocks"] = len(on) == nb and all(max(last["pk"][h:h + 3]) > 1e-3 for h in hits)
+    for mode, nm in ((0, "SAFE"), (2, "OFF")):
+        for E in (240_000, 246_500):
+            ok, on, _dear, end = run("ONESHOT", lambda b: rev if b >= 16 else kick, 150_000, mode=mode, hits=(6,), tight=E, memory=True)
+            end = max(last["ends"])
+            checks[f"PLAY turned to REV under the note, the frame at {E:,}, {nm}: our part ends by P - TAIL (worst {end})"] = ok and end <= P - TAILP
     print(f"    smpfull checks: {checks}", flush=True)
     return {"ok": bool(checks) and all(checks.values()), "checks": checks}
 

@@ -4390,7 +4390,7 @@ def main() -> int:
             from PIL import Image                   # noqa: PLC0415
             lgf = lay["lg_force"]
             ls_ = ["func-src", "wait:20", "png:s0"]
-            for t in (18, 19, 20, 21, 22, 17, 23, *((24, 9) if "plateau" in GL.ORDER else ()), *((25,) if "contour" in GL.ORDER else ()), *((4,) if "midi" in GL.ORDER else ()), *((26,) if "spall" in GL.ORDER else ()), *((27,) if "contact" in GL.ORDER else ()), *((28,) if "chorus" in GL.ORDER else ()), *((29,) if "strata" in GL.ORDER else ())):
+            for t in (18, 19, 20, 21, 22, 17, 23, 31, *((24, 9) if "plateau" in GL.ORDER else ()), *((25,) if "contour" in GL.ORDER else ()), *((4,) if "midi" in GL.ORDER else ()), *((26,) if "spall" in GL.ORDER else ()), *((27,) if "contact" in GL.ORDER else ()), *((28,) if "chorus" in GL.ORDER else ()), *((29,) if "strata" in GL.ORDER else ())):
                 ls_ += [f"poke:{lgf:#x}:{t:08x}", "down", "wait:4", "up", "wait:5", f"png:t{t}"]
             ls_ += [f"poke:{lgf:#x}:ffffffff", "down", "wait:4", "up", "wait:5", "png:back",
                     "down", "wait:4", "down", "wait:4", "down", "wait:4", "down", "wait:4", "down", "wait:5", "png:one",
@@ -4447,14 +4447,19 @@ def main() -> int:
                         facts["MIDI: the DIN logo, and MIDI"] = same(pic("t4"), want["midi"]) and same(lbl("t4"), word("MIDI"))
                     facts["the synth logos keep SYN's label"] = all(same(lbl(f"t{t}"), lbl("s0")) for t in (18, 19, 20, 21))
                     facts["ONESHOT under the cursor: the DT2 logo and SAMP"] = same(pic("one"), want["dt2"]) and same(lbl("one"), word("SAMP"))
-                    facts["type 23 (no machine of ours): stock's picture, pixel for pixel"] = same(sh.get("t23"), sh.get("s0"))
+                    facts["type 31 (no machine of ours): stock's picture, pixel for pixel"] = same(sh.get("t31"), sh.get("s0"))
+                    from dnfw.strata import machines as _stl          # noqa: PLC0415
+                    if _stl.FIELD:                      # 0.62-t21: row 23 is STRATA FIELD, under STRATA's logo
+                        facts["STRATA FIELD's row: STRATA's logo, and SYN's label"] = same(pic("t23"), want["strata"]) and same(lbl("t23"), lbl("s0"))
+                    else:
+                        facts["type 23 (no machine of ours): stock's picture, pixel for pixel"] = same(sh.get("t23"), sh.get("s0"))
                     facts["a stock machine under the cursor: stock's picture, pixel for pixel"] = same(sh.get("back"), sh.get("s0"))
                     facts["the FLTR column: no logo drawn"] = "fltr" in sh and not any(same(sh["fltr"][10:42, 0:46], w) for w in want.values())
                     facts["no fault reported, no stack freed"] = not r.get("fault_reports") and not r.get("stack_frees")
                     good = all(facts.values())
                     why = json.dumps({k: v for k, v in facts.items() if not v})[:1200]
                 return good, ("MACHINE SEL: FASCIA, ORGAN, SILT, LIGATURE and JUNCTION (DRUM) show their logos, FLEX "
-                              "its own and REC, the other sample machines the DT2 logo and SAMP; type 23, stock's machines and the FLTR column keep "
+                              "its own and REC, the other sample machines the DT2 logo and SAMP; type 31, stock's machines and the FLTR column keep "
                               "stock's picture, pixel for pixel" if good else why)
             later("logos", "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire)",
                   "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire)",
@@ -4611,7 +4616,7 @@ def main() -> int:
         # 0.62-t21: STRATA FIELD's row by key; copy, paste and clear; a pattern change and back; only MACHINE SEL writes the mark, SAVE and LOAD carry it
         from dnfw.strata import machines as _stm            # noqa: PLC0415
         sf_ = [a.venv, "-u", "scripts/emu_field_row.py", "--snapshot", mb_snap, "--stock", stock_sec, "--png-dir", work / "field"]
-        sf_cmds = [(sf_, "field row: PASS"), ([*sf_, "--copy"], "field row: PASS"), ([*sf_, "--pattern"], "field row: PASS"), ([*sf_, "--part", "0/4"], "field row: PASS"),
+        sf_cmds = [(sf_, "field row: PASS"), ([*sf_, "--copy"], "field row: PASS"), ([*sf_, "--pattern"], "field row: PASS"), ([*sf_, "--keepers"], "field row: PASS"),
                    ([a.venv, "-u", "scripts/emu_field_mark.py", *fl_cmd[3:]], "field mark: PASS")] if _stm.FIELD else []
         rt_cmd = [a.venv, "-u", "scripts/emu_route_screen.py", "--snapshot", mb_snap, "--stock", stock_sec,
                   "--png-dir", work / "route", "--json", work / "route.json"]

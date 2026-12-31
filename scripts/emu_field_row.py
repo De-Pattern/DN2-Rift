@@ -23,15 +23,24 @@ def main() -> int:
     p.add_argument("--stock", required=True)
     p.add_argument("--png-dir", default=None)
     p.add_argument("--part", default=None, metavar="I/N", help="only every machine whose place in the list is I modulo N, after FIELD (the parts run at once)")
+    p.add_argument("--keepers", action="store_true", help="only the machines whose commit leaves the mark's word as it is (they kept it once, 2026-12-30)")
     p.add_argument("--copy", action="store_true", help="only the copies: [TRK] + [RECORD], another track, [TRK] + [STOP]; [TRK] + [PLAY] clears")
     p.add_argument("--pattern", action="store_true", help="only pattern changes, stopped: [PTN] + [TRIG 2] (another kit) and back to [TRIG 1]")
     a = p.parse_args()
-    part = [int(x) for x in a.part.split("/")] if a.part else None
     from dnfw.strata import machines as SM                        # noqa: PLC0415
     from dnfw.waverider import coldfire as CF                    # noqa: PLC0415
     order, S = CF.LIST_NEW, SM.TYPE
     at, bad = order.index(S), []
     assert order[at + 1] == SM.FIELD_ROW
+    part = None
+    if a.part:
+        i, n_ = map(int, a.part.split("/"))
+        part = lambda k, want: k % n_ == i                                        # noqa: E731
+    if a.keepers:
+        from dnfw.sampler import machines as SMg                                 # noqa: PLC0415
+        keep = {26, 28, 4, SMg.TYPE_OF["REPITCH"]}                               # SPALL, CHORUS, MIDI, REPITCH
+        assert keep <= set(order)
+        part = lambda k, want: want in keep                                       # noqa: E731
     r = Run(a.snapshot, pathlib.Path(a.stock).read_bytes(), a.png_dir)
     r.step = "settle"
     r.panel.settle(20_000_000)
@@ -57,7 +66,7 @@ def main() -> int:
         """from FIELD to other machines, then to STRATA and to FIELD again: the mark is never left"""
         cur, left, n = at + 1, [], 0
         for k, want in enumerate(order):
-            if k in (at, at + 1) or k % part[1] != part[0]:
+            if k in (at, at + 1) or not part(k, want):
                 continue
             n += 1
             for go in (k, at, at + 1):
@@ -109,7 +118,7 @@ def main() -> int:
              f"a FIELD track pasted there: type {r.types()[to]}, slot 64 {words(to)[64]:#x}, the turned knob {words(to)[KNOB]:#x}")
         told(words(track) == src, "the track it came from is as it was")
         trk(PLAY, "cleared")
-        told(r.types()[to] == S and words(to)[KNOB] != 0x3300, f"[TRK] + [PLAY] there: type {r.types()[to]}, slot 64 {words(to)[64]:#x}, the knob {words(to)[KNOB]:#x}")
+        told(r.types()[to] == S and words(to)[KNOB] != 0x3300 and words(to)[64] != SM.FIELD_MARK, f"[TRK] + [PLAY] there: type {r.types()[to]}, slot 64 {words(to)[64]:#x}, the knob {words(to)[KNOB]:#x}")
         return done()
     if a.pattern:
         PTN = (2, 6)

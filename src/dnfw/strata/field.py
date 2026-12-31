@@ -1,6 +1,6 @@
 """STRATA FIELD (the owner, 2026-12-30, by the site chat's prototype, mode 2): events among STRATA's partials. With EROD up, single partials wake, and with
 COHE a woken one may be answered by its seeded partner; the root steps back. Block-rate work only: twelve envelopes and pitch kicks, no added sample work.
-COHE here is the answering, not the phase coupling, so FIELD always plays by the partial (RING and BED off). float32 after every operation, as live.
+COHE here is the answering, not the phase coupling; RING and BED work as on STRATA. float32 after every operation, as live.
 
 Two generators: the voice's own (untouched) and this one, seeded at the note from the voice's seed. Against the prototype: three curves are cheap fits
 (1 - (1-q)^2.4, u^1.6, the waits' logarithm as a quotient); test_strata_field holds them to it."""

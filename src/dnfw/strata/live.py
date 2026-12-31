@@ -213,6 +213,8 @@ class Voice:
         out = np.zeros(n, np.float32)
         if not self.on:
             return out
+        if self.t > F(0.0) and bool(self.field) != self.fwas:   # 0.62-t21 (F170, REVIEW-v0.62-t21 B2): the choice changed under a sounding note: every
+            self.es = [2.0] * N                                 # partial slews to its new level (2: also where erosion is not in play)
         if self.field and not self.fwas:                      # (at the note, or at the block the choice comes in under it)
             self.field.note(self.eseed)
         self.fwas = bool(self.field)
@@ -322,6 +324,8 @@ class Voice:
                         self.ew[j], self.es[j] = bool(u <= thr), True
                 slew[j] = te > atk or self.es[j]
             target[j] = a
+        for j in range(N):
+            slew[j] = slew[j] or self.es[j] == 2.0
         amax = F(0.0)
         for j in range(N):
             amax = target[j] if target[j] > amax else amax

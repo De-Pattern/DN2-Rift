@@ -7,6 +7,7 @@ import sys
 import numpy as np
 import pytest
 
+from dnfw.strata import bench as B
 from dnfw.strata import field as FD
 from dnfw.strata import live as L
 from dnfw.strata import program as P
@@ -62,3 +63,33 @@ def test_the_guards_floor_with_field():
             field = mark == SM.FIELD_MARK
             want = P.FLOOR_COUPLED if {"RING", "BED"} & set(on) or ("COHE" in on and not field) else P.FLOOR_FIELD if field else P.FLOOR_FREE
             assert p.r[13] == want, (hex(mark), on)
+
+
+def _largest_step():
+    """the largest change of one partial's level over a block, as a share of the note's largest level, at the block FIELD is turned on (150) and off (300)"""
+    ks = dict(zip(L.CONTROLS, B.panel_knobs(EROD=100, FLOW=80, COHE=60)))
+    v, events, was = L.Voice(0), FD.Field(), []
+    for k in range(320):
+        v.field = events if 150 <= k < 300 else None
+        v.block(ks, 36.0, k == 0)
+        was.append(np.array(v.amp))
+    return {k: float(np.max(np.abs(was[k] - was[k - 1])) / max(x.max() for x in was)) for k in (150, 300)}
+
+
+def test_a_change_of_the_choice_under_a_note_is_no_step():
+    """F170: in one block the root went from an eighth of its level to all of it; every partial now goes at most a quarter of the way a block"""
+    assert max(_largest_step().values()) <= 0.26
+
+
+def test_off_keeps_what_safe_asks_before_hard():
+    """F172 (REVIEW-v0.62-t21 B1): the word OFF's margin is read from holds SAFE's asking on every setting"""
+    from dnfw.perc import guard as G
+    from dnfw.perc.dsl import Mem, Prog
+    for gmask, gshift in ((0xFFFFFFFF, -32), (0, -32), (0xFFFFFFFF, -2)):
+        for struck, want in ((False, 12_000), (True, 30_000)):
+            mem = Mem(lambda a: 0)
+            for a, x in ((0x5000, 3), (G.COST_SMP + 12, 7000), (G.GMASK, gmask), (G.GSHIFT, gshift & 0xFFFFFFFF), (0x5004, (8 << 16) if struck else 0)):
+                mem.put(a, x)
+            p = Prog("run", mem=mem)
+            G.around(p, 0x5000, G.COST_SMP, 0x254a60, lambda: None, trig=0x5004, floor=30_000, to_hard=30_000, off_ask=0x5008)
+            assert mem.get(0x5008) == want, (gmask, struck, mem.get(0x5008))

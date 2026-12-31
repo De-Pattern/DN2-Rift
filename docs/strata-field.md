@@ -1,4 +1,4 @@
-# STRATA FIELD (0.62-t21, trial)
+# STRATA FIELD (0.62-t21)
 
 Events among STRATA's partials: `src/dnfw/strata/field.py` (model), `field_dsp.py` (DSP, bit for bit), switch `strata.machines.FIELD` (`DNFW_FIELD=0` at build: STRATA untouched).
 
@@ -41,4 +41,7 @@ Before the mark, every STRATA of a FIELD build on FIELD: 8 + 8 pattern (340 bloc
 - If neither is safe by 2027-01-05 it waits (the owner's terms).
 
 ## Left
-The proofs above; a gate scene; memmap; the UI steps; one line in the build's test list.
+The CC 77 lock above. By key: a sound from the pool or the +Drive arriving on a track of the other choice; RELOAD after a pick. The owner's ear: with EROD up and FLOW at 0 the first event
+comes after 5.7 s (REVIEW-v0.62-t21 B3).
+
+The choice changing under a sounding note (F170): every partial goes at most a quarter of the way to its new level a block (`es` = 2), so no step.
