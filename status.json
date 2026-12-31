@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T23:52:24+00:00",
+ "updated": "2026-12-31T23:54:40+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 54,
    "total": 75,
    "frac": 0.72,
-   "status": "running: waverider_menu",
+   "status": "running: slides",
    "state": "run",
    "last": [
     "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued",
@@ -15,7 +15,7 @@
     "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 39/39 c",
     "RECORDER text inside its places, every state and R.LEN value (ColdFire): 8/8 checks: every centre-box m"
    ],
-   "log_written": "18:48"
+   "log_written": "18:53"
   }
  ]
 }
