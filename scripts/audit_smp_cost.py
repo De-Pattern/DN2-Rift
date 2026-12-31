@@ -12,6 +12,8 @@ AUD_E      ENTRY (default 150000); AUD_GMODE 0 SAFE (default), 2 OFF
 AUD_MEM=1  the clock the guard reads counts the slow memory as rprof's model does: K x (instructions + 0.95 x (4 L2 + 10 DDR)),
            the runner's own hooks' reads left out. Without it: K x instructions (the gate scenes' clock).
 AUD_POKE   block:value: the slot's cost word (guard.COST_SMP, slot 0) set to VALUE before our part of BLOCK (the poke test: does it fall?)
+AUD_AT     block:record=value,...: from BLOCK on the record holds VALUE (a knob moved under a sounding note; report 96)
+AUD_TIGHT  E2:from:to: blocks FROM to TO-1 have ENTRY E2 (the frame filling under a note, as smpfull's tight=)
 AUD_HITS   the trigger blocks (default 6,20,34); AUD_NB blocks (default 44)
 
 K 1.28, TAIL 348,000.
@@ -31,6 +33,8 @@ MEM = os.environ.get("AUD_MEM") == "1"
 HITS = tuple(int(x) for x in os.environ.get("AUD_HITS", "6,20,34").split(","))
 NB = int(os.environ.get("AUD_NB", 44))
 POKE = {int(a): int(b) for a, b in (x.split(":") for x in os.environ.get("AUD_POKE", "").split(",") if x)}
+TIGHT = [int(x) for x in os.environ.get("AUD_TIGHT", "").split(":") if x]      # E2:from:to: the ENTRY of blocks from..to-1
+AT = [(int(a), int(b), int(c)) for a, b, c in (x.replace("=", ":").split(":") for x in os.environ.get("AUD_AT", "").split(",") if x)]
 
 
 def step(init, sound, machines):
@@ -62,7 +66,7 @@ def step(init, sound, machines):
                                skips=m2.word(r.state, G.SKIPS) or 0)
         base = (b + 1) * P
         m2.poke(r.state, G.TAIL, TAILP)
-        m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK0, (base - (TIGHT[0] if TIGHT and TIGHT[1] <= b < TIGHT[2] else E)) & 0xFFFFFFFF)
         m2.poke(r.state, G.MARK, int(base + t(r)) & 0xFFFFFFFF)
         m2.poke(r.state, sets, SMg.SETS_MAGIC)
         m2.poke(r.state, sets + 4, GMODE)
@@ -77,7 +81,7 @@ def step(init, sound, machines):
         for k in ("L1", "L2", "DDR"):
             counts[k] = 0
         counts["on"] = True
-        f = M.base_frame(sound, machines, t0=SMg.TYPE_OF[MACH], overrides=M.smp_words(WORDS), trigger=b in HITS)
+        f = M.base_frame(sound, machines, t0=SMg.TYPE_OF[MACH], overrides=M.smp_words({**WORDS, **{r: x for bb, r, x in AT if b >= bb}}), trigger=b in HITS)
         f.put(M.SP.TEMPO_OFFSET, 120 * 120)
         return f.to_bytes()
     try:

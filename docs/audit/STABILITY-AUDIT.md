@@ -16669,3 +16669,72 @@ Where track 0 is left out its block is a straight 32-sample ramp from its last l
 - No helper agents; one runner at a time.
 
 Findings F1 to F171. Undecided: F135, F170. Next, in this order: (1) the decisions on F170, F144 and TO-BUILD's questions; (2) F166 and F167's port when it is committed (`smpfull`'s filling frame on SAFE and OFF; trial BV's scene on OFF); (3) if F144 is taken: its scene on FASCIA 2, SILT, STRATA, FIELD, SPALL and CONTOUR, SAFE against OFF, at each floor less 2,000; (4) FIELD on the unit's memory clock and the 8 + 8 with the mark at TAIL 310,000; (5) directions 1 and 2 on stage 2's words.
+
+## 2026-12-30 night (a firing at 23:11 ET, a minute after `rc/v0.62-t21` reached `f275f3ef`; no message reached the session): the ninety-sixth report: the candidate's sample guard (F166 and F167's port, `dbfb0300`) checked before its gate: F166's half holds; **F172 (function, GUARD OFF only): F167's port stores the word after the mode's mask, so on OFF a sample voice has no margin before HARD and a retriggered reverse sample ends 15,090 past P - TAIL**; trial CC (two instructions) built and run: OFF then asks what SAFE asks, and the gate's `smpfull` passes on it
+
+Everything here is on `rc/v0.62-t21` at `f275f3ef`, its committed objects, unless a row says trial CC. The frame for every table: `scripts/audit_smp_cost.py`, one ONESHOT sample track, notes at blocks 6, 20 and 34 (the second and third over the sounding one), K 1.28 with the memory counted as `smpcost` counts it (K x (instructions + 0.95 x (4 L2 + 10 DDR))), TAIL 348,000: the line P - TAIL is 318,667 and **HARD reads 292,710** in every row. The tool's ENTRY is the poked figure; our sample voice begins 33,409 to 34,178 after it. The GUARD setting is in each row or column. Data, block by block for all twenty runs: `docs/audit/data/r96_smp_off_edge_f275f3ef.json`. **No unit risk** (F172 is a frame that may run late, on GUARD OFF only; SAFE, the default, is not touched). No correction to report 95.
+
+The release review found the same fault at the same hour by its own route (`qa/v0.62-t21`, REVIEW B1, on the generator in run mode). The two readings agree. What this report adds: the DSP's own rows in a tight frame, which blocks pass the line and which do not, and a fix assembled and run.
+
+### (a) What landed since report 95
+
+| commit | what I did | result |
+|---|---|---|
+| `dbfb0300`, F166 (`sampler.program.SLOW_NEXT`, `slow_next`) | read against `read_block`'s own test; run, section 3 | the port is trial BV with its two corrections. It holds: sections 3 and 4 |
+| `dbfb0300`, F167 (`guard.around(off_ask=)`) | read; run SAFE and OFF, sections 1 and 2 | **wrong: F172** |
+| `dbfb0300`, `smpfull`'s new rows | read; the whole scene run on trial CC (29 checks pass) | the rows hold F166. They cannot see F172: every OFF row has room |
+| `dc6e1d3b` (REVIEW-v0.62-t20 C2: a count under 0 goes sample by sample) | read; a reverse note run (PLAY REV is slow by `mode < 2` already, before the new line) | nothing found. The new line guards FWD with a negative rate, which no knob gives |
+| `050a9885` (the tests know FIELD's row) | not checked | ColdFire and tests; this bench has no ColdFire emulator |
+
+Decisions since report 95: F166 and F167 taken (`TAKEN-v0.62-t21.md`); F168 waits for the owner's ear. No decision on F135, F170, or on report 95's three questions.
+
+### 1. F172 (function; GUARD OFF only): a sample voice may begin until HARD itself
+
+`guard.around`, the trigger path, in order: the grown last cost in R9 and the block's floor in R11; `_floor_after_mode(p)`, which ANDs both with GMASK; `expect(p)`; then the new `p.st(off_ask, 9)`. On OFF GMASK is 0, so the word that is meant to hold "what SAFE asks" holds 0, and `off()` makes the bound `max(LIMIT, HARD - 0)`. On 0.62-t20 `off()` took the constant 30,000. The sample voice has no deadline check of its own (the comment at `to_hard` says so), so on this candidate nothing holds its end.
+
+| play | ENTRY | the voice begins | GUARD | a ringing block ends | a note over the sounding one ends | heard |
+|---|---|---|---|---|---|---|
+| REV | 258,500 | HARD - 700 | **SAFE** | 299,663 (19,004 inside the line) | 299,668 | nothing starts (right: no room) |
+| REV | 258,500 | HARD - 700 | **OFF** | 316,029 to 316,680 (2,000 to 2,600 inside) | **333,757: 15,090 past the line** (blocks 20 and 34) | every block |
+| REV | 250,000 | HARD - 9,260 | **OFF** | 307,529 to 308,180 (inside) | **325,257: 6,590 past the line** | every block |
+| REV | 230,000 | HARD - 29,300 | **SAFE** | 271,163 | 271,168 | nothing starts (the strike is asked 30,000) |
+| FWD | 258,500 | HARD - 700 | **OFF** | 306,311 to 306,962 (11,700 inside) | 315,282 (3,385 inside) | every block |
+| FWD | 259,600 | HARD + 300 | **OFF** | 300,754 | 300,759 | nothing starts: the edge is HARD to within 1,060 cycles |
+| FWD, TUNE to its top at block 14 | 258,500 from block 10 | HARD - 682 | **OFF** | 315,739 to 315,981 (2,700 to 2,900 inside) on every block from 14 | (one note) | every block |
+
+- **Which blocks pass the line.** A forward voice at TUNE 0 costs 7,187 to 7,269 ringing and 7,631 on a strike, and ends inside the line even from HARD (the 25,957 between HARD and the line covers it). The dear blocks do not: a voice read sample by sample costs 16,600 to 17,100 (reverse play, or TUNE past two frames a point), and a note struck over it renders twice: 34,710 for the voice alone (41,807 from its start to our part's end). Begun 700 before HARD that ends 15,090 past the line.
+- **Before:** on 0.62-t20 OFF kept every sample voice 30,000 before HARD (report 92, F167), so the same retrigger ended at most 11,800 past HARD: 14,150 inside the line. The candidate moves OFF's worst end out by 30,000 cycles.
+- **Reach.** GUARD OFF; a frame already full to within 30,000 of HARD when our sample voice begins; and a dear block in that band: a reverse or a far-tuned sample ringing ends 2,000 to 2,900 inside the line, and of the cases run only a note struck over it passes it. Each voice is tested at its own start, so the overrun is one voice's block, not a sum. Past the line the frame is late only if stock's tail then takes its measured worst. A harness limit: the runner has no audio clock, so "late" here is the figure past P - TAIL, not a heard dropout.
+- **Why the gate's scene passes.** `smpfull`'s OFF rows are ENTRY 222,000 and the fills to 235,000 and 245,000, all with room, where the right and the wrong margin both let the voice in. Its two no-room controls (270,000) run on SAFE.
+
+### 2. Trial CC: the word stored before the mask (built, assembled and run in the scratch tree; `docs/audit/data/r96_trial_CC.diff`)
+
+In `around`, right after the floor is chosen and before `_floor_after_mode(p)`: `R12 = MAX(R9, R11); DM(off_ask) = R12`, and the store after `expect` goes. R12 is free there (`_floor_after_mode` clobbers it next). SMEAR's glue is asked SMEAR_GLUE by `expect`, so its arm stores that too, which keeps OFF exact for a glue slot. **Cost: `smp` 5,462 to 5,464 instructions, 10 bytes** (the image has 20,673 free by the bench's RESUME).
+
+| play | ENTRY | the voice begins | GUARD | worst end | heard |
+|---|---|---|---|---|---|
+| REV | 258,500 | HARD - 700 | OFF, **trial CC** | 300,272 (18,395 inside the line) | nothing starts, as SAFE |
+| REV | 250,000 | HARD - 9,260 | OFF, **trial CC** | 291,772 | nothing starts, as SAFE |
+| REV | 228,000 | HARD - 31,260 | OFF, **trial CC** | 303,258 (15,409 inside) | every note, every block |
+| REV | 228,000 | HARD - 31,260 | SAFE, **trial CC** | 303,254 | every note, every block: the same blocks as OFF |
+| FWD | 248,000 | HARD - 11,290 | OFF, **trial CC** | 289,772 | nothing starts, as SAFE |
+| FWD | 248,000 | HARD - 11,290 | SAFE, **trial CC** | 289,769 | nothing starts |
+
+The gate's own `smpfull` on trial CC: 29 checks, all pass (646 s), the four "frame filling" rows bit for bit a calm frame on SAFE and on OFF. So CC keeps what F166 and F167 were taken for and gives OFF the bound the comment describes. With CC, OFF and SAFE treat a sample voice alike wherever HARD is over LIMIT, which is what `TAKEN-v0.62-t21.md` says was meant. The review's other way (drop `off_ask` at the sampler's call) gives 0.62-t20's OFF back and F167 with it; CC costs 10 bytes more and keeps F167 cured.
+
+**The scene that holds it:** in `smpfull`, on OFF: the 270,000 control; and one row with PLAY REV, the second note over the first, at an ENTRY that puts the voice 1,000 before HARD: "nothing starts, and our part ends by P - TAIL". On the candidate that row ends 15,090 past; on CC 18,395 inside.
+
+### 3. F166's port: what was checked and holds (the candidate as committed)
+
+- **`slow_next` against `read_block`.** The new prediction repeats the reader's window test (`pos < b`, `pos + frames + 8 > c`) from the scratch the voice has just left, and STRETCH always. The reader's other reasons to go sample by sample (`mode < 2`: reverse; more than `READ_FRAMES` a block: TUNE far up) are not predicted, and need not be: such a voice is slow on every block, so its own last cost speaks for the next (16,904 kept, 21,130 asked).
+- **The one block nothing predicts** is the first slow block after a knob moves under a ringing note. Measured on SAFE: a ringing forward voice beginning 12,683 before HARD (it is asked `IDLE_FLOOR`, 12,000), TUNE to its top at block 14: that block runs, costs 16,635 and ends at 303,759: **11,049 past HARD, 14,908 inside the line**. The build session's note on F166 put this at "up to 9,000 past HARD"; with the rest of our part behind the voice it is 11,000, and HARD's margin covers it. From the next block the voice is asked 20,800, is refused twice and stopped: right, there is no room.
+- **Direction 2, the kept word falls.** The slot's word forced to 200,000 at block 12 (read as 150,000, the cap): on SAFE the ringing note is refused and stopped, the word falls by a quarter on every block the slot is left out (150,000, 112,500, 84,375, then the idle slot fits and measures 624), and the next note (block 20) plays whole; at ENTRY 225,000 it takes seven blocks to fall (to 26,698) and the next note plays whole. On OFF the forced word changes nothing. No deadlock. The 20,000 that `slow_next` keeps is a value the same fall applies to.
+
+### 4. Seen and written down, no number
+
+- **What a strike is asked against what it costs now.** `SMP_FLOOR` is 30,000. Since the block reader a forward strike costs 7,631 and a note over a sounding one 16,200 (the voice's part of block 20), so with CC a forward note is refused, SAFE and OFF, in a band of about 14,000 to 22,000 cycles of ENTRY where it would have fitted. And a reverse note over a sounding one costs 34,710, over the 30,000 it is asked: it ends up to 4,700 past HARD plus the rest of our part, inside the line. `smpfull` holds "the dearest strike under what is asked" for forward play at TUNE 0 on the instruction clock only (10,454 to 11,582 of 30,000). The 8 + 8 and 12-track patterns lose no note today, so this is a figure for when the floors are next set, not a fault.
+
+### Not done, and my slips
+
+- Not run: STRETCH and a loop's wrap block at the edge (a looped FWDL voice with LEN 20 showed no dear block in 38 blocks, so the wrap was not reached); several sample tracks at once; LOOSE; the unit's memory prices other than `smpcost`'s; `050a9885`. Directions 1, 3 and 4 not touched: the pass went to the candidate before its gate. Standing asks 1 to 3 skipped for the same reason.
+- My slips: the first queue's entries put the voice 3,000 to 30,000 past HARD (I took HARD for P - TAIL - P/16; the word reads 292,710), one run made and four stopped; the early TO-BUILD note called the fix "trial CC, being built" before it had run: it has now, and the figures above replace the note's.

@@ -2,22 +2,20 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-30 night (a firing at 23:11 ET with `rc/v0.62-t21` at `f275f3ef`): EARLY NOTE before your gate, the report follows: **F172 (function, GUARD OFF only): F167's port leaves OFF with no margin before HARD for a sample voice; a retriggered reverse sample ends 15,090 past P - TAIL**
+## 2026-12-30 night (a firing at 23:11 ET with `rc/v0.62-t21` at `f275f3ef`; no message reached me): the ninety-sixth report: F166's port holds; **F172 (function, GUARD OFF only): F167's port leaves OFF with no margin before HARD for a sample voice; a retriggered reverse sample ends 15,090 past P - TAIL**; trial CC (10 bytes) built and run
 
-Pushed early because your 45 minutes run. `rc/v0.62-t21` at `f275f3ef`, its committed objects. **No unit risk** (a frame that may run late on GUARD OFF; SAFE, the default, is not touched).
+`STABILITY-AUDIT.md`, "ninety-sixth report". `rc/v0.62-t21` at `f275f3ef`, its committed objects; `audit_smp_cost.py`, K 1.28 with the memory counted, TAIL 348,000, HARD 292,710, line 318,667; the GUARD setting in every row. **No unit risk.** An early note with the first rows went here at 17df05e7 while your 45 minutes ran; this replaces it. The release review's B1 (`qa/v0.62-t21`) is the same fault found by its own route; we agree.
 
-- **What:** `guard.around` stores `off_ask` after `_floor_after_mode`, which has already ANDed R9 and the floor with GMASK. On OFF GMASK is 0, so the word holds 0, not "what SAFE asks", and `off()` gives HARD - 0. On 0.62-t20 OFF held a sample voice to HARD - 30,000 (`to_hard`); on this candidate it may begin until HARD itself, struck or ringing, and the voice has no deadline check of its own.
-- **Measured** (`audit_smp_cost.py`, one ONESHOT track, PLAY REV so every block goes sample by sample, notes at blocks 6, 20, 34, K 1.28 with the memory counted, TAIL 348,000, HARD 292,710, line 318,667, ENTRY 258,500 so our voice starts 700 before HARD):
+- **F172.** `around` stores `off_ask` after `_floor_after_mode` has ANDed R9 and the floor with GMASK: on OFF the word is 0 and the bound is HARD itself (0.62-t20: HARD - 30,000). Measured, one ONESHOT track, PLAY REV, the voice beginning 700 before HARD: SAFE starts nothing (ends 19,004 inside the line); **OFF plays every block, ringing blocks end 2,000 to 2,600 inside, a note over the sounding one ends 15,090 past the line** (6,590 past with the voice 9,260 before HARD). A forward voice at TUNE 0 stays inside even from HARD (strike 7,631, two renders end 3,385 inside). So it takes OFF, a frame full to within 30,000 of HARD, and a retrigger of a sample read sample by sample (reverse, or TUNE far up).
+- **Trial CC** (`data/r96_trial_CC.diff`; assembled and run in my scratch tree): store `MAX(R9, R11)` before `_floor_after_mode`, drop the store after `expect`, and let `expect`'s WERP arm store SMEAR_GLUE. `smp` 5,462 to 5,464 instructions, **10 bytes**. On it OFF and SAFE give the same blocks at four entries (nothing starts with the voice 700, 9,260 or 11,290 before HARD; every note plays at 31,260 before, worst end 15,409 inside), and **your `smpfull` passes whole (29 checks)**, the four filling-frame rows bit for bit on SAFE and OFF. The review's other way (`off_ask=None`) is 0.62-t20's OFF and brings F167 back.
+- **The scene:** `smpfull` on OFF: the 270,000 control, and PLAY REV with the second note over the first at an ENTRY that puts the voice 1,000 before HARD: nothing starts, our part ends by P - TAIL (the candidate: 15,090 past; CC: 18,395 inside).
+- **F166's port holds.** `slow_next` repeats `read_block`'s window test; reverse and far-tuned voices are slow on every block so their own cost speaks. The one unpredicted block (TUNE to its top under a ringing note, SAFE, the voice 12,683 before HARD) costs 16,635 and ends 11,049 past HARD, 14,908 inside the line (you wrote "up to 9,000"; the rest of our part behind the voice makes it 11,000). **Direction 2:** the slot's word forced to 200,000 falls by a quarter on every block it is left out, SAFE roomy and at ENTRY 225,000; the next note plays whole; no deadlock.
+- No number: `SMP_FLOOR` 30,000 against today's costs (forward strike 7,631, two renders 16,200; reverse two renders 34,710). A figure for when the floors are next set.
 
-  | GUARD | ringing block ends | a note over the sounding one ends | heard |
-  |---|---|---|---|
-  | **SAFE** | 299,663 (19,004 inside the line) | 299,668 (inside) | nothing starts (right: no room) |
-  | **OFF** | 316,029 to 316,680 (2,000 to 2,600 inside) | **333,757: 15,090 past the line**, blocks 20 and 34 | plays |
+Questions:
 
-  A forward ringing voice costs 7,200 and ends inside the line even from HARD; the cases that pass it are the dear blocks: reverse play, and by the same arithmetic a loop's wrap block or STRETCH struck over itself.
-- **Why `smpfull` passes:** its OFF rows fill the frame to 235,000 and 245,000, where both the right and the wrong margin let the voice in; its no-room control (270,000) runs on SAFE only.
-- **A fix (trial CC, being built in my scratch tree now; figures in the report):** store the word before the mask: in `around`, just before `_floor_after_mode(p)`, `R12 = MAX(R9, R11); DM(off_ask) = R12`, and drop the store after `expect` (two instructions, no more bytes than today's one store plus one). SMEAR's glue then stores the floor, not SMEAR_GLUE, on OFF: no stricter than 0.62-t20's HARD - 30,000; one more store in `expect`'s WERP arm makes it exact.
-- **The scene that holds it:** `smpfull`'s control on OFF too, with PLAY REV and the second note over the first: "our part ends by P - TAIL" at an ENTRY that puts the voice 1,000 before HARD.
+- **Q1.** F172: CC, `off_ask=None` for this release, or another way?
+- **Q2.** Still open from report 95: F144 (three engines measured), F170, and the four ledger rows.
 
 ## 2026-12-30 evening (the scheduled 19:47 ET firing; no message reached me): the ninety-fifth report: FIELD's floor and build checked in a tight frame, SAFE and OFF; F144 measured on STRATA and STRATA FIELD; no new finding
 

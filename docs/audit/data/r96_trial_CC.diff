@@ -1,0 +1,36 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index dfffa372..508a193a 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -1060,11 +1060,12 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
+         p.iop(10, 10, "AND", 12)               # this slot's note, this block
+         p.iconst(11, IDLE_FLOOR)
+         p.ifz(10, "NE", lambda: p.iconst(11, floor))
++        if off_ask is not None:                # trial CC (F172): what SAFE asks, taken BEFORE the mode's mask (on OFF the mask leaves 0)
++            p.iop(12, 9, "MAX", 11)
++            p.st(off_ask, 12)
+         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+     if expect is not None:
+         expect(p)                              # RIFT v0.20: may raise R9 (keeps R8)
+-    if off_ask is not None:
+-        p.st(off_ask, 9)                       # 0.62-t21 (F167): what SAFE asks: OFF's margin before HARD below, so OFF is never the stricter
+     if trig is None:
+         mode(p)                                # RIFT v0.31: the GUARD setting
+     else:
+diff --git a/src/dnfw/sampler/program.py b/src/dnfw/sampler/program.py
+index fabde2e8..2e9b0bff 100644
+--- a/src/dnfw/sampler/program.py
++++ b/src/dnfw/sampler/program.py
+@@ -4055,7 +4055,11 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
+         # Keeps R8; R9 the expected cost
+         p.ld(10, L.C["type"])
+         p.iconst(11, SM.TYPE_OF["WERP"])
+-        p.if_(10, "EQ", 11, lambda: p.iconst(9, SMEAR_GLUE), kind="i")
++        def glue():
++            p.iconst(9, SMEAR_GLUE)
++            if SMP_FIT and SLOW_NEXT:
++                p.st(L.C["x"], 9)              # trial CC: the glue's own ask is OFF's margin too
++        p.if_(10, "EQ", 11, glue, kind="i")
+     # RIFT v0.28 (testers, 2026-11-25: the sample machines laggy, glitching, "sound quality isn't as
+     # before"): a sample voice was expected to cost at least 60,000 cycles on every block, twice what one
+     # costs (ONESHOT and GRID about 30,000, the runner's rprof), so with a few tracks playing and the plate's
