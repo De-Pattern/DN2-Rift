@@ -287,7 +287,12 @@ def step_aud_post(init, sound, machines):
                     return sp_frame(sound, machines, {t: ((SPB_.panel_knobs(**_kw) if _kw else _spl_heavy()), 48.0 + 3 * t) for t in range(n_)}, trig=trn)
                 if a["scene"][0] == "t":
                     from dnfw.strata import bench as STB_
-                    return st_frame(sound, machines, {t: ((STB_.panel_knobs(**_kw) if _kw else _str_heavy()), 48.0 + 3 * t) for t in range(n_)}, trig=trn)
+                    # AUD_FIELD=0,2 in the environment (2026-12-30, report 95): those tracks carry STRATA FIELD's mark (a tree whose st_frame takes field=);
+                    # AUD_FIELD_OFF_AT=B: the mark leaves from block B (the choice changed under the note)
+                    _fl = tuple(int(x_) for x_ in __import__("os").environ.get("AUD_FIELD", "").split(",") if x_)
+                    if _fl and b >= int(__import__("os").environ.get("AUD_FIELD_OFF_AT", "1000000")):
+                        _fl = ()
+                    return st_frame(sound, machines, {t: ((STB_.panel_knobs(**_kw) if _kw else _str_heavy()), 48.0 + 3 * t) for t in range(n_)}, trig=trn, **({"field": _fl} if _fl else {}))
                 kn_ = CB.panel_knobs(**_kw) if _kw else _ctr_heavy()
                 return ct_frame(sound, machines, {t: (kn_, 48.0 + 3 * t) for t in range(n_)}, trig=trn)
             if a["scene"] == "d7":             # d7 (2026-12-13, the nineteenth report): dcrush's seven JUNCTION tracks with

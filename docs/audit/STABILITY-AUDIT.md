@@ -16573,3 +16573,99 @@ With FLOW at 0, which is STRATA's default, FIELD's first event comes 5.72 s afte
 ### Not run
 
 The DSP at the change (the model only, and the check that holds the DSP to it); FIELD under any load or guard (lsoak, the 8 + 8, a tight frame; OFF); `rprof` past block 40 (no event block on the cycle clock: the event's cost is from instruction counts); the memory map with FIELD's words (19 more voice words and 6 a partial, 91 in all); anything on the ColdFire (the row, the mark's guard in `smp_quant`, kit and pattern changes); `b87b527d` (link16 dropload, not run by the build session either); trial CA on the DSP. The 30-panel jump table leaves BED, RING, BLUR and DRV out so that levels can be read; `turn` (40 panels with them) was run and its measure, the largest sample step, cannot tell a click from a bright partial: not used.
+
+## 2026-12-30 evening (the scheduled 19:47 ET firing; no message): the ninety-fifth report: FIELD's floor (`e0cb0fb8`) and its build (`d8e46cd8`) checked in a tight frame, GUARD SAFE and OFF: the floor acts where it says, a FIELD voice's WHOLE word falls while the voice is left out, six FIELD voices give way without a click; **F144 (deferred as "the other engines are not measured") measured on STRATA and STRATA FIELD: for 4,000 to 6,000 cycles of ENTRY, SAFE plays every note and OFF none**; no new finding
+
+Everything here is on `wip/strata-field` at `d8e46cd8` (FIELD on in the build, the committed objects; nothing built). The frame for every table: `scripts/audit_post.py` (emulated cycles x K), K 1.28, TAIL 328,000: P - TAIL 338,667, **HARD 312,706** as the DSP's own word reads in every row. The GUARD setting is in each column. The tool's ENTRY is the poked figure: the walk's first voice begins 32,131 to 32,746 after it (the block's kind decides). One STRATA track unless said, C2, a note every 8 blocks, 34 blocks. The tool has one new switch (`AUD_FIELD=0,1,..`: those tracks carry FIELD's mark through `st_frame(field=)`; `AUD_FIELD_OFF_AT=B`: the mark leaves from block B). Data: `docs/audit/data/r95_field_tight_d8e46cd8.json` (every run below, block by block). **No unit risk found. No correction to report 94.**
+
+### (a) What landed since report 94
+
+| commit | what I did | result |
+|---|---|---|
+| `e0cb0fb8` (`FLOOR_FIELD` 36,000; with the mark COHE is not read; RING or BED ask 58,900; `st_frame(field=)`, `LSOAK_FIELD`, `rprof` F0 to F4) | read; `test/test_strata_field.py` run here (CPython, `d8e46cd8`): 15 passed; the floor measured on the DSP, section 1 | it is what report 94's point (iv) asked for, and it acts within 600 cycles of where the constant says. 36,000 is 2,000 more than I said was needed (my dearest free block: about 29,700 on the unit's clock); a margin, the build session's to choose. F171 is answered by the same commit: the frames carry the mark, and `stfield`'s two controls (FIELD told from plain, plain from FIELD) are stronger than the assert I asked for |
+| `f1d08e96` (a pattern and kit change carries the mark; the 8 + 8 over 1,000 blocks) | read only | the ColdFire half; this bench has no ColdFire emulator. Not checked |
+| `d8e46cd8` (FIELD on in the build; scene `stfield`; the gate's rows) | read; not run (the build session's steps were running on it) | `stfield`'s "on, off, on and off under one note" holds the DSP to the model bit for bit at the change. The model has F170's step in it, so the scene holds F170 in place too until F170 is decided |
+
+Decisions: none recorded on F170 or F171 (`TAKEN-stability.md` unchanged on the branch; F171 done in effect). The bench's RESUME (19:45) says F166 and F167 are taken in a tree not committed yet: nothing to check. Undecided of mine: F135, F170.
+
+### 1. FIELD's floor in a tight frame (one voice; SAFE first)
+
+Panel: DENS 127, EROD 127, FLOW 127, TURB 127, COHE 127, no RING or BED. On this clock a FIELD block of it costs 9,613 to 13,502 (the slot's WHOLE word); the same panel without the mark (plain STRATA, COHE coupling) 31,914 to 32,208 ringing, 36,305 on a first strike block, 34,732 on a retrigger's first block. "4/4": all four notes sound; "late": each retriggered note waits one block (0.67 ms) for room and then plays.
+
+| ENTRY | FIELD, GUARD SAFE | FIELD, GUARD OFF | plain, same panel, GUARD SAFE | plain, same panel, GUARD OFF |
+|---|---|---|---|---|
+| 220,000 | | | 4/4 | 4/4 |
+| 226,000 | | | 0/4 | |
+| 228,000 | | | 0/4 | 4/4 |
+| 240,000 | 4/4 | 4/4, late | 0/4 | the first note only (section 4) |
+| 242,000 | 4/4 | **0/4** | | |
+| 244,000 | 4/4, late | **0/4** | | |
+| 246,000 | 0/4 | | | |
+| 248,000 | 0/4 | 0/4 | | |
+| 250,000 to 300,000 (seven entries) | 0/4 | 0/4 (to 270,000) | | 0/4 (250,000) |
+
+- **The floor acts where the constant says.** SAFE lets a FIELD strike begin until HARD - 36,000 = 276,706. At 244,000 the first strike begins at 276,142 (in); a retrigger's block begins at 276,744 (38 over: it waits) and the next at 276,245 (in). At 246,000 nothing begins (278,142).
+- **What the mark buys under SAFE:** the same COHE panel plays to ENTRY 244,000 with the mark and to about 221,700 without (58,900 asked): 22,000 cycles of frame, for a voice that also costs a third (12,500 against 32,000).
+- **What both floors still refuse** (the known shape of a floor sized for the machine's dearest panel, not a new finding): from ENTRY 246,000 this FIELD voice is refused with 34,500 cycles to HARD and costs 13,500 at most; a lone track is silent there on SAFE and OFF. Stage 2's "asked what it costs" is what would change it.
+- A note struck over a sounding one: the old note fades to 0 over the strike block's 32 samples (the largest sample step 3% of the note's peak), one silent block, the new note. No step. The same without the mark.
+
+### 2. F144 measured on STRATA and STRATA FIELD (function; GUARD OFF only; deferred on 12-26 as "25,000 is FASCIA 2's figure; the other engines are not measured")
+
+On OFF every expectation is masked to 0, so `sooner`'s `MIN` is not taken and a strike is asked `TRIG_ROOM`, 40,000, before HARD (`c5dffbb8`; the comment in `guard.py` says so). On SAFE it is asked its own floor where that is under 40,000: FIELD 36,000 (new today), plain STRATA without COHE, RING or BED 34,000.
+
+| one voice, `d8e46cd8`, K 1.28 | ENTRY | GUARD SAFE | GUARD OFF |
+|---|---|---|---|
+| FIELD (section 1's panel) | 240,000 | 4/4 | 4/4, late |
+| | 242,000 | 4/4 | **0/4** |
+| | 244,000 | 4/4, late | **0/4** |
+| plain STRATA, the panel without COHE (floor 34,000; it costs 7,644 to 12,819) | 240,000 | | 4/4, late |
+| | 244,000 | 4/4 | **0/4** |
+| | 246,000 | 4/4, late | **0/4** |
+| | 248,000 | 0/4 | |
+
+OFF's edge is at a begin of 272,706 = HARD - 40,000 to the cycle (240,000: a first strike at 272,143 is in, a retrigger's block at 272,746 waits, 272,247 is in). So for 4,000 cycles of ENTRY on FIELD and 6,000 on plain STRATA the testers' workaround silences a track that SAFE plays whole. With FASCIA 2 (report 77) and SILT (report 79) that is three engines measured, and the cause is one line. **The fix is the one report 79 named:** on OFF, for this one test, the strike's own expectation before the mask (what SAFE uses), not a constant: trial BQ's 25,000 fits FASCIA 2 only. Not assembled by me for this tree; BQ was 2 bytes with a constant, and the unmasked figure needs one register kept across the mask, which I did not cost. **The scene that would hold it:** `gfloor` with a FIELD track and a plain STRATA track at a begin of HARD - 38,000: every note sounds on SAFE and on OFF.
+
+### 3. Direction 2 on the new voice: its WHOLE word, poked high, falls while the voice is left out
+
+`--poke WHOLE:13:250000 --poke-stamp 10` (STRATA's stamp), one held FIELD note, ENTRY 240,000, 80 blocks, SAFE and OFF (the same rows on both):
+
+| block | 12 | 14 | 20 | 30 | 45 | 60 |
+|---|---|---|---|---|---|---|
+| WHOLE | 13,502 | 249,024 | 243,248 | 233,916 | 220,584 | 208,015 |
+
+The voice is left out from block 13, and the word falls by 1/256 on every block it is left out (46 blocks: x 0.835, as measured). No deadlock. At this entry (40,500 of room) a word poked that high would let the voice back after about 520 blocks, 0.35 s (arithmetic, not run); a word up to 2.4 times the voice's cost still fits at this entry and leaves nothing out. Not run: the next strike after the poke (a strike is asked its floor, not WHOLE, by the code).
+
+### 4. Two things seen on the way; both known shapes, no number
+
+- **The mark leaving under a held note with COHE up** (`AUD_FIELD_OFF_AT=13`; a FIELD track becoming plain STRATA: MACHINE SEL, a paste, a pattern change). The block's cost goes from 13,502 to 32,138 in one block. At ENTRY 236,000 the note plays on, SAFE and OFF (the change block's largest sample step is 15% of the note's peak so far, against 9% the block before and 6% or less after: F170 seen on the DSP, by a measure too weak to rank it). At 244,000 on SAFE the first dear block runs whole and ends 4,421 before HARD; the next is refused (32,138 x 1.25 does not fit in 36,553), the voice fades out over a block and is silent for 32 blocks (21 ms), then returns. It is report 64's case (a knob turning COHE on in a held note) reached another way, and stage 2's to change.
+- **Plain STRATA with COHE up, GUARD OFF, ENTRY 239,800 to 240,000** (begins 271,950 to 272,750): the first note plays whole and every retriggered note is lost (a note every 34 blocks: 33 of 76 blocks heard; at 236,000 all three notes play). A retrigger's first block costs 34,732 where a ringing block costs 31,914 to 32,170; the block after it is asked 34,732 x 1.25 = 43,415 with 40,650 of room, refused, and it stays out until the next strike (by the code's rule a voice that has run is given up at `AFTER_WAIT`; the rows show only that it never comes back). The band is about 3,200 cycles of ENTRY wide, and SAFE plays nothing at all there (58,900 asked), so OFF is still the better setting in it. An edge, recorded so that nobody finds it twice.
+
+### 5. Six FIELD voices, the frame tightening (tracks 0 to 5, struck a block apart, section 1's panel)
+
+| ENTRY | GUARD SAFE | GUARD OFF |
+|---|---|---|
+| 150,000 | every note of every track; worst end 253,896 | the same |
+| 190,000 | every note; worst end 293,896 | the same |
+| 215,000 | every note starts, each one block late; tracks 1 to 5 play their notes to the next strike; track 0 (walked last) plays the first four or five blocks of each note, fades and is left out for the rest; worst end 307,477, no deadline cut | the same (307,476) |
+
+Where track 0 is left out its block is a straight 32-sample ramp from its last level to 0 (0.0334, .., 0.0022, 0.0011, 0), then exact silence: no step (sample dump, `--dump`, SAFE and OFF). The sixth voice begins at 301,634 and 1.25 x its 10,400 does not end by HARD. The same scene with six plain STRATA voices on the panel without COHE: the sixth begins at 297,768 (five FIELD voices cost 3,900 more than five plain ones on this panel) and is let in; every track plays.
+
+### 6. Standing asks
+
+1. Nothing drafted for DN2 mk2: FIELD is RIFT's only; F144's rule is in report 77's note already.
+2. **The ledger, read at its 09:18 ET state (the first read since report 66).** Six RIFT rows say "no answer found". For four of them the substance is on the tree at `d8e46cd8` (found by name, not run): the runner's four voices (`chain_init_repair` in `sharc_waverider_m5.py`, G14 in `sharc_dn2_fixups.py`); the ColdFire emulator's halved parameters (`scripts/emulib/emacfix.py`, called from `emu_machine_boot.py`, `emu_slides.py`, `emu_coupled_flex.py`; `emu_cf_frame.py` and the gate's `cfframe`); a write over our own code (`sharc_memmap.py`: `code_bytes`, `on_code`, "writes on our own code"); the held keys (`a3b85bbc`, the bench's RESUME). So those four want a line to QA, not work. Not checked: the L2 tables (12-05), the outside builder's ports (12-19), the floored products and the two handoffs beside them (12-25). Flagged in `TO-BUILD.md`.
+3. Nothing new on S1 or S2.
+
+### Not run
+
+`stfield`, `strata`, `rprof` and the memory map on `d8e46cd8` (the build session's, running as this pass began); the ColdFire half of FIELD (`f1d08e96`, the row, the mark by key); the 8 + 8 and the 12-track pattern with FIELD; LOOSE; the unit's memory clock (every row here is emulated cycles x 1.28); FIELD with RING or BED at a tight ENTRY (asked 58,900 by the code; one voice of it was costed in report 94); the poke followed by a strike; F144's fix assembled; trial CA on the DSP; section 4's two cases at any other panel. Directions 1 and 4 not touched; direction 3 only as far as "no click where a FIELD voice gives way".
+
+### Limits and slips
+
+- The first queue's entries were set from the tool's ENTRY as if it were the voice's begin: six of seven cells of the first SAFE run and all of the first OFF run's were past the floor and showed nothing; stopped and requeued 30,000 lower. The poke and the leave runs each carry one or two such empty cells (248,000, 249,000).
+- The tool's "started n/4" counts a strike as started if anything sounds within three blocks, so it read 2/4 where one note of four was heard (section 1's last column); the tables here are from the by-block rows.
+- I first took OFF's 40,000 for a new finding; it is F144, mine of 12-26, deferred. Found by reading TAKEN before writing.
+- The container's clock moves only while a command runs; the LOG's times are estimates.
+- No helper agents; one runner at a time.
+
+Findings F1 to F171. Undecided: F135, F170. Next, in this order: (1) the decisions on F170, F144 and TO-BUILD's questions; (2) F166 and F167's port when it is committed (`smpfull`'s filling frame on SAFE and OFF; trial BV's scene on OFF); (3) if F144 is taken: its scene on FASCIA 2, SILT, STRATA, FIELD, SPALL and CONTOUR, SAFE against OFF, at each floor less 2,000; (4) FIELD on the unit's memory clock and the 8 + 8 with the mark at TAIL 310,000; (5) directions 1 and 2 on stage 2's words.
