@@ -9,8 +9,9 @@ review, so it was taken, against the source 0.62-t21 was gated from (`02293458`,
 **How it was done: by reading.** This session has no emulator, no selas and no bench. `De-Pattern/DN2-Rift-bench` is
 not among this task's repositories (a scheduled run cannot add one), so the users' reports are QA's assessment of
 2026-12-31 from the project, by id. `test/test_sampler.py` does not import here (it wants the Machinedrum file the
-bench has), so **no gate step, runner scene or unit test ran**. The only numbers of mine are byte counts from
-`sharc_code.json` and arithmetic on constants in the tree; each says so. Figures quoted from the stability auditor's
+bench has), so **no gate step, runner scene or unit test ran**. Part 1's only numbers of mine are byte counts from
+`sharc_code.json` and arithmetic on constants in the tree; each says so. Part 2's are measured on JUNCTION's float
+model, which does run here. Figures quoted from the stability auditor's
 report 97 (which ran this same commit's DSP) are marked as its own.
 
 Read whole: the diff of `rec.c`, `sampler/program.py`, `sampler/machines.py`, `smear/stage.py`, `fascia/program.py`
@@ -27,8 +28,8 @@ right as read, and the auditor ran the first on slots other than 0.
 
 **One thing to settle before the gate, and it is about the owner's own request: the 12 dB lift lives only in the FLEX
 voice, so every road out of that voice is now 12 dB off (B1).** A take played by a FLEX track and recorded again comes
-in 12 dB hotter each time (16 dB through MAIN or IN) into a 16-bit take; TRIM's audition and the saved copy sit 12 dB
-(16 dB) under what the track just played. Before this release all three were level with each other by design ("at
+in 12 dB hotter each time into a 16-bit take; TRIM's audition and the saved copy sit 12 dB (MAIN, IN: 16 dB) under
+what the track just played. Before this release all three were level with each other by design ("at
 GAIN 0 a take plays at its source's level"). The scene `mainmark` holds the difference as intended, so the gate
 passes with it.
 
@@ -38,6 +39,8 @@ What a tester will meet besides:
    STRETCH any instrument-sliced slot changes length** (B2; the 4 dB is the auditor's F173, measured by it). The fix
    is right. The announcement does not say it yet, and the unit test would not catch the 4 dB coming back.
 2. **[FUNC] + D on R.LEN no longer reaches MAX by turning left** (C3): from 16 it stays. MAX is now past 128 only.
+3. **Part 2 (JUNCTION's hats and cymbals, on the model):** with MEM at 0 nothing glitches down to a hit every 5 ms; with
+   HAT's MEM up, equal hits come out up to 12.6 dB apart by design (J1): a candidate for the oldest unexplained report.
 
 ## Findings
 
@@ -51,18 +54,19 @@ is every FLEX voice, an empty half included. Nothing else changed: the recorder,
 (`recorder`'s docstring), BUS is the sum of those, MAIN is the whole mix: all three are after the voice's level.
 `record()` writes int16. So, at GAIN 0:
 
-| pass | TRK or BUS take's peak | MAIN or IN take's peak |
-|---|---|---|
-| the first take, of a source at -24 dBFS (the tree's own figure for a source, `machines.py` at `MAIN_PLAY_DB`) | -24 | -24 |
-| a FLEX track playing it, recorded again | -12 | -8 |
-| and again | 0: at the clamp | past it: clipped |
+| pass | the take's peak |
+|---|---|
+| the first take, of a source at -24 dBFS (the tree's own figure for a source, `machines.py` at `MAIN_PLAY_DB`) | -24 |
+| a FLEX track playing it, recorded again | -12 |
+| and again | 0: at the clamp |
+| a fourth | clipped |
 
-Arithmetic on the constants, not a run. On 0.62-t21 every row reads -24. Who meets it: anyone bouncing a FLEX track
+Arithmetic on the constants, not a run. On 0.62-t21 every row reads -24 by the tree's own design (a take plays at its
+source's level, MAIN's 4 dB included). For MAIN and IN I took that design at its word: if their tap is not exactly 4 dB
+under what is heard, their rows differ from these by that much a pass. Who meets it: anyone bouncing a FLEX track
 into another (the manual's "bounce"), and anyone recording MAIN while a FLEX track sounds, which the manual describes
 as the normal case ("a FLEX track sounding is recorded too, the Octatrack way"). The comment at `FLEX_PLAY_DB` says
-"nothing is clipped into a take"; that holds for the first take only. I did not find the clamp in `record()` itself
-(it truncates and masks to 16 bits); the tree's comments say the stage is clamped before it. If it is not, the third
-row wraps instead of clipping: worth one look.
+"nothing is clipped into a take"; that holds for the first take only. The stage is clamped to -1.0 .. 0.999969 before `record()` truncates it (read after the first push), so the third row clips and does not wrap.
 
 **(b) TRIM and the saved copy.** `pvmix` plays a preview at int16 / 131072, a figure v0.47 tuned so that "a take's
 preview" sits near a sample track at its default VOL and LEVEL (the comment's 0.48). With the lift the FLEX track
@@ -162,10 +166,67 @@ preflight's to print: with +100 bytes it is the first number to read.
 
 ## What nobody asked
 
-**Subsystem in turn: JUNCTION** (unchanged from the last two reviews: its hats and cymbals glitch is the oldest
-report without a cause; today's assessment has no new RIFT bug report to choose by). **It is not in this first push:**
-the report went up inside the 45 minutes with Part 1; JUNCTION follows as a second commit on this branch if the
-session's time allows, and the section below then says what was read.
+**Subsystem taken: JUNCTION's HAT and CYMBAL, on the model** (second commit, after the 45 minutes). Chosen in turn:
+its hats and cymbals glitch is the oldest report without a cause, and today's assessment has no new RIFT bug report
+to choose by. **How:** `junction/live.py` (the float32 model, numpy) run here; `Voice.trig`, the end of `Voice.block`
+and `machines.py`'s INERT lists read. **Not read:** `junction/program.py` (2,731 lines), `cym2_*`, the tables, the
+ColdFire page. Nothing ran on the DSP, so this says what the model does, and the DSP only as far as the gate holds it
+to the model. Scripts: in the session's scratchpad, not kept (each is under 30 lines: 16 or 24 hits of one voice at a
+fixed gap, note 60, velocity 1).
+
+Measured, defaults unless said (HAT: OPEN 64, DEC 64, MEM 0; CYMBAL is CYMBAL 2):
+
+| case | HAT | CYMBAL |
+|---|---|---|
+| 16 hits every 107, 53, 27, 13 and 5 ms: every sample finite | yes, all five | yes, all five |
+| the same: the loudest hit's peak over the quietest's | 2.2 to 2.4 dB | 0.5 to 0.9 dB |
+| 24 hits every 107 ms: energy of a hit, largest over smallest | 0.5 dB | 0.3 dB |
+| the same: spectral centroid, highest over lowest | 93 cents (11.5 to 12.1 kHz) | 61 cents |
+| the same with MEM 64 | **6.8 dB, 240 cents** | as MEM 0, bit for bit by its figures (MEM is marked inert there) |
+| the same with MEM 127 | **12.6 dB, 495 cents** | the same |
+
+The step from one hit's last sample into the next was also measured; on a noise source it is no larger than the steps
+inside a single hit (0.36 to 0.62 against 0.85 for HAT), so it says nothing either way.
+
+How long a voice runs after one hit (blocks of 32 samples; "heard" is the last block within 60 dB of the hit's peak):
+
+| type, DEC | heard | the voice runs | blocks run past it |
+|---|---|---|---|
+| HAT 0 / 64 / 127 | 640 / 1,269 / 2,536 | 688 / 1,356 / 2,631 | 48 / 87 / 95 |
+| CYMBAL 0 / 64 / 127 | 101 / 569 / 3,042 | 103 / 584 / 3,042 | 2 / 15 / 0 |
+| KICK 0 / 64 | 223 / 1,489 | 224 / 1,489 | 1 / 0 |
+| SNARE 0 / 64 | 185 / 790 | 226 / 790 | 41 / 0 |
+| CLAP 0 / 64 / 127 | 32 / 140 / 909 | **150** / 162 / 909 | **118** / 22 / 0 |
+
+What that gives:
+
+- **J1 (B, a candidate cause, not a confirmed one). HAT's MEM makes hits up to 12.6 dB apart.** By design since v0.49
+  (`Voice.trig`: "each hit different: pitch, tone, accent"), and 0 by default. With it up, the quietest of 24 equal hits is 6.8 dB (MEM 64) or 12.6 dB (MEM 127) under the loudest, and up to a
+  fourth away in brightness: from the player's seat that is a hat that
+  "glitches" or drops. On every other type MEM is the circuit's kept charge; on CYMBAL it does nothing. One name,
+  three behaviours, and nothing on the page says the HAT's is a randomiser. **Asked for:** the reporter's MEM value
+  (by id, in the bench); and for the owner's ear, whether 12.6 dB at the top is wanted or the accent's share should
+  be smaller.
+- **J2. At MEM 0 the model does not glitch** on any of the five rates, to 5 ms. So for a panel with MEM down the
+  cause is not in `live.py`'s hit or retrigger. What is left, none checked here: the guard leaving a strike out or
+  late in a full frame (the tree's own figures: `docs/stability/stage2.md`, "eight tracks struck at once, three notes
+  lost, FASCIA and two JUNCTION"; a hat has no body to hide a late or missing strike behind); a lock or LFO moving a
+  parameter that is latched at the trig; the DSP against the model on a retrigger (the gate's `jhatk`, `jstrike`).
+  **The report stays unexplained**, narrowed to those three and J1. The quickest way to split them: the FUNC line with
+  the glitching hat track selected, and whether it still glitches with every other track muted.
+- **J3 (C). A short CLAP runs 118 blocks after it can be heard; a short SNARE 41; a HAT 48 to 95.** `Voice.block` rests
+  a voice only when `n > 4800` (100 ms after the hit) and the block's peak is under -72 dBFS absolute. For CLAP at
+  DEC 0 the sound is 60 dB down after 21 ms and the voice is paid for 100 ms. Is 4,800 measured or assumed? The
+  comments give no measurement for it; it reads as a safe floor (and `si < ns` already keeps a voice with bursts due).
+  **Proposed, not done** (no bench: no cost and no bit-exact proof possible here): the floor from the hit's own
+  length instead of a constant. Saving: the voice's block cost x up to 118 blocks a clap; in cycles, unmeasured.
+  Size: under an hour with the bench, model and DSP together, bit-exact to the new model.
+- **The first five minutes with HAT:** the default hat is within 60 dB of its peak for 846 ms (OPEN 64, DEC 64), so on
+  sixteenths every hit lands on a ringing voice and the voice never rests. That is a sound choice, not a fault; it
+  means a default hat track costs a voice's time on every block of a pattern.
+
+**Next in turn:** JUNCTION's DSP half (`program.py`, and its strikes under the guard) if a session has the bench;
+else the next engine in MACHINE SEL's order.
 
 The charter's questions, for this diff:
 
@@ -214,7 +275,6 @@ None made: no bench, so no cost or likeness could be measured. None proposed.
 5. C3: the announcement's line on MAX.
 6. `machines.py`, at `FLEX_PLAY_DB`: "nothing is clipped into a take" is true of the first take only.
 7. `emu_coupled_flex.py` 1g: the check's name still begins "v0.53" for behaviour that is 0.62-t22's.
-8. One look that `REC_STAGE` is clamped before `record()` truncates (B1a).
 
 ## Not checked
 
@@ -224,4 +284,4 @@ None made: no bench, so no cost or likeness could be measured. None proposed.
 - `smear/program.py`'s limiter (C1's question); `memmap.json`'s new entries one by one.
 - The ColdFire build of `rec.c`; the screen while [FUNC] + D turns.
 - The bench: `feedback/LATEST.md`, the reports behind the ids, `RESUME.md`.
-- JUNCTION (Part 2's subsystem), until the second commit.
+- JUNCTION beyond the model's HAT and CYMBAL: `program.py`, CYMBAL 2's own files, KICK, SNARE, CLAP and TOM past one hit each, the page, anything on the DSP or under the guard.
