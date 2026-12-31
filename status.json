@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T14:28:50+00:00",
+ "updated": "2026-12-31T14:31:07+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t21, source 0229345).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 68,
    "total": 75,
    "frac": 0.907,
-   "status": "running: coupled_vtrack",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
@@ -15,7 +15,7 @@
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES",
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "09:27"
+   "log_written": "09:30"
   }
  ]
 }
