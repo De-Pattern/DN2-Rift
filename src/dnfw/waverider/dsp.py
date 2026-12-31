@@ -307,7 +307,7 @@ METRO_SITE_SW, METRO_PLAYER_SW = 0x1C3093, 0x1CA84E
 # when nothing is sent to them. fxrest.asm stands at the engine's three calls (CJUMP; its two pushes stay) and at mverb.asm's end; its code and state are in
 # park.asm's room, between it and metro.asm. False: stock's calls, the guard's tail as it was
 FXREST = True
-FXR_L2_LOAD = PARK_L2_LOAD + 0x900                       # 0x200e2500 (park.asm is 2,068 bytes since F72; 0x200e2400 until then)
+FXR_L2_LOAD = PARK_L2_LOAD + 0x880                       # 0x200e2480 (0.62-t23, F174: 128 bytes down for the inputs' guard; 0x200e2500 before)
 FXR_SW = 0xB80000 + (FXR_L2_LOAD - 0x20000000) // 2
 # 2026-12-26 (docs/stability/idle-chain.md): stock's track chain, two stages left out while they do nothing, bit for bit: a track's overdrive with OVER at 0
 # (its two calls), and its sends with the three at 0 (a jump in the mixer). Its code is between fxrest.asm's state and metro.asm. False: stock's code

@@ -830,7 +830,7 @@ wr_mv_else_25.:
       M2 = DM(0x200b73e4);
       M3 = DM(0x200b73e8);
       M4 = DM(0x200b73ec);
-      JUMP 0xbf1280;                    // fxrest.asm, which goes back to the FX function, after the stock core's call
+      JUMP 0xbf1240;                    // fxrest.asm, which goes back to the FX function, after the stock core's call
 .GLOBAL wr_mv_sub_half.;
 wr_mv_sub_half.:
       R12 = 0x2;

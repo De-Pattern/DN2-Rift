@@ -4787,9 +4787,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
 
     bpm120 = 120 * 120                         # (base_frame carries none: every block of this step says 120, the settling too, so none is a change)
 
-    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None, t0=0):
+    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None, t0=0, bad=None):
         """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next. TEMPO: (from this block on, the frame's
-        tempo word a block, BPM x 120)"""
+        tempo word a block, BPM x 120). BAD: {block: {word: bits}}, put into all three inputs over whatever is there"""
         rows, i7 = [], m2.word_reg(state, "I7")
         for b in range(n):
             f = bytearray(base_frame(sound, machines, t0=t0).to_bytes())
@@ -4804,7 +4804,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
                 for k, e in enumerate(E3):
                     on = HIT <= b < HIT + 3 and k in hit
                     for j in range(64):
-                        m2.poke(r.state, e.inp + 4 * j, noise[64 * (b - HIT) + j] if on else 0)
+                        m2.poke(r.state, e.inp + 4 * j, (bad or {}).get(b, {}).get(j, noise[64 * (b - HIT) + j] if on else 0))
                     if b == 0:
                         m2.poke(r.state, FX.rec(k) + 4 * FX.R_NEED, FAR)
                     if b == rest_at:
@@ -4868,6 +4868,22 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
     print("    fxrest tempo, what ran a block:", woke, flush=True)
     level = {E3[k].name: [round(rms(outs(x[HIT:], k)), 8) for x in (n_, r_)] for k in range(3)}
     apart = {E3[k].name: float(np.max(np.abs(outs(n_[HIT:], k) - outs(r_[HIT:], k)))) for k in range(3)}
+
+    # 0.62-t23 (F174; DN2 mk2's test): words that are no numbers, and finite ones no voice can send, in all three inputs for one block
+    BAD = {0: 0x7FC00000, 5: 0x7F800000, 31: 0xFF800000, 32: 0xFFC00001, 47: 0x7F800001, 63: 0x7FFFFFFF}
+    HUGE = dict.fromkeys(range(64), 0x7F61B1E6)                                 # 3e38
+    nb = HIT + 24
+    bad_, _ = play(settled, n=nb, bad={HIT + 1: BAD})
+    zer_, _ = play(settled, n=nb, bad={HIT + 1: dict.fromkeys(BAD, 0)})
+    big_, _ = play(settled, n=nb, bad={HIT + 1: HUGE})
+    _, ps = play(init_on(snap, m2mach, plain_img, warm=True), n=40, hit=())     # (stock's own three calls: the control)
+    pbad, _ = play(ps, n=nb, bad={HIT + 1: BAD})
+    pbig, _ = play(ps, n=nb, bad={HIT + 1: HUGE})
+
+    def broken(rows, k):
+        return [b for b, x in enumerate(rows) if any(w & 0x7F800000 == 0x7F800000 for w in x["out"][k])]
+    brk = {n_a: [len(broken(q_, k)) for k in range(3)] for n_a, q_ in (("bad", bad_), ("huge", big_), ("stock bad", pbad), ("stock huge", pbig))}
+    print("    fxrest, blocks with a broken output (chorus, delay, reverb):", brk, flush=True)
 
     # the guard's side, on a moving clock: a frame every EC-sized period, the effects' costs known, the sends as poked
     P_, cost = 666_667, (50_000, 30_000, 70_000)
@@ -4935,6 +4951,11 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         "both with FASCIA on track 1 too": not any(woke["still18"][1:]) and not any(woke["jump18"][1:5]) and all(1 in x for x in woke["jump18"][8:]),
         "silent blocks are counted: three short of its rest, three blocks more":
             [len(x["ran"]) for x in ag] == [3] * 4 + [0] * 4,
+        "bad words in the inputs (no numbers): no output is broken, and all is what zeros there would give, bit for bit":
+            brk["bad"] == [0, 0, 0] and all(x["out"] == y["out"] for x, y in zip(bad_, zer_)),
+        "nor do finite words of 3e38 break one": brk["huge"] == [0, 0, 0],
+        "control: stock's calls break on both, to the end of the run": all(v > 0 for v in brk["stock bad"]) and brk["stock huge"][0] > 0
+            and broken(pbad, 0)[-1] == nb - 1 and broken(pbig, 0)[-1] == nb - 1,
         "the guard holds back what may run, no more": all(held_got[k] == v[1] for k, v in want.items()),
         "and a setting that moves: the guard holds the effect's time in every block it runs (audit F68)":
             any(1 in x["ran"] for x in mvh) and all(x.get("held", 0) >= d for x in mvh if 1 in x["ran"]),
@@ -7394,6 +7415,24 @@ def step_contour(init, sound, machines) -> dict:
     m = 14
     rr = run_blocks(init, lambda b: ct_frame(sound, machines, {0: (moving(b), 48.0)}, trig=(0,) if b in (1, 8) else ()), m)
     judge("every knob moving", rr, ct_live(moving, {1: 48.0, 8: 48.0}, m), need_sound=False)
+    # 0.62-t23 (live.GLIDE; a tester's clicks): SIZX, CNTX, ROT, WARP, FM, LEV and DRFT under a slow LFO, with fractions; still for the last blocks
+    from dnfw.contour import live as _GL           # noqa: PLC0415
+    if _GL.GLIDE:
+        def lfo(b):
+            w = math.sin(2 * math.pi * min(b, 16) / 40)
+            return CB.panel_knobs(SIZX=70 + 30 * w, CNTX=64 + 40 * w, ROT=40 + 9 * w, WARP=30 + 20 * w, FM=30 + 20 * w, LEV=90 + 20 * w,
+                                  DRFT=max(0.0, 40 * w), MORPH=30 * w, FOLD=20 + 10 * w)
+        rr = run_blocks(init, lambda b: ct_frame(sound, machines, {0: (lfo(b), 48.0)}, trig=(0,) if b == 1 else ()), 20)
+        judge("under an LFO, fractions and all", rr, ct_live(lfo, {1: 48.0}, 20))
+        _GL.GLIDE = False
+        try:
+            jumps = ct_live(lfo, {1: 48.0}, 20)
+        finally:
+            _GL.GLIDE = True
+        told = fsc_vs_live(rr, 0, jumps)[0]
+        res["control: without the glide the model is another"] = {"ok": told > 5, "blocks": told}
+        if not told > 5:
+            bad.append("the glide's control")
     ok_x = True
     for seed in range(3):
         r0 = random.Random(seed)
