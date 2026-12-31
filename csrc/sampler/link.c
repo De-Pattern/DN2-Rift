@@ -2595,7 +2595,9 @@ static void edits_poll(void)
         u32 a0 = (SLICE_AREA + SLICE_TB * (u32)area_slot_due) & ~511u;
         u32 a1 = (SLICE_AREA + SLICE_TB * (u32)(area_slot_due + 1) + 511u) & ~511u;
         image_write(a0, a1 - a0, SLAREA + (a0 - SLICE_AREA));      /* (refused: the project's list takes the table, below, and has its own tries) */
-        if (smp_hi < SLICE_AREA + SLAREA_BYTES && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
+        /* 0.62-t23 (DN2 mk2, fix/held123 d9139551): the page with its header, never the header alone: its sum is of the directory in RAM, and after a write the
+         * +Drive refused the page there is older, so the next power-on read the whole list as bad */
+        if (smp_hi < SLICE_AREA + SLAREA_BYTES && image_write(0, DIR_BYTES, DIR) == 0 && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
             smp_hi = SLICE_AREA + SLAREA_BYTES;
         if (!smp_pl_busy())
             area_push = area_slot_due;              /* the table goes before the entry */
