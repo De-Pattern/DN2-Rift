@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T22:24:20+00:00",
+ "updated": "2026-12-31T22:26:36+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 46,
    "total": 75,
    "frac": 0.613,
-   "status": "running: sharc_memmap",
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
     "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a",
@@ -15,7 +15,7 @@
     "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play",
     "recorder failure (ColdFire): a failed save says TAKE NOT SAVED and never opens TRIM, a first NO warns a"
    ],
-   "log_written": "17:24"
+   "log_written": "17:25"
   }
  ]
 }
