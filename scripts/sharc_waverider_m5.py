@@ -9815,7 +9815,7 @@ def step_smpfull(init, sound, machines) -> dict:
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
 
-    def run(name, w, E, mode=0, memory=False):
+    def run(name, w, E, mode=0, memory=False, hits=hits, tight=None):         # TIGHT: the ENTRY of blocks 10..25 (0.62-t21, F166)
         b_now, ends, costs = {"b": 0}, [], []
         counts, undo = _count_memory() if memory else ({}, lambda: None)      # (F143: the unit's cost model, smpcost's: instructions + 0.95 x (4 L2 + 10 DDR))
         counts.update({"L1": 0, "L2": 0, "DDR": 0, "nohook": True, "on": True} if memory else {})
@@ -9832,7 +9832,7 @@ def step_smpfull(init, sound, machines) -> dict:
                 costs.append(m2.word(r.state, G.COST_SMP) or 0)
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.TAIL, TAILP)
-            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, (base - (tight if tight and 10 <= b_now["b"] < 26 else E)) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + spent(r)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, mode)       # SAFE 0, OFF 2
@@ -9854,8 +9854,23 @@ def step_smpfull(init, sound, machines) -> dict:
         on = [v > 3e-3 for v in pk]
         print(f"    smpfull {name} ENTRY {E} mode {mode}{' memory counted' if memory else ''}: ok {rr['ok']} {''.join('h' if x else '.' for x in on)} dearest {max(costs)} worst end {max(ends)} "
               f"(line {P - TAILP})", flush=True)
-        return rr["ok"], on, max(costs), max(ends)
-    checks = {}
+        last.update(words=costs, pk=pk, bits=[bytes(np.asarray(blk[0], np.float32)) for blk in rr["buffers"]])
+        slow = SPg.SMP_SLOW * 4 // 5             # (F166: the word kept before a block that goes sample by sample, no block's cost)
+        return rr["ok"], on, max(c for c in costs if c != slow), max(ends)
+    import numpy as np                           # noqa: PLC0415
+    checks, last = {}, {}
+    # 0.62-t21 (the auditor's F166, F167): a ringing sample in a frame that fills up under it (room to HARD 27,400 and 17,400) plays on, SAFE and OFF, as in a
+    # calm frame, bit for bit. In 0.62-t20 it was asked 25,000 (OFF 30,000) on every block, so it was refused twice and stopped until its next note
+    kick, two = {SMg.SAMP_REC: 1}, (6, 34)
+    run("ONESHOT", kick, 150_000, hits=two)
+    calm, calm_pk = last["bits"], last["pk"]
+    for tight in (235_000, 245_000):
+        for mode, nm in ((0, "SAFE"), (2, "OFF")):
+            ok, on, _d, end = run("ONESHOT", kick, 150_000, mode=mode, hits=two, tight=tight)
+            checks[f"a ringing ONESHOT, the frame filling to {tight:,}, {nm}: every block as in a calm frame"] = ok and last["bits"] == calm and any(on[10:26])
+            checks[f"... our part ends by P - TAIL (worst {end})"] = end <= P - TAILP
+    ok, on, _d, end = run("ONESHOT", kick, 150_000, hits=two, tight=270_000)
+    checks[f"control (filling to 270,000, no room): the note is stopped, only its fading tail left ({last['pk'][25]:.3g} of {calm_pk[25]:.3g}), and nothing is late"] = ok and last["pk"][25] < 0.2 * calm_pk[25] and end <= P - TAILP
     cases = {"ONESHOT": {SMg.SAMP_REC: 1}, "GRID": {SMg.SAMP_REC: 4}, "REPITCH": {SMg.SAMP_REC: 1, SMg.BARS_REC: 13}}
     for name, w in cases.items():
         for E in ((185_000, 222_000) if name == "ONESHOT" else (185_000,)):

@@ -983,7 +983,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
            stamp: int | None = None, floor_code=None, raise_off: bool = True, to_hard: int = 0, twice: int | None = None,
-           sounds=None) -> None:
+           sounds=None, after=None, off_ask: int | None = None) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -1063,6 +1063,8 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
     if expect is not None:
         expect(p)                              # RIFT v0.20: may raise R9 (keeps R8)
+    if off_ask is not None:
+        p.st(off_ask, 9)                       # 0.62-t21 (F167): what SAFE asks: OFF's margin before HARD below, so OFF is never the stricter
     if trig is None:
         mode(p)                                # RIFT v0.31: the GUARD setting
     else:
@@ -1077,7 +1079,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         p.ld(11, HARD)
 
         def off():
-            p.iconst(12, to_hard)
+            p.iconst(12, to_hard) if off_ask is None else p.ld(12, off_ask)
             p.iop(11, 11, "-", 12)
         p.ifz(9, "LE", off)
         p.iop(10, 10, "MAX", 11)
@@ -1092,6 +1094,8 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         # note's fade, then the new) says nothing of the block after it: half is kept, one render's cost
         p.ld(10, twice)
         p.ifz(10, "NE", lambda: p.lsh(8, 8, -1))
+    if after is not None:
+        after(p)                               # 0.62-t21 (F166): may raise R8, the cost kept: what the NEXT block needs (keeps I5)
     if stamp is not None:
         p.iconst(10, 0)
         p.iop(8, 8, "MAX", 10)
