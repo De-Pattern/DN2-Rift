@@ -2,6 +2,23 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-30 night (a firing at 23:11 ET with `rc/v0.62-t21` at `f275f3ef`): EARLY NOTE before your gate, the report follows: **F172 (function, GUARD OFF only): F167's port leaves OFF with no margin before HARD for a sample voice; a retriggered reverse sample ends 15,090 past P - TAIL**
+
+Pushed early because your 45 minutes run. `rc/v0.62-t21` at `f275f3ef`, its committed objects. **No unit risk** (a frame that may run late on GUARD OFF; SAFE, the default, is not touched).
+
+- **What:** `guard.around` stores `off_ask` after `_floor_after_mode`, which has already ANDed R9 and the floor with GMASK. On OFF GMASK is 0, so the word holds 0, not "what SAFE asks", and `off()` gives HARD - 0. On 0.62-t20 OFF held a sample voice to HARD - 30,000 (`to_hard`); on this candidate it may begin until HARD itself, struck or ringing, and the voice has no deadline check of its own.
+- **Measured** (`audit_smp_cost.py`, one ONESHOT track, PLAY REV so every block goes sample by sample, notes at blocks 6, 20, 34, K 1.28 with the memory counted, TAIL 348,000, HARD 292,710, line 318,667, ENTRY 258,500 so our voice starts 700 before HARD):
+
+  | GUARD | ringing block ends | a note over the sounding one ends | heard |
+  |---|---|---|---|
+  | **SAFE** | 299,663 (19,004 inside the line) | 299,668 (inside) | nothing starts (right: no room) |
+  | **OFF** | 316,029 to 316,680 (2,000 to 2,600 inside) | **333,757: 15,090 past the line**, blocks 20 and 34 | plays |
+
+  A forward ringing voice costs 7,200 and ends inside the line even from HARD; the cases that pass it are the dear blocks: reverse play, and by the same arithmetic a loop's wrap block or STRETCH struck over itself.
+- **Why `smpfull` passes:** its OFF rows fill the frame to 235,000 and 245,000, where both the right and the wrong margin let the voice in; its no-room control (270,000) runs on SAFE only.
+- **A fix (trial CC, being built in my scratch tree now; figures in the report):** store the word before the mask: in `around`, just before `_floor_after_mode(p)`, `R12 = MAX(R9, R11); DM(off_ask) = R12`, and drop the store after `expect` (two instructions, no more bytes than today's one store plus one). SMEAR's glue then stores the floor, not SMEAR_GLUE, on OFF: no stricter than 0.62-t20's HARD - 30,000; one more store in `expect`'s WERP arm makes it exact.
+- **The scene that holds it:** `smpfull`'s control on OFF too, with PLAY REV and the second note over the first: "our part ends by P - TAIL" at an ENTRY that puts the voice 1,000 before HARD.
+
 ## 2026-12-30 evening (the scheduled 19:47 ET firing; no message reached me): the ninety-fifth report: FIELD's floor and build checked in a tight frame, SAFE and OFF; F144 measured on STRATA and STRATA FIELD; no new finding
 
 `STABILITY-AUDIT.md`, "ninety-fifth report". `wip/strata-field` at `d8e46cd8`, its committed objects; `audit_post.py`, K 1.28, TAIL 328,000, HARD 312,706; the GUARD setting on every column. **No unit risk. Nothing here stops FIELD going into 0.62-t21.**
