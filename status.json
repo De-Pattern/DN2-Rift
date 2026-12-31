@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T14:15:16+00:00",
+ "updated": "2026-12-31T14:17:33+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t21, source 0229345).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 67,
    "total": 75,
    "frac": 0.893,
-   "status": "running: keystream",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
@@ -15,7 +15,7 @@
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
    ],
-   "log_written": "09:15"
+   "log_written": "09:17"
   }
  ]
 }
