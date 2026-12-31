@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T14:06:11+00:00",
+ "updated": "2026-12-31T14:08:27+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t21, source 0229345).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF"
    ],
-   "log_written": "09:05"
+   "log_written": "09:07"
   }
  ]
 }
