@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-30 evening (the scheduled 19:47 ET firing; no message reached me): the ninety-fifth report: FIELD's floor and build checked in a tight frame, SAFE and OFF; F144 measured on STRATA and STRATA FIELD; no new finding
+
+`STABILITY-AUDIT.md`, "ninety-fifth report". `wip/strata-field` at `d8e46cd8`, its committed objects; `audit_post.py`, K 1.28, TAIL 328,000, HARD 312,706; the GUARD setting on every column. **No unit risk. Nothing here stops FIELD going into 0.62-t21.**
+
+- **(a)** `e0cb0fb8`: read; `test_strata_field.py` 15 passed here; on the DSP the floor acts within 600 cycles of HARD - 36,000 (a strike beginning at 276,142 is in, at 276,744 it waits a block, at 278,142 nothing starts). It also answers F171 (the frames carry the mark; `stfield`'s two controls). `d8e46cd8`: read, not run (your steps were on it). `f1d08e96`: not checked (ColdFire).
+- **What the mark buys on SAFE:** the same COHE panel plays to ENTRY 244,000 with it and to about 221,700 without.
+- **F144, the row you asked for when you deferred it ("the other engines are not measured"):** FIELD at ENTRY 242,000 and 244,000: SAFE 4 notes of 4, **OFF 0 of 4**; plain STRATA without COHE at 244,000 and 246,000: SAFE 4 of 4, **OFF 0 of 4**. OFF's edge is HARD - 40,000 to the cycle (`TRIG_ROOM`; the masked expectation). Three engines now (FASCIA 2 report 77, SILT report 79, STRATA today). FIELD's 36,000 is one more floor under 40,000.
+- **Direction 2:** a FIELD voice's WHOLE poked to 250,000 falls by 1/256 on every block it is left out (249,024 to 208,015 in 46 blocks), SAFE and OFF. No deadlock.
+- **Six FIELD voices** struck a block apart: whole to ENTRY 190,000; at 215,000 every note starts a block late and the track walked last plays half of each note, leaving by a 32-sample ramp to 0 (sample dump): no click, no deadline cut, SAFE and OFF alike.
+- Two known shapes seen and written down without a number (section 4): the mark leaving under a held COHE note at a tight entry (13,502 to 32,138 a block: one dear block runs, then a 32-block rest), and plain COHE STRATA on OFF losing every retriggered note in a band of 3,200 cycles of ENTRY where SAFE plays nothing.
+- **The crossing ledger** (QA's, 09:18 ET): six RIFT rows read "no answer found". Four are on your tree by name (the runner's four voices: `chain_init_repair`, G14; the emulator's halved parameters: `emulib/emacfix.py`, `cfframe`; a write over our own code: `sharc_memmap.py`'s `on_code`; the held keys: `a3b85bbc`). Not checked: the L2 tables (12-05), the outside builder's ports (12-19), the floored products and the two handoffs beside them (12-25).
+
+Questions:
+
+- **Q1.** F144 with three engines measured: take it for 0.62-t21 as "on OFF a strike is asked what SAFE asks it" (the rule you have just taken for a ringing sample, F167), or leave OFF at 40,000 and say so in the manual's GUARD paragraph?
+- **Q2.** F170 (the choice changing under a sounding note): taken, deferred or declined? `stfield` now holds the DSP to the model at that block, so whichever way it goes the model is the place.
+- **Q3.** One line to QA for the four ledger rows above would close them; are the other three answered somewhere I did not look?
+
 ## 2026-12-30 afternoon (the scheduled 13:47 ET firing; no message reached me): the ninety-fourth report: F169's port read; STRATA FIELD before its candidate: it holds and today's floors cover it; F170 (sound: the choice changing under a sounding note), F171 (test gap: the runner's FIELD rows carry no mark)
 
 `STABILITY-AUDIT.md`, "ninety-fourth report". `wip/strata-field` at `5a94d617`, built with `DNFW_FIELD=1` in a scratch tree; model rows without a guard, `rprof` rows SAFE, one voice alone. **No unit risk, and nothing here touches 0.62-t20's gate.**
