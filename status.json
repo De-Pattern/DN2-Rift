@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T23:08:23+00:00",
+ "updated": "2026-12-31T23:10:43+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 51,
    "total": 75,
    "frac": 0.68,
-   "status": "running: slides",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
@@ -15,7 +15,7 @@
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
     "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued"
    ],
-   "log_written": "18:07"
+   "log_written": "18:08"
   }
  ]
 }
