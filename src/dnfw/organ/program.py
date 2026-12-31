@@ -78,6 +78,12 @@ TAB_WORDS = 5 * 3 * TAB_STRIDE
 GAIN_AT = TAB_WORDS
 RAMP_AT = GAIN_AT + 5
 TABLE_WORDS = RAMP_AT + BLOCK
+# 2026-12-31 (the owner's 8 + 8 goal; docs/organ-l2.md): the pipes' samples read from an L2 copy of the tables (dsp.ORGAN_TABLES_L2).
+# The copy is made a chunk a block and never trusted before it is whole: until then, and whenever the link's READY word lacks its
+# magic, the pipes read the link's own words in DDR, as with this off. The same words either way: bit for bit.
+# OFF until the owner's word (it is the kind of copy that once left FASCIA silent after a warm restart, 2026-12-18)
+from .machines import PIPES_L2   # noqa: E402
+PIPES_CHUNK = 16                                 # words a block: the whole copy in 244 blocks (163 ms), then again and again
 
 
 def tables_values() -> bytes:
@@ -122,6 +128,68 @@ def k(x) -> Kc:
 def kd(a, b) -> Kc:
     """F(F(a) / F(b)), live.py's constant quotients"""
     return Kc(float(F(F(a) / F(b))))
+
+
+def pipes_l2(p) -> None:
+    """PIPES_L2, at the walk's entry on every block, before any machine: the next chunk of the tables into L2, and the block's
+    base for pipe_base(). Control words (zero-loaded at every start of the DSP image, warm or cold): the next chunk, 1 once every
+    chunk has been copied since READY last came, the base. Clobbers R0, R11..R14, I1, I4"""
+    from ..sampler import machines as _SM
+    from ..waverider import dsp as _dsp
+    n = -(-TABLE_WORDS // PIPES_CHUNK)
+    kw, whole, base = (_dsp.ORGAN_L2_CTL + 4 * k for k in range(3))
+    assert 4 * TABLE_WORDS <= _dsp.ORGAN_TABLES_L2_BYTES and PIPES_CHUNK == 16
+
+    def step():
+        p.ld(0, kw)
+        p.ifz(0, "LT", lambda: p.iconst(0, 0))
+        p.iconst(13, n)
+        p.if_(0, "GE", 13, lambda: p.iconst(0, 0), kind="i")       # never outside the copy, whatever the word holds
+        p.lsh(13, 0, 4)
+        p.iconst(14, TABLE_WORDS - PIPES_CHUNK)
+        p.iop(13, 14, "MIN", 13)                                   # its first word (the last chunk ends at the tables' end)
+        p.lsh(13, 13, 2)
+        p.iconst(14, _dsp.ORGAN_TABLES_DDR)
+        p.iop(14, 14, "+", 13)
+        p.seti(4, 14)
+        p.iconst(14, _dsp.ORGAN_TABLES_L2)
+        p.iop(14, 14, "+", 13)
+        p.seti(1, 14)
+        p.iconst(13, 1)
+        p.iop(0, 13, "+", 0)
+
+        def last():
+            p.iconst(0, 1)
+            p.st(whole, 0)
+            p.iconst(0, 0)
+        p.iconst(13, n)
+        p.if_(0, "GE", 13, last, kind="i")
+        p.st(kw, 0)
+        p.loop_par(13, PIPES_CHUNK, lambda: p.ldpost(0, 4), one=14, tail=("st", 1, 0))
+        p.iconst(13, _dsp.ORGAN_TABLES_L2)
+        p.ld(0, whole)
+        p.iconst(14, _dsp.ORGAN_TABLES_DDR)
+        p.ifz(0, "NE", lambda: p.ipass(14, 13))
+        p.st(base, 14)
+
+    def unready():
+        p.iconst(0, 0)
+        p.st(kw, 0)
+        p.st(whole, 0)
+        p.iconst(0, _dsp.ORGAN_TABLES_DDR)
+        p.st(base, 0)
+    p.ld(0, _dsp.LINK_READY_DDR)
+    p.iconst(12, _SM.TABLE_MAGIC)
+    p.if_(0, "EQ", 12, step, unready, kind="i")
+
+
+def pipe_base(p, L, d: int) -> None:
+    """Rd = where this block's pipes read their tables"""
+    if PIPES_L2 and not p.run:                   # (the model's runs have no walk: the link's words)
+        from ..waverider import dsp as _dsp
+        p.ld(d, _dsp.ORGAN_L2_CTL + 8)
+    else:
+        p.iconst(d, L.tables)
 
 
 class Layout:
@@ -953,7 +1021,7 @@ class OG(Gen):
         p.iconst(12, 1)
         p.iop(0, 12, "+", 0)                   # + 1: the middle table
         _tab_off(p, 0, 12)
-        p.iconst(12, L.tables)
+        pipe_base(p, L, 12)
         p.iop(0, 12, "+", 0)
         p.st(C["mtab"], 0)
         # v0.6: MCHR's target, the TRUMPET's middle table (the FLUTE's on a TRUMPET): 3 x 4 + 1, or 1
@@ -962,7 +1030,7 @@ class OG(Gen):
         p.iconst(1, 13)
         p.if_(0, "GE", 12, lambda: p.iconst(1, 1), kind="i")
         _tab_off(p, 1, 12)
-        p.iconst(12, L.tables)
+        pipe_base(p, L, 12)
         p.iop(1, 12, "+", 1)
         p.st(C["mtab2"], 1)
         # the sum's flag: pon or kon or a mixture pipe
@@ -1342,7 +1410,7 @@ class OG(Gen):
         p.ipass(12, 1)
         p.iop(0, 12, "+", 0)
         _tab_off(p, 0, 12)
-        p.iconst(12, L.tables)
+        pipe_base(p, L, 12)
         p.iop(8, 12, "+", 0)
         p.iconst(12, 4 * TAB_STRIDE)
         p.iop(9, 8, "+", 12)

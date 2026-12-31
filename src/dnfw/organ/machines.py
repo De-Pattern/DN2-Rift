@@ -145,3 +145,7 @@ def c_header() -> str:
         f"static const unsigned short org_legacy[ORG_N - ORG_LEGACY_FIRST] = {{{arr(LEGACY_WORDS)}}};",
         "",
     ])
+
+# organ.program.PIPES_L2 (its comment has the why): here, since the image's builder also runs in the browser, without numpy
+import os as _os   # noqa: E402
+PIPES_L2 = _os.environ.get("DNFW_ORGAN_L2", "0") == "1"

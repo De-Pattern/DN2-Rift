@@ -277,6 +277,11 @@ PARK_ROOM = 0x1000                                       # its code (about 3 KB)
 PARK_L2_LOAD = SMP_L2_LOAD - PARK_ROOM - 0x400           # 0x200e1c00
 assert PARK_L2_LOAD % CODE_SPAN == 0
 PARK_SW = 0xB80000 + (PARK_L2_LOAD - 0x20000000) // 2      # 0xbf0e00
+# 2026-12-31 (organ.program.PIPES_L2, off by default): ORGAN's tables copied from their link copy (ORGAN_TABLES_DDR) into the
+# free L2 between fascia.asm's end and park.asm (l2_spans checks fascia.asm ends below it). NOT zero-loaded: garbage at a power-on,
+# the last session's words after a warm restart. Its two control words are in the zero-loaded room instead (ORGAN_L2_CTL)
+ORGAN_TABLES_L2_BYTES = 0x3D00
+ORGAN_TABLES_L2 = PARK_L2_LOAD - ORGAN_TABLES_L2_BYTES      # 0x200ddf00
 PARK_STATE_L2 = PARK_L2_LOAD + PARK_ROOM                 # 0x200e2c00: 0x100 bytes, zeros
 PARK_BLOCKS = 1500                                       # quiet blocks before a voice is parked (1 s; gen_park_asm). 8 (5.3 ms) until REVIEW-v0.62-t14
 #                                                          B2: a released note whose tail passes through silence (a tremolo, a filter shut) was parked in the hole
@@ -446,6 +451,7 @@ SMP_TABLES_L2_END = MNM_SCRATCH_L2 + 0x3000
 # 2026-12-16 (FASCIA lean, docs/stability/fascia-lean.md): FASCIA's tables and the walk's sine (fascia.program.L2_TABLES)
 # copied once from their link copies into the same free, zero-loaded room, after the DT2 reader's (which ends at +0x1818)
 FSC_TABLES_L2 = MNM_SCRATCH_L2 + 0x2000
+ORGAN_L2_CTL = SMP_TABLES_L2_END - 16                       # ORGAN_TABLES_L2's words (organ.program.pipes_l2): zero-loaded
 # RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
 # nothing of RIFT's reads: inside GRAN's former state (GRAN retired, not built; 0x2e4b00..0x2e5300), below the
 # Monomachine's render scratch (0x2e5400) and past v0.45's a2f state (to 0x2e4800). (The v0.44 review's M-C2.)
@@ -944,6 +950,8 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
     code = obj["fascia"]
     if FSC_L2_SPAN - len(code) < 256:
         raise DspError(f"fascia.asm ({len(code)} bytes) leaves fewer than 256 bytes of its L2 span")
+    if _org_types.PIPES_L2 and FSC_L2_LOAD + len(code) + 256 > ORGAN_TABLES_L2:
+        raise DspError(f"fascia.asm ({len(code)} bytes) runs into ORGAN's tables in L2 at {ORGAN_TABLES_L2:#x}")
     # RIFT: the code and 256 bytes of NOPs (zeros), not the whole span (the DSP image's room)
     out.append(("fascia.asm (wr_fsc), in L2 (v0.45; RIFT: in PERC's former room)", FSC_L2_LOAD, code + bytes(256)))
     if PARK:                                     # Fresh Eyes 2: park.asm's code, NOPs to its state, its state (zeros)

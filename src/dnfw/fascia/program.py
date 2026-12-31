@@ -5813,6 +5813,9 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
             p.if_(0, "EQ", 12, lambda: p.call("ftl2", lambda: tables_l2_copy(p)), kind="i")
         else:
             p.if_(0, "NE", 12, unready, kind="i")
+    from ..organ import program as _OPl
+    if _OPl.PIPES_L2:
+        p.call("otl2", lambda: _OPl.pipes_l2(p))
     # RIFT v0.17: BUS, the chosen tracks' blocks summed, while the recorder's source is BUS
     from ..sampler import program as _SPg, machines as _SMg
     p.ld(0, _dsp.SMP_SCRATCH_DM + 4 * _SPg.SC_WORDS.index("rsrc"))
