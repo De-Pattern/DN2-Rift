@@ -863,7 +863,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,stfield,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,stfield,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,smrnan,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1185,6 +1185,8 @@ def main(argv=None):
                                 lambda: step_flock(warm(), sound, machines)),
                                ("smrdl", "SMEAR's deadline in its sample loops, a cut or left-out block a line to 0, its next faded in (2026-12-25)",
                                 lambda: step_smrdl(warm(), sound, machines)),
+                               ("smrnan", "SMEAR: a NaN in a voice's kept state, and its states over a warm restart (0.62-t22)",
+                                lambda: step_smrnan(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
                                 lambda: step_smear(warm(), sound, machines)),
                                ("fixedcost", "a probe: our part's stages with no voice sounding (not gated)",
@@ -13720,6 +13722,53 @@ def step_smear(init, sound, machines) -> dict:
         checks[f"{key}: bit-exact; " + ("the first note gone after the second, the second sounding" if same
                                          else "both notes still sounding")] = ok
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
+
+
+def step_smrnan(init, sound, machines) -> dict:
+    """0.62-t22 (DN2 mk2's F97 and F98): a NaN in a SMEAR voice's kept state (its limiter) leaves nothing non-finite in the track's block, and the
+    track's next note sounds; the states' marks are cleared at the stage's power-on. Controls: the state put back as it was (as before the cure):
+    the next note is silent; no power-on: the marks stay"""
+    from dnfw.smear import program as SPr, stage as SG           # noqa: PLC0415
+    S = dsp.smear_layout()
+    vm = SPr
+    nan, G_MS = 0x7FC00000, S.V.G.MS - S.V.MAGIC
+    kn = {0: dict(BLND=100, SPD=90, DENS=127, OVLP=40, SPRY=0)}           # (grains: they pass the limiter, PLAY alone does not)
+    at = lambda t, w=0: S.STATE + SG.STATE_BYTES * t + w         # noqa: E731
+
+    def go(poison, back=False):
+        b_now = {"b": 0}
+
+        def hook(r):
+            b = b_now["b"]
+            if poison and b >= 12 and (b == 12 or (back and b <= 40)):
+                m2.poke(r.state, at(0), vm.STATE_MAGIC)
+                m2.poke(r.state, at(0, G_MS), nan)
+            b_now["b"] += 1
+        rr = run_blocks(init, lambda b: smr_frame(sound, machines, kn, trig=(0,) if b in (2, 24) else ()), 40, extra_hooks={m3.DISPATCH: hook})
+        blk = [[float(v) for v in x[0]] for x in rr["buffers"]]
+        fin = all(math.isfinite(v) for x in blk for v in x)
+        pk = [max((abs(v) for v in x if math.isfinite(v)), default=0.0) for x in blk]
+        return rr["ok"], fin, max(pk[6:11]), min(pk[10:16]), max(pk[26:40])
+
+    def marks(poweron):
+        first = {"n": 0}
+
+        def hook(r):
+            if first["n"] == 0:
+                for t in range(16):
+                    m2.poke(r.state, at(t), vm.STATE_MAGIC)
+                m2.poke(r.state, S.INIT, 0 if poweron else SG.INIT_MAGIC)
+            first["n"] += 1
+        rr = run_blocks(init, lambda b: smr_frame(sound, machines, kn, trig=()), 6, extra_hooks={m3.DISPATCH: hook})
+        return rr["ok"], sum((m2.word(rr["state"].state, at(t)) or 0) == vm.STATE_MAGIC for t in range(1, 16))
+    calm, bad, old, on, off = go(False), go(True), go(True, back=True), marks(True), marks(False)
+    print(f"    smrnan calm {calm}, a NaN in the state {bad}, put back each block {old}; marks left after a power-on {on}, without {off}", flush=True)
+    checks = {"calm: finite, both notes sound": calm[0] and calm[1] and calm[2] > 1e-3 and calm[4] > 1e-3,
+              "a NaN in the voice's state: its block is wiped (what is left is the filter's tail), every block finite, and the next note sounds": bad[0] and bad[1] and bad[2] > 1e-3 and bad[3] < 0.5 * calm[3] and bad[4] > 1e-3,
+              "control (the state put back as before the cure): finite, but the next note is silent": old[0] and old[1] and old[4] == 0.0,
+              "the stage's power-on clears all 15 other states' marks": on == (True, 0),
+              "control (no power-on): the marks stay": off == (True, 15)}
+    return {"ok": all(checks.values()), "checks": checks}
 
 
 def step_smridle(init, sound, machines) -> dict:

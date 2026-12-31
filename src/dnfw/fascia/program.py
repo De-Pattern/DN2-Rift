@@ -5735,6 +5735,17 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.iop(0, 0, "OR", 1)
         p.iop(0, 0, "-", 1)
         p.st(_GDs.SILT_CLEAN, 0)
+        # 0.62-t22 (DN2 mk2's F97): SMEAR's state for this slot starts afresh too (its mark cleared): a NaN held in its limiter zeroed every block of
+        # the track from then on
+        from ..smear import stage as _SGs
+        p.ld(9, L.order_i)
+        p.lsh(12, 9, 9)
+        assert _SGs.STATE_BYTES == 512
+        p.iconst(11, _dsp2.SMEAR_STATE_DDR)
+        p.iop(12, 11, "+", 12)
+        p.seti(1, 12)
+        p.iconst(0, 0)
+        p.sti(0, 1, 0)
         # RIFT v0.45: ANALOG 2's filters' slot too (its model tag cleared: its state starts from zeros);
         # v0.46 (F-C3): only while they are in the build (their room is not loaded without them)
         from ..a2filters import program as _A2P

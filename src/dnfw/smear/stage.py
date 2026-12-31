@@ -544,6 +544,17 @@ def stage(p: Prog, S: SLayout) -> None:
                 p.iconst(9, at)
                 p.seti(1, 9)
                 p.loop_r(15, n // 4, lambda: p.stpost(1, 0))
+            # 0.62-t22 (DN2 mk2's F98): the voices' states live in DDR and outlive a warm restart: each one's first word (its mark) cleared, so its next
+            # note starts afresh
+            p.iconst(0, 0)
+            p.iconst(9, S.STATE)
+            p.iconst(12, STATE_BYTES)
+
+            def mark():
+                p.seti(1, 9)
+                p.sti(0, 1, 0)
+                p.iop(9, 12, "+", 9)
+            p.loop_r(15, NTRACKS, mark, one=13)
             p.iconst(0, 0)
             for w in (S.CLOCK, S.LOWN0, S.LOWN1, S.LAGE0, S.LAGE1):
                 p.st(w, 0)
