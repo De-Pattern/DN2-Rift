@@ -321,7 +321,7 @@ class CG(OP.OG):
             self.bump("kep", 4)
         if PP.KNOBS_FAST:
             p.ipass(9, 10)
-            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word, fine=LV.GLIDE)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word, fine=tuple(j for j, c_ in enumerate(CTRL) if c_ != "TUNE") if LV.GLIDE else ())
         else:
             self.ivloop("cnt1", one)
         from . import machines as CM

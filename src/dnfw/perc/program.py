@@ -192,7 +192,7 @@ def half(p: Prog, d: int, off: int, k146: int) -> None:
 KNOBS_FAST = True       # 2026-12-23: the engines' knobs read by knobs_fast; False: each engine's own loop over its records in the DDR
 
 
-def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: float = 0.0, ints: tuple = (), fine: bool = False) -> None:
+def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: float = 0.0, ints: tuple = (), fine: tuple = ()) -> None:
     """The knobs of the slot whose number is at T_WORD (Rk146 = 146 t) to EFF, EFF + 4, ... as floats: RECS, one [frame offset, top, options, scale's
     bits] a knob (the engines' _krec), are in the code, not read from the DDR on every block (10 cycles a word: 128 words for 32 knobs). The values are
     the loops', bit for bit. UNIT: each knob times it (FASCIA 2's 1/127); INTS: the knobs (by index) kept as whole numbers.
@@ -221,17 +221,25 @@ def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: floa
         p.iconst(5, 16)
     p.ifz(4, "NE", odd)
     p.iconst(12, 0)
-    p.iconst(10, 0x7F00 if fine else 127)
+    p.iconst(10, 127)
     p.fconst(6, 0.502)
     if unit or fine:
         p.fconst(14, unit if unit else 1.0 / 256.0)
-    if fine:                                    # 0.62-t23: the word's low byte kept, a fraction of a knob step (0 but under an LFO, a slide, a p-lock's glide)
-        assert not unit and not ints and all(r[1:] == [127, 0, 0] for r in recs)
+    # 0.62-t23: FINE, the knobs (by index) whose word's low byte is kept, a fraction of a knob step (0 but under an LFO, a slide, a p-lock's glide)
+    assert not fine or (not unit and not set(fine) & set(ints) and all(recs[j][1:] == [127, 0, 0] for j in fine))
     for j, (off, top, n, scale) in enumerate(recs):
         half_ = (off - base) >> 1
         p.ldi(0, half_ >> 1, 1 if half_ & 1 else 4)
         p.lshr(0, 0, 5 if half_ & 1 else 1)
-        p.lsh(4, 0, -16 if fine else -24)
+        if j in fine:
+            p.lsh(4, 0, -16)
+            p.iconst(13, 0x7F00)
+            p.iop(4, 4, "MIN", 13)
+            p.float_(4, 4, 12)
+            p.fop(4, 4, "*", 14)
+            p.st(eff + 4 * j, 4)
+            continue
+        p.lsh(4, 0, -24)
         if top != 127:
             p.iconst(13, top)
         p.iop(4, 4, "MIN", 10 if top == 127 else 13)
@@ -249,9 +257,42 @@ def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: floa
             p.iop(4, 4, "MIN", 13)
         if j not in ints:
             p.float_(4, 4, 12)
-            if unit or fine:
+            if unit:
                 p.fop(4, 4, "*", 14)
         p.st(eff + 4 * j, 4)
+
+
+def fine_scaled(p: Prog, k146: int, slot: int, top: int, scale: int, to: int) -> None:
+    """0.62-t23: a knob on a record of 0..TOP (SCALE its bits) with its fraction: between the two whole knobs its word lies between, in proportion; a whole
+    word's value is knobs_fast's. Clobbers R0, R1, R2, R4, R5, R6, R12, R13, I1"""
+    p.ipass(10, k146)
+    half(p, 4, 168 + 2 * slot, 10)
+    p.iconst(12, top << 8)
+    p.iop(4, 4, "MIN", 12)
+    p.lsh(5, 4, -8)
+    p.iconst(12, 255)
+    p.iop(4, 4, "AND", 12)
+    p.iconst(12, 0)
+    p.float_(4, 4, 12)
+    p.fconst(6, 1.0 / 256.0)
+    p.fop(4, 4, "*", 6)                         # the fraction
+    p.float_(5, 5, 12)
+    p.fconst(6, 1.0)
+    p.fop(6, 5, "+", 6)
+    p.iconst(13, scale)
+    p.fop(5, 5, "*", 13)
+    p.fop(6, 6, "*", 13)
+    p.fconst(13, 0.502)
+    p.fop(5, 5, "+", 13)
+    p.fop(6, 6, "+", 13)
+    p.trunc(5, 5)
+    p.trunc(6, 6)
+    p.float_(5, 5, 12)
+    p.float_(6, 6, 12)
+    p.fop(6, 6, "-", 5)
+    p.fop(4, 4, "*", 6)
+    p.fop(4, 5, "+", 4)
+    p.st(to, 4)
 
 
 def _half_body(p: Prog, d: int) -> None:

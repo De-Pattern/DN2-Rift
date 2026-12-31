@@ -6725,6 +6725,23 @@ def step_strata(init, sound, machines) -> dict:
     m = 14
     rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (moving(b), 48.0)}, trig=(0,) if b in (1, 8) else ()), m)
     judge("every knob moving", rr, st_live(moving, {1: 48.0, 8: 48.0}, m), need_sound=False)
+    # 0.62-t23 (live.FINE; a tester: SCAN steps under a slow LFO): knobs with fractions
+    if SB.LV.FINE:
+        def lfo(b):
+            w = math.sin(2 * math.pi * min(b, 12) / 45)
+            return SB.panel_knobs(SCAN=60 + 50 * w, SIZE=64 + 20 * w, SHFT=64 + 9 * w, WARP=64 + 30 * w, MRPH=30 + 20 * w, FORM=64 - 30 * w,
+                                  DENS=90 + 30 * w, COHE=20 + 20 * w, TURB=30 + 20 * w, EROD=max(0.0, 30 * w), LEV=100 - 20 * w)
+        rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (lfo(b), 48.0)}, trig=(0,) if b == 1 else ()), 15)
+        judge("under an LFO, fractions and all", rr, st_live(lfo, {1: 48.0}, 15))
+        SB.LV.FINE = False
+        try:
+            steps_ = st_live(lfo, {1: 48.0}, 15)
+        finally:
+            SB.LV.FINE = True
+        told = fsc_vs_live(rr, 0, steps_)[0]
+        res["control: whole knobs only is another model"] = {"ok": told > 5, "blocks": told}
+        if not told > 5:
+            bad.append("the fractions' control")
     for seed in range(3):
         r0 = random.Random(seed)
         kx = [r0.choice([0, 127, r0.randrange(128)]) for _ in range(24)]
