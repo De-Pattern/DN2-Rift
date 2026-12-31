@@ -16765,11 +16765,11 @@ Decisions since report 96 (`TAKEN-v0.62-t21.md`): F172 and F170 taken; F171 take
 | REV | 258,500 | HARD - 800 | OFF | every block played; a note over the sounding one ended 15,090 past the line | nothing starts; worst end 300,272 (18,395 inside) |
 | REV | 258,500 | HARD - 800 | SAFE | nothing starts | nothing starts; 300,269 |
 | REV | 250,000 | HARD - 9,300 | OFF | played; 6,590 past the line | nothing starts; 291,772 |
-| REV | 228,000 | HARD - 31,300 | OFF | (trial CC: every note, 303,258) | every note from the second; worst end 303,266 (15,401 inside) |
+| REV | 228,000 | HARD - 31,300 | OFF | (trial CC: every note, 303,258) | every note plays; worst end 303,266 (15,401 inside) |
 | REV | 228,000 | HARD - 31,300 | SAFE | (trial CC: 303,254) | the same blocks as OFF; 303,262 |
 | FWD | 258,500 | HARD - 800 | OFF | played, 3,385 inside | nothing starts; 300,272 |
 
-OFF and SAFE now treat a sample voice alike at these four entries, to within 4 cycles. The first note of the 228,000 rows (block 6) is not heard on either setting, as on trial CC (the slot's first strike is asked more than the room). Block 0 of every run ends late (the harness's start-up block, a harness limit, in every report's rows).
+OFF and SAFE now treat a sample voice alike at these four entries, to within 4 cycles. In the 228,000 rows every note runs from its strike (the slot's cost word reads 16,910 from block 7); the tool's "heard" is a peak over 0.003, which a reverse sample's quiet first blocks do not reach. Block 0 of every run ends late (the harness's start-up block, a harness limit, in every report's rows).
 
 ### 2. F170's fix (the model; no guard enters)
 
@@ -16824,7 +16824,7 @@ No guard enters (the model alone; the DSP is held to it bit for bit by `smp`). B
 ### Not done, and my slips
 
 - Not run: `smrnan` and `smpfull` themselves on `57421ec8` (the build session's, done by the bench's RESUME); the 12 dB lift on the DSP; STRETCH and a loop's wrap at the edge (named in report 96, again not reached); F170 on the DSP; the ColdFire half of anything. Directions 1, 2 and 4 not touched; direction 3 only as F173 (a named cause for a level difference on sample slots).
-- Standing asks: 1 nothing drafted (DN2 mk2 found the `sla` fault first on its own tree, by `REPLY-dn2mk2-to-rift-sliced-slot-read-as-a-take-taken-2026-12-31`; whether its slots 44 to 86 had the 4 dB is the mk2 session's to check: said in TO-BUILD). 2 the ledger read: ten rows "no answer found", the same RIFT rows as report 95 plus today's sliced-slot row (answered by the reply doc above); nothing new to flag. 3 nothing new.
+- Standing asks: 1 nothing drafted: RIFT's handoff on the sliced slot went to DN2 mk2 this morning and was taken there (`claude/REPLY-dn2mk2-to-rift-sliced-slot-read-as-a-take-taken-2026-12-31.md`, `fix/slicetake`); neither doc names the 4 dB lift, and which of mk2's slots carry bit 15 is for its own layout to say: a line for the build session to pass on, in TO-BUILD. 2 the ledger read: ten rows "no answer found", the same RIFT rows as report 95 plus today's sliced-slot row (RIFT to mk2, answered by the reply doc above); nothing new to flag. 3 nothing new.
 - My slips: the first queue started before the bench's start-up snapshot was built, so all eight runs ended in two seconds and were requeued; its reverse rows were first queued with the wrong PLAY word (caught before a run was used); the SMEAR tool's first three runs had every voice on track 0 (above); a `git checkout <branch> -- src` in the audit clone staged another branch's files and was undone before any commit.
 - The container's clock runs slow; the LOG's times are estimates. No helper agents; one runner at a time.
 
