@@ -250,7 +250,7 @@ def main() -> int:
     turn(3, 1, 1)
     rl_1 = c.call(lay["fx_get"], T, 2)[0]
     c.call(lay["fx_set"], T, 2, rl0)
-    link("1g. v0.53: FUNC + D moves R.LEN a bar a detent, onto the bars (20 -> 32 -> 16, which stays); three detents at once: 32, 48 .. 128, MAX, and back, none skipped; D alone a step",
+    link("1g. v0.53, 0.62-t22: FUNC + D moves R.LEN a bar a detent, onto the bars (20 -> 32 -> 16, which stays); three detents at once: 32, 48 .. 128, MAX, and back, none skipped; D alone a step",
          (rl_up, rl_dn, rl_low, rl_1) == (32, 16, 16, 1) and seq == [*range(32, 129, 16), 0, 0, *range(128, 15, -16), 16],
          f"20 -> {rl_up} -> {rl_dn} -> {rl_low}; {seq}; alone {rl_1}")
     tap(12)                                                      # NO: the panel closed

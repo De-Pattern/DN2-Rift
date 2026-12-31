@@ -1202,24 +1202,48 @@ def test_the_grids_cells_meet_on_a_long_sample():
             assert got == ((k - 1) * frames // 64, k * frames // 64), (frames, k, got)
 
 
+@pytest.mark.parametrize("samp", [1, 44])        # (44: its slice table's address has bit 15, which was read as a MAIN take's mark: + 4 dB, F173)
 @pytest.mark.parametrize("name", ["REPITCH", "STRETCH", "GRID", "ONESHOT"])
-def test_slices_made_on_the_instrument_are_no_take(name):
+def test_slices_made_on_the_instrument_are_no_take(name, samp):
     """0.62-t22: the slice area's address is negative as a FLEX take's tag is: read as one, a sliced slot was fitted to a wrong length (tempo()), and would
     have played FLEX_PLAY_DB louder. With slices or without, these machines play the slot the same"""
     n = 24_000
     wave = [0.4 * math.sin(2 * math.pi * 200 * k / 48000) for k in range(n)]
 
     def play(cut):
-        h = SL.Harness(0, samples=[wave], rates=[1.0], fmts=[0])
+        h = SL.Harness(0, samples=[[0.0] * 64] * (samp - 1) + [wave], rates=[1.0] * samp, fmts=[0] * samp)
         h.defaults()
-        ent = h.L.pool + 8
+        h.set(SM.SAMP_REC, samp)
+        ent = h.L.pool + 8 + 16 * (samp - 1)
         if cut:
             h.mem.put(ent + 12, h.mem.get(ent + 12) | 1 << 8 | 1 << 16)
             for w, x in enumerate((0, n, 0)):
-                h.mem.put(h.L.pool + SM.SLICE_AREA + 4 * w, x)
+                h.mem.put(h.L.pool + SM.SLICE_AREA + SM.SLICE_TABLE_BYTES * (samp - 1) + 4 * w, x)
         out = []
         for b in range(60):
             out += h.block(SM.TYPE_OF[name], 60.0, b == 1)
         return out
     a, b = play(False), play(True)
     assert max(map(abs, a)) > 0.01 and a == b
+
+
+def test_no_gate_check_skips_itself_for_a_missing_name():
+    """REVIEW-v0.62-t22 C2 (DN2 mk2's finding): the emulator steps guard some checks with `if "name" in lay`; a name dropped from the exported symbols
+    then skips its check and the step still passes (smp_tail_raw did). Every such name is a symbol of the build, or here, with why it cannot be"""
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    absent = {"dnfw_boot", "ext_set", "lfo4_announced", "lfo4_gets", "lfo4_init", "lfo4_refresh",      # the mods before RIFT: lfo4, boot
+              "glass_fset", "glass_names", "ping_slot"}                                                # RUBBER (pulled), PERC's PING
+    asked = {}
+    for f in sorted((root / "scripts").glob("emu_*.py")) + [root / "scripts/ship_gate.py"]:
+        text = f.read_text(encoding="utf-8")
+        for m in re.finditer(r'"([a-z][a-z0-9_]{3,})" (?:not )?in (?:lay|layout|syms|sym)\b', text):
+            asked.setdefault(m[1], f.name)
+        for m in re.finditer(r'for \w+ in \(([^)]*)\) if \w+ in (?:lay|syms|sym)\b', text):
+            for n in re.findall(r'"([a-z0-9_]{4,})"', m[1]):
+                asked.setdefault(n, f.name)
+    built = set()
+    for j in (root / "src/dnfw/mods").glob("*.json"):
+        built |= set(re.findall(r'"([a-z][a-z0-9_]{3,})"\s*:', j.read_text(encoding="utf-8")))
+    assert len(asked) > 50
+    assert {n: f for n, f in asked.items() if n not in built and n not in absent} == {}

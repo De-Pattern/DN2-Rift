@@ -13732,7 +13732,9 @@ def step_smrnan(init, sound, machines) -> dict:
     S = dsp.smear_layout()
     vm = SPr
     nan, G_MS = 0x7FC00000, S.V.G.MS - S.V.MAGIC
-    kn = {0: dict(BLND=100, SPD=90, DENS=127, OVLP=40, SPRY=0)}           # (grains: they pass the limiter, PLAY alone does not)
+    g = dict(BLND=100, SPD=90, DENS=127, OVLP=40, SPRY=0)         # (grains: they pass the limiter, PLAY alone does not)
+    kn = {0: g, 5: g}                          # (REVIEW-v0.62-t22 C1: the poison on track 5, so a wrong index shows; track 0 beside it stays as it was)
+    BAD = 5
     at = lambda t, w=0: S.STATE + SG.STATE_BYTES * t + w         # noqa: E731
 
     def go(poison, back=False):
@@ -13741,14 +13743,16 @@ def step_smrnan(init, sound, machines) -> dict:
         def hook(r):
             b = b_now["b"]
             if poison and b >= 12 and (b == 12 or (back and b <= 40)):
-                m2.poke(r.state, at(0), vm.STATE_MAGIC)
-                m2.poke(r.state, at(0, G_MS), nan)
+                m2.poke(r.state, at(BAD), vm.STATE_MAGIC)
+                m2.poke(r.state, at(BAD, G_MS), nan)
             b_now["b"] += 1
-        rr = run_blocks(init, lambda b: smr_frame(sound, machines, kn, trig=(0,) if b in (2, 24) else ()), 40, extra_hooks={m3.DISPATCH: hook})
-        blk = [[float(v) for v in x[0]] for x in rr["buffers"]]
+        rr = run_blocks(init, lambda b: smr_frame(sound, machines, kn, trig=(0, BAD) if b in (2, 24) else ()), 40, extra_hooks={m3.DISPATCH: hook})
+        blk = [[float(v) for v in x[BAD]] for x in rr["buffers"]]
+        beside.append([[float(v) for v in x[0]] for x in rr["buffers"]])
         fin = all(math.isfinite(v) for x in blk for v in x)
         pk = [max((abs(v) for v in x if math.isfinite(v)), default=0.0) for x in blk]
         return rr["ok"], fin, max(pk[6:11]), min(pk[10:16]), max(pk[26:40])
+    beside: list = []
 
     def marks(poweron):
         first = {"n": 0}
@@ -13759,14 +13763,15 @@ def step_smrnan(init, sound, machines) -> dict:
                     m2.poke(r.state, at(t), vm.STATE_MAGIC)
                 m2.poke(r.state, S.INIT, 0 if poweron else SG.INIT_MAGIC)
             first["n"] += 1
-        rr = run_blocks(init, lambda b: smr_frame(sound, machines, kn, trig=()), 6, extra_hooks={m3.DISPATCH: hook})
-        return rr["ok"], sum((m2.word(rr["state"].state, at(t)) or 0) == vm.STATE_MAGIC for t in range(1, 16))
+        rr = run_blocks(init, lambda b: smr_frame(sound, machines, {BAD: g}, trig=()), 6, extra_hooks={m3.DISPATCH: hook})
+        return rr["ok"], sum((m2.word(rr["state"].state, at(t)) or 0) == vm.STATE_MAGIC for t in range(16) if t != BAD)
     calm, bad, old, on, off = go(False), go(True), go(True, back=True), marks(True), marks(False)
     print(f"    smrnan calm {calm}, a NaN in the state {bad}, put back each block {old}; marks left after a power-on {on}, without {off}", flush=True)
     checks = {"calm: finite, both notes sound": calm[0] and calm[1] and calm[2] > 1e-3 and calm[4] > 1e-3,
               "a NaN in the voice's state: its block is wiped (what is left is the filter's tail), every block finite, and the next note sounds": bad[0] and bad[1] and bad[2] > 1e-3 and bad[3] < 0.5 * calm[3] and bad[4] > 1e-3,
               "control (the state put back as before the cure): finite, but the next note is silent": old[0] and old[1] and old[4] == 0.0,
-              "the stage's power-on clears all 15 other states' marks": on == (True, 0),
+              "the voice beside it plays on, sample for sample": max(abs(v) for x in beside[0] for v in x) > 1e-3 and beside[1] == beside[0],
+              "the stage's power-on clears all 15 other states' marks, slot 0's among them": on == (True, 0),
               "control (no power-on): the marks stay": off == (True, 15)}
     return {"ok": all(checks.values()), "checks": checks}
 
