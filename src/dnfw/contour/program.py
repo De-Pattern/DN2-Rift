@@ -42,6 +42,7 @@ VOICE.w("magic", "px", "py", "pd", "z", "hold", "gc", "dcx", "dcy")
 VOICE.w("zm")                         # RIFT v0.33: z's slow mean (live.CENTRED)
 VOICE.w("st", "rs")                   # RIFT v0.35: samples z has stood still; rescued (1.0) (live.RESCUE)
 VOICE.w("zlo", "zhi")                 # RIFT v0.58: z's range since the stillness count began (live.RESCUE_RANGE)
+VOICE.w("gs", *(f"g_{x}" for x in LV.GLIDES))   # 0.62-t23 (live.GLIDE): 1 once a block of this note has run; its values
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE
 
@@ -82,8 +83,8 @@ def k(x) -> Kc:
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
-                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "dead", "s0", "s1", "nsi", "hi", "wa"}))
-ARRAYS = {"eff": NK}
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "dead", "s0", "s1", "nsi", "hi", "wa", "glide"}))
+ARRAYS = {"eff": NK, "gd": len(LV.GLIDES)}         # (gd: live.GLIDE's steps a sample)
 
 
 IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
@@ -189,7 +190,7 @@ class CG(OP.OG):
         def note_on():
             self.new_note()
             self.iset(V("on"), 1)
-            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm", "st", "rs", "zlo", "zhi"):
+            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm", "st", "rs", "zlo", "zhi", "gs"):
                 self.fz(V(wd))
         if not LV.RETRIG_FADE:
             p.ld(0, C["trig"])
@@ -320,7 +321,7 @@ class CG(OP.OG):
             self.bump("kep", 4)
         if PP.KNOBS_FAST:
             p.ipass(9, 10)
-            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word, fine=LV.GLIDE)
         else:
             self.ivloop("cnt1", one)
         from . import machines as CM
@@ -724,6 +725,46 @@ class CG(OP.OG):
         p.iop(12, 12, "+", 13)
         p.st(C["outp"], 12)
 
+    # -- live.GLIDE ------------------------------------------------------------------------------------
+    def glide_setup(self) -> None:
+        """the values the block starts from, their steps a sample, and `glide` (0: nothing moves); this block's kept for the next"""
+        p, C, L, V = self.p, self.L.C, self.L, self.V
+        p.iconst(6, 0)
+
+        def moved():
+            for j, x in enumerate(LV.GLIDES):
+                p.ld(1, C[x])
+                self.ld(0, V(f"g_{x}"))
+                p.fop(2, 1, "-", 0)
+                p.fconst(3, float(LV.INV_BLOCK))
+                p.fop(2, 2, "*", 3)
+                p.st(L.A["gd"] + 4 * j, 2)
+                p.iop(6, 6, "OR", 2)
+                self.st(V(f"g_{x}"), 1)
+                p.st(C[x], 0)
+
+            def none():
+                for x in LV.GLIDES:
+                    self.ld(0, V(f"g_{x}"))
+                    p.st(C[x], 0)
+            p.ifz(6, "EQ", none)
+
+        def first():
+            for x in LV.GLIDES:
+                p.ld(1, C[x])
+                self.st(V(f"g_{x}"), 1)
+            self.iset(V("gs"), 1)
+        self.icmp(V("gs"), "NE", 0, moved, first)
+        p.st(C["glide"], 6)
+
+    def glide_step(self) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        for j, x in enumerate(LV.GLIDES[:-1]):       # (drft moves in the drift's own line)
+            p.ld(0, C[x])
+            p.ld(1, L.A["gd"] + 4 * j)
+            p.fop(0, 0, "+", 1)
+            p.st(C[x], 0)
+
     # -- live.Voice.block --------------------------------------------------------------------------------
     def render(self) -> None:
         p, C, L = self.p, self.L.C, self.L
@@ -892,14 +933,17 @@ class CG(OP.OG):
             step = self.step_regs                    # noqa: F811
         if LV.DRIFT_LINE:
             assert step == self.step_regs, "DRIFT_LINE is written for the step in registers"
+            self.set(c("drft1"), c("drft"))
+            if LV.GLIDE:
+                self.glide_setup()
             self.set(c("pd1"), frac(V("pd") + k(float(F(LV.ID_DRIFT * F(BLOCK))))))
             self.set(c("dr"), k(0.0))
             self.set(c("dstep"), k(0.0))
 
             def ends():
                 self.set(c("dr"), c("drft") * sin_turns(V("pd")))
-                self.set(c("dstep"), (c("drft") * sin_turns(c("pd1")) - c("dr")) * k(float(LV.INV_BLOCK)))
-            self.cmp(c("drft"), "GT", k(0.0), ends)
+                self.set(c("dstep"), (c("drft1") * sin_turns(c("pd1")) - c("dr")) * k(float(LV.INV_BLOCK)))
+            self.cmp(mx(c("drft"), c("drft1")), "GT", k(0.0), ends)
             self.set(V("pd"), c("pd1"))
 
         def tail():
@@ -918,6 +962,9 @@ class CG(OP.OG):
             tail = self.tail_regs                    # noqa: F811
 
         def one():
+            if LV.GLIDE:
+                p.ld(0, C["glide"])
+                p.ifz(0, "NE", self.glide_step)
             step(c("ix"), c("iy"), c("fb"), k(LV.ID_DRIFT))
             tail()
 

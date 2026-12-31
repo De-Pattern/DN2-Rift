@@ -266,3 +266,41 @@ def test_v035_a_note_bent_across_b3_dsp_equals_model():
     assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
     d = np.abs(np.diff(b[L.BLOCK * 4:]))
     assert np.abs(b).max() > 0.01 and d.max() < 1.6
+
+
+def _lfo(k):
+    w = np.sin(2 * np.pi * min(k, 24) / 60)
+    return B.panel_knobs(SIZX=70 + 30 * w, CNTX=64 + 40 * w, ROT=40 + 9 * w, WARP=30 + 20 * w, FM=30 + 20 * w, LEV=90 + 20 * w,
+                         DRFT=max(0.0, 40 * w), MORPH=30 * w, FOLD=20 + 10 * w)
+
+
+def test_glide_the_dsp_is_the_model_under_an_lfo():
+    """0.62-t23 (live.GLIDE): knobs with fractions, a retrigger among them, and the blocks after they stand still again"""
+    a, b, first = B.compare(_lfo, {1: 48.0, 14: 55.0}, 32)
+    assert first is None, first
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_glide_changes_nothing_while_no_knob_moves(seed, monkeypatch):
+    r = random.Random(seed)
+    kn = [r.randrange(128) for _ in range(16)]
+    live = lambda: B.compare(lambda k: kn, {1: 45.0, 12: 60.0}, 20)[1]      # noqa: E731
+    on = live()
+    monkeypatch.setattr(L, "GLIDE", False)
+    off = live()
+    assert np.array_equal(on.view(np.uint32), off.view(np.uint32)) and np.abs(on).max() > 0
+
+
+def test_glide_takes_the_steps_out(monkeypatch):
+    """CNTX under a slow LFO: the third difference across a block's edge is no larger than twice that inside; as before it was hundreds of times"""
+    def worst():
+        v, out = L.Voice(), []
+        for k in range(400):
+            x = B.panel_knobs(CNTX=64 + 40 * np.sin(2 * np.pi * k / 375))
+            out.append(v.block(B.live_knobs(B.knobs_seen(B.knobs_words(x))), 48.0, k == 0))
+        d = np.abs(np.diff(np.concatenate(out).astype(np.float64), 3))[64:]
+        edge = (np.arange(64, 64 + len(d)) + 3) % 32 < 3
+        return d[edge].max() / d[~edge].max()
+    assert worst() < 2
+    monkeypatch.setattr(L, "GLIDE", False)
+    assert worst() > 50

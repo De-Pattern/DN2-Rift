@@ -25,16 +25,18 @@ F = np.float32
 def panel_knobs(**kw) -> list[int]:
     d = dict(DM.KNOB_DEFAULTS, SURF=0)
     d.update(kw)
-    return [int(d[c]) for c in DM.CONTROLS]
+    return [d[c] if d[c] != int(d[c]) else int(d[c]) for c in DM.CONTROLS]
 
 
 def knobs_words(knobs: list[int]) -> list[int]:
-    return [DM.word_of(c, min(max(int(k), 0), 127)) for k, c in zip(knobs, DM.CONTROLS)]
+    """(a knob with a fraction, as an LFO leaves it: its 1/256 steps)"""
+    return [DM.word_of(c, min(max(int(k), 0), 127)) if k == int(k) or c == "TUNE" else min(max(int(k * 256), 0), 0x7F00) for k, c in zip(knobs, DM.CONTROLS)]
 
 
 def knobs_seen(words: list[int]) -> list[int]:
     """the words as the DSP reads them: 0..127 knobs; TUNE (DM.STOCK_TUNE) its word as it is (live.tune_semis)"""
-    return [w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else OL.knob_of(w, DM.SLOTS[c][3])
+    return [w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else min(w & 0xFFFF, 0x7F00) / 256 if LV.GLIDE and w & 0xFF
+            else OL.knob_of(w, DM.SLOTS[c][3])
             for w, c in zip(words, DM.CONTROLS)]
 
 

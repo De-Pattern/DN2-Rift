@@ -192,7 +192,7 @@ def half(p: Prog, d: int, off: int, k146: int) -> None:
 KNOBS_FAST = True       # 2026-12-23: the engines' knobs read by knobs_fast; False: each engine's own loop over its records in the DDR
 
 
-def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: float = 0.0, ints: tuple = ()) -> None:
+def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: float = 0.0, ints: tuple = (), fine: bool = False) -> None:
     """The knobs of the slot whose number is at T_WORD (Rk146 = 146 t) to EFF, EFF + 4, ... as floats: RECS, one [frame offset, top, options, scale's
     bits] a knob (the engines' _krec), are in the code, not read from the DDR on every block (10 cycles a word: 128 words for 32 knobs). The values are
     the loops', bit for bit. UNIT: each knob times it (FASCIA 2's 1/127); INTS: the knobs (by index) kept as whole numbers.
@@ -221,15 +221,17 @@ def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: floa
         p.iconst(5, 16)
     p.ifz(4, "NE", odd)
     p.iconst(12, 0)
-    p.iconst(10, 127)
+    p.iconst(10, 0x7F00 if fine else 127)
     p.fconst(6, 0.502)
-    if unit:
-        p.fconst(14, unit)
+    if unit or fine:
+        p.fconst(14, unit if unit else 1.0 / 256.0)
+    if fine:                                    # 0.62-t23: the word's low byte kept, a fraction of a knob step (0 but under an LFO, a slide, a p-lock's glide)
+        assert not unit and not ints and all(r[1:] == [127, 0, 0] for r in recs)
     for j, (off, top, n, scale) in enumerate(recs):
         half_ = (off - base) >> 1
         p.ldi(0, half_ >> 1, 1 if half_ & 1 else 4)
         p.lshr(0, 0, 5 if half_ & 1 else 1)
-        p.lsh(4, 0, -24)
+        p.lsh(4, 0, -16 if fine else -24)
         if top != 127:
             p.iconst(13, top)
         p.iop(4, 4, "MIN", 10 if top == 127 else 13)
@@ -247,7 +249,7 @@ def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: floa
             p.iop(4, 4, "MIN", 13)
         if j not in ints:
             p.float_(4, 4, 12)
-            if unit:
+            if unit or fine:
                 p.fop(4, 4, "*", 14)
         p.st(eff + 4 * j, 4)
 
