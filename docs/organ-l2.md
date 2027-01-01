@@ -1,4 +1,4 @@
-# ORGAN's tables in L2 (`organ.machines.PIPES_L2`, off by default: `DNFW_ORGAN_L2=1` builds it)
+# ORGAN's tables in L2 (`organ.machines.PIPES_L2`, on from 0.62-t24: `DNFW_ORGAN_L2=0` builds the code without it)
 
 2026-12-31, for the owner's goal of 8 RIFT and 8 sample machines. ORGAN's pipes read two table words a sample a rank from the link's copy in DDR. This copies the tables (15.6 KB) to L2.
 
@@ -10,5 +10,11 @@
 **Measured** (runner, memory at 34 / 160 cycles, pattern 8x8, 1,000 blocks): ORGAN's cost a block 25,642 -> 15,776 on average; the whole walk ends 9,178 cycles earlier; 0 notes lost either way.
 Scene `organ` with it on: rc 0, bit for bit the model.
 
-**Before it can be on in a build:** the owner's word; its memory map; `warmflash`, `l2stale`, `l2unready` for ORGAN, with a poisoned copy as control; every DSP part. The gain rests on the
-memory prices the emulator assumes: the owner's test photo of SILT and a sample (27K and 7K expected) tells whether they hold on a unit.
+**The way back:** built with `DNFW_ORGAN_L2=0` every object is 0.62-t23's, byte for byte (2027-01-01); the source before it is `archive/before-organ-l2`.
+
+**Checked (emulator, 2027-01-01; the owner's yes of 2026-12-31 asks for no silence):** scene `orgl2`: a warm restart with READY's magic there from the start over the firmware before's tables
+(garbage, or another firmware's layout), long enough for a whole stale copy; then the link as it sends. A note held from before the restart and notes struck after it are the cold start's, sample
+for sample; so is a note struck just after READY went away and came back, while the copy is all NaN. Control: garbage in a whole copy is heard, and is gone 247 blocks later. `warmflash`, `l2stale`,
+`l2unready`, `organ`, `jorgan`, `fwhole` pass; its memory map holds the copy and three control words, nothing else new. When READY goes away every RIFT machine rests until its next strike, with this or without.
+
+**Still to do:** every DSP part with it on. The gain rests on the memory prices the emulator assumes: the owner's test photo of SILT and a sample (27K and 7K expected) tells whether they hold on a unit.
