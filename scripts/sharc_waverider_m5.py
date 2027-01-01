@@ -8446,11 +8446,12 @@ def step_fcut(init, sound, machines) -> dict:
 
 def step_orgl2(init, sound, machines) -> dict:
     """0.62-t24 (organ.machines.PIPES_L2; the owner's yes of 2026-12-31, "as long as we can try to make sure the silent issue doesnt happen"): ORGAN's
-    pipes read an L2 copy of their tables once it is whole. An ORGAN note on track 0 (struck at 2, 280 and 530) and one on track 1 held from before the
-    restart (never struck). A warm restart at its worst: every word of ours the image does not load is stale, READY's magic is there from block 0 over the
+    pipes read an L2 copy of their tables once it is whole. An ORGAN note on track 0 (struck at 280 and 530), one on track 1 held from before the
+    restart (never struck) and one on track 2 struck at 2 from the stale tables (anything, but finite: a voice's pipes start where its own noise left off, so
+    its later notes are other draws and are not compared). A warm restart at its worst: every word of ours the image does not load is stale, READY's magic is there from block 0 over the
     firmware before's tables (rand: garbage; other: this build's tables 0x400 bytes off, as another firmware lays them), long enough for a WHOLE stale copy
     (244 blocks); then the link as link.c sends it: READY zero at 264, the tables at 268, the magic at 272. At 540, under the sounding note, READY goes
-    away and the copy is NaN in the same block; back at 544. Checks: finite everywhere; from block 282 both tracks are the cold start's, sample for sample;
+    away and the copy is NaN in the same block; back at 544. Checks: finite everywhere; tracks 0 and 1 are the cold start's on every block, sample for sample;
     the stale copy was whole, was dropped at 264, was whole again before 530 and dropped at 540.
     Control: a whole copy made garbage at 256 under a note is heard (the scene sees a bad copy), and is the tables again 246 blocks later."""
     import random as _r                          # noqa: PLC0415
@@ -8463,7 +8464,7 @@ def step_orgl2(init, sound, machines) -> dict:
     words = struct.unpack(f"<{len(shipped) // 4}I", shipped)
     spans = warm_unloaded()
     at0 = (dsp.ORGAN_TABLES_DDR - dsp.LINK_TABLES_DDR) // 4
-    U, T, R, NB, STR = 264, 268, 272, 560, (2, 280, 530)
+    U, T, R, NB, STR = 264, 268, 272, 560, (280, 530)
     panel = {"STOP": 2, "R8": 100, "R4": 80, "R16": 90}
 
     def junk(rng):
@@ -8486,9 +8487,9 @@ def step_orgl2(init, sound, machines) -> dict:
 
         def fb(b):
             now["b"] = b
-            return og_frame(sound, machines, {0: (panel, 60.0), 1: (panel, 67.0)}, trig=(0,) if b in strikes else ())
+            return og_frame(sound, machines, {0: (panel, 60.0), 1: (panel, 67.0), 2: (panel, 48.0)}, trig=(0,) if b in strikes else (2,) if b == 2 else ())
         rr = run_blocks(init, fb, nb, extra_hooks={dsp.PERC_SW: at_perc})
-        out = [[list(blk[t]) for t in (0, 1)] for blk in rr["buffers"]] if rr.get("buffers") else []
+        out = [[list(blk[t]) for t in (0, 1, 2)] for blk in rr["buffers"]] if rr.get("buffers") else []
         return rr, out, seen
 
     def ready(v):
@@ -8526,10 +8527,10 @@ def step_orgl2(init, sound, machines) -> dict:
     for mode in ("rand", "other"):
         rr, o, seen = go(NB, STR, {0: stale(mode), U: ready(0), T: tables, R: ready(SM.TABLE_MAGIC), 540: away, 544: ready(SM.TABLE_MAGIC)}, (U - 1, U, 529, 540))
         fin = all(x == x and abs(x) < 1e30 for b in o for t in b for x in t)
-        bad_at[mode] = next((b for b in range(282, NB) if b >= len(o) or o[b] != cold[b]), None)
+        bad_at[mode] = next((b for b in range(NB) if b >= len(o) or o[b][:2] != cold[b][:2]), None)
         checks[f"{mode}: every block returns, every sample finite"] = bool(rr["ok"] and len(o) == NB and fin)
         checks[f"{mode}: the stale copy was whole, dropped at {U}, whole again by 529, dropped at 540"] = seen == {U - 1: 1, U: 0, 529: 1, 540: 0}
-        checks[f"{mode}: from block 282 both tracks are the cold start's, sample for sample"] = bad_at[mode] is None
+        checks[f"{mode}: tracks 0 and 1 are the cold start's on every block, sample for sample"] = bad_at[mode] is None
         print(f"    orgl2 {mode}: finite {fin}, whole words {seen}, first block unlike the cold start {bad_at[mode]}", flush=True)
     rng = _r.Random(7)
     same_ = {}
