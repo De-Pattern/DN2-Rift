@@ -1,5 +1,6 @@
 """STRATA FIELD's DSP program (run mode) against its model, bit for bit: python scripts/strata_field_check.py PANEL BLOCKS on|off|mid
 (mid: the choice changes every 40 blocks, under the note). A process of its own: DNFW_FIELD lays the voice's words out at import."""
+import math
 import os
 import pathlib
 import random
@@ -16,7 +17,7 @@ from dnfw.strata import machines as SM          # noqa: E402
 SLOT = next(x[1] for x in FM.SLOTS.values() if x[0] == SM.FIELD_RECORD)
 PANELS = dict(zero={}, erod=dict(EROD=100), busy=dict(EROD=127, FLOW=127, COHE=127, TURB=90), bed=dict(EROD=90, BED=60, RING=40, FLOW=100, COHE=80),
               settle=dict(EROD=80, SETL=10, FLOW=110, COHE=100, DETH=60), late=dict(EROD=80, SETL=120, FLOW=120, COHE=100, SPRD=60),
-              discharge=dict(SCAN=127, SIZE=65, DENS=100, MASS=65, EROD=108, COHE=94, TURB=75, FLOW=75, BLUR=10, BRTH=5, SPRD=18), random=None)
+              discharge=dict(SCAN=127, SIZE=65, DENS=100, MASS=65, EROD=108, COHE=94, TURB=75, FLOW=75, BLUR=10, BRTH=5, SPRD=18), random=None, lfo={})
 
 
 def main(name: str, blocks: int, mode: str) -> int:
@@ -38,6 +39,9 @@ def main(name: str, blocks: int, mode: str) -> int:
     B.Frame.dd, L.Voice.__init__, L.Voice.block = frame, start, play
 
     def knobs(k):
+        if name == "lfo":                                    # 0.62-t23 (live.FINE): SCAN and more under an LFO, with fractions
+            w = math.sin(2 * math.pi * k / 300)
+            return B.panel_knobs(SCAN=60 + 50 * w, SIZE=64 + 20 * w, COHE=80 + 30 * w, EROD=100 - 20 * w, FLOW=80 + 30 * w, TURB=70)
         if PANELS[name] is not None:
             return B.panel_knobs(**PANELS[name])
         r = random.Random(k // 6)
