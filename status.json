@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-01T11:51:05+00:00",
+ "updated": "2027-01-01T11:53:15+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t23, source f1f9fac).",
  "gates": [
   {
    "label": "v0.62-t23 \u00b7 full gate (laptop)",
-   "done": 38,
+   "done": 40,
    "total": 75,
-   "frac": 0.507,
-   "status": "running: sharc_memmap",
+   "frac": 0.533,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records",
-    "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): STRATA (on FASCIA's records): M",
     "SMEAR: MACHINE SEL, its start, its two pages, LFO names (ColdFire): SMEAR: MACHINE SEL gives it its own",
-    "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CHORUS (on FASCIA's records): M"
+    "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CHORUS (on FASCIA's records): M",
+    "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC",
+    "multi-select delete (ColdFire): FUNC + YES marks a folder's samples; SELECT ALL a folder's; DELETE take"
    ],
-   "log_written": "06:48"
+   "log_written": "06:52"
   }
  ]
 }
