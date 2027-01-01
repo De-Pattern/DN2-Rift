@@ -2,8 +2,9 @@
 
 Reviewer's pass of 2027-01-01, before the gate. Advisory: the build session decides every item.
 
-**What was reviewed.** No message from the build session reached this run. `rc/v0.62-t23` is the newest `rc/*` with no
-review, so it was taken, against `rc/v0.62-t22` (`889fcde9`): 11 commits, 28 hand-written files.
+**What was reviewed.** `rc/v0.62-t23` at `795415c1` against `rc/v0.62-t22` (`889fcde9`): 11 commits, 28 hand-written
+files. The build session's line (version, branch, commit, the last tag's source `889fcde9`) reached this run after the
+report was pushed and names the same two commits.
 
 **How it was done: by reading, and three float models run.** This session has no emulator, no selas and no bench, and
 `De-Pattern/DN2-Rift-bench` is not among this task's repositories (a scheduled run cannot add one), so the users'
