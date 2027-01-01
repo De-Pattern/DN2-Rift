@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t22 | 2027-01-01 | LOUDER TAKES (TEST build): FLEX takes play 12 dB louder at GAIN 0; FUNC + D steps R.LEN by 16; samples sliced on the Digitone at the right length | `builds/test/v0.62-t22-LOUDERTAKES/` | yes |
 | v0.62-t21 | 2026-12-31 | STRATA FIELD (TEST build): a second way to play STRATA, on its own row in MACHINE SEL; long samples play on in a nearly full moment | `builds/test/v0.62-t21-STRATAFIELD/` | yes |
 | v0.62-t20 | 2026-12-30 | LIGHTER SAMPLES (TEST build): a new filter, FELT; sample tracks take about a third of the time (in the emulator) and sound the same; SPALL's filters are rounder | `builds/test/v0.62-t20-LIGHTERSAMPLES/` | yes |
 | v0.62-t19 | 2026-12-29 | LIGHTER SILT (TEST build): SILT takes about a fifth less time and sounds the same; takes show their waveform and keep their level; a take can't be replaced by a loading sample; a save that fails says so | `builds/test/v0.62-t19-LIGHTERSILT/` | yes |
@@ -97,6 +98,22 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t22 · LOUDER TAKES (TEST build)
+
+- **File:** `RIFT_v0.62-t22_LOUDERTAKES_OS1.11.syx` (`builds/test/v0.62-t22-LOUDERTAKES/`)
+- **sha256:** `6efefb3772cf39d769a061654d6e26aa7864d1ebbc25469ef8f0fd67b5946198`
+- **Gate:** CLEARED TO FLASH, 2027-01-01 00:20 (the owner's laptop, bench run 53037421868)
+- **Source:** `889fcde9` (wip/v0.62-t22), after 0.62-t21
+
+What it adds since 0.62-t21:
+1. FLEX takes play 12 dB louder at GAIN 0 (`sampler.machines.FLEX_PLAY_DB`), on playback: the take's frames, the meter, CLIP and the RECORDER are as they were; a MAIN or IN take has its
+   4 dB on top, as before (gate: scene `mainmark`, a slot as its control).
+2. FUNC + D on FLEX's R.LEN: 16, 32, 48 .. 128, MAX, one step a detent count (`flexcore`).
+3. A slot sliced on the instrument is no longer read as a take: REPITCH and STRETCH fit it to its real length, and SAMP 44 to 86 lose 4 dB they should not have had.
+4. SMEAR: a bad value kept in a voice's state is cleared, and its states are cleared at power-on (`smrnan`).
+
+Known issues and tests: as the announcement (releases/v0.62-t22.md).
 
 ## v0.62-t21 · STRATA FIELD (TEST build)
 
