@@ -281,6 +281,20 @@ def test_glide_the_dsp_is_the_model_under_an_lfo():
 
 
 @pytest.mark.parametrize("seed", range(3))
+def test_every_fine_read_knob_moves_on_the_dsp_as_in_the_model(seed):
+    """0.62-t23 (its review's C1): all but TUNE with fractions, RATIO, SURF, GRIT and FDBK among them (a float becomes a table's index there)"""
+    r = random.Random(seed)
+    ph = [(r.uniform(20, 107), r.uniform(4, 40), r.uniform(0, 6.28), r.uniform(9, 50)) for _ in L.CONTROLS]
+
+    def knobs(k):
+        kn = [min(max(m + d * np.sin(f + 2 * np.pi * min(k, 24) / n), 0.0), 127.0) for m, d, f, n in ph]
+        kn[L.CONTROLS.index("TUNE")] = 64
+        return kn
+    _a, _b, first = B.compare(knobs, {1: 48.0, 14: 55.0}, 32)
+    assert first is None, first
+
+
+@pytest.mark.parametrize("seed", range(3))
 def test_glide_changes_nothing_while_no_knob_moves(seed, monkeypatch):
     r = random.Random(seed)
     kn = [r.randrange(128) for _ in range(16)]

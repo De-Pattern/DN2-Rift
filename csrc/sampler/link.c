@@ -2927,7 +2927,7 @@ int smp_lib_slot_of(int k)
     u32 fr = smp_lib_frames(k), rate = smp_lib_rate(k), fmt = (u32)smp_lib_fmt(k), sum = smp_lib_sum(k);
     for (int s = 0; s < REC_FIRST; s++) {
         const u8 *e = ENTRY(s);
-        if (smp_slot_empty(s) || le32(e + 4) != fr || le32(e + 8) != rate || le32(e + 12) != fmt)
+        if (smp_slot_empty(s) || le32(e + 4) != fr || le32(e + 8) != rate || e[12] != fmt)
             continue;
         /* v0.39: only the slot LOAD TO PROJECT filled from this very sample. v0.38 went by the
          * frames and the names alone, and a pack's samples of one length (one tempo's loops,
@@ -3452,7 +3452,7 @@ static void rs_poll(void)
             return;
         }
         const u8 *e = ENTRY(k);
-        u32 addr = le32(e), frames = le32(e + 4), fmt = le32(e + 12);
+        u32 addr = le32(e), frames = le32(e + 4), fmt = e[12];   /* (the byte: 13 and 14 are the slices' count and the level, 0.62-t23) */
         u32 bytes = frames * (fmt ? 2u : 4u);
         if (addr < SMP_POOL_DDR || addr - SMP_POOL_DDR + bytes > POOL_BYTES || !frames || fmt > 1u) {
             rs_tail++;

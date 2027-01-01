@@ -222,6 +222,22 @@ def test_fine_the_dsp_is_the_model_under_an_lfo():
     assert first is None, first
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_every_fine_read_knob_moves_on_the_dsp_as_in_the_model(seed):
+    """0.62-t23 (its review's C1): every knob moving, all but TUNE, SEED and SPRD (whole on the DSP) with fractions"""
+    import random
+    r = random.Random(seed)
+    cs = B.DM.CONTROLS
+    ph = [(r.uniform(20, 100), r.uniform(4, 30), r.uniform(0, 6.28), r.uniform(9, 50)) for _ in cs]
+
+    def knobs(k):
+        kn = [min(max(m + d * np.sin(f + 2 * np.pi * min(k, 12) / n), 0.0), 119.0) for m, d, f, n in ph]
+        kn[cs.index("TUNE")], kn[cs.index("SEED")] = 64, 5
+        return kn
+    _a, _b, first = B.compare(knobs, {1: 48.0, 9: 55.0}, 16)
+    assert first is None, first
+
+
 def test_fine_scan_runs_through_its_whole_knobs(monkeypatch):
     """SCAN's words in order never step back, and a whole word gives the knob it always gave"""
     i = B.DM.CONTROLS.index("SCAN")

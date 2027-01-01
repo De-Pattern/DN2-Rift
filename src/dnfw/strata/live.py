@@ -99,7 +99,8 @@ OUT_GAIN = F(F(1.0) / F(1.1))
 
 
 # 0.62-t23 (a tester, 2026-12-31: SCAN steps under a slow LFO): FINE. The knobs were taken whole, 120 to 127 steps; what an LFO, a slide or a hand moves keeps
-# the frame word's fraction (a knob that stands has none, so its sound is as before). TUNE is stock's word already; SEED is a choice; SPRD acts at the strike
+# the frame word's fraction (a knob that stands has none, so its sound is as before). TUNE is stock's word already; SEED is a choice;
+# SPRD is on a 0..120 record of its own and stays whole (the DSP reads it so)
 FINE = True
 
 
