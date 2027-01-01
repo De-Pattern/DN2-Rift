@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-01T00:27:11+00:00",
+ "updated": "2027-01-01T00:29:17+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
    "label": "v0.62-t22 \u00b7 full gate (laptop)",
-   "done": 61,
+   "done": 62,
    "total": 75,
-   "frac": 0.813,
-   "status": "running: sharc_memmap",
+   "frac": 0.827,
+   "status": "running: coupled_rstrt",
    "state": "run",
    "last": [
-    "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus",
     "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
     "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
-    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed"
+    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
+    "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m"
    ],
-   "log_written": "19:26"
+   "log_written": "19:28"
   }
  ]
 }
