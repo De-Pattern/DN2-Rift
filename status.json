@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T00:07:48+00:00",
+ "updated": "2027-01-01T00:09:56+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 58,
    "total": 75,
    "frac": 0.773,
-   "status": "running: waverider_menu",
+   "status": "running: felt_page",
    "state": "run",
    "last": [
     "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE",
@@ -15,7 +15,7 @@
     "the arp on MIDI tracks (ColdFire): the arp on a MIDI track: menu-free routing checked on the key forks ",
     "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus"
    ],
-   "log_written": "19:06"
+   "log_written": "19:08"
   }
  ]
 }
