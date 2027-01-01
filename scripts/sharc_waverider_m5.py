@@ -4792,9 +4792,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
 
     bpm120 = 120 * 120                         # (base_frame carries none: every block of this step says 120, the settling too, so none is a change)
 
-    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None, t0=0, bad=None):
+    def play(state, n=N, hit=(0, 1, 2), rest_at=None, less=0, move=None, at_block=None, echo=None, keep=None, graft=None, tempo=None, t0=0, bad=None, bad_in=(0, 1, 2)):
         """ECHO: the delay's smoothed time from block HIT on, with a burst in its line where it reads next. TEMPO: (from this block on, the frame's
-        tempo word a block, BPM x 120). BAD: {block: {word: bits}}, put into all three inputs over whatever is there"""
+        tempo word a block, BPM x 120). BAD: {block: {word: bits}}, put into the inputs BAD_IN over whatever is there"""
         rows, i7 = [], m2.word_reg(state, "I7")
         for b in range(n):
             f = bytearray(base_frame(sound, machines, t0=t0).to_bytes())
@@ -4809,7 +4809,7 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
                 for k, e in enumerate(E3):
                     on = HIT <= b < HIT + 3 and k in hit
                     for j in range(64):
-                        m2.poke(r.state, e.inp + 4 * j, (bad or {}).get(b, {}).get(j, noise[64 * (b - HIT) + j] if on else 0))
+                        m2.poke(r.state, e.inp + 4 * j, (bad if bad and k in bad_in else {}).get(b, {}).get(j, noise[64 * (b - HIT) + j] if on else 0))
                     if b == 0:
                         m2.poke(r.state, FX.rec(k) + 4 * FX.R_NEED, FAR)
                     if b == rest_at:
@@ -4887,6 +4887,19 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
 
     def broken(rows, k):
         return [b for b, x in enumerate(rows) if any(w & 0x7F800000 == 0x7F800000 for w in x["out"][k])]
+    # 0.62-t24 (the review of 0.62-t23, C2): bad words in one input only; in every block from the burst on; and while all three rest
+    zero_ = dict.fromkeys(BAD, 0)
+    alone = {}
+    for k in range(3):
+        x1, _ = play(settled, n=HIT + 8, bad={HIT + 1: BAD}, bad_in=(k,))
+        x0, _ = play(settled, n=HIT + 8, bad={HIT + 1: zero_}, bad_in=(k,))
+        alone[E3[k].name] = all(x["out"] == y["out"] for x, y in zip(x1, x0)) and not any(broken(x1, q) for q in range(3))
+    e1, _ = play(settled, n=nb, bad={b: BAD for b in range(HIT, nb)})
+    e0, _ = play(settled, n=nb, bad={b: zero_ for b in range(HIT, nb)})
+    every = all(x["out"] == y["out"] for x, y in zip(e1, e0)) and not any(broken(e1, q) for q in range(3)) and rms(outs(e1[HIT:], 0)) > 1e-5
+    w1, _ = play(settled, n=nb, rest_at=1, hit=(), bad={HIT: BAD})
+    asleep = [sorted(x["ran"]) for x in w1[HIT - 1:HIT + 2]], not any(broken(w1, q) for q in range(3)), max(float(np.max(np.abs(outs(w1[HIT:], q)))) for q in range(3))
+    print("    fxrest, bad words: one input alone", alone, "every block", every, "at rest (ran before, in, after the block; whole; loudest)", asleep, flush=True)
     brk = {n_a: [len(broken(q_, k)) for k in range(3)] for n_a, q_ in (("bad", bad_), ("huge", big_), ("stock bad", pbad), ("stock huge", pbig))}
     print("    fxrest, blocks with a broken output (chorus, delay, reverb):", brk, flush=True)
 
@@ -4959,6 +4972,9 @@ def step_fxrest(init, sound, machines, snap, m2mach, dk) -> dict:
         "bad words in the inputs (no numbers): no output is broken, and all is what zeros there would give, bit for bit":
             brk["bad"] == [0, 0, 0] and all(x["out"] == y["out"] for x, y in zip(bad_, zer_)),
         "nor do finite words of 3e38 break one": brk["huge"] == [0, 0, 0],
+        "bad words in one input alone: as zeros in that one, each of the three": all(alone.values()),
+        "bad words in every block: as zeros there, and the rest is heard": every,
+        "bad words while all three rest: nothing is broken, nothing is heard": not asleep[0][0] and asleep[1] and asleep[2] < 1e-3,
         "control: stock's calls break on both, to the end of the run": all(v > 0 for v in brk["stock bad"]) and brk["stock huge"][0] > 0
             and broken(pbad, 0)[-1] == nb - 1 and broken(pbig, 0)[-1] == nb - 1,
         "the guard holds back what may run, no more": all(held_got[k] == v[1] for k, v in want.items()),
