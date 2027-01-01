@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-01T14:59:41+00:00",
+ "updated": "2027-01-01T15:01:53+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t23, source f1f9fac).",
  "gates": [
   {
    "label": "v0.62-t23 \u00b7 full gate (laptop)",
-   "done": 67,
+   "done": 68,
    "total": 75,
-   "frac": 0.893,
-   "status": "running: sharc_memmap",
+   "frac": 0.907,
+   "status": "running: coupled_vtrack",
    "state": "run",
    "last": [
-    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
-    "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
+    "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES",
+    "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "09:58"
+   "log_written": "10:00"
   }
  ]
 }
