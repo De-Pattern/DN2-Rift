@@ -24,7 +24,7 @@ write_owner`, `rec.c`'s failure screen, `dsl.py call / place / _const`, `asmopt.
 
 ## Headline
 
-**Nothing found that could harm a unit or lose a take. No grade A, no grade B in the diff.** The three changes hold
+**Nothing found that could harm a unit or lose a take. No grade A; no grade B in the diff; two grade B in Part 2.** The three changes hold
 as read, and the two I could run hold as run: STRATA's LEV line on its model (below), and its unit tests (13 passed).
 
 What the build session should know before the gate, in order:
@@ -35,6 +35,10 @@ What the build session should know before the gate, in order:
    doc's own two figures. And the whole gain stands on the emulator's memory prices, which the unit has not confirmed.
 3. **The list of unsaved takes gives up its oldest by a counter, not by need** (C3): the ninth *save of any kind* after
    a failed take can push that take off the list while seven places are free. Narrow; one line.
+
+**Part 2 (SILT from the player's seat, on its model) found two things a player meets (B):** the level moves 33 dB
+across MAT and GEST and MORPH turns the machine down to silence (S1); and a SILT voice goes on costing for 2 to 10 s
+after its note whatever the AMP envelope does, with nothing to show it (S2).
 
 What a tester will meet: LEV under a tremolo on STRATA is smooth now (on the model: 11.3 -> 0.9 at 6.7 Hz, 39.7 -> 0.8
 at 20 Hz); ORGAN should cost less on the FUNC line if the memory prices hold; nothing else changes under the hands.
@@ -155,9 +159,131 @@ session's run, memory at 34 / 160): ORGAN 8 x 8, 25,642 -> 15,776 cycles a block
 
 ## What nobody asked
 
-Still to come in this pass, as a second commit: **SILT, whole, from the player's seat** (the next in turn after the
-last review's; its open report is Q-R-20), on its model and unit tests, which run here for the first time. The
-charter's questions for the diff are answered in C1 to C4.
+**Subsystem taken: SILT, whole, from the player's seat** (the next in turn after the last review's; Q-R-20 is its open
+report). **How:** `silt/machines.py`, `silt-dsp.md` and `silt/live.py`'s voice life (`become`, `note`, `block`,
+`_check`, the release) read; then the float model played as the DN2 drives it (`live.SlotVoice.dsp_block`, a block at
+a time, the slot's first clear done before the note unless said). SILT 1 is the one built (`SILT_V1 = True`). **Every
+figure below is the model's, measured in this session; none is the DSP's or the unit's**, and none is a cycle count.
+The stock AMP envelope and filter come after SILT's output and are not in the model. Scripts: in the session's
+scratchpad, about 150 lines, not kept.
+
+### S1 (B). Level from one choice to the next: 33 dB across MAT and GEST, and MORPH is a volume knob down to silence
+
+Init patch, note 60, velocity 127, held 1 s; peak dBFS / ms to 10 % of the peak:
+
+| | BOW | SCRAPE | STACC | TREMO | SPICC | LEGNO | GLISS | FRACT | SWELL | QUAKE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| FIBER | -2.4 / 74 | -4.5 / 80 | -10.7 / 57 | **-34.3** / 10 | -5.9 / 60 | -12.2 / 1 | -2.4 / 74 | -6.9 / 1 | -7.9 / 24 | -1.9 / 92 |
+| SILT | **-22.0** / 43 | -21.8 / 45 | -24.7 / 37 | -23.8 / 43 | -22.6 / 38 | -5.1 / 1 | -22.0 / 43 | -0.9 / 1 | -23.6 / 236 | -23.9 / 42 |
+| SKIN | -1.8 / 48 | -14.3 / 18 | -15.1 / 3 | -16.9 / 3 | -13.4 / 3 | -9.6 / 3 | -1.8 / 48 | -4.0 / 3 | -15.6 / 62 | -1.6 / 49 |
+| FLUID | -3.0 / 80 | -12.2 / 38 | -18.2 / 12 | -19.7 / 12 | -14.6 / 15 | -9.6 / 4 | -3.0 / 80 | -4.0 / 4 | -14.9 / 124 | -3.0 / 79 |
+
+- **FIBER under TREMO is 32 dB under FIBER under BOW**, and stays there whatever SPEED and PRESS do (SPEED 127:
+  -32.1; PRESS 127: -28.0; SPEED 20: -42.4). A player who turns GEST from the init patch hears the machine go away at
+  TREMO and come back at SPICC.
+- **The SILT material is 20 dB under the others** on eight of its ten gestures; LEGNO and FRACT are at full level, so
+  a GEST lock between them jumps 17 to 23 dB.
+- **MORPH takes the level down all the way**: rms -8.1 dB at 0, -9.1 at 32, -18.5 at 64, -23.4 at 96, -26.6 at 112,
+  **-51.8 at 127** (peak -33.5). From the seat it is a second LEV that ends in silence; the doc calls it a crackle.
+
+None of this is a fault in the code; it is the first thing a player meets on the machine after the init patch, and
+nothing on the screen says why a track went quiet. **Asked for:** the owner's ear on TREMO over FIBER and on MORPH
+past 96; if they are not meant, a make-up gain a material and a gesture (a table of 40 constants) is the size of it.
+
+### S2 (B). What a voice costs after its note, and what nobody can see
+
+A 0.2 s note, then the note-off: seconds until the voice rests, which is when it stops costing DSP time:
+
+| | rests after | under -60 dB of its peak after |
+|---|---|---|
+| init (FIBER, BOW) | 2.00 s | 1.62 s |
+| GEST LEGNO | 3.01 s | 2.65 s |
+| GEST STACC | 1.57 s | 1.27 s |
+| VISC 0 / 127 | 2.36 / 1.39 s | 1.80 / 1.15 s |
+| MASS 0 / 127 | 1.95 / 1.31 s | 1.62 / 1.12 s |
+| MAT SILT | over 5.8 s (not in the run; the doc: about 10 s) | 5.8 s and more |
+| MAT SKIN / FLUID | 0.32 / 0.30 s | 0.23 / 0.22 s |
+
+The long tail is the owner's decision (2026-12-19) and sounds as meant. The question nobody asked is the other half:
+**the stock AMP envelope comes after SILT's output (`silt-dsp.md:139..142`), so a track with a short AMP release is
+silent in milliseconds while its SILT voice goes on rendering for 2 to 10 s**, at a sounding voice's full price, with
+nothing on any page to show it. If each note takes a fresh voice, sixteenths on a FIBER track keep every voice the track has rendering; on the SILT
+material they never rest. That is a candidate for the guard's load in Q-R-20's and Q-R-13's projects, and it is the
+same whether or not a single tail is heard.
+
+**Asked for:** (a) does the walk see anything of stock's voice state (the AMP envelope at zero, the voice freed)? If
+it does, SILT (and every RIFT engine with a tail) can rest there; (b) if it does not, the FUNC line can at least count
+the voices rendering under a closed gate, so a tester's photo shows it; (c) until then, a line in the manual: SILT's
+own tail, not AMP's release, decides what a voice costs. I did not measure a cycle; the tail lengths are the model's.
+
+### S3 (C). The first note, and a note after another material
+
+- **A trig is late by 10.7 ms when the slot has just become SILT** (the lines clear first: 16 blocks with a note
+  waiting; run: first sample at 512), and by **11.3 ms when its MAT differs from a note still sounding** (one block's
+  fade, then the clear; run: first sample at 544). With the tails of S2 "still sounding" is nearly always, so a MAT
+  lock on alternate steps plays every such step 11 ms behind the grid. By design (F147, F152), and not in the manual
+  as far as I read. The same MAT retriggered: no gap, and no step at the trig larger than the wave's own (sixteenths
+  at 167 BPM: 0.180 in a trig block against 0.193 elsewhere).
+- **The init patch speaks slowly**: 10 % of its peak after 74 ms at note 60, 97 ms at 48, 121 ms at 24. A bowed
+  string, as chosen; at sixteenths it never reaches its level (peak 0.32 against 0.78 held). The first note a player
+  hears from SILT is a swell.
+- **Velocity is worth 2.7 dB from 1 to 127** on the init patch (-5.1 to -2.4 dB peak). Stock's VEL to VOL comes after,
+  so this may be as meant; said because it was never written down.
+- **The top of the keyboard**: note 96 peaks at -13.2 dB, note 108 at -27.0 dB and sustains at -54.8 dB rms (the init
+  patch dies above C7). Tuning, the wander off (VIBR, DRIFT, INST 0): FIBER within +0.8 to +3.2 cents from 36 to 90,
+  **+6.2 at 96, +8.3 at 102**; the SILT material within 4.1 cents from 48 to 102 but **+22 at 36**; FLUID **-14 cents
+  at 60, -34 at 72, -44 to -50 from 84 up** after 1.5 s: its melt (`live.py:605`, up to 160 (1 - TENS) cents down), by
+  design, but a FLUID line beside another machine is a quarter-tone flat unless TENS is at 127, and no page says so.
+
+### S4 (C). Knobs that change nothing you would hear on the init patch
+
+Each of the 24 knobs at 0 and at 127, note 60, 1 s; the largest change in any octave band within 40 dB of the
+loudest: GRAIN 0.4 dB, ROUGH 1.6, SPREAD 1.9, COHE 1.9 (and DRIFT 0.0, INST 0.5, which act on pitch: this measure
+does not see them). Every other knob: 3.9 dB or more. No two renders were bit-identical, so `INERT`'s list is right
+as far as this goes; these four are not inert, they are inaudible on FIBER, BOW, SOLO, which is where every player
+starts. SPREAD has nothing to spread in SOLO. Whether "--" should also cover "does nothing you can hear here" is the
+owner's call (his rule of 2026-12-20 was bit-identical).
+
+### The charter's questions
+
+- **Does stock already have this, and is ours weaker?** Stock's own voices end with their AMP envelope; SILT's does
+  not use it (S2; whether the walk can read it is question (a)). A level that holds across a machine's own choices:
+  ours moves 33 dB (S1); I did not measure stock's.
+- **Measured or assumed?** The rest at -80 dBFS and the 1.5 s fade are the doc's, measured on the model there and
+  again here (2.0 s to rest after a 0.2 s note; the doc's 2.4 s is after a held one). The 16-block clear is measured against `dlall`'s deadline
+  (F147). **A protection that triggers needlessly:** the clear before a note of another material runs whether or not
+  the lines hold anything the new material would read; I did not test whether a shorter clear would do.
+- **The first five minutes:** a swell for a first note; GEST to TREMO: near silence; MORPH up: silence; MAT to SILT:
+  20 dB down; a MAT lock: 11 ms late.
+- **What can never be seen?** A voice rendering under a closed AMP envelope (S2); a note held back by the clear (S3).
+- **Never tested because its builder wrote the test?** Level across MAT and GEST: no test or scene holds it. The
+  tests hold the DSP to the model; nothing holds the model to a player's expectation of level or of timing.
+- **A simpler way?** For S1, forty constants. For S2, one bit from stock, if it is there to be read.
+
+**Random panels (all 32 controls uniform, a random note 24 to 96, 0.6 s held, 0.2 s released):** 110 panels started, for non-finite output (the wipe) and silent panels; not ended when this was pushed. Its line follows as a further commit if it ends inside the pass.
+
+**The users' reports, each with a cause** (QA's assessment of 2027-01-01; the bench not read):
+
+| report | cause in the source | state |
+|---|---|---|
+| Q-R-53 CONTOUR clicks while SIZE or CENTRE moves | knobs read whole, applied at the block's edge | fixed in 0.62-t23 (`contour.live.GLIDE`); a tester's word awaited |
+| Q-R-54 STRATA's SCAN steps | the same | finer in 0.62-t23 (`FINE`); LEV on a line here (C4) |
+| Q-R-56 FLEX takes 12 dB louder, old takes too | the lift moved from the FLEX voice to the entry's mark | as announced; 0.62-t23 made the saved take match |
+| Q-R-55 unison as a lock and LFO destination | a request | parked (the freeze) |
+| Q-R-13 fades; Q-R-20 SILT | the guard thinning voices; SILT's lines in DDR; **and S2: voices rendering after their note** | in work; S2 is a candidate cause nobody has priced |
+| Q-R-43 FASCIA 2 feedback; Q-R-38 TUNE units | not in this diff | carried |
+| JUNCTION hats and cymbals glitch | narrowed to three candidates (REVIEW-t22 J1) | **unexplained** |
+| the unit restarted by itself (12-21) | `restart-reason.md`: a pin, by reading | **unexplained** |
+| click when switching machines; a sample after CLEAR + reload; +DRIVE previews loud; "slight distortion on a sample"; Q-R-10; Q-R-14 | none found | **unexplained**, carried |
+
+**Next in turn:** JUNCTION's DSP half (its hats' report is the oldest unexplained one), on the model if a session
+again has no runner; then LIGATURE is not in the build, so CONTOUR.
+
+## Optimizations
+
+None made: no runner, so no cost and no bit-exact proof against the DSP. Proposed, not started: C2's lighter copy
+(4 words a block once whole, or only while an ORGAN or JUNCTION slot exists): under an hour with the bench; S2 (a),
+if stock's voice state can be read: the largest saving on offer for SILT projects, size unknown until (a) is answered.
 
 ## For the build session
 
@@ -166,6 +292,9 @@ charter's questions for the diff are answered in C1 to C4.
 3. C3: a free place first in `uns_add`; the two scenarios.
 4. C4: the line's cost in TAKEN; the doc's clause.
 5. C5: the five small things.
+6. S1: TREMO over FIBER, the SILT material's level, MORPH past 96: for the owner's ear; a make-up table if not meant.
+7. S2: can the walk read stock's voice state? If not, the count on the FUNC line and the manual's line.
+8. S3: the two late trigs and FLUID's melt in the manual.
 
 ## Not checked
 
@@ -176,4 +305,6 @@ charter's questions for the diff are answered in C1 to C4.
 - The room left in the DSP image; the ColdFire chunk's size and stack.
 - The screens (none changed by the diff as read); the manual.
 - The bench: `feedback/LATEST.md`, the reports behind the ids, `RESUME.md`.
-- The whole unit-test suite was started here and had not ended when this was pushed: its result comes with Part 2.
+- The whole unit-test suite: started here, not ended when Part 2 was pushed (two cores, the models beside it); only
+  `test_strata_program.py -k "lev or fine"` is reported (13 passed).
+- SILT on the DSP, its cost, SILT 2, and SILT's MODE and QUAL beyond one row; the stock AMP envelope after it.
