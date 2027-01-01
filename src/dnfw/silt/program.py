@@ -2541,13 +2541,13 @@ class SG(OP.OG):
             if LV.DRIP_FREE:                   # 2027-01-01: the drawn drip if it is silent, else the quietest (live.DRIP_FREE)
                 p.st(C["kint"], 0)
                 self.player_ptrs()
-                self.set(c("jm"), self.Pk("bub_a"))
+                self.set(c("bf"), self.Pk("bub_a"))
                 for q in range(4):
                     def quieter(q=q):
-                        self.set(c("jm"), V("bub_a", q))
+                        self.set(c("bf"), V("bub_a", q))
                         p.iconst(0, q)
                         p.st(C["jb"], 0)
-                    self.cmp(c("jm"), "GT", k(1e-4), lambda quieter=quieter, q=q: self.cmp(V("bub_a", q), "LT", c("jm"), quieter))
+                    self.cmp(c("bf"), "GT", k(1e-4), lambda quieter=quieter, q=q: self.cmp(V("bub_a", q), "LT", c("bf"), quieter))
             self.set(c("uu"), u2())
             self.powf("pw", c("uu"), k(0.5) + c("pos") * k(1.5))
             self.ev(c("pw") * (k(1.0) + c("part") * k(6.0)), 0)
