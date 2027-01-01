@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2027-01-01
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 13:48 | this row's commit | **The scheduled 13:47 ET firing; no message: started.** The last row is "stopped" (the 19:47 pass of 12-31 and its addendum): no overlap. New since `cfd3e714f`: `rc/v0.62-t23` to `f1f9facd8`, gated and published 13:29 ET (0.62-t23 SMOOTH KNOBS); `rc/v0.62-t24` at `48b745384` (ORGAN's tables in L2 on, STRATA's LEV on a line, the unsaved take's entry kept off the +Drive, three more `fxrest` cases), in its review; `TAKEN-v0.62-t23.md` and `TAKEN-v0.62-t24.md`: F175 **deferred** (decided), the budget's price of a moving CONTOUR voice answered by reading. A pass is being written; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2026-12-31
 
 | time (ET) | commit | what | why | what it changes |
