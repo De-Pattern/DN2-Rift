@@ -1138,7 +1138,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     layout["c_load"] = pages.C_LOAD
     layout["c_text_end"] = csyms["__text_end"]
     for name in ("smp_hi", "smp_walk", "smp_booted", "smp_drop_on", "smp_order_live", "smp_overview", "smp_work_pct", "smp_rd_refused", "smp_dropped", "heal_on", "heal_fixed", "heal_next", "smp_dsp_id", "smp_cmds", "smp_tdm_sent", "smp_tdm_heard",
-                 "smp_retries", "smp_saved", "smp_save_why", "smp_save_again", "smp_save_drop", "smp_save_stop", "rec_fail_why", "rec_fail_slot", "rec_save_watch", "rec_taken", "rec_state", "smp_boot", "smp_save_recording", "smp_save_mark", "smp_load", "smp_lstate",
+                 "smp_retries", "smp_saved", "smp_save_why", "smp_save_again", "smp_unsaved_out", "smp_unsaved_forget", "smp_save_drop", "smp_save_stop", "rec_fail_why", "rec_fail_slot", "rec_save_watch", "rec_taken", "rec_state", "smp_boot", "smp_save_recording", "smp_save_mark", "smp_load", "smp_lstate",
                  "rec_overlay", "rec_yes", "rec_src", "rec_dest", "smp_ram", "rec_phase", "trim_slot",
                  "trim_n", "trim_s", "trim_e", "nm_cur", "nm_text", "slc_state", "slc_page_seen", "slc_seen_draw", "slc_letgo", "slc_open_track",
                  "smp_analyse", "smp_analysis", "smp_onsets", "smp_slices_set", "smp_slices_get",

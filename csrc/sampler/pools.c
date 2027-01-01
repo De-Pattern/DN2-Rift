@@ -135,6 +135,8 @@ extern int smp_pl_image_write(u32 off, u32 bytes, const void *buf);
 extern int smp_pl_dir_commit(u32 bytes);
 extern void smp_pl_read_image(void);
 extern u32 smp_pl_slot_sum(int k);
+extern void smp_pl_drop_unsaved(u8 *d);
+extern void smp_unsaved_forget(void);
 extern void smp_pl_quiesce(void);
 extern int smp_pl_idle(int force);
 extern int smp_pl_list_ok(void);
@@ -453,12 +455,13 @@ static int snapshot(void)
         return fl;
     }
     copy(W_DIR, dir, DIR_BYTES);
+    smp_pl_drop_unsaved(W_DIR);                 /* 0.62-t24: nor does a project's list name a take never saved (link.c) */
     for (int k = 0; k < 128; k++)
     {
         /* RIFT v0.35 (the review's K-B2), v0.36 (R-B1): a slot with no sum of its own this load (marked for its
          * frames, read a second time, or not read yet) keeps the sum its list asked for, for this entry */
         u32 sk = k < POOL_SLOTS ? smp_pl_slot_sum(k) : 0;
-        W_SUMS[k] = k >= POOL_SLOTS ? 0 : sk ? sk : smp_pl_expect(k, dir + 8 + 16 * k);
+        W_SUMS[k] = k >= POOL_SLOTS || !le32(W_DIR + 8 + 16 * k + 4) ? 0 : sk ? sk : smp_pl_expect(k, dir + 8 + 16 * k);
     }
     if (smp_meta_ok && le32(dir + META_PTR) == META_PTR_MAGIC) {
         copy(W_META, smp_pl_metap(), META_ROOM);
@@ -869,6 +872,7 @@ static int apply(int kind, int slot)
         return -2;
     }
     u8 *dir = smp_pl_dirp();
+    smp_unsaved_forget();                       /* 0.62-t24: the old pool's failed takes are not in this one */
     copy(dir, W_DIR, DIR_BYTES);
     smp_dir_ok = 1;
     for (int k = 0; k < POOL_SLOTS; k++) {
@@ -938,6 +942,15 @@ static void owe(void)
     pl_wr_at = *(volatile u32 *)0x4058E8D4u;
 }
 
+static u32 page_sum(void)               /* 0.62-t24: of the image's page as link.c writes it (a take never saved is not in it): what a power-on reads. W_DIR is */
+{                                       /* free here: a list has just been written from it */
+    if (!smp_dir_ok || !smp_hi)
+        return 0;
+    copy(W_DIR, smp_pl_dirp(), DIR_BYTES);
+    smp_pl_drop_unsaved(W_DIR);
+    return csum(W_DIR, DIR_BYTES);
+}
+
 static int write_owner(void)
 {
     if (smp_pl_owner >= 0) {
@@ -945,7 +958,7 @@ static int write_owner(void)
         if (fl < 0 || list_write(smp_pl_owner, fl) != 0)
             return -1;
     }
-    sb_dirsum = smp_dir_ok && smp_hi ? csum(smp_pl_dirp(), DIR_BYTES) : 0;
+    sb_dirsum = page_sum();
     sb_store();
     dirty = 0;
     held(0);                                    /* (v0.36, R-B4) */
@@ -1343,6 +1356,6 @@ void smp_pl_after_send(void)                    /* END, FORGET: the new pool is 
     int fl = snapshot();
     if (fl >= 0)
         list_write(PL_LEGACY, fl);
-    sb_dirsum = smp_dir_ok && smp_hi ? csum(smp_pl_dirp(), DIR_BYTES) : 0;
+    sb_dirsum = page_sum();
     sb_store();
 }

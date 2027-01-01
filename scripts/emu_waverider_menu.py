@@ -1523,6 +1523,58 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             if not facts["the slot list refused, then slices edited: the header never names a list that is not on the +Drive"]:
                 print("    header:", dict(before=fit0, set=set_, table=wrote_, during=fit1, after=fits_()), flush=True)
             machine.write(syms["smp_hi"], struct.pack(">I", max(hi0, long("smp_hi"))))
+            # 0.62-t24 (DN2 mk2 v1.23; its audit's F91 residue, F101): a take whose save the +Drive refused is in RAM only: no directory write, for whatever
+            # reason, names it there; saved after all, or another sample in its slot, it is named
+            def page_(s_):
+                return b"".join(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) for k_ in range(nd_))[8 + 16 * s_:][:16]
+
+            def ram_(s_):
+                return bytes(machine.read(SM.MIRROR + 8 + 16 * s_, 16))
+
+            def other_():                            # a directory write for another reason: a rename of slot 64
+                n_ = long("smp_dir_tries"), page_(64)
+                machine.write(SENTINEL + 0x3000, b"OTHER%d\0" % (other_.n % 10))
+                other_.n += 1
+                call("smp_rename", 64, SENTINEL + 0x3000)
+                run_(lambda: False, 3000)
+                return n_
+            other_.n = 0
+
+            def fail_(s_, mb_):
+                lo_ = STORE_SECTOR + 1 + (SM.REC_OFFSET + (mb_ << 20)) // 512
+                io["refused_w"] = 0
+                io["refuse_w"] = range(lo_, lo_ + 16)
+                take(s_, mb_ << 20)
+                ok_ = run_(lambda: sv() != 0) and sv() == -1 and why() == 4
+                io.pop("refuse_w", None)
+                return ok_
+            none_ = bytes(16)
+            uns = [fail_(66, 20), fail_(67, 21)]
+            other_()
+            uns += [ram_(66) != none_ and ram_(67) != none_, page_(66) == none_ and page_(67) == none_, page_(64) == ram_(64) != none_, fits_()]
+            facts["two takes never saved, then another write of the list: both play from RAM, neither is named on the +Drive, the header fits"] = all(uns)
+            again_ = (call("smp_save_again", 67), returned_d0())[1]
+            run_(lambda: sv() != 0)
+            uns2 = [again_ == 1, sv() == 1, page_(67) == ram_(67) != none_, page_(66) == none_, fits_()]
+            facts["YES: AGAIN saves the one: named; the other still is not"] = all(uns2)
+            other_sample = ram_(66)[:4] + struct.pack("<I", 3000) + ram_(66)[8:]
+            machine.write(SM.MIRROR + 8 + 16 * 66, other_sample)
+            other_()
+            facts["another entry in its slot since: written"] = page_(66) == other_sample and fits_()
+            uns3 = [fail_(68, 22)]
+            call("smp_unsaved_forget")
+            other_()
+            uns3 += [page_(68) == ram_(68) != none_]
+            facts["forgotten at a switch: the slot's entry is another project's, and written"] = all(uns3)
+            machine.write(syms["smp_unsaved_out"], bytes(4))
+            ctl_ = fail_(69, 23)
+            other_()
+            facts["control: without it the +Drive names frames it never got"] = ctl_ and page_(69) == ram_(69) != none_
+            machine.write(syms["smp_unsaved_out"], struct.pack(">I", 1))
+            print("    unsaved:", uns, uns2, uns3, flush=True)
+            for s_ in (66, 67, 68, 69):
+                call("smp_discard", s_)
+            run_(lambda: False, 3000)
             machine.write(SENTINEL + 0x3000, b"TAKE\0")
         else:
             take(60, 4 << 20)

@@ -668,6 +668,71 @@ static int image_write(u32 off, u32 bytes, const void *buf)            /* every 
     return BLK_WRITE(STORE_SECTOR + 1u + off / 512u, bytes, buf);
 }
 
+/* 0.62-t24 (DN2 mk2 v1.23, its audit's F91 residue and F101): a take whose save failed keeps its entry in RAM (it plays from the DSP's memory until
+ * power-off, and TAKE NOT SAVED stands on the screen); a directory write for any other reason then named its frames on the +Drive, which never got them:
+ * after a power-on the slot played zeros or an older take. So the page is written without it, and so is the project's list. Every take whose save has not
+ * succeeded is kept here by its slot and its whole entry (the oldest goes past UNS_N); whatever else has come into the slot since is written. A new DIR (a
+ * switch, a pool from the computer) forgets them all: another project's take in the same slot is none of them */
+#define UNS_N 8
+int smp_unsaved_out __attribute__((section(".data"))) = 1;     /* 0: 0.62-t23's (the gate's control) */
+int smp_uns_slot[UNS_N] __attribute__((section(".data"))) = {-1, -1, -1, -1, -1, -1, -1, -1};
+static u32 uns_e[UNS_N][4] __attribute__((section(".data")));
+static u32 uns_next __attribute__((section(".data"))) = 0;
+static int uns_at(int k)
+{
+    for (int i = 0; i < UNS_N; i++)
+        if (smp_uns_slot[i] == k)
+            return i;
+    return -1;
+}
+static void uns_add(int k, const u8 *e)
+{
+    int i = uns_at(k);
+    if (i < 0)
+        i = (int)(uns_next++ % UNS_N);
+    for (int j = 0; j < 4; j++)
+        uns_e[i][j] = le32(e + 4 * j);
+    smp_uns_slot[i] = k;
+}
+void smp_unsaved_forget(void)
+{
+    for (int i = 0; i < UNS_N; i++)
+        smp_uns_slot[i] = -1;
+}
+void smp_pl_drop_unsaved(u8 *d)                 /* D, a copy of DIR: without them */
+{
+    if (!smp_unsaved_out)
+        return;
+    for (int i = 0; i < UNS_N; i++) {
+        int u = smp_uns_slot[i];
+        if (u < 0 || u >= POOL_SLOTS)
+            continue;
+        u8 *e = d + (u32)(ENTRY(u) - DIR);
+        int same = u >= REC_FIRST || le32(LIBID(u)) == 0;
+        for (int j = 0; j < 4; j++)
+            same &= le32(e + 4 * j) == uns_e[i][j];
+        if (!same)
+            continue;
+        for (int j = 0; j < 4; j++)
+            put_le32(e + 4 * j, 0);
+        *(d + (u32)((u8 *)NAME(u) - DIR)) = 0;
+    }
+}
+static const u8 *dir_page(void)                 /* what the +Drive gets: DIR itself when there is none (STAGE(1): a save's, and no save runs here) */
+{
+    int any = 0;
+    for (int i = 0; i < UNS_N; i++)
+        any |= smp_uns_slot[i] >= 0;
+    if (!any || !smp_unsaved_out)
+        return DIR;
+    u8 *d = STAGE(1);
+    for (u32 j = 0; j < DIR_BYTES; j++)
+        d[j] = DIR[j];
+    smp_pl_drop_unsaved(d);
+    return d;
+}
+static int dir_write(void) { return image_write(0, DIR_BYTES, dir_page()); }
+
 static int header_write(u32 bytes)              /* 0 marks the image empty */
 {
     pk_at = 0xFFFFFFFFu;                        /* (REVIEW-v0.59 K-C1) */
@@ -679,7 +744,7 @@ static int header_write(u32 bytes)              /* 0 marks the image empty */
         hdr[0] = STORE_MAGIC;
         hdr[1] = 2;
         hdr[2] = bytes;
-        hdr[3] = checksum(DIR, DIR_BYTES);
+        hdr[3] = checksum(dir_page(), DIR_BYTES);
         hdr[4] = ~hdr[0] ^ hdr[2] ^ hdr[3];
     }
     return BLK_WRITE(STORE_SECTOR, 512u, hdr);
@@ -1903,6 +1968,8 @@ static void save_fail(int why)
     smp_save_why = why == 9 && s_reload ? 8 : why == 4 && smp_er_lock ? 7 : why;      /* (9 in the reload: the take is on the +Drive) */
 }
 
+static int dir_due __attribute__((section(".data"))) = 0;       /* DIR to the +Drive when idle */
+
 void smp_save_recording(int slot, u32 off, u32 frames)
 {
     if (!store_ok() || frames == 0 || sstate || slot < 0 || slot >= POOL_SLOTS - 1 || off >= REC_BYTES) {
@@ -1945,6 +2012,7 @@ void smp_save_recording(int slot, u32 off, u32 frames)
     s_reloads = 0;
     extern u32 smp_pl_switches;
     s_owner = (int)smp_pl_switches;
+    uns_add(slot, e);                                /* 0.62-t24: until its save succeeds */
     sstate = 1;
 }
 
@@ -2115,7 +2183,13 @@ static void save_poll(void)
             if (le32(DIR + 4) < s_slot + 1)                  /* the count covers it */
                 put_le32(DIR + 4, s_slot + 1);
             u32 bytes = smp_hi > s_end ? smp_hi : s_end;
-            if (image_write(0, DIR_BYTES, DIR) != 0 || header_write(bytes) != 0) {
+            int un = uns_at((int)s_slot);                    /* 0.62-t24: its frames are there, the directory may name it */
+            if (un >= 0)
+                smp_uns_slot[un] = -1;
+            if (dir_write() != 0 || header_write(bytes) != 0) {
+                if (un >= 0)
+                    smp_uns_slot[un] = (int)s_slot;
+                dir_due = 1;                                 /* the page and its header agree again, without the take */
                 save_fail(4);
                 return;
             }
@@ -2181,7 +2255,6 @@ void smp_save_stop(void)                            /* rec.c: nothing moved for 
 
 /* -- v0.22: after a recording, the DT2's TRIM and NAME (rec.c) -------------------------------- */
 
-static int dir_due __attribute__((section(".data"))) = 0;       /* DIR to the +Drive when idle */
 static int push_slot __attribute__((section(".data"))) = -1;    /* an entry the DSP must take */
 /* v0.29: and the ones behind it (a multi-select DELETE changes many at once; each goes to
  * the DSP in turn, as one does) */
@@ -2571,7 +2644,7 @@ static void edits_poll(void)
         bytes = (bytes + 511u) & ~511u;
         if (bytes < DIR_BYTES)
             bytes = DIR_BYTES;
-        if (image_write(0, DIR_BYTES, DIR) == 0 && header_write(bytes) == 0) {
+        if (dir_write() == 0 && header_write(bytes) == 0) {
             smp_dir_tries = 0;
             smp_hi = bytes;
             smp_pl_changed();                       /* v0.38: into the project's list, at once */
@@ -2597,7 +2670,7 @@ static void edits_poll(void)
         image_write(a0, a1 - a0, SLAREA + (a0 - SLICE_AREA));      /* (refused: the project's list takes the table, below, and has its own tries) */
         /* 0.62-t23 (DN2 mk2, fix/held123 d9139551): the page with its header, never the header alone: its sum is of the directory in RAM, and after a write the
          * +Drive refused the page there is older, so the next power-on read the whole list as bad */
-        if (smp_hi < SLICE_AREA + SLAREA_BYTES && image_write(0, DIR_BYTES, DIR) == 0 && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
+        if (smp_hi < SLICE_AREA + SLAREA_BYTES && dir_write() == 0 && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
             smp_hi = SLICE_AREA + SLAREA_BYTES;
         if (!smp_pl_busy())
             area_push = area_slot_due;              /* the table goes before the entry */
@@ -3633,7 +3706,7 @@ void smp_pl_read_image(void)                    /* the image's directory and met
 
 int smp_pl_dir_commit(u32 bytes)                /* DIR as the image's directory page, and its header */
 {
-    if (image_write(0, DIR_BYTES, DIR) != 0 || header_write(bytes) != 0)
+    if (dir_write() != 0 || header_write(bytes) != 0)
         return -1;
     smp_hi = bytes;
     return 0;
@@ -3970,10 +4043,11 @@ static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
         put32(rp + r, smp_hi); r += 4;
     } else if (cmd == 7) {                      /* FORGET */
         extern void smp_pl_reset(void), smp_pl_after_send(void);
-        if (smp_pl_busy()) {
+        if (smp_pl_busy() || sstate) {          /* (0.62-t24: nor beside a take's save) */
             rp[3] = 1;
         } else {
             smp_pl_reset();                     /* v0.38: every project's pool goes with it */
+            smp_unsaved_forget();
             if (header_write(0) != 0)
                 rp[3] = 1;
             smp_hi = 0;
@@ -3982,9 +4056,9 @@ static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
     } else if (cmd == 8) {                      /* BEGIN */
         u32 bytes = n >= 7 ? get32(rq + 3) : 0;
         extern void smp_pl_reset(void);
-        if (bytes < DIR_BYTES || bytes > POOL_BYTES || smp_pl_busy()) {
+        if (bytes < DIR_BYTES || bytes > POOL_BYTES || smp_pl_busy() || sstate) {
             rp[3] = 1;
-        } else if (smp_pl_reset(), header_write(0) != 0) {   /* v0.38: a whole new pool, every project's */
+        } else if (smp_pl_reset(), smp_unsaved_forget(), header_write(0) != 0) {   /* v0.38: a whole new pool, every project's */
             rp[3] = 1;
         } else {
             smp_lstate = L_IDLE;                    /* no load runs while the image changes */
@@ -4011,7 +4085,7 @@ static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
         bytes = (bytes + 511u) & ~511u;
         if (bytes > POOL_BYTES)
             bytes = POOL_BYTES;
-        if (!up_bytes || le32(DIR) != POOL_MAGIC || image_write(0, DIR_BYTES, DIR) != 0
+        if (!up_bytes || le32(DIR) != POOL_MAGIC || (smp_unsaved_forget(), dir_write()) != 0
             || header_write(bytes) != 0) {
             rp[3] = 1;
         } else {
