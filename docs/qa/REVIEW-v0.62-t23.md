@@ -180,7 +180,7 @@ LFO of 6.7 Hz (225 blocks a cycle), edge over inside, whole -> with fractions:
 | LEV | 2.51 -> 1.01 | BLUR | 1.82 -> 1.55 | | |
 | WARP | 1.67 -> 0.95 | SHFT | 0.90 -> 1.22 | | |
 | DRFT | 1.77 -> 1.04 | SCAN | 0.94 -> 0.68 | | |
-| **FDBK** | **18.34 -> 18.60** | the other eighteen | under 1.3 both ways | | |
+| **FDBK** | **18.34 -> 18.60** | the other sixteen | under 1.3 both ways | | |
 | RATIO | 6.56 -> 6.56 (a choice) | | | | |
 | SURF | 27.79 -> 27.79 (a choice) | | | | |
 | TUNE | 1.92 -> 1.92 (stock's word) | | | | |
@@ -191,8 +191,8 @@ STRATA LEV 10.20 -> 1.82, RING 3.89 -> 0.90, SCAN 0.80 -> 0.92; SPALL FRQA, FRQB
 
 What that gives:
 
-- **M1. CONTOUR's glide does what it says** on the model: all eight glided knobs I could hear a step on are at 1.0 to
-  1.2 at both rates.
+- **M1. CONTOUR's glide does what it says** on the model: the eight glided knobs that stepped before (SIZX, SIZY,
+  CNTX, CNTY, ROT, LEV, WARP, DRFT) are at 0.95 to 1.17 at 6.7 Hz; CNTX and LEV, the two run at 1 Hz too, at 1.0 there.
 - **M2 (B, with B2). FINE alone is a cure for slow sweeps only.** STRATA LEV: 1.82 at 1 Hz, 10.85 at 6.7 Hz. The
   tester's SCAN does not show on this measure at either rate, before or after (its step is in the timbre, not a jump
   in the wave), so I can neither confirm nor deny his cure from here: his ear, on the unit.
