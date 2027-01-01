@@ -23,5 +23,5 @@
 | C2 the guard at the effects: room left (fxrest 18 bytes, park 22), cost outside the effect's clock, no count, three more cases | **noted**; the cases **in 0.62-t24** | scene `fxrest`: one input alone, every block, and while the three rest: all pass |
 | C3 two narrow holes of the take's mark | **fixed** | `rt_last_main`; the mark goes with the handover (`rt_hand_main`). Byte 14's bits 1 and 2 to be named to DN2 mk2 |
 | C4 a named release for the unsaved take's entry | **taken: 0.62-t24**, with DN2 mk2's F101 part | |
-| does the budget price a moving CONTOUR voice | **deferred to 0.62-t24**, to be measured | |
+| does the budget price a moving CONTOUR voice | **yes, by reading** | `guard.around` expects a slot's own last measured cost x 1.25, no fixed price: the glide's 1,400 cycles or so count from the next block on; the first is inside the margin of a voice of 6,000 or more |
 | LEV on a line in every engine | **deferred**, with B2 | |
