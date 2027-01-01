@@ -186,5 +186,5 @@ def c_header() -> str:
 # 2026-12-20 (the owner: "we can cut ligature (keep it backed up obviously in case we want it back later) if it helps
 # significantly with space"): False takes LIGATURE's DSP program out of the build (as PLATEAU's ON_DSP, v0.21); a saved
 # LIGATURE track then plays nothing. True puts it back exactly
-ON_DSP = False
+ON_DSP = __import__("os").environ.get("DNFW_LIG", "1") == "1"      # TRIAL BRANCH ONLY (wip/ligature-trial, 2027-01-01): measured, never for a unit
 LISTED = LISTED and ON_DSP                  # (MACHINE SEL offers it only while it is in the build)
