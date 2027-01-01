@@ -16931,3 +16931,112 @@ The firing's message reached the session after this report was closed: "rc/v0.62
 `test_no_gate_check_skips_itself_for_a_missing_name` passes too. Undecided findings now: F135, F144, F174.
 
 Findings F1 to F174. Undecided: F135, F144, F174 (F173 decided, see the addendum). Next, in this order: (1) the decision on F174, and the port of the guard if it is taken (its scene's four checks); (2) directions 1 and 2 on stage 2's words; (3) the delay's line with a bad word, run to where it comes round; (4) STRETCH and a loop's wrap at the edge on OFF.
+
+## 2026-12-31 evening (the scheduled 19:47 ET firing; no message): the ninety-ninth report: **a correction of my own (F132's fix, report 70): the sum I proposed for PARK, which RIFT has carried since 0.62-t15, misses one setting moved by half a knob step**; DN2 mk2 found it on its tree, here it is confirmed on RIFT (F175) with a repair that needs no new word (trial CF, 2 bytes); the effects' input guard as ported (`3ccea0c6`) read and run
+
+Measured on `wip/v0.62-t23` at `c15fddc1` (its committed objects; `rc/v0.62-t22` is still `889fcde9`, in its gate), and on one scratch tree from it (trial
+CF, removed afterwards). **GUARD: no setting enters any row of this report** (PARK and fxrest do not read it; the runner's `park` and `fxrest` steps run
+with the settings word as the step sets it). **No unit risk.** Nothing here stops a gate.
+
+### 0. Corrections of my own
+
+- **F132's fix was wrong in one case, and my tool could not see it.** Report 70 proposed `turned sum + (plain sum << 8)` and said "no pair of the 820
+  stands". `audit_park_sum.py` moved two slots at a time and never one; the build session's `park_pairs.py` moves one slot by +1 only. With that
+  form, one slot moved alone by a value whose low byte is 0x80 can leave the sum standing. DN2 mk2's build session found it (its handoff of 17:45 ET,
+  "slot 49 on even tracks"; its tree has no last turn). Details as F175 below.
+- Report 98 said "park.asm keeps 86 bytes before" fxrest at its new place. Right for 2,090 bytes of park.asm; the check in `dsp.py` asks for 64.
+
+### 1. (a) The effects' input guard as ported (`3ccea0c6`, F174): read, and the scene run
+
+- **Read.** `gen_fxrest_asm.py` is trial CD's place (`FXR_L2_LOAD = PARK_L2_LOAD + 0x880`, `LOAD 0x200E2480`, `ROOM 0x380`, mverb's jump regenerated to
+  `0xbf1240`) with trial CE's constant (`IN_MOST 0x49800000`, 2^20), line for line. The guard stands on the loud path only (`wr_fx_iloud`), which is
+  enough: an input the quiet scan passes has every word under 2^-25, so no bad word is in it. Registers: R0, R1, R2, R4, R8, R12, I0 are reloaded from
+  the saves before stock's call, as in the trial.
+- **One thing it rests on, not a finding:** a lone NaN in an otherwise silent input reaches the guard because the quiet scan's `COMP(F4, F1)` reads a
+  NaN as "not less" (AN clear, as the processor's manual gives it and as the emulator has it). The guard's own tests are integer compares and do not
+  depend on it.
+- **Run:** the runner's `fxrest` step on `c15fddc1`: **PASS, every check** (683 s). Blocks with a broken output (chorus, delay, reverb): bad words 0, 0, 0 and bit for bit the zeros run; 3e38 in every word 0, 0, 0; the control on stock's calls 16, 16, 16 and 15, 15, 15, to the end of the run (`data/r99_step_fxrest_tip_c15fddc1.log`).
+
+### 2. (b) "PARK's sum: deferred, to be checked with the auditor" (`TAKEN-v0.62-t23.md`): checked. **F175 (sound, small and narrow; in every build since 0.62-t15)**
+
+**What.** `park.asm` stores `turn(turned) + (plain << 8) + last` a track a block and wakes (or refuses to park) a voice when it differs from the last
+block's. A slot in the high half of the word that is turned eight times adds `d << 24` to both terms (the turned one wraps the rest of `d` to the
+bottom, the shifted one drops it). For `d` with low byte 0x80 the two top bits add to a carry out of the word: nothing is left but `d >> 8` in
+the bottom byte, and whether that is cancelled depends on the page's carries. On RIFT's sum (MASTER TUNE and the NOTE word first, one last turn)
+the slot is **51 on even tracks (t = 0, 2, ...; the panel's tracks 1, 3, ...) and 50 on odd tracks**.
+
+**Arithmetic** (`scripts/audit_park_single.py`, new; its sum is `park_pairs.sums` on 2,000 random pages of each parity, which the `park` step holds
+to the assembled code on all sixteen tracks). Every slot of the 43 (MASTER TUNE, NOTE, 25 to 65), both parities, every move d of 1 to 65,535:
+
+| form | slots of 86 with a move that stands (240 pages a slot: a third random, a third at the ends of 16 bits, a third whole knobs) | two slots on one block, 3,000,000 trials a kind and parity: values changed over / +d and -d / +d and -e |
+|---|---|---|
+| today's, `turned + (plain << 8)` | **2: slot 51 even, slot 50 odd** (38 and 36 values of d seen, all with low byte 0x80) | 12 and 2 / 0 / 0 and 1 |
+| `turned + (plain << 16)` (one constant) | 2 (slots 34 and 33, d = 0x8000 only) | thousands: 34/65 and 33/64 stand. No good |
+| `turned + (plain turned 16)` | 4 (slots 35 and 34: 16,279 values) | 0. No good |
+| **`turned + (plain << 8) + plain` (trial CF)** | **0** | **0 / 0 / 0** |
+| two words: turned and plain apart (DN2 mk2's `d9139551`) | 0 | 0 / 0 / 0 |
+
+How often today's form misses the one slot, over 400,000 random pages (and the same on whole-knob pages): d = +128 or -128: **29 % of pages**;
+d = 384: 5 %; d = 64 or 256: never.
+
+**On the DSP** (`scripts/audit_park_cover.py`, brought up to the tip's step; track 0, so slot 51; the step's own parked FM TONE voice, the slot moved
+two blocks after the park; `data/r99_park_rows_*.txt`):
+
+| slot 51 on track 0, from 0x4000 | `c15fddc1`: still parked after | trial CF: still parked after |
+|---|---|---|
+| down 128 | **yes, to the note (blocks 31 to 39)** | no: woken on the block |
+| up 128 | no (this page's carries) | no |
+| up 384, up 256; slot 52 up 128 (controls) | no | no (down 384 too) |
+
+**What a player would hear, and what I could not show.** A parked voice that misses a move glides from the old value on its next note (F70's fault).
+On track 0 this note does not hear slot 51 at all (moved by 0x2000: 0.0), so my row shows the missed wake and no wrong sound. **Slot 50, the odd
+tracks' slot, is heard strongly** (moved by 128 on track 0: the next note differs by 0.079 of a 0.048 peak), but the tool drives track 0 only, where
+slot 50 is not the weak one: I have no row with the wrong note on an odd track. The case needs FM TONE on an even-numbered panel track, parked
+(silent a second, gate off), and that one setting moved once by an odd number of half knob steps and then left: a fine-resolution turn, a slide's or
+a one-shot LFO's last step, a lock with a fraction. A knob turned by hand in whole steps never does it; a running LFO keeps the voice from parking.
+
+**Severity: sound, small; latent.** Not a unit risk; I would not hold 0.62-t23 for it.
+
+**Fix, trial CF** (`data/r99_trial_CF.diff`; assembled, run): the plain sum once more, unshifted. In `wr_ps_summed`:
+
+    R10 = R1 + R6;
+    R3 = LSHIFT R10 BY 8;            // was: R10 = LSHIFT R10 BY 8;
+    R10 = R3 + R10;                  // was: R10 = R10 + R6;
+
+and `park_pairs.sums` returns `(((p+last)<<8) + p + last + rot(r))`. R3 is free there (loaded on the next line). An odd track's last half word is in
+the plain sum already, so it is no longer added apart. **Cost: no instruction more, 2 bytes** (park.asm 2,090 to 2,092; the second line assembles
+at 32 bits; its room before fxrest.asm keeps 84, the check asks 64), **no L2 word** (mk2's way takes 16), the same cycles. `check_widths.py`: 0 read
+at another width. `park_pairs.py` on the new form: 0 of 541,800 a parity, single 0. The runner's `park` step on the trial: **PASS, every check**
+(231 s), the sixteen tracks' sums the new reference's.
+
+**The scene that would hold it:** `park_pairs.py`'s single loop with every d of a few pages instead of +1 (or at least 0x80, 0x180, 0x8000, both
+signs), and in `step_park` one case "slot 51 down 128 while parked wakes it on that block" (it fails on `c15fddc1`).
+
+### 3. Read only: 0.62-t23's other DSP lines (CONTOUR's GLIDE, FINE on STRATA and SPALL)
+
+Read, not run (the build session's `contour`, `strata` and `spall` scenes hold each to its model under an LFO, with the control). What I looked for
+and did not find: a selector that a fraction could push off its steps (CONTOUR's RATIO, SURF and GRIT go through TRUNC on the DSP and `int()` in the
+model; FDBK's bend at 6.5 is a step of 0.27 of a knob in a value scaled by 0.25 / 127); a word over 0x7F00 (capped before the float); a note that
+starts on the last note's values (`gs` is cleared with the note's other words); a kept value that goes stale (a voice left out glides over one block
+from where it stopped, which is the better of the two choices). **Not covered by the scene, a test gap only:** its LFO moves nine of CONTOUR's
+fifteen fine knobs; RATIO, SURF, FDBK, GRIT, SIZY and CNTY never carry a fraction in any runner row, though the DSP reads all fifteen with one.
+A row with those six at x.5 would hold the TRUNCs. **Not measured:** what a moving panel adds in a tight frame (TAKEN gives 1,672 instructions a block
+against 288 standing); CONTOUR checks the deadline every four samples (DL_ALL), so the worst it can do is a cut block, but a cut block under an LFO
+is the click this change removes. That is the next pass's first measurement if nobody has it by then.
+
+### 4. Not run, and limits
+
+- F175 on an odd track on the DSP (the tool is track 0's); the wrong note itself. The arithmetic is held to the DSP by the step's sixteen-track check.
+- Trial CF: the memory map step, the ColdFire side (none is touched), the gate. One sound.
+- Whether slots 50 and 51 can take a half step from the panel: I do not know which FM TONE settings they are (records 227 and 228, no CC).
+- My own effects tool (`audit_fx_nan.py`) on the tip: not repeated; the tip's lines are the trial's.
+- Directions 1, 3 and 4: not touched. 2: PARK's sum and STILL are not peak words; nothing new.
+
+### 5. Where the audit stands (2026-12-31, after the 19:47 pass)
+
+One hundred and seventy-five findings in ninety-nine reports. Decided since report 98: **F174 taken** (`3ccea0c6`, in the form of trials CD and CE).
+Undecided: **F135, F144, F175**. Under the limit. The container's clock runs slow; times in the LOG are the firing's plus work done.
+
+Next, in this order: (1) the decision on F175, and 0.62-t23's candidate when it is pushed; (2) CONTOUR's moving panel in a tight frame, GUARD SAFE then
+OFF: cut blocks with the LFO on against off; (3) directions 1 and 2 on stage 2's words; (4) the delay's line with a bad word, run to where it comes
+round; (5) STRETCH and a loop's wrap at the edge on OFF.

@@ -1,0 +1,18 @@
+ONE slot moved by d (every d of 1..65535, 240 random pages a slot); a row only where a form stands
+  even track, slot 34: f16 stands for d = ['0x8000'] (1 values)
+  even track, slot 34: rot16 stands for d = ['0x8000'] (1 values)
+  even track, slot 35: rot16 stands for d = ['0x1', '0x10', '0x100', '0x1000', '0x1001', '0x1002', '0x1003', '0x1004'] ... (16279 values)
+  even track, slot 51: f8 stands for d = ['0x1180', '0x1380', '0x180', '0x1880', '0x280', '0x2980', '0x3780', '0x3b80'] ... (38 values)
+  odd  track, slot 33: f16 stands for d = ['0x8000'] (1 values)
+  odd  track, slot 33: rot16 stands for d = ['0x8000'] (1 values)
+  odd  track, slot 34: rot16 stands for d = ['0x1', '0x10', '0x100', '0x1000', '0x1001', '0x1002', '0x1003', '0x1004'] ... (15506 values)
+  odd  track, slot 50: f8 stands for d = ['0x180', '0x1880', '0x1d80', '0x2480', '0x280', '0x2f80', '0x3780', '0x380'] ... (36 values)
+slots (of 86: 43 a parity) with a move that stands: {'f8': 2, 'f16': 2, 'rot16': 4, 'two': 0, 'f8+1': 0}
+
+TWO slots on one block, 10 random trials a kind and parity: (a) their values change places; (b) +d and -d; (c) +d and -e, free
+  even (a) of 9 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}
+  even (b) of 2 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}
+  even (c) of 3 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}
+  odd  (a) of 10 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}
+  odd  (b) of 3 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}
+  odd  (c) of 3 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}

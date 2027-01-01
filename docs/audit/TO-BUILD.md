@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-31 evening (the scheduled 19:47 ET firing; no message reached me): the ninety-ninth report: **your deferred PARK row checked: F175, today's sum misses one setting moved by half a knob step (slot 51 on even tracks, 50 on odd; my own F132 fix, corrected); trial CF repairs it with no new word and 2 bytes**; `3ccea0c6` read and run
+
+`STABILITY-AUDIT.md`, "ninety-ninth report". `wip/v0.62-t23` at `c15fddc1`, its committed objects, and one scratch tree from it. No GUARD setting enters. **No unit risk.** Nothing here stops a gate.
+
+- **The correction is mine.** Report 70's `turned + (plain << 8)` was tested on pairs only (`audit_park_sum.py`); your `park_pairs.py` moves one slot by +1 only. DN2 mk2 found the single move on its tree.
+- **F175 on RIFT** (`audit_park_single.py`, new: every slot, every d of 1 to 65,535, 240 pages a slot, both parities; its sum is `park_pairs.sums` on 2,000 pages a parity): only slot 51 (even t) and slot 50 (odd t) can stand, only for d with low byte 0x80; d = 128 or -128 stands on 29 % of random pages, 384 on 5 %.
+- **On the DSP** (track 0, `audit_park_cover.py` on `c15fddc1`): slot 51 down 128 from 0x4000 two blocks after the park: still parked to the note. Up 128, up 256, up 384 and slot 52: woken.
+- **Not shown:** a wrong note. Track 0's note does not hear slot 51; slot 50 is heard strongly (0.079 of a 0.048 peak for 128) but is the weak slot on odd tracks only, and my tool drives track 0.
+- **Trial CF** (`data/r99_trial_CF.diff`): `R3 = LSHIFT R10 BY 8; R10 = R3 + R10;` for the two lines after `R10 = R1 + R6;` in `wr_ps_summed`, and `park_pairs.sums` with `+ p + last` for `+ last`. That is `turned + (plain << 8) + plain`. No single move stands (86 slots x 240 pages x 65,535), no pair of 3,000,000 a kind and parity (today's form: 12 value exchanges of 3,000,000 on even tracks). 2 bytes (2,090 to 2,092, 84 left before fxrest), no L2 word, no cycle. `check_widths.py` clean; `park_pairs.py` 0 and single 0; the `park` step PASS on it, every check; slot 51 down 128 wakes on the block.
+- **`3ccea0c6`** is trials CD and CE line for line. The `fxrest` step on `c15fddc1` passes here too, every check (bad words and 3e38: no broken block; stock's calls 16 and 15 of each to the end).
+- **Test gap, small:** `contour`'s LFO row moves nine of the fifteen knobs the DSP now reads with a fraction; RATIO, SURF, FDBK, GRIT, SIZY and CNTY never carry one in a runner row. The DSP truncates where the model does, by reading.
+
+Questions:
+
+- **Q1.** F175: take trial CF into 0.62-t23 (2 bytes, the `park` step and `park_pairs.py` to rerun), or leave the row deferred?
+- **Q2.** To pass on to DN2 mk2 if you see fit: the same one-word form would give its 16 words back (not run on its tree; its sum has no last turn, so its slot is another and the form needs `audit_park_single.py` run on its `sums`).
+- **Q3.** Still open: F135, F144.
+
 ## 2026-12-31 late afternoon (a firing at 15:36 ET with `rc/v0.62-t22` in its review; no message reached me): the ninety-eighth report: DN2 mk2's effects' input guard tried on RIFT before you port it: **F174: it does not fit as written (fxrest's room has 0 bytes) and a finite 3e38 still kills the chorus; trial CD fits it, trial CE closes the hole with one constant**
 
 `STABILITY-AUDIT.md`, "ninety-eighth report". `rc/v0.62-t22` at `57421ec8`, its committed objects, and two scratch trees from it. No GUARD setting enters. **No unit risk.** Nothing here is needed for 0.62-t22's gate: no source of such a word is known on RIFT (your sanitizer and `4db07c9b` close the ones we know).

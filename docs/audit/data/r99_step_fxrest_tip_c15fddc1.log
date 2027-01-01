@@ -1,0 +1,25 @@
+
+step 3x: silent send effects rest, and wake in the same block (0.62-t15)
+    fxrest, blocks with a broken output (chorus, delay, reverb): {'bad': [0, 0, 0], 'huge': [0, 0, 0], 'stock bad': [16, 16, 16], 'stock huge': [15, 15, 15]}
+  PASS  control: every effect sounds after the burst
+  PASS  never at rest: the three outputs are stock's calls' bit for bit, every block, the settings moving
+  PASS  at rest: none of the three runs, their outputs are zeros
+  PASS  a burst wakes each in its own block
+  PASS  and into one, that one alone
+  PASS  after the rest the chorus and the delay play what they would have, within 1e-6
+  PASS  and the reverb the same level within 1 dB
+  PASS  a setting that moves makes the resting effect run, the others rest
+  PASS  at rest a tempo that stands wakes nothing
+  PASS  nor does a followed clock's wander (0.05 BPM)
+  PASS  and a new tempo wakes the delay, whose time follows it
+  PASS  both with FASCIA on track 1 too
+  PASS  silent blocks are counted: three short of its rest, three blocks more
+  PASS  bad words in the inputs (no numbers): no output is broken, and all is what zeros there would give, bit for bit
+  PASS  nor do finite words of 3e38 break one
+  PASS  control: stock's calls break on both, to the end of the run
+  PASS  the guard holds back what may run, no more
+  PASS  and a setting that moves: the guard holds the effect's time in every block it runs (audit F68)
+
+WAVs:
+
+  PASS  (683 s; report: out/waverider/m5_report.json)

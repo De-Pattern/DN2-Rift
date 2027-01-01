@@ -1,0 +1,12 @@
+ONE slot moved by d (every d of 1..65535, 40 random pages a slot); a row only where a form stands
+  even track, slot 51: f8 stands for d = ['0x480', '0x580', '0x780', '0x80', '0x8080', '0x8a80', '0x9080', '0xcf80'] ... (17 values)
+  odd  track, slot 50: f8 stands for d = ['0x1080', '0x1380', '0x180', '0x280', '0x380', '0x480', '0x80', '0xd880'] ... (14 values)
+slots (of 86: 43 a parity) with a move that stands: {'f8': 2, 'f16': 2, 'rot16': 4, 'two': 0, 'f8+1': 0}
+
+TWO slots on one block, 3000000 random trials a kind and parity: (a) their values change places; (b) +d and -d; (c) +d and -e, free
+  even (a) of 2988340 moved: {'f8': 12, 'f8_eg': [('27', '58'), ('29', '60'), ('54', 'NOTE'), ('58', '27'), ('NOTE', '54')], 'f16': 2071, 'f16_eg': [('34', '65'), ('65', '34')], 'rot16': 0, 'two': 0, 'f8+1': 0}
+  even (b) of 872886 moved: {'f8': 0, 'f16': 603, 'f16_eg': [('34', '65'), ('65', '34')], 'rot16': 0, 'two': 0, 'f8+1': 0}
+  even (c) of 653033 moved: {'f8': 0, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}
+  odd  (a) of 2988452 moved: {'f8': 2, 'f8_eg': [('57', '26'), ('NOTE', '55')], 'f16': 2098, 'f16_eg': [('33', '64'), ('64', '33')], 'rot16': 0, 'two': 0, 'f8+1': 0}
+  odd  (b) of 872077 moved: {'f8': 0, 'f16': 636, 'f16_eg': [('33', '64'), ('64', '33')], 'rot16': 0, 'two': 0, 'f8+1': 0}
+  odd  (c) of 655433 moved: {'f8': 1, 'f16': 0, 'rot16': 0, 'two': 0, 'f8+1': 0}

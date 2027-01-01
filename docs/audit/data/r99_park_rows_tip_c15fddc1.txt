@@ -1,0 +1,23 @@
+AUD while parked {"parked": [31], "far": 2.5663401694948795e-29, "the move itself": 0.04787327162921429} None
+AUD just before {"parked": [], "far": 0.0, "the move itself": 0.04809273988939822} None
+AUD p26 {"parked": [31], "far": 2.5663401694948795e-29, "the move itself": 0.04787327162921429} None
+AUD delta 51+128 26+0 {"parked": [31], "far": 2.566109057901553e-29, "the move itself": 0.0} (16384, 768, 16512, 768)
+AUD delta 51-128 26+0 {"parked": [31, 32, 33, 34, 35, 36, 37, 38, 39], "far": 3.725290298461914e-09, "the move itself": 0.0} (16384, 768, 16256, 768)
+AUD delta 51+384 26+0 {"parked": [31], "far": 2.566109057901553e-29, "the move itself": 0.0} (16384, 768, 16768, 768)
+AUD delta 52+128 26+0 {"parked": [31], "far": 2.566109057901553e-29, "the move itself": 0.0} (16384, 768, 16512, 768)
+AUD delta 51+256 26+0 {"parked": [31], "far": 2.566109057901553e-29, "the move itself": 0.0} (16384, 768, 16640, 768)
+AUD delta 50+128 26+0 {"parked": [31], "far": 2.5652616487260227e-29, "the move itself": 0.07915910705924034} (16384, 768, 16512, 768)
+  PASS  it sounds, and in tune (the note sent, or an octave of it)
+  PASS  it is parked in the silence, three blocks or more, and unparked by the note
+  PASS  the next note is the unparked voice's, within 1e-7
+  PASS  control: the phases left standing, the same note differs
+  PASS  PARK VOICES OFF parks nothing, nor does a DSP the settings have not reached; on, the same blocks park it
+  PASS  twelve silent blocks park nothing; it takes 1500 (a second)
+  PASS  stock's own handler hands park.asm each receive page, and it acts on it: {0: (2894288, 1, 1), 1: (2898384, 1, 1)}
+  PASS  two settings exchanged on one block wake it too, and the next note is the unparked voice's (F128)
+  PASS  MASTER TUNE turned, or the NOTE word moved with no trigger, while it is parked wakes it on that block (DN2 mk2's F72)
+  PASS  the page's sum is the reference's on all sixteen tracks
+  PASS  a machine over PARK_TYPES (WAVETONE) is never parked
+  PASS  a setting moved while it is parked wakes it on that block; one moved just before keeps it from parking (F70)
+  FAIL  and the next note is the unparked voice's, within 1e-7 (the move itself is heard: over 1e-3)
+  FAIL  (321 s; report: out/waverider/m5_report.json)

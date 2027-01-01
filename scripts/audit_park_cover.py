@@ -91,13 +91,16 @@ def cases(new, state, at):
         yield f"delta {a}{da:+d} {b}{db:+d}", new, at + 1, at + 2
 
 
-rep("            if swap:\n                f.param(0, 26, page[28])\n                f.param(0, 28, page[26])\n            else:\n                f.param(0, 26, 0x6000)\n", "            AUDPUT(f)\n")
-rep('for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2)):', "for nm, start, first_b, turn in AUDCASES(new, state, at):")
+rep("            if swap in (\"tune\", \"note\"):\n                pass                             # (DN2 mk2's audit F72: what a voice hears beside its page; put below)\n"
+    "            elif swap:\n                f.param(0, 26, page[28])\n                f.param(0, 28, page[26])\n            else:\n                f.param(0, 26, 0x6000)\n",
+    "            AUDPUT(f)\n")                 # (the tip's step at wip/v0.62-t23 c15fddc1: the MASTER TUNE and NOTE cases are left out here, and their checks)
+rep('for nm, start, first_b, turn in (("while parked", new, at + 1, at + 2), ("just before", state, at, at), ("exchanged", new, at + 1, at + 2),\n'
+    '                                         ("MASTER TUNE", new, at + 1, at + 2), ("NOTE word", new, at + 1, at + 2)):',
+    "for nm, start, first_b, turn in AUDCASES(new, state, at):")
 rep('turned["exchanged"]["parked"] == [at + 1] and turned["exchanged"]["far"] <= 1e-7 and turned["exchanged"]["the move itself"] > 1e-3', 'True')
+rep('turned[n_]["parked"] == [at + 1] for n_ in ("MASTER TUNE", "NOTE word")', 'True for n_ in ()')
 rep('turned[nm] = {"parked": [q for q, k in seen if k], "far": d, "the move itself": d0}',
     'turned[nm] = {"parked": [q for q, k in seen if k], "far": d, "the move itself": d0}\n            print("AUD", nm, json.dumps(turned[nm]), AUDCUR.get("vals"), flush=True)')
-rep("            v[\"far\"] <= 1e-7 and v[\"the move itself\"] > 1e-3 for v in turned.values()),",
-    "            v[\"far\"] <= 1e-7 and v[\"the move itself\"] > 1e-3 for v in (turned[\"while parked\"], turned[\"just before\"])),")
 M.AUDPUT, M.AUDCASES, M.AUDCUR, M.json = put, cases, CUR, json
 exec(compile(src, "step_park_cover", "exec"), M.__dict__)
 rc = M.main(args + ["--steps", "park", "--no-selmap", "--tag", "audPARKC"])
