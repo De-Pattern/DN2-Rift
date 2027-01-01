@@ -6,7 +6,7 @@
 | STRATA's LEV steps under a fast LFO | **fixed**, `strata.live.LEV_LINE` | a line over the block; a standing LEV bit for bit as before; about 140 instructions a voice a block while it moves (the review's reading). A note struck over one still sounding takes its level at once, as before |
 | DN2 mk2 (F91's residue, F101): a take whose save failed named on the +Drive by the next directory write | **fixed**, `link.c smp_pl_drop_unsaved`, `pools.c page_sum` | known by its slot and its frames' place, so sliced or trimmed it is still that take; scenarios `notcopied` and `pools` (section 18), with controls |
 | REVIEW-v0.62-t23 C2: bad words in one effect alone, in every block, while resting | **done**, scene `fxrest` | all three pass |
-| DN2 mk2: PARK's F73 sum | **declined** | one of 65,536 values of one setting of a silent, parked FM TONE voice is missed until its next note; not worth a change of park.asm (22 bytes left there) |
+| DN2 mk2: PARK's F73 sum, the auditor's F175 | **taken for 0.62-t25** | one setting of a parked FM TONE voice moved by half a knob step can be missed (29 % of pages) and the next note start from the old value; trial CF, 2 bytes, no new word. Not in t24: a DSP change runs every part again |
 | DN2 mk2: a live-take comparison fails by the clock | **not ours** | RIFT has no such test |
 
 ## The review of 0.62-t24 (`qa/v0.62-t24`, 0760f946; advisory)
