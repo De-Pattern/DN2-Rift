@@ -6,12 +6,13 @@ import re
 import pytest
 
 from dnfw.image import bootstream
+from dnfw.glass import coldfire as _glc
 from dnfw.waverider import dsp
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SHARC = ROOT / "csrc" / "waverider" / "sharc"
 LOADED = ["perc", "smp", "smear", "block_count", "entry_mark", "page_slip", "ping", "pvmix", "fascia", "mverb", "route"] + [n for n, on in (
-    ("a2f", dsp._glc.ON), ("park", dsp.PARK), ("fxrest", dsp.FXREST), ("chrest", dsp.CHREST), ("metro", dsp.METRO), ("felt", dsp.FELT)) if on]
+    ("a2f", _glc.ON), ("park", dsp.PARK), ("fxrest", dsp.FXREST), ("chrest", dsp.CHREST), ("metro", dsp.METRO), ("felt", dsp.FELT)) if on]
 
 
 @pytest.fixture(scope="module")
