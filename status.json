@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T03:08:09+00:00",
+ "updated": "2027-01-01T03:10:15+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget"
    ],
-   "log_written": "22:05"
+   "log_written": "22:09"
   }
  ]
 }
