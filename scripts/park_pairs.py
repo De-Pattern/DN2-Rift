@@ -15,7 +15,7 @@ def sums(t,vals):
     else:
         r=p=seed; w=[(s[i]|(s[i+1]<<16))&M for i in range(0,40,2)]; last=(s[40]<<16)&M
     for x in w: r=(rot(r)+x)&M; p=(p+x)&M
-    return ((((p+last)<<8)&M)+last+rot(r))&M
+    return ((((p+last)<<8)&M)+p+last+rot(r))&M
 if __name__=="__main__":
     import numpy as np
     bad = 0
