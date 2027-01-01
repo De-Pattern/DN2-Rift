@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-01T13:19:22+00:00",
+ "updated": "2027-01-01T13:21:33+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t23, source f1f9fac).",
  "gates": [
   {
    "label": "v0.62-t23 \u00b7 full gate (laptop)",
-   "done": 58,
+   "done": 61,
    "total": 75,
-   "frac": 0.773,
+   "frac": 0.813,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "parameter slides (ColdFire): SLIDE on: FREQ and FDBK ramp over 278 frames (1 step at 81 BPM), exact, la",
-    "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE",
-    "the arp on MIDI tracks (ColdFire): the arp on a MIDI track: menu-free routing checked on the key forks ",
-    "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus"
+    "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus",
+    "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
+    "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
+    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed"
    ],
-   "log_written": "08:15"
+   "log_written": "08:21"
   }
  ]
 }
