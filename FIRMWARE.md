@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t23 | 2027-01-01 | SMOOTH KNOBS (TEST build): CONTOUR without clicks and STRATA and SPALL without steps when their knobs move; a saved FLEX take as loud as the take; two guards | `builds/test/v0.62-t23-SMOOTHKNOBS/` | yes |
 | v0.62-t22 | 2027-01-01 | LOUDER TAKES (TEST build): FLEX takes play 12 dB louder at GAIN 0; FUNC + D steps R.LEN by 16; samples sliced on the Digitone at the right length | `builds/test/v0.62-t22-LOUDERTAKES/` | yes |
 | v0.62-t21 | 2026-12-31 | STRATA FIELD (TEST build): a second way to play STRATA, on its own row in MACHINE SEL; long samples play on in a nearly full moment | `builds/test/v0.62-t21-STRATAFIELD/` | yes |
 | v0.62-t20 | 2026-12-30 | LIGHTER SAMPLES (TEST build): a new filter, FELT; sample tracks take about a third of the time (in the emulator) and sound the same; SPALL's filters are rounder | `builds/test/v0.62-t20-LIGHTERSAMPLES/` | yes |
@@ -98,6 +99,22 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t23 · SMOOTH KNOBS (TEST build)
+
+- **File:** `RIFT_v0.62-t23_SMOOTHKNOBS_OS1.11.syx` (`builds/test/v0.62-t23-SMOOTHKNOBS/`)
+- **sha256:** `4612e6045fce288eb64448165706e489a82459b568d1c937e1ba9108cb762224`
+- **Gate:** CLEARED TO FLASH, 2027-01-01 13:29 (the owner's laptop, bench run 53125401145)
+- **Source:** `f1f9facd` (wip/v0.62-t23), after 0.62-t22
+
+What it adds since 0.62-t22:
+1. CONTOUR: a knob that moves runs in a line over each block instead of jumping at its edge (`contour.live.GLIDE`). With every knob standing it is bit for bit as before.
+2. STRATA (STRATA FIELD too) and SPALL: most knobs keep the fraction an LFO or a slide leaves (`strata.live.FINE`, `spall.live.FINE`); whole values are as before.
+3. A take saved from FLEX carries its level and plays as loud as the take on the sample machines (`link.c KEEP_LEVEL`, scene `mainmark`), and still goes into +DRIVE > RECORDED (scenario `recstore`).
+4. Chorus, delay and reverb: a word that is no number, or far too large, is taken as 0 at their inputs (`fxrest.IN_GUARD`, scene `fxrest`).
+5. A slice edit after a refused write of the sample list no longer leaves a header that does not fit the list (scenario `notcopied`).
+
+Known issues and tests: as the announcement (releases/v0.62-t23.md).
 
 ## v0.62-t22 · LOUDER TAKES (TEST build)
 
