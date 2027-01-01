@@ -1557,10 +1557,26 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             run_(lambda: sv() != 0)
             uns2 = [again_ == 1, sv() == 1, page_(67) == ram_(67) != none_, page_(66) == none_, fits_()]
             facts["YES: AGAIN saves the one: named; the other still is not"] = all(uns2)
-            other_sample = ram_(66)[:4] + struct.pack("<I", 3000) + ram_(66)[8:]
+            was66 = ram_(66)
+            tb_ = STACK_TOP - 0x2000
+            machine.write(tb_, struct.pack(">3I", 0, 1000, 0))
+            call("smp_slices_set", 66, tb_, 1)
+            run_(lambda: False, 3000)
+            sliced_ = ram_(66) != was66 and ram_(66)[:8] == was66[:8] and page_(66) == none_ and fits_()
+            a66, n66 = struct.unpack("<II", ram_(66)[:8])
+            machine.write(SM.MIRROR + 8 + 16 * 66, struct.pack("<II", a66 + 200, n66 - 150) + ram_(66)[8:])
+            other_()
+            facts["the unsaved take sliced, then trimmed: still not named (mk2's note, 2027-01-01)"] = sliced_ and page_(66) == none_ and fits_()
+            other_sample = struct.pack("<II", a66 + (4 << 20), 3000) + was66[8:]
             machine.write(SM.MIRROR + 8 + 16 * 66, other_sample)
             other_()
             facts["another entry in its slot since: written"] = page_(66) == other_sample and fits_()
+            over_ = [fail_(70, 24)]
+            take(71, 24 << 20)
+            over_ += [run_(lambda: sv() != 0) and sv() == 1]
+            other_()
+            over_ += [page_(71) == ram_(71) != none_, page_(70) == ram_(70) != none_, fits_()]
+            facts["a take saved over the lost one's place: that place is on the +Drive now, and named"] = all(over_)
             uns3 = [fail_(68, 22)]
             call("smp_unsaved_forget")
             other_()
@@ -1572,7 +1588,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             facts["control: without it the +Drive names frames it never got"] = ctl_ and page_(69) == ram_(69) != none_
             machine.write(syms["smp_unsaved_out"], struct.pack(">I", 1))
             print("    unsaved:", uns, uns2, uns3, flush=True)
-            for s_ in (66, 67, 68, 69):
+            for s_ in (66, 67, 68, 69, 70, 71):
                 call("smp_discard", s_)
             run_(lambda: False, 3000)
             machine.write(SENTINEL + 0x3000, b"TAKE\0")

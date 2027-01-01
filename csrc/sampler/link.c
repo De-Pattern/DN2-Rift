@@ -671,12 +671,13 @@ static int image_write(u32 off, u32 bytes, const void *buf)            /* every 
 /* 0.62-t24 (DN2 mk2 v1.23, its audit's F91 residue and F101): a take whose save failed keeps its entry in RAM (it plays from the DSP's memory until
  * power-off, and TAKE NOT SAVED stands on the screen); a directory write for any other reason then named its frames on the +Drive, which never got them:
  * after a power-on the slot played zeros or an older take. So the page is written without it, and so is the project's list. Every take whose save has not
- * succeeded is kept here by its slot and its whole entry (the oldest goes past UNS_N); whatever else has come into the slot since is written. A new DIR (a
+ * succeeded is kept here by its slot and where its frames lie (the oldest goes past UNS_N): its entry sliced or trimmed since is still that take (mk2's note of
+ * 2027-01-01); whatever else has come into the slot is written, and a take saved over the same place ends it. A new DIR (a
  * switch, a pool from the computer) forgets them all: another project's take in the same slot is none of them */
 #define UNS_N 8
 int smp_unsaved_out __attribute__((section(".data"))) = 1;     /* 0: 0.62-t23's (the gate's control) */
 int smp_uns_slot[UNS_N] __attribute__((section(".data"))) = {-1, -1, -1, -1, -1, -1, -1, -1};
-static u32 uns_e[UNS_N][4] __attribute__((section(".data")));
+static u32 uns_lo[UNS_N] __attribute__((section(".data"))), uns_hi[UNS_N] __attribute__((section(".data")));     /* addresses in the DSP's pool */
 static u32 uns_next __attribute__((section(".data"))) = 0;
 static int uns_at(int k)
 {
@@ -690,9 +691,15 @@ static void uns_add(int k, const u8 *e)
     int i = uns_at(k);
     if (i < 0)
         i = (int)(uns_next++ % UNS_N);
-    for (int j = 0; j < 4; j++)
-        uns_e[i][j] = le32(e + 4 * j);
+    uns_lo[i] = le32(e);
+    uns_hi[i] = le32(e) + le32(e + 4) * 2u;
     smp_uns_slot[i] = k;
+}
+static void uns_over(u32 lo, u32 hi)            /* a take saved there: what lay there is gone */
+{
+    for (int i = 0; i < UNS_N; i++)
+        if (uns_lo[i] < hi && uns_hi[i] > lo)
+            smp_uns_slot[i] = -1;
 }
 void smp_unsaved_forget(void)
 {
@@ -708,10 +715,8 @@ void smp_pl_drop_unsaved(u8 *d)                 /* D, a copy of DIR: without the
         if (u < 0 || u >= POOL_SLOTS)
             continue;
         u8 *e = d + (u32)(ENTRY(u) - DIR);
-        int same = u >= REC_FIRST || le32(LIBID(u)) == 0;
-        for (int j = 0; j < 4; j++)
-            same &= le32(e + 4 * j) == uns_e[i][j];
-        if (!same)
+        u32 lo = le32(e), hi = lo + le32(e + 4) * 2u;
+        if (lo < uns_lo[i] || hi > uns_hi[i] || hi <= lo || (u < REC_FIRST && le32(LIBID(u)) != 0))
             continue;
         for (int j = 0; j < 4; j++)
             put_le32(e + 4 * j, 0);
@@ -2193,6 +2198,7 @@ static void save_poll(void)
                 save_fail(4);
                 return;
             }
+            uns_over(SMP_POOL_DDR + REC_OFFSET + s_place, SMP_POOL_DDR + REC_OFFSET + s_place + s_frames * 2u);
             smp_hi = bytes;
             smp_pl_changed();                                /* v0.38: into the project's list */
             smp_head_due = 1;                                /* v0.38: and the count to the DSP */
