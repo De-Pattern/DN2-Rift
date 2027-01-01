@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T03:37:52+00:00",
+ "updated": "2027-01-01T03:39:57+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t22, source 889fcde).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 79,
    "total": 75,
    "frac": 1.0,
-   "status": "running: fine_knob",
+   "status": "running: samp_knob",
    "state": "run",
    "last": [
     "FM TONE values past their lists put back after a load, nothing else touched (ColdFire): FM TONE's ALGO ",
@@ -15,7 +15,7 @@
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 38/38 passed: STRT/LEN/LOOP carry FREQ's fine",
     "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set "
    ],
-   "log_written": "22:33"
+   "log_written": "22:39"
   }
  ]
 }
