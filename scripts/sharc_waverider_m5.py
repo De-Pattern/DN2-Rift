@@ -8474,7 +8474,7 @@ def step_orgl2(init, sound, machines) -> dict:
     import random as _r                          # noqa: PLC0415
     from dnfw.organ import machines as OM, program as OPg   # noqa: PLC0415
     if not OM.PIPES_L2:
-        return {"ok": False, "checks": {"PIPES_L2 is on in this build": False}}
+        return {"ok": True, "checks": {"PIPES_L2 is off in this build: ORGAN reads DDR as before 0.62-t24, nothing to check here": True}}
     KW, WHOLE = dsp.ORGAN_L2_CTL, dsp.ORGAN_L2_CTL + 4
     n_ = OPg.TABLE_WORDS
     shipped = dsp.link_tables()

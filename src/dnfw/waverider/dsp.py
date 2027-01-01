@@ -279,7 +279,7 @@ assert PARK_L2_LOAD % CODE_SPAN == 0
 PARK_SW = 0xB80000 + (PARK_L2_LOAD - 0x20000000) // 2      # 0xbf0e00
 # 2026-12-31 (organ.program.PIPES_L2, off by default): ORGAN's tables copied from their link copy (ORGAN_TABLES_DDR) into the
 # free L2 between fascia.asm's end and park.asm (l2_spans checks fascia.asm ends below it). NOT zero-loaded: garbage at a power-on,
-# the last session's words after a warm restart. Its two control words are in the zero-loaded room instead (ORGAN_L2_CTL)
+# the last session's words after a warm restart. Its three control words are in the zero-loaded room instead (ORGAN_L2_CTL)
 ORGAN_TABLES_L2_BYTES = 0x3D00
 ORGAN_TABLES_L2 = PARK_L2_LOAD - ORGAN_TABLES_L2_BYTES      # 0x200ddf00
 PARK_STATE_L2 = PARK_L2_LOAD + PARK_ROOM                 # 0x200e2c00: 0x100 bytes, zeros

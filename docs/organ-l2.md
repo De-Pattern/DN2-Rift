@@ -5,12 +5,13 @@
 - **Not FASCIA's way.** FASCIA's L2 copy (2026-12-16) was trusted as soon as a flag said so, and left a unit silent after a warm restart. Here the pipes read DDR until every chunk has been copied
   since the link's READY word last came, and again whenever READY is missing. The control words lie in L2 the image zeroes at every start; the copy itself does not, so it is never trusted by its content.
 - The copy goes on, 16 words a block, for good: a wrong word in it lasts 163 ms at most.
-- Room: 0x200ddf00 to 0x200e1c00, between fascia.asm's end (0x200dcc36 with 256 bytes of NOPs) and park.asm; the build stops if fascia.asm grows into it.
+- Room: 0x200ddf00 to 0x200e1c00, between fascia.asm's end (0x200dd02a at 0.62-t24, with 256 bytes of NOPs: **3,542 bytes left for every engine's code**; 24,646 without the tables) and park.asm; the build stops if fascia.asm grows into it.
 
 **Measured** (runner, memory at 34 / 160 cycles, pattern 8x8, 1,000 blocks): ORGAN's cost a block 25,642 -> 15,776 on average; the whole walk ends 9,178 cycles earlier; 0 notes lost either way.
+The copy itself costs every project about 690 cycles a block, ORGAN in it or not (the two figures' difference; a thousandth of the frame).
 Scene `organ` with it on: rc 0, bit for bit the model.
 
-**The way back:** built with `DNFW_ORGAN_L2=0` every object is 0.62-t23's, byte for byte (2027-01-01); the source before it is `archive/before-organ-l2`.
+**The way back:** built with `DNFW_ORGAN_L2=0` every object is 0.62-t23's, byte for byte (2027-01-01, before STRATA's LEV line came into the same file); the source before it is `archive/before-organ-l2`.
 
 **Checked (emulator, 2027-01-01; the owner's yes of 2026-12-31 asks for no silence):** scene `orgl2`: a warm restart with READY's magic there from the start over the firmware before's tables
 (garbage, or another firmware's layout), long enough for a whole stale copy; then the link as it sends. A note held from before the restart and notes struck after it are the cold start's, sample

@@ -678,7 +678,7 @@ static int image_write(u32 off, u32 bytes, const void *buf)            /* every 
 int smp_unsaved_out __attribute__((section(".data"))) = 1;     /* 0: 0.62-t23's (the gate's control) */
 int smp_uns_slot[UNS_N] __attribute__((section(".data"))) = {-1, -1, -1, -1, -1, -1, -1, -1};
 static u32 uns_lo[UNS_N] __attribute__((section(".data"))), uns_hi[UNS_N] __attribute__((section(".data")));     /* addresses in the DSP's pool */
-static u32 uns_next __attribute__((section(".data"))) = 0;
+static u32 uns_t[UNS_N] __attribute__((section(".data"))), uns_now __attribute__((section(".data"))) = 0;      /* when each came */
 static int uns_at(int k)
 {
     for (int i = 0; i < UNS_N; i++)
@@ -690,7 +690,14 @@ static void uns_add(int k, const u8 *e)
 {
     int i = uns_at(k);
     if (i < 0)
-        i = (int)(uns_next++ % UNS_N);
+        i = uns_at(-1);                         /* a free place first (the review of 0.62-t24, C3: a ring gave up a failed take after eight good saves) */
+    if (i < 0) {
+        i = 0;
+        for (int j = 1; j < UNS_N; j++)
+            if (uns_t[j] < uns_t[i])
+                i = j;
+    }
+    uns_t[i] = ++uns_now;
     uns_lo[i] = le32(e);
     uns_hi[i] = le32(e) + le32(e + 4) * 2u;
     smp_uns_slot[i] = k;

@@ -1577,6 +1577,23 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             other_()
             over_ += [page_(71) == ram_(71) != none_, page_(70) == ram_(70) != none_, fits_()]
             facts["a take saved over the lost one's place: that place is on the +Drive now, and named"] = all(over_)
+            # the list of them has eight places: eight good saves since leave the lost one on it; of nine lost ones the oldest goes (C3)
+            ring_ = [fail_(72, 26)]
+            for k_ in range(8):
+                take(73 + k_, (27 + k_) << 20)
+                ring_ += [run_(lambda: sv() != 0) and sv() == 1]
+            other_()
+            ring_ += [page_(72) == none_, all(page_(73 + k_) == ram_(73 + k_) != none_ for k_ in range(8)), fits_()]
+            facts["a lost take, then eight good saves: it is still not named, they are"] = all(ring_)
+            ring2_ = [fail_(73 + k_, 27 + k_) for k_ in range(8)]
+            other_()
+            ring2_ += [page_(72) != none_, all(page_(73 + k_) == none_ for k_ in range(8)), fits_()]
+            facts["nine lost takes: the eight newest are not named, the oldest is"] = all(ring2_)
+            print("    the list of eight:", ring_, ring2_, flush=True)
+            call("smp_discard", 72)
+            for k_ in range(8):
+                call("smp_discard", 73 + k_)
+            run_(lambda: False, 3000)
             uns3 = [fail_(68, 22)]
             call("smp_unsaved_forget")
             other_()

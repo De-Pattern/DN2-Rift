@@ -5537,7 +5537,7 @@ def tables_l2_copy(p) -> None:
     from ..shft import live as SL
     _, at = SL.tables_bytes()
     flag = l2_tables_flag()
-    assert flag + 4 <= _dsp.SMP_TABLES_L2_END
+    assert flag + 4 <= _dsp.ORGAN_L2_CTL
 
     def copy():
         for src, dst, n in ((_dsp.FSC_TABLES_DDR, _dsp.FSC_TABLES_L2, TABLE_WORDS),
@@ -5552,7 +5552,7 @@ def tables_l2_copy(p) -> None:
     n0c = -(-TABLE_WORDS // L2_CHUNK)
     n1c = -(-SIN_WORDS // L2_CHUNK)
     kw = flag + 4                              # the refresh's next chunk, 0 .. n0c + n1c - 1 (zero-loaded L2)
-    assert kw + 4 <= _dsp.SMP_TABLES_L2_END and TABLE_WORDS >= L2_CHUNK and SIN_WORDS >= L2_CHUNK
+    assert kw + 4 <= _dsp.ORGAN_L2_CTL and TABLE_WORDS >= L2_CHUNK and SIN_WORDS >= L2_CHUNK
 
     def refresh():
         p.ld(0, kw)
