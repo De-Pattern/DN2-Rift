@@ -1731,7 +1731,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         facts["a library to put it into"] = st_f == 0
         slot, frames = 40, 75000
         words = [rng.randrange(1 << 32) for _ in range(frames // 2)]
-        facts["the take saved into slot 40 (as the recorder saves it)"] = record(slot, 16 << 20, words)
+        # 0.62-t23 (its review's B1): saved as FLEX saves it (KEEP_LEVEL's bits in the entry's byte 14): the copy into RECORDED read the word at +12
+        # as the format and refused every such take
+        machine.write(syms["smp_save_keep"], struct.pack(">I", 3))
+        facts["the take saved into slot 40 (as FLEX saves it)"] = record(slot, 16 << 20, words)
+        facts["its entry says so"] = bytes(machine.read(SM.MIRROR + 8 + 16 * slot + 12, 4)) == b"\x01\x00\x02\x00"
         call("smp_trim", slot, 6, frames)       # TRIM: from frame 6 (12 bytes in: not on a sector)
         LONG = b"MYTAKE LONG NAME FROM THE SCREEN 35"   # 35 characters: the naming screen's most
         machine.write(SENTINEL + 0x3000, LONG + b"\0")

@@ -99,8 +99,12 @@ OUT_GAIN = F(F(1.0) / F(1.1))
 
 
 # 0.62-t23 (a tester, 2026-12-31: SCAN steps under a slow LFO): FINE. The knobs were taken whole, 120 to 127 steps; what an LFO, a slide or a hand moves keeps
-# the frame word's fraction (a knob that stands has none, so its sound is as before). TUNE is stock's word already; SEED is a choice; SPRD acts at the strike
+# the frame word's fraction (a knob that stands has none, so its sound is as before). TUNE is stock's word already; SEED is a choice;
+# SPRD is on a 0..120 record of its own and stays whole (the DSP reads it so)
 FINE = True
+# 0.62-t24 (the review of 0.62-t23, B2): LEV under a fast LFO still stepped at each block's edge. LEV_LINE: a moving LEV runs in a line over the block (one
+# that stands: bit for bit as before)
+LEV_LINE = True
 
 
 def bip(v) -> F:
@@ -163,6 +167,7 @@ class Voice:
         self.light = False                                  # 2026-12-24: the next note is LIGHT (program.LIGHT; the guard says so at the strike)
         self.lit = False
         self.field = None                                   # 2026-12-30, STRATA FIELD: a field.Field, or None (STRATA)
+        self.levp = F(0.0)                                  # LEV_LINE: the last block's level
         self.fwas = False                                   # .. and whether this note's events have begun
 
     def note_on(self, seed_k: int, vel: int):
@@ -368,6 +373,12 @@ class Voice:
         bdry = F(F(1.0) - F(blur * F(0.6)))
         bwet = F(blur * F(0.9))
         lev = F(q["LEV"] * F(0.7))
+        dlev = F(0.0)
+        if LEV_LINE:
+            if self.t == F(0.0):                              # (a note begins at its level)
+                self.levp = lev
+            dlev = F(F(lev - self.levp) * INV_BLOCK)
+            lev, self.levp = (self.levp if dlev != F(0.0) else lev), lev
         drv = q["DRV"]
         gdr = F(F(1.0) + F(F(8.0) * drv))
         dnorm = F(F(0.8) * recip(sat(gdr)))
@@ -408,6 +419,8 @@ class Voice:
                     self.ap[2 * a_ + 1] = yv
                     x = yv
                 y = F(F(y * bdry) + F(x * bwet))
+            if dlev != F(0.0):
+                lev = F(lev + dlev)
             y = F(y * lev)
             if drv > F(0.0):
                 y = F(sat(F(y * gdr)) * dnorm)

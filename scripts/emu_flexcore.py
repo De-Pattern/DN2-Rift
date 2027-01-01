@@ -351,6 +351,7 @@ def main() -> int:
             call(lay["fx_set"], T, 0, src_)
             gen0 = L("rt_gen")
             passes(1)
+            call(lay["rt_take_handover"], T, STACK_TOP - 0x1000, STACK_TOP - 0xFF0)      # (as FUNC + YES takes it: rec.c bn_save)
             of_main[src_] = (L("rt_gen") != gen0, machine.long(lay["rt_w"] + 8) & 0xFF, call(lay["rt_take_main"], T)[0])
         check("0.62-t23: the take a FLEX track plays is known to be of MAIN or IN, or not",
               of_main == {18: (True, 18, 0), 1: (True, 1, 1), 0: (True, 0, 1), 2: (True, 2, 0)}, of_main)

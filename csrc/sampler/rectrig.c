@@ -396,6 +396,8 @@ static void refuse(u32 track, u32 why)
 u32 rt_last_key D;                      /* the last trig's track << 8 | step (the checks) */
 static u32 rt_last_bytes D = 0;         /* v0.51: the last take's bytes and steps (rt_clear) */
 static u16 rt_last_steps D = 0;
+static u8 rt_last_main D = 0;           /* 0.62-t23: .. and its rt_rmain */
+static u8 rt_hand_main D = 0;           /* 0.62-t23: rt_rmain of the take rt_take_handover gave last */
 int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
 {
     u32 now = FRAMES;
@@ -454,6 +456,7 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     rt_rmain[ix] = src < 2u;
     rt_last_bytes = frames * 2u;
     rt_last_steps = (u16)steps;
+    rt_last_main = src < 2u;
     rt_cur = (int)b;
     rt_cur_ix = (int)ix;
     {                                           /* RIFT v0.30: its overview starts empty (rec.c fills it) */
@@ -503,6 +506,7 @@ int rt_clear(u32 b)
     if (rt_gen != g && rt_cur == (int)b) {      /* a trig of B fired as it was cleared: its take stands */
         rt_rbytes[HALF_IX(b, 0)] = rt_last_bytes;
         rt_rsteps[HALF_IX(b, 0)] = rt_last_steps;
+        rt_rmain[HALF_IX(b, 0)] = rt_last_main;
     }
     rt_dirty = 1;
     return 1;
@@ -1078,10 +1082,10 @@ u32 rt_count(const u8 *table, u32 t, u32 *trigs, u32 *oneshots, u32 *spent)
  * the slot's; the buffer goes on playing them until its next take, which goes elsewhere
  * (the allocator keeps clear of the slot's frames as of any sample's). -> the half's place
  * (bytes into the area) and *BYTES, or 0 with nothing to save */
-int rt_take_main(u32 t)                         /* 0.62-t23: the take rt_take_handover gives is of MAIN or IN */
-{
-    u32 b = rt_buf_of(t);
-    return rt_rmain[HALF_IX(b, rt_play[b])];
+int rt_take_main(u32 t)                         /* 0.62-t23: the take rt_take_handover gave last is of MAIN or IN (not rt_play read again: the */
+{                                               /* audio interrupt may have changed the half between the two) */
+    (void)t;
+    return rt_hand_main;
 }
 
 u32 rt_take_handover(u32 t, u32 *bytes, u32 *steps)
@@ -1095,5 +1099,6 @@ u32 rt_take_handover(u32 t, u32 *bytes, u32 *steps)
     }
     *bytes = rt_rbytes[ix];
     *steps = rt_rsteps[ix];
+    rt_hand_main = rt_rmain[ix];
     return rt_rplace[ix];
 }

@@ -222,6 +222,56 @@ def test_fine_the_dsp_is_the_model_under_an_lfo():
     assert first is None, first
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_every_fine_read_knob_moves_on_the_dsp_as_in_the_model(seed):
+    """0.62-t23 (its review's C1): every knob moving, all but TUNE, SEED and SPRD (whole on the DSP) with fractions"""
+    import random
+    r = random.Random(seed)
+    cs = B.DM.CONTROLS
+    ph = [(r.uniform(20, 100), r.uniform(4, 30), r.uniform(0, 6.28), r.uniform(9, 50)) for _ in cs]
+
+    def knobs(k):
+        kn = [min(max(m + d * np.sin(f + 2 * np.pi * min(k, 12) / n), 0.0), 119.0) for m, d, f, n in ph]
+        kn[cs.index("TUNE")], kn[cs.index("SEED")] = 64, 5
+        return kn
+    _a, _b, first = B.compare(knobs, {1: 48.0, 9: 55.0}, 16)
+    assert first is None, first
+
+
+def _lev_lfo(extra):
+    def knobs(k):
+        return B.panel_knobs(LEV=64 + 38 * np.sin(2 * np.pi * k / 225), **extra)      # 6.7 Hz
+    return knobs
+
+
+@pytest.mark.parametrize("extra", ({}, dict(DRV=60), dict(BLUR=70, RING=40), dict(COHE=80, BED=50)))
+def test_a_moving_lev_runs_in_a_line_over_the_block(extra):
+    """0.62-t24 (live.LEV_LINE; the review of 0.62-t23, B2): bit for bit the model, a retrigger among the blocks"""
+    _a, b, first = B.compare(_lev_lfo(extra), {1: 48.0, 20: 55.0}, 30)
+    assert first is None and np.abs(b).max() > 0, first
+
+
+def test_a_moving_lev_takes_the_step_out_and_a_standing_one_changes_nothing(monkeypatch):
+    def play(knobs):
+        v, out = L.Voice(), []
+        for k in range(240):
+            kn = knobs(k)
+            out.append(v.block(dict(zip(B.DM.CONTROLS, B.knobs_seen(B.knobs_words(kn)))), 48.0, trig=k == 0, vel=110))
+        return np.concatenate(out)
+
+    def edge(y):
+        d = np.abs(np.diff(y.astype(float)[32 * 40:], 3))
+        at = np.arange(len(d)) % 32
+        return d[at >= 29].max() / d[at < 29].max()
+    still = lambda k: B.panel_knobs(LEV=90)          # noqa: E731
+    on, on_still = play(_lev_lfo({})), play(still)
+    monkeypatch.setattr(L, "LEV_LINE", False)
+    off, off_still = play(_lev_lfo({})), play(still)
+    assert np.array_equal(on_still.view(np.uint32), off_still.view(np.uint32))
+    print("edge", edge(off), edge(on))
+    assert edge(off) > 4 and edge(on) < 1.3
+
+
 def test_fine_scan_runs_through_its_whole_knobs(monkeypatch):
     """SCAN's words in order never step back, and a whole word gives the knob it always gave"""
     i = B.DM.CONTROLS.index("SCAN")

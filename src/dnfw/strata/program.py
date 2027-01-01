@@ -62,6 +62,8 @@ LIGHT = False                           # 2026-12-24 (the owner's two-day order)
 LIGHT_N = LV.LIGHT_N                    # its first LIGHT_N partials for its whole length (DENS capped). False: as before
 if LIGHT:
     VOICE.w("light")
+if LV.LEV_LINE:
+    VOICE.w("levp")                     # 0.62-t24 (live.LEV_LINE): the last block's level
 VOICE_WORDS = VOICE.n
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]
 assert 4 * VOICE_WORDS <= STRIDE
@@ -829,6 +831,12 @@ class TG(OP.OG, FieldGen):
             self.set(c("bdry"), k(1.0) - c("blur") * k(0.6))
             self.set(c("bwet"), c("blur") * k(0.9))
             self.set(c("lev"), q("LEV") * k(0.7))
+            if LV.LEV_LINE:
+                assert OUT_REGS
+                self.cmp(V("t"), "EQ", k(0.0), lambda: self.set(V("levp"), c("lev")))
+                self.set(c("dlev"), (c("lev") - V("levp")) * k(LV.INV_BLOCK))
+                self.set(c("lev0"), V("levp"))
+                self.set(V("levp"), c("lev"))
             self.set(c("drv"), q("DRV"))
             self.flag("fdr", c("drv"))
             self.set(c("gdr"), k(1.0) + k(8.0) * c("drv"))
@@ -1358,6 +1366,23 @@ class TG(OP.OG, FieldGen):
         """OUT_REGS: the block's sums through LEV, DRV and the output's clip in registers, level_out's operations in its order (its samples went
         through memory, with two calls of the clip). A loop with DRV and one without"""
         p, C, A = self.p, self.L.C, self.L.A
+        if LV.LEV_LINE:                              # a moving LEV: the sums through its line first, then LEV as 1
+            def line():
+                p.ld(4, C["lev0"])
+                p.ld(5, C["dlev"])
+                p.iconst(12, A["sum"])
+                p.seti(4, 12)
+
+                def one():
+                    p.fop(4, 4, "+", 5)
+                    p.ldi(0, 0, 4)
+                    p.fop(0, 0, "*", 4)
+                    p.stpost(4, 0)
+                p.loop_par(10, BLOCK, one, one=11)
+                p.fconst(4, 1.0)
+                p.st(C["lev"], 4)
+            self.cmp(self.c("dlev"), "NE", k(0.0), line)
+
         for i, a in ((1, A["sum"]),):
             p.iconst(12, a)
             p.seti(i, 12)

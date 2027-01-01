@@ -24,7 +24,7 @@ def test_the_program_is_the_model(name, blocks, mode):
 
 
 def test_off_at_build_strata_is_as_it_was():
-    code = "from dnfw.strata import program as P; assert not P.FIELD and P.VOICE_WORDS == 319 and 'frng' not in P.VOICE.off"
+    code = "from dnfw.strata import program as P; assert not P.FIELD and P.VOICE_WORDS == 319 + int(P.LV.LEV_LINE) and 'frng' not in P.VOICE.off"
     src = str(CHECK.parent.parent / "src")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env={**os.environ, "DNFW_FIELD": "0", "PYTHONPATH": src})
     assert r.returncode == 0, r.stderr[-800:]
