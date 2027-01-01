@@ -3,8 +3,8 @@
 2026-12-31, for the owner's goal of 8 RIFT and 8 sample machines. ORGAN's pipes read two table words a sample a rank from the link's copy in DDR. This copies the tables (15.6 KB) to L2.
 
 - **Not FASCIA's way.** FASCIA's L2 copy (2026-12-16) was trusted as soon as a flag said so, and left a unit silent after a warm restart. Here the pipes read DDR until every chunk has been copied
-- **What that rests on** (the auditor's F176): the chunk word alone. If a stray write gave it its last value, an unfinished copy would count as whole and ORGAN would play wrong until the copy came round, 163 ms at most. An out-of-range word is brought to 0 first, so nothing outside the tables' room is read or written. No such write is known.
   since the link's READY word last came, and again whenever READY is missing. The control words lie in L2 the image zeroes at every start; the copy itself does not, so it is never trusted by its content.
+- **What that rests on** (the auditor's F176): the chunk word alone. If a stray write gave it its last value, an unfinished copy would count as whole and ORGAN would play wrong until the copy came round, 163 ms at most. An out-of-range word is brought to 0 first, so nothing outside the tables' room is read or written. No such write is known.
 - The copy goes on, 16 words a block, for good: a wrong word in it lasts 163 ms at most.
 - Room: 0x200ddf00 to 0x200e1c00, between fascia.asm's end (0x200dd02a at 0.62-t24, with 256 bytes of NOPs: **3,542 bytes left for every engine's code**; about 19,380 without the tables (built and measured 2027-01-01; 24,646 stood here and was wrong)) and park.asm; the build stops if fascia.asm grows into it.
 
