@@ -16,7 +16,7 @@ CHECK = pathlib.Path(__file__).resolve().parent.parent / "scripts/strata_field_c
 
 
 @pytest.mark.parametrize("name, blocks, mode", [("zero", 60, "on"), ("erod", 60, "on"), ("busy", 300, "on"), ("bed", 60, "on"), ("settle", 200, "on"),
-                                                ("late", 200, "on"), ("random", 60, "on"), ("busy", 200, "mid"), ("random", 100, "mid"),
+                                                ("late", 200, "on"), ("random", 60, "on"), ("lfo", 100, "on"), ("busy", 200, "mid"), ("random", 100, "mid"),
                                                 ("erod", 60, "off"), ("discharge", 60, "off")])
 def test_the_program_is_the_model(name, blocks, mode):
     r = subprocess.run([sys.executable, str(CHECK), name, str(blocks), mode], capture_output=True, text=True)

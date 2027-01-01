@@ -977,6 +977,37 @@
    "why": "every walk reads its slots' machines here; park.asm writes a voice's own machine word back on the block its next note starts"
   },
   {
+   "lo": "0x25af68",
+   "hi": "0x25b068",
+   "name": "the delay's input",
+   "owners": [
+    "stock",
+    "fxrest"
+   ],
+   "why": "0.62-t23, fxrest.IN_GUARD: read at the effect's call; while it is heard, a word that is no number, or 2^20 or more, is written as 0 before stock's code reads it (the auditor's F174); stock fills it each block"
+  },
+  {
+   "lo": "0x25b268",
+   "hi": "0x25b368",
+   "name": "the reverb's input",
+   "owners": [
+    "stock",
+    "fxrest"
+   ],
+   "why": "0.62-t23, fxrest.IN_GUARD: read at the effect's call; while it is heard, a word that is no number, or 2^20 or more, is written as 0 before stock's code reads it (the auditor's F174); stock fills it each block"
+  },
+  {
+   "lo": "0x25b568",
+   "hi": "0x25b668",
+   "name": "the chorus's input",
+   "owners": [
+    "stock",
+    "fxrest",
+    "chrest"
+   ],
+   "why": "0.62-t23, fxrest.IN_GUARD: read at the effect's call; while it is heard, a word that is no number, or 2^20 or more, is written as 0 before stock's code reads it (the auditor's F174); stock fills it each block"
+  },
+  {
    "lo": "0x25b068",
    "hi": "0x25b168",
    "name": "the delay's output",
