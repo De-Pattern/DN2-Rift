@@ -142,3 +142,7 @@ effects in use, 48 notes, one run each:
 | `wip/smp` 81e7f1e6 (SMP_FIT, SMR_FIT) | 3 (0) | 12 of 12 on their block | 6 of 6, 0 or 1 block late | 294,116 |
 
 FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a block in all, about 900 a voice; nothing while it stands still.
+
+0.62-t22 (rc, `57421ec8`), the review's count, 2026-12-31 (`REVIEW-v0.62-t22.md`): objects from `sharc_code.json` against the source 0.62-t21 was gated from (`02293458`): `smp` 25,170 -> 25,200 bytes (+30), `fascia` 136,760 -> 136,792 (+32), `smear` 7,550 -> 7,588 (+38); every other object the same; all objects 199,744 -> 199,844 (+100). **No cycle and no room in the image was measured by the review** (no runner in its session).
+
+0.62-t23 (rc, `795415c1`), the review's count, 2027-01-01 (`REVIEW-v0.62-t23.md`): objects from `sharc_code.json` against `rc/v0.62-t22` (`889fcde9`): `fascia` 136,792 -> 137,914 bytes (+1,122: CONTOUR's glide, the fractions' reads), `smp` 25,200 -> 25,348 (+148), `fxrest` 640 -> 750 (+110); every other object the same; all objects +1,380. From those sizes and `dsp.py`'s own checks: `fxrest` has 18 bytes left before its room's check fails, `park.asm` 22. **No cycle and no room in the image was measured by the review** (no runner in its session). Counted from `fxrest.asm`, not run: the inputs' guard adds about 231 instructions to each heard effect's block (16 x 14 and the set-up), before the effect's own clock starts.
