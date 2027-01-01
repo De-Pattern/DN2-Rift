@@ -23,3 +23,7 @@ Nothing graded A or B.
 | C5 the asserts, "three" words, `orgl2` with the switch off | **taken** | the way back passes the gate's scene now |
 | C5 only the first byte of an emptied name is zeroed | **declined** | both sums are of the same bytes; nothing reads past the zero |
 | JUNCTION's organ voice under `orgl2`'s restart; a failed take while another's copy into RECORDED waits | **deferred** | the same table words and the same control words as ORGAN's; `rs_poll` reads the slot's own entry |
+| Part 2, S1 SILT's level moves 33 dB over MAT and GEST; MORPH ends in silence | **deferred**, the owner's ear | TREMO on FIBER is in the known issues; a make-up table changes every saved SILT sound, and SILT 2 waits beside it |
+| S2 a SILT voice renders on for 2 to 10 s under a closed AMP envelope | **taken for 0.62-t25, to be read first** | can the walk see stock's AMP envelope or the freed voice; if so every engine with a tail can rest there |
+| S3 a trig 11 ms late after another material; FLUID's melt | **deferred to 0.62-t25**, the manual | by design (F147, F152) |
+| S4 four knobs inaudible on the init patch | **declined** | not inert; they sound on other gestures and modes |
