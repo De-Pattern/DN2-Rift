@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-01T17:36:09+00:00",
+ "updated": "2027-01-01T17:38:23+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t23, source f1f9fac).",
  "gates": [
   {
    "label": "v0.62-t23 \u00b7 full gate (laptop)",
-   "done": 86,
+   "done": 87,
    "total": 75,
    "frac": 1.0,
-   "status": "running: boot_engine",
+   "status": "running: boot_check",
    "state": "run",
    "last": [
-    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
     "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
     "the export link's task (ColdFire): the link's task through stock's USB path: 7 runs alive (plain, late,",
-    "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou"
+    "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
+    "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip"
    ],
-   "log_written": "12:29"
+   "log_written": "12:36"
   }
  ]
 }
