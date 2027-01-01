@@ -148,4 +148,4 @@ def c_header() -> str:
 
 # organ.program.PIPES_L2 (its comment has the why): here, since the image's builder also runs in the browser, without numpy
 import os as _os   # noqa: E402
-PIPES_L2 = _os.environ.get("DNFW_ORGAN_L2", "0") == "1"
+PIPES_L2 = _os.environ.get("DNFW_ORGAN_L2", "1") == "1"

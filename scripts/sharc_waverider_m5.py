@@ -863,7 +863,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,stfield,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,smrnan,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpfull,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,stfield,route,contact,mverb,glass,sanitize,rcost,smear,smrdl,smrnan,flock,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,latevoice,l2stale,fcut,l2unready,orgl2,warmflash,dspid,fformkill,park,fxrest,felt,chrest,metro,lights,jstrike,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1073,6 +1073,8 @@ def main(argv=None):
                                 lambda: step_fsingle(warm(), sound, machines)),
                                ("fcut", "the Stability Auditor's F93 (report 42, 2026-12-19): a FASCIA strike the deadline meets on its own strike block (SAFE, K 1.28, TAIL 348,000; a vibraphone and snare wires struck together at ENTRY 60,000): with fascia.program.STRIKE_AGAIN the snare is struck again whole on the next block (its first heard peak its solo strike's), never silent; one snare at ENTRY 120,000 with the load gone at block 14: no piece of it heard later than 6 blocks after its trig (no ghost)",
                                 lambda: step_fcut(warm(), sound, machines)),
+                               ("orgl2", "ORGAN's tables in L2 (0.62-t24): a warm restart over a whole stale copy, another firmware's tables, READY going away under a note: the cold start's notes, sample for sample; a garbage copy as control",
+                                lambda: step_orgl2(warm(), sound, machines)),
                                ("l2unready", "the Stability Auditor's F91 (report 41, 2026-12-19): the sample reader's L2 copy taken from another firmware's words (READY's magic already in DDR, the reader's table zero) on a warm restart; link.c's LINK_UNREADY zeros READY before the tables and the walk (fascia.program.READY_CLEARS) clears the copy's flag: a kick after the tables are in is the control's, bit for bit, and the L2 copy is the table",
                                 lambda: step_l2unready(warm(), sound, machines)),
                                ("dspid", "the DSP's build identity (2026-12-20): CMD_VERIFY over dsp.DSP_ID_DDR answers this build's sums (link.c's POWER OFF AND ON check)",
@@ -8440,6 +8442,108 @@ def step_fcut(init, sound, machines) -> dict:
     }
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"snare_ref": ref, "snare_got": got, "ghost_first": g["first"].get(0, -1), "ghost_drops": g["drops"]}}
+
+
+def step_orgl2(init, sound, machines) -> dict:
+    """0.62-t24 (organ.machines.PIPES_L2; the owner's yes of 2026-12-31, "as long as we can try to make sure the silent issue doesnt happen"): ORGAN's
+    pipes read an L2 copy of their tables once it is whole. An ORGAN note on track 0 (struck at 2, 280 and 530) and one on track 1 held from before the
+    restart (never struck). A warm restart at its worst: every word of ours the image does not load is stale, READY's magic is there from block 0 over the
+    firmware before's tables (rand: garbage; other: this build's tables 0x400 bytes off, as another firmware lays them), long enough for a WHOLE stale copy
+    (244 blocks); then the link as link.c sends it: READY zero at 264, the tables at 268, the magic at 272. At 540, under the sounding note, READY goes
+    away and the copy is NaN in the same block; back at 544. Checks: finite everywhere; from block 282 both tracks are the cold start's, sample for sample;
+    the stale copy was whole, was dropped at 264, was whole again before 530 and dropped at 540.
+    Control: a whole copy made garbage at 256 under a note is heard (the scene sees a bad copy), and is the tables again 246 blocks later."""
+    import random as _r                          # noqa: PLC0415
+    from dnfw.organ import machines as OM, program as OPg   # noqa: PLC0415
+    if not OM.PIPES_L2:
+        return {"ok": False, "checks": {"PIPES_L2 is on in this build": False}}
+    KW, WHOLE = dsp.ORGAN_L2_CTL, dsp.ORGAN_L2_CTL + 4
+    n_ = OPg.TABLE_WORDS
+    shipped = dsp.link_tables()
+    words = struct.unpack(f"<{len(shipped) // 4}I", shipped)
+    spans = warm_unloaded()
+    at0 = (dsp.ORGAN_TABLES_DDR - dsp.LINK_TABLES_DDR) // 4
+    U, T, R, NB, STR = 264, 268, 272, 560, (2, 280, 530)
+    panel = {"STOP": 2, "R8": 100, "R4": 80, "R16": 90}
+
+    def junk(rng):
+        k = rng.random()
+        return struct.unpack("<I", struct.pack("<f", rng.uniform(-2.0, 2.0)))[0] if k < 0.7 else rng.randrange(0, 64)
+
+    def go(nb, strikes, acts, watch):
+        """ACTS {block: f(state)} once each before the walk; WATCH: blocks whose WHOLE word is read after them"""
+        now, done, seen = {"b": 0}, set(), {}
+
+        def at_perc(r):
+            b = now["b"]
+            if b in done:
+                return
+            done.add(b)
+            if b - 1 in watch:
+                seen[b - 1] = m2.word(r.state, WHOLE)
+            if b in acts:
+                acts[b](r.state)
+
+        def fb(b):
+            now["b"] = b
+            return og_frame(sound, machines, {0: (panel, 60.0), 1: (panel, 67.0)}, trig=(0,) if b in strikes else ())
+        rr = run_blocks(init, fb, nb, extra_hooks={dsp.PERC_SW: at_perc})
+        out = [[list(blk[t]) for t in (0, 1)] for blk in rr["buffers"]] if rr.get("buffers") else []
+        return rr, out, seen
+
+    def ready(v):
+        return lambda st: m2.poke(st, dsp.LINK_READY_DDR, v)
+
+    def tables(st):
+        for k, w in enumerate(words):
+            m2.poke(st, dsp.LINK_TABLES_DDR + 4 * k, w)
+
+    def fill_copy(st, f):
+        for k in range(n_):
+            m2.poke(st, dsp.ORGAN_TABLES_L2 + 4 * k, f(k))
+
+    def stale(mode):
+        rng = _r.Random(20261231)
+
+        def act(st):
+            for x, y in spans:
+                for a in range(x, y, 4):
+                    m2.poke(st, a, junk(rng))
+            for k in range(len(words)):
+                m2.poke(st, dsp.LINK_TABLES_DDR + 4 * k, junk(rng) if mode == "rand" else words[(k + 256) % len(words)])
+            fill_copy(st, lambda k: 0x7FC00000)
+            ready(SM.TABLE_MAGIC)(st)
+        return act
+
+    def away(st):
+        ready(0)(st)
+        fill_copy(st, lambda k: 0x7FC00000)
+    checks, bad_at = {}, {}
+    rc, cold, seen_c = go(NB, STR, {0: ready(0), R: ready(SM.TABLE_MAGIC)}, (R - 1, 529))
+    pk = lambda o, t, b0: max((abs(x) for b in range(b0, min(b0 + 8, len(o))) for x in o[b][t]), default=0.0)   # noqa: E731
+    checks["cold start: every block returns, both notes heard"] = bool(rc["ok"] and len(cold) == NB and pk(cold, 0, 282) > 1e-3 and pk(cold, 0, 532) > 1e-3)
+    checks["cold start: no copy before READY, whole before 530"] = seen_c == {R - 1: 0, 529: 1}
+    for mode in ("rand", "other"):
+        rr, o, seen = go(NB, STR, {0: stale(mode), U: ready(0), T: tables, R: ready(SM.TABLE_MAGIC), 540: away, 544: ready(SM.TABLE_MAGIC)}, (U - 1, U, 529, 540))
+        fin = all(x == x and abs(x) < 1e30 for b in o for t in b for x in t)
+        bad_at[mode] = next((b for b in range(282, NB) if b >= len(o) or o[b] != cold[b]), None)
+        checks[f"{mode}: every block returns, every sample finite"] = bool(rr["ok"] and len(o) == NB and fin)
+        checks[f"{mode}: the stale copy was whole, dropped at {U}, whole again by 529, dropped at 540"] = seen == {U - 1: 1, U: 0, 529: 1, 540: 0}
+        checks[f"{mode}: from block 282 both tracks are the cold start's, sample for sample"] = bad_at[mode] is None
+        print(f"    orgl2 {mode}: finite {fin}, whole words {seen}, first block unlike the cold start {bad_at[mode]}", flush=True)
+    rng = _r.Random(7)
+    same_ = {}
+
+    def look(st):
+        same_["n"] = sum(1 for k in range(n_) if m2.word(st, dsp.ORGAN_TABLES_L2 + 4 * k) != words[at0 + k])
+    r0, a0, _ = go(262, (250,), {0: ready(SM.TABLE_MAGIC)}, ())
+    r1, a1, _ = go(504, (250,), {0: ready(SM.TABLE_MAGIC), 256: lambda st: fill_copy(st, lambda k: junk(rng)), 503: look}, ())
+    told = sum(1 for b in range(256, 262) if a0[b][0] != a1[b][0]) if len(a0) == 262 and len(a1) == 504 else 0
+    checks["control: garbage in a whole copy is heard (the pipes read it)"] = told >= 4
+    checks["control: and the copy is the tables again 247 blocks later"] = bool(r0["ok"] and r1["ok"] and same_.get("n") == 0)
+    for k, v in checks.items():
+        print(f"    orgl2 {'ok  ' if v else 'FAIL'} {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"told": told, "copy_wrong": same_.get("n")}}
 
 
 def step_l2unready(init, sound, machines) -> dict:
