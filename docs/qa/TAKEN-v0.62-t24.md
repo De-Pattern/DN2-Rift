@@ -27,3 +27,5 @@ Nothing graded A or B.
 | S2 a SILT voice renders on for 2 to 10 s under a closed AMP envelope | **taken for 0.62-t25, to be read first** | can the walk see stock's AMP envelope or the freed voice; if so every engine with a tail can rest there |
 | S3 a trig 11 ms late after another material; FLUID's melt | **deferred to 0.62-t25**, the manual | by design (F147, F152) |
 | S4 four knobs inaudible on the init patch | **declined** | not inert; they sound on other gestures and modes |
+| The auditor's report 100: twelve ORGAN on the memory clock, 8 of 12 before the copy, 12 of 12 after | **noted** | confirms the change; CONTOUR's moving panel cuts no block |
+| The auditor's F176: a chunk word at its last value makes an unfinished copy whole | **the doc corrected, the code left** | no source known, heals in 163 ms, nothing outside the room is touched; a count would cost room LIGATURE needs |
