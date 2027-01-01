@@ -17046,3 +17046,110 @@ Undecided: **F135, F144, F175**. Under the limit. The container's clock runs slo
 Next, in this order: (1) the decision on F175, and 0.62-t23's candidate when it is pushed; (2) CONTOUR's moving panel in a tight frame, GUARD SAFE then
 OFF: cut blocks with the LFO on against off; (3) directions 1 and 2 on stage 2's words; (4) the delay's line with a bad word, run to where it comes
 round; (5) STRETCH and a loop's wrap at the edge on OFF.
+
+## 2027-01-01 afternoon (the scheduled 13:47 ET firing; no message): the hundredth report: **ORGAN's tables in L2 (`rc/v0.62-t24`) measured on the twelve-ORGAN scene of Q-R-19 with memory on the clock: 8 of 12 tracks held before the copy is whole, 12 of 12 after, SAFE and OFF; the cost words fall on the block it turns**; the copy's control words poked (F176, small: a wrong chunk word makes an unfinished copy count as whole for 163 ms); CONTOUR's moving panel in a tight frame: no cut block; it costs 7.4 % a voice, and one held voice of four in a band 6,000 cycles wide
+
+Measured on `rc/v0.62-t24` at `48b745384` (its committed objects), in the auditor's SHARC bench, nothing changed in the tree. The branch moved to `df79652ab` while the pass ran (the review taken: C3's `uns_add`, asserts, `orgl2` with the switch off, the doc): **no DSP object differs from `48b745384`**, so every row below is that commit's too. **Every table names its GUARD setting; SAFE first.** **The clock:** every row here has the runner's memory model on it (`AUD_MEM=34,160`, new in `audit_post.py`: the `lsoak` step's `LSOAK_MEM`, a DDR access 34 cycles and a line fill of the modelled data cache 160; the build session's fit to the owner's three photos of 0.62-t18, a fit and no proof). **No unit risk.** Nothing here stops a gate.
+
+### 0. Corrections and limits of my own
+
+- **Every fit and cost row I made with `audit_post.py` before today counted instructions only.** Reports 84 and 85 said so for SILT. It holds for ORGAN as well: reports 18, 20 and 21 (Q-R-19: "SAFE holds 9 of 12" under a changing stock load) were on that clock. With memory on the clock an ORGAN voice of that scene costs 19,240 cycles where the instruction count gives 9,217, and 8 of 12 hold with no stock load at all (section 1). The shape report 21 gave (voices that do not fit, one coming and going) stands; its numbers are the instruction clock's.
+- **This pass's first two runs were on the instruction clock** and showed no gain from the L2 copy (voice 9,217 before and after block 240). That is the right answer on that clock: the same instructions run, and L2 and DDR cost the same there. Kept as `data/r100_o12_instr_clock_safe.txt`, not used below.
+- `mem_prev` in the new JSON rows counts accesses up to the next block's entry, stock's part included; it is not our part's count. Not used below.
+
+### 1. (a) ORGAN's tables in L2 (`organ.machines.PIPES_L2`, on in 0.62-t24): the twelve-ORGAN scene
+
+`audit_post.py --scene o12 --every 125 --nb 290 --entries 70000 --words 1`, `AUD_MEM=34,160`: twelve ORGAN tracks on `jorgan`'s held preset (INFINITE), all struck at blocks 2, 127 and 252, nothing else in the frame. The guard reads its entry at about 106,000 (FASCIA's first clock read), HARD 312,706, P - TAIL 338,667. The copy turns whole in block 239 (OKW back to 0 and OWHOLE 1 as block 240 finds them; the copy began a few blocks before the run's first), so blocks 11 to 238 are the tables in DDR and 253 to 288 the tables in L2, in one run.
+
+| GUARD | tables | one ORGAN voice (track 0's COST word) | tracks heard, steady | our part ends (min .. max) | blocks past HARD | worst end against P - TAIL |
+|---|---|---|---|---|---|---|
+| **SAFE** | DDR (blocks 11..238) | 19,240 | **8 of 12** (0 to 4, 9 to 11), track 5 in 80 blocks of 228 (in 127..141 and 174..238), tracks 6, 7, 8 only the strike's two to four blocks | 289,696 .. 315,046 | 7 (at most 2,340 past) | -23,621 |
+| **SAFE** | L2 (blocks 253..288) | 10,533 to 10,692 | **12 of 12**, every block | 234,253 .. 244,319 | 0 | -94,348 |
+| **OFF** | DDR (blocks 11..238) | 19,238 | **8 of 12**; which eight changes at the second strike (tracks 3 and 4 cut at block 128, 5 and 8 in) | 282,136 .. 320,582 | 4 | -18,085 |
+| **OFF** | L2 (blocks 253..288) | 10,633 | **12 of 12**, every block | 234,346 .. 244,741 | 0 | -93,926 |
+
+- **The gain on this scene is 45 % a voice** (19,240 to 10,533), more than `organ-l2.md`'s pattern average (25,642 to 15,776, 38 %), because a held INFINITE note is all pipes. After the copy twelve voices end 68,000 cycles under HARD at worst (76,000 on a block with no strike): about six more ORGAN voices, or five stock-used voices at the 12,600 cycles each the owner's calibration run gave.
+- **Q-R-19 (ORGAN at twelve tracks), on this clock and 0.62-t23's code (the DDR rows are that code's read):** twelve held ORGAN notes do not fit an otherwise empty frame. Eight play, one comes and goes (on SAFE track 5: 15 blocks in, 32 out, 65 in, fading over its last four blocks, 234 to 238), three are never heard after their strike. That is a tester's "crackle and drop-outs at twelve tracks" without any stock load, which the instruction clock did not show (there it needed a load). On 0.62-t24's copy all twelve play. **If the memory prices hold on the unit, 0.62-t24 answers Q-R-19 for a project of ORGAN alone; if L2 is not cheaper than DDR there, it changes nothing** (section 5, and the owner's item 51).
+- **Direction 2, the words at the turn (SAFE and OFF alike):** track 0's WHOLE and COST fall on the very block the base changes (19,238 in block 238, 10,533 in block 240's read); our part's end falls from 292,078 to 202,139 in one block. No word holds the old cost: nothing to poke down by hand here, the turn itself is the test.
+- **What does not come back at the turn, on SAFE:** with 110,000 cycles free from block 239, the four tracks left out stay out until the next strike (13 blocks in this run; each asks on every block, SKIPS + 1 a block). **On OFF the two held voices that had been cut (tracks 3 and 4) are back in block 239 itself.** On a unit the turn comes 163 ms after power-on, under no held note, so this is no player's case; it is SAFE's rule for a voice left out, as earlier reports have it, seen once more. Not a finding.
+- **The copy's own cost** (one READY read, 16 DDR reads of one or two cache lines, about 90 instructions): by the model's prices 17 x 34 + 160 or 320 + 90 = **830 to 990 cycles a block**, a little over REVIEW-v0.62-t24 C2's 690 (which it takes from the doc's two averages, and which `organ-l2.md` now carries). Derived, not isolated: my tool has no clock read around the sub. Against 8,700 saved a sounding ORGAN voice it pays from the first voice; a project with no ORGAN pays it for nothing, as C2 says.
+- **Read:** `pipes_l2` and its call at the walk's entry, `pipe_base`'s three sites, `l2_spans`' check, the memory map's two new spans. I found nothing REVIEW-v0.62-t24 has not said. GAIN_AT and RAMP_AT still read DDR (two constants' reads a block; they do not use the base), which is right either way.
+
+### 2. Direction 2 on the copy's control words: **F176 (sound, small and latent: no source known; new in 0.62-t24)**
+
+`organ-l2.md`: "the pipes read DDR until every chunk has been copied since the link's READY word last came". The code keeps no count of chunks: WHOLE is set when the chunk word passes its last value. So the sentence rests on the chunk word alone.
+
+**Reproduction** (GUARD SAFE; the words are not the guard's, the setting does not enter): `audit_post.py --scene o1 --every 400 --nb 18 --entries 70000 --dump D.json --poke OKW:6:2147483647,OKW:9:4294967295,OKW:12:244,OKW:14:243` against the same run without `--poke`, track 0's samples compared.
+
+| poke (before the block) | the chunk word after it | WHOLE | base | track 0 |
+|---|---|---|---|---|
+| none | + 1 a block | 0 | DDR | the reference |
+| 2^31 - 1 (block 6) | 1 | 0 | DDR | the reference, sample for sample |
+| -1 (block 9) | 1 | 0 | DDR | the reference |
+| 244, one past the last (block 12) | 1 | 0 | DDR | the reference |
+| **243, the last chunk (block 14)** | 0 | **1** | **L2 (0x200ddf00)** | **another sound from block 14 on: peak 0.0030 where the reference has 0.0351** (blocks 14 to 17: 0.09 to 0.42 of the reference) |
+
+- **What holds, and it is the unit-risk half:** an out-of-range chunk word, either way, is brought to 0 before it is used. No read or write leaves the tables' room. Checked on the assembled code, not only read.
+- **What does not:** one wrong value of one word (the last chunk's number) makes a copy with eleven of its 244 chunks count as whole. The pipes then read the room as it stands: in the emulator a note at 0.09 to 0.42 of its level, on a unit whatever the room holds (garbage at power-on, the last session's words after a warm restart; a NaN there ends in the sanitizer's wipe). It heals by itself when the copy comes round, 244 blocks (163 ms) at most. The same holds for WHOLE poked to 1, which `orgl2`'s control already covers from the copy's side ("a whole copy made garbage ... is heard, and is the tables again 246 blocks later").
+- **Severity:** small. It needs a stray write to one L2 word, none is known, and it heals in 163 ms. I name it because the owner's condition for this change was "no silence", the doc's sentence is stronger than the code, and this is the poke the DIRECTION asks of every such word.
+- **A repair, if wanted (not built, not measured):** count instead of trusting the index: a word DONE that `step` raises by one a block up to 244 and `unready` clears, and the base is L2 while DONE is 244. A wrong chunk word then only changes the order of the copy. About three instructions more in `wr_fs_sub_otl2` (12 to 18 bytes of fascia.asm's 3,542 left), no cycle worth naming, one more zero-loaded word (or WHOLE's own, as the count). A wrong DONE is then the one word that can still lie, for the same 163 ms. **Or leave the code and correct the sentence** ("a wrong word in the copy or in its control words lasts 163 ms at most").
+- **The runner row that would hold it:** in `orgl2`'s control, the chunk word poked to its last value under the sounding note: with today's code the note changes and is the tables again within 244 blocks (the present promise); with a count it never changes.
+
+### 3. CONTOUR's moving panel in a tight frame (`contour.live.GLIDE`, 0.62-t23; TAKEN-v0.62-t23's "does the budget price a moving CONTOUR voice: yes, by reading")
+
+`audit_post.py --scene c4 --every 400 --nb 44`, `AUD_MEM=34,160`: four CONTOUR tracks on `rprof`'s heavy panel, held from block 2. Standing, and with three knobs on triangles with their fraction from block 10 on (`AUD_MOVE="SIZX:30:100:9,CNTX:20:110:7,MORPH:10:120:11"`, new in the tool: an LFO's words). Blocks 12 to 43 counted.
+
+| GUARD | panel | `--entries` | tracks held through blocks 12..43 | silent blocks | blocks ending in zeros (a cut) | KILLS | SKIPS from block 10 on | our end in block 10 (the first moving block) | our end, blocks 12..43 | worst end against P - TAIL |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **SAFE** | standing | 202,000 | 4 of 4 | none | 0 | 0 | 0 | 288,893 | 288,825 .. 288,825 | -44,258 |
+| **SAFE** | standing | 208,000 | 4 of 4 | none | 0 | 0 | 0 | 294,893 | 294,825 .. 294,825 | -38,258 |
+| **SAFE** | standing | 214,000 | 4 of 4 | none | 0 | 0 | 0 | 300,923 | 300,855 .. 300,855 | -33,421 |
+| **SAFE** | standing | 220,000 | 4 of 4 | none | 0 | 0 | 0 | 306,923 | 306,855 .. 306,855 | -29,303 |
+| **SAFE** | standing | 226,000 | 3 of 4 | track 1, all 32 | 0 | 0 | 28 | 300,450 | 300,391 .. 302,953 | -23,277 |
+| **SAFE** | moving | 202,000 | 4 of 4 | none | 0 | 0 | 0 | 293,021 | 292,953 .. 293,037 | -44,258 |
+| **SAFE** | moving | 208,000 | 4 of 4 | none | 0 | 0 | 0 | 299,021 | 298,953 .. 299,037 | -38,258 |
+| **SAFE** | moving | 214,000 | 4 of 4 | none | 0 | 0 | 0 | 305,051 | 304,983 .. 305,000 | -33,421 |
+| **SAFE** | moving | 220,000 | 3 of 4 | track 2, all 32 | 0 | 0 | 32 | 311,051 | 297,495 .. 297,511 | -27,616 |
+| **SAFE** | moving | 226,000 | 3 of 4 | track 1, all 32 | 0 | 0 | 31 | 303,546 | 303,487 .. 306,049 | -23,277 |
+| **OFF** | standing | 202,000 | 4 of 4 | none | 0 | 0 | 0 | 288,894 | 288,826 .. 288,826 | -44,257 |
+| **OFF** | standing | 208,000 | 4 of 4 | none | 0 | 0 | 0 | 294,924 | 294,856 .. 294,856 | -39,520 |
+| **OFF** | standing | 214,000 | 4 of 4 | none | 0 | 0 | 0 | 300,924 | 300,856 .. 300,856 | -33,520 |
+| **OFF** | standing | 220,000 | 4 of 4 | none | 0 | 0 | 0 | 306,914 | 306,846 .. 306,846 | -28,633 |
+| **OFF** | standing | 226,000 | 3 of 4 | track 1, all 32 | 0 | 0 | 27 | 300,495 | 300,402 .. 302,964 | -35,143 |
+| **OFF** | moving | 202,000 | 4 of 4 | none | 0 | 0 | 0 | 293,022 | 292,954 .. 293,038 | -44,257 |
+| **OFF** | moving | 208,000 | 4 of 4 | none | 0 | 0 | 0 | 299,052 | 298,984 .. 299,001 | -39,520 |
+| **OFF** | moving | 214,000 | 4 of 4 | none | 0 | 0 | 0 | 305,052 | 304,984 .. 305,001 | -33,520 |
+| **OFF** | moving | 220,000 | 3 of 4 | track 1, all 32 | 0 | 0 | 32 | 311,042 | 297,481 .. 297,496 | -27,625 |
+| **OFF** | moving | 226,000 | 3 of 4 | track 1, all 32 | 0 | 0 | 28 | 303,591 | 303,498 .. 306,060 | -32,607 |
+
+The guard reads its entry 28,600 above `--entries` in this scene (FASCIA's first clock read at 248,584 for 220,000); HARD 312,706. Track 0's COST word: 13,966 standing, **14,998 moving (+1,032 cycles, 7.4 %)**, from the block after the first moving one, as `TAKEN-v0.62-t23.md` read it.
+
+- **No block is cut, on SAFE or OFF, at any entry** (no block ends in zeros, KILLS 0): the first moving block, which nothing has priced yet, runs whole every time, 1,655 cycles under HARD at its tightest (311,051 at 220,000). The build session's reading holds.
+- **The moving panel moves the edge, by what it costs.** Standing, four voices hold up to 220,000 and three at 226,000. Moving, four hold up to 214,000 and **at 220,000 one held voice is left out on the second moving block** (SAFE track 2, OFF track 1): faded over one block (peak 0.66, 0.38, 0; no step), then refused on every block to the run's end (32 blocks; it asks each block). With three voices our part ends 15,200 under HARD and the voice is expected at 14,998 x 1.25 = 18,750, so it stays out while the knobs move.
+- So on a frame that four standing CONTOUR voices fill to within 6,000 cycles, an LFO on SIZE, CENTRE and MORPH costs one of the four notes for as long as it runs, where the code before the glide is expected to keep all four (not run; with the click at each block's edge the glide was built to remove). The band is 6,000 cycles of ENTRY wide or less (2 % of the frame; between 214,000 and 220,000 here). **Not a finding: the frame is full by the guard's own rule and the voice leaves without a click.** It is the glide's price where the frame is full, with its size.
+- Not measured: whether the voice comes back when the knobs stop (by the figures it is close: three standing voices leave 15,700 to 18,300 and it asks 17,460).
+
+
+### 4. STRATA's LEV on a line (`strata.live.LEV_LINE`, 0.62-t24): read, not run
+
+- By reading, the line's loop stands in the output stage (`OUT_REGS`): 64 x 4 instructions on a block LEV moved in. Not measured in a tight frame this pass (CONTOUR's glide is several times that work a block; section 3 has what it does).
+- `levp` is set at `t == 0`, so a note begins at its level; a voice left out for blocks and let back glides over one block from the level it last played, which is the kinder of the two choices.
+- REVIEW-v0.62-t24 ran its model and unit tests; I have nothing to add to them.
+
+### 5. Not run, and limits
+
+- **The memory prices are a fit.** Every number of section 1 stands or falls with "L2 costs nothing more, DDR 34 cycles and 160 a line". `LEDGER.md`'s header prices them 0.95 x 4 and 0.95 x 10 (REVIEW-v0.62-t24 C2): there the gain is about a twentieth of this. One reading on the unit decides (the owner's item 51): one held ORGAN note's TRK on 0.62-t23 and on 0.62-t24.
+- The twelve-ORGAN scene with a stock load; ORGAN's other stops (one preset measured); `orgl2`, `organ`, `jorgan` themselves (the build session's, in its gate).
+- F176's repair: described, not built.
+- The turn under SAFE for longer than 13 blocks (when the left-out tracks would come back with no strike).
+- CONTOUR: one panel, three knobs moving; FDBK's steps (left by the build session for the ear) not measured.
+- 0.62-t24's ColdFire side (the unsaved take's entry, `page_sum`): not mine to run here; no ColdFire bench this pass.
+- Directions 1 and 4: not touched. Direction 3: Q-R-19 above; nothing on the others.
+
+### 6. Where the audit stands (2027-01-01, after the 13:47 pass)
+
+One hundred and seventy-six findings in one hundred reports. Decided since report 99: **F175 taken for 0.62-t25** (`fa2c004b5`: trial CF, 2 bytes; `48b745384` had it deferred). Undecided: **F135, F144, F176**. Under the limit.
+
+Standing asks: 1 nothing to carry across this pass (ORGAN's copy is RIFT's own; DN2 mk2 has no ORGAN). 2 the ledger read (updated 09:18 ET): two RIFT rows still "no answer found" (2026-12-05 L2 tables; 2026-12-19 the outside builder's ports, DENS and L1), both flagged before; the 12-30 "watch" row (whether RIFT removes the lost take's cause) is answered by 0.62-t24's `smp_pl_drop_unsaved` for the failed save's entry, and is QA's to update. 3 nothing new.
+
+Next, in this order: (1) 0.62-t24's candidate if it moves, and the decision on F176; (2) the twelve-ORGAN scene with a stock load on the priced clock, SAFE then OFF, and ORGAN's other stops; (3) directions 1 and 2 on stage 2's words on the priced clock (the rows of reports 73 to 79 were on instructions); (4) the delay's line with a bad word, run to where it comes round; (5) STRETCH and a loop's wrap at the edge on OFF.

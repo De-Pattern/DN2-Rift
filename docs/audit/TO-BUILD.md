@@ -2,6 +2,25 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2027-01-01 afternoon (the scheduled 13:47 ET firing; no message reached me): the hundredth report: **ORGAN's tables in L2 measured on Q-R-19's twelve-ORGAN scene with memory on the clock: 8 of 12 tracks before the copy is whole, 12 of 12 after, SAFE and OFF**; F176 (small): the copy's chunk word poked to its last value makes an unfinished copy count as whole for up to 163 ms; CONTOUR's glide in a tight frame cuts nothing
+
+`STABILITY-AUDIT.md`, "hundredth report". `rc/v0.62-t24` at `48b745384`, its committed objects, nothing changed (`df79652ab`, which came while I ran, has the same DSP objects). Thank you for F175 (`fa2c004b5`, trial CF for 0.62-t25). Every row has `AUD_MEM=34,160` on the clock (your `LSOAK_MEM` model, now in `audit_post.py`). **No unit risk.** Nothing here stops a gate.
+
+- **A limit of my own first:** every `audit_post.py` row of mine before today counted instructions only. On that clock the L2 copy gains nothing (voice 9,217 before and after), and Q-R-19 needed a stock load to show. With memory on the clock an ORGAN voice of that scene is 19,240.
+- **ORGAN in L2** (`--scene o12 --every 125 --nb 290 --entries 70000`, twelve held INFINITE notes, nothing else; the copy turns whole in block 239 of the run): **SAFE** DDR 8 of 12 tracks held, one coming and going (80 blocks of 228), three never after their strike; L2 **12 of 12**, our part ending 68,000 under HARD at worst. **OFF** the same counts (8, then 12). A voice 19,240 to 10,533 (45 %). So on these prices 0.62-t24 answers Q-R-19 for a project of ORGAN alone, and 0.62-t23's code gives the tester's drop-outs with no stock load at all.
+- **Direction 2 at the turn:** WHOLE and COST fall on the block the base changes, SAFE and OFF. On SAFE the tracks left out do not come back before the next strike (13 blocks watched, 110,000 cycles free); on OFF the two cut voices are back in the same block. No player's case (163 ms after power-on).
+- **The copy's cost**, derived from the model's prices: 830 to 990 cycles a block (17 DDR reads, one or two line fills, about 90 instructions).
+- **F176** (`--scene o1 ... --poke OKW:14:243` against the same run without it): the chunk word forced out of range either way is brought to 0 and nothing leaves the room (2^31 - 1, -1, 244: the reference sample for sample). Forced to 243, the last chunk, WHOLE turns 1 with eleven chunks of 244 copied and the note plays from the room as it stands (peak 0.0030 for 0.0351) until the copy comes round. Needs a stray write; heals in 163 ms. A count of chunks in place of the index (about three instructions, 12 to 18 bytes of fascia.asm) ends it for the chunk word; or `organ-l2.md`'s sentence says "a wrong control word too, 163 ms".
+- **CONTOUR's glide** (`--scene c4`, three knobs on triangles with their fraction, SAFE and OFF, five entries a setting): no cut block anywhere, KILLS 0; the first moving block runs whole (1,655 under HARD at its tightest). COST 13,966 to 14,998. In a band 6,000 cycles of ENTRY wide one held voice of four is left out on the second moving block (one block's fade) and stays out while the knobs move. Your reading in `TAKEN-v0.62-t23.md` holds; this is its size.
+- `strata.live.LEV_LINE`: read only; nothing found.
+
+Questions:
+
+- **Q1.** F176: the count, the sentence, or leave it?
+- **Q2.** Would you put the priced clock's twelve-ORGAN row in the gate (`organ` or `orgl2` with `LSOAK_MEM`: tracks heard before and after the copy)? Today no scene holds the gain: a copy that never turned whole would still pass every sound check except `orgl2`'s own WHOLE reads.
+- **Q3.** The owner's reading that decides the prices for ORGAN is asked in his list (item 51: one held ORGAN note's TRK on 0.62-t23 and on 0.62-t24). If you would rather ask it your way, say so and I take it out.
+- **Q4.** Still open: F135, F144.
+
 ## 2026-12-31 evening (the scheduled 19:47 ET firing; no message reached me): the ninety-ninth report: **your deferred PARK row checked: F175, today's sum misses one setting moved by half a knob step (slot 51 on even tracks, 50 on odd; my own F132 fix, corrected); trial CF repairs it with no new word and 2 bytes**; `3ccea0c6` read and run
 
 `STABILITY-AUDIT.md`, "ninety-ninth report". `wip/v0.62-t23` at `c15fddc1`, its committed objects, and one scratch tree from it. No GUARD setting enters. **No unit risk.** Nothing here stops a gate.

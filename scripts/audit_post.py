@@ -23,6 +23,11 @@ those knobs moved, at a block that is not a strike: a knob turned in a held note
 **--gmode is the GUARD setting: 0 SAFE, 1 LOOSE, 2 OFF. The default, 2, is GUARD OFF.** (Reports 11 to 13 called the
 default SAFE; corrected 2026-12-12 21:50 ET. Pass --gmode 0 for SAFE.)
 
+Environment (2027-01-01, report 100): AUD_MEM=34,160 puts the runner's lsoak memory model on this tool's clock (a DDR access 34 cycles, a line fill of
+the modelled data cache 160; the build session's fit to three photos, no proof); without it the clock counts instructions only, as in every report
+before. AUD_MOVE="SIZX:30:100:9,..." (scenes cN, tN, pN): those knobs on a triangle with their fraction, as an LFO's words; AUD_MOVE_AT=B from block B.
+With a tree that has organ.program.PIPES_L2 the rows' words also show OKW, OWHOLE, OBASE (pipes_l2's three), and --poke takes them raw.
+
 Scenes: s one SILT voice (its default panel); j:KIND one JUNCTION voice (KICK, SNARE, ...); f one FASCIA voice (the vibraphone) on track 0; fc the same with a CONTOUR voice on track 1 struck at
 --cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
 """
@@ -119,8 +124,31 @@ def step_aud_post(init, sound, machines):
                 return a["spike_e"]
             return a["e0"] if (a["e0"] and b_now["b"] < a["rise"]) else E
 
+        # AUD_MEM=34,160 in the environment (2027-01-01, report 100): the runner's lsoak memory clock (LSOAK_MEM, F160's model: A cycles a DDR access, F a line
+        # fill of a data cache of 128 sets of 2 ways of 64 bytes, cold at each block from our entry on). 34,160 is the build session's fit to the owner's
+        # three photos of 0.62-t18: a fit, no proof. Without it the clock counts instructions only (every row before report 100)
+        _mp = [float(x) for x in __import__("os").environ["AUD_MEM"].split(",")] if __import__("os").environ.get("AUD_MEM") else None
+        _ms = {"sets": {}, "fills": 0}
+        _mc = None
+        if _mp:
+            _mc, _mundo = _count_memory()
+
+            def _csim(a_):
+                if a_ < 0x80000000:
+                    return
+                ln = a_ >> 6
+                ws = _ms["sets"].setdefault(ln % 128, [])
+                if ln in ws:
+                    ws.remove(ln)
+                else:
+                    _ms["fills"] += 1
+                ws.append(ln)
+                if len(ws) > 2:
+                    ws.pop(0)
+            _mc["csim"] = _csim
+
         def now(r):
-            return int(base_of() + K * getattr(r, "steps_n", 0))
+            return int(base_of() + K * getattr(r, "steps_n", 0) + ((_mp[0] * _mc["DDR"] + _mp[1] * _ms["fills"]) if _mp else 0))
 
         def base_of(E=E):
             return (b_now["b"] + 1) * P + ((ent() - E) if a["mark"] == "periodic" else 0)
@@ -136,6 +164,8 @@ def step_aud_post(init, sound, machines):
                     return
                 t = now(r)
                 rel = t - (base_of() - ent())
+                if _mp and "mem_first" not in rows[b_now["b"]]:   # (our part up to FASCIA's first clock read: DDR accesses, L2 accesses, line fills, and that read's time)
+                    rows[b_now["b"]]["mem_first"] = (_mc["DDR"], _mc["L2"], _ms["fills"], rel)
                 rows[b_now["b"]]["ev"].append((kind, k, rel))
                 if kind == "dead" and a["rule"] == "post":
                     hm = max(m2.word(r.state, G.HARD), m2.word(r.state, G.LIMIT))
@@ -200,6 +230,8 @@ def step_aud_post(init, sound, machines):
                 _W["SFP"] = G.SFP + 4 * _pt
             if getattr(G, "FSTRUCKW", 0):      # (2026-12-17, report 35: F79's "struck this block" word, one for the walk, raw)
                 _W["FSTRUCK"] = G.FSTRUCKW
+            if getattr(dsp, "ORGAN_L2_CTL", 0):   # (2027-01-01, report 100: ORGAN's tables in L2, organ.program.pipes_l2: the next chunk, whole, the base; raw)
+                _W.update(OKW=dsp.ORGAN_L2_CTL, OWHOLE=dsp.ORGAN_L2_CTL + 4, OBASE=dsp.ORGAN_L2_CTL + 8)
             rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
             for w_, pb_, pv_ in a.get("poke", []):
                 if pb_ == b and w_ == "STRIKEC":   # (2026-12-18, report 38) --poke STRIKEC:B:V: the STRIKE record's cost bits
@@ -207,12 +239,16 @@ def step_aud_post(init, sound, machines):
                     m2.poke(r.state, G.STRIKE + 4 * _pt, (_sw & ~G.STRIKE_COST & 0xFFFFFFFF) | (pv_ & G.STRIKE_COST))
                     continue
                 if pb_ == b:
-                    m2.poke(r.state, _W[w_], pv_ if w_ in ("PEAK", "CUTFP", "SFP", "FSTRUCK") else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
+                    m2.poke(r.state, _W[w_], pv_ if w_ in ("PEAK", "CUTFP", "SFP", "FSTRUCK", "OKW", "OWHOLE", "OBASE") else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
                 import struct as _s2             # louder voice on another track would leave it); emulator memory only
                 from dnfw.fascia import program as _FP2
                 for j in range(_FP2.BLOCK):
                     m2.poke(r.state, _FP2.layout().A["OA"] + 4 * j, _s2.unpack("<I", _s2.pack("<f", a["oafill"]))[0])
+            if _mp:
+                rows[b]["mem_prev"] = (_mc["DDR"], _mc["L2"], _ms["fills"])   # (the block before's counts, our part)
+                _mc.update(DDR=0, L2=0, L1=0, on=True)
+                _ms.update(sets={}, fills=0)
             m2.poke(r.state, G.TAIL, TAILP)
             m2.poke(r.state, G.MARK0, (base_of() - ent()) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, now(r) & 0xFFFFFFFF)
@@ -280,6 +316,17 @@ def step_aud_post(init, sound, machines):
                 _init = bool(__import__("os").environ.get("AUD_INIT"))             # AUD_INIT=1 in the environment: the machine's default panel; AUD_HEAVY_AT=B in the environment: the heavy one from block B (a knob, a lock or an LFO turning COHE, RING and BED on in a held note)
                 if __import__("os").environ.get("AUD_HEAVY_AT") and b >= int(__import__("os").environ["AUD_HEAVY_AT"]) and b < int(__import__("os").environ.get("AUD_LIGHT_AT", "1000000")):   # AUD_LIGHT_AT=B (report 65): the default panel again from block B
                     _kw, _init = {}, False
+                if __import__("os").environ.get("AUD_MOVE"):   # AUD_MOVE="SIZX:30:100:9,LEV:40:120:5" in the environment (2027-01-01, report 100): those knobs on a triangle
+                    _heavy = {"c": _ctr_heavy, "t": _str_heavy, "p": _spl_heavy}[a["scene"][0]]()   # between lo and hi, PERIOD blocks a half wave, with their fraction (an LFO's words), from block AUD_MOVE_AT on; over --panel's knobs or the heavy panel's
+                    _ctl = {"c": CB.DM.CONTROLS, "t": __import__("dnfw.strata.bench", fromlist=["x"]).DM.CONTROLS, "p": __import__("dnfw.spall.bench", fromlist=["x"]).DM.CONTROLS}[a["scene"][0]]
+                    if not _kw and not _init:
+                        _kw = dict(zip(_ctl, _heavy))
+                    if b >= int(__import__("os").environ.get("AUD_MOVE_AT", "0")):
+                        for m_ in __import__("os").environ["AUD_MOVE"].split(","):
+                            kn_, lo_, hi_, per_ = m_.split(":")
+                            ph_ = (b % (2 * int(per_))) / int(per_)
+                            _kw[kn_] = float(lo_) + (float(hi_) - float(lo_)) * (ph_ if ph_ <= 1 else 2 - ph_)
+                    _init = False
                 if _init:
                     _kw = {"TUNE": 64} if a["scene"][0] == "c" else {"DENS": __import__("dnfw.strata.machines", fromlist=["x"]).KNOB_DEFAULTS["DENS"]} if a["scene"][0] == "t" else {"DENS": __import__("dnfw.spall.machines", fromlist=["x"]).KNOB_DEFAULTS["DENS"]}
                 if a["scene"][0] == "p":
@@ -364,7 +411,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ in ("PEAK", "CUTFP", "SFP") else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"], "ask": r_.get("ask")})
+                          "mem_prev": r_.get("mem_prev"), "mem_first": r_.get("mem_first"), "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ in ("PEAK", "CUTFP", "SFP") else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"], "ask": r_.get("ask")})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0

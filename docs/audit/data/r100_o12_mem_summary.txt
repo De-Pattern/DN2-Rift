@@ -1,0 +1,103 @@
+SAFE
+heard blocks pre (228 blocks 11..238): {'0': 228, '1': 228, '2': 228, '3': 228, '4': 228, '5': 80, '6': 4, '7': 2, '8': 2, '9': 227, '10': 227, '11': 227}
+heard blocks post (36 blocks 253..288): {'0': 36, '1': 36, '2': 36, '3': 36, '4': 36, '5': 36, '6': 36, '7': 36, '8': 36, '9': 36, '10': 36, '11': 36}
+ends pre min/med/max 289696 293034.0 315046 post 234253 244319 hard 312706 P-TAIL 338667
+first clock read pre/post 108661 104314 ev0 ['before', 28480, 107051] ['before', 28480, 102712]
+track0 COST pre/post 19238 10633 kills 0 skips 29 388 401 401
+blocks ending past HARD: [5, 8, 129, 174, 207, 208, 209] 7 worst over P-TAIL -23621
+track 5 runs [(0, 1, '.'), (2, 10, 'h'), (11, 126, '.'), (127, 141, 'h'), (142, 173, '.'), (174, 238, 'h'), (239, 252, '.'), (253, 289, 'h')]
+ENTRY 70000 {'started': 3, 'strikes': 3, 'worst over P - TAIL': -23621, 'blocks_killed': 0} by track started {'0': 3, '1': 3, '2': 3, '3': 3, '4': 3, '5': 3, '6': 3, '7': 3, '8': 3, '9': 3, '10': 3, '11': 3}
+ heard tracks by block (first,last,count): [(0, 1, 0), (2, 2, 9), (3, 3, 12), (4, 4, 9), (5, 6, 10), (7, 7, 9), (8, 9, 10), (10, 10, 9), (11, 126, 8), (127, 127, 12), (128, 129, 9), (130, 131, 10), (132, 141, 9), (142, 173, 8), (174, 238, 9), (239, 251, 8), (252, 252, 11), (253, 289, 12)]
+  t 0 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 1 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 2 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 3 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 4 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 5 ..hhhhhhhhh....................................................................................................................hhhhhhhhhhhhhhh................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..............hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 6 ..hh.hh........................................................................................................................hh.hh........................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 7 ..hh....hh.....................................................................................................................hh...........................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 8 ..hh...........................................................................................................................hh...........................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 9 ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t10 ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t11 ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  b  1 end  135920 over -202747 hard 312706 line None nv  0 sum      0 each [] gw {'WHOLE': 1415, 'COST': 1415, 'STRIKE': 0, 'OKW': 5, 'OWHOLE': 0}
+  b  2 end  300980 over  -37687 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 1438, 'COST': 1438, 'STRIKE': 0, 'OKW': 6, 'OWHOLE': 0}
+  b  3 end  302475 over  -36192 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 21018, 'COST': 21018, 'STRIKE': 0, 'OKW': 7, 'OWHOLE': 0}
+  b  4 end  312218 over  -26449 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 18863, 'COST': 18863, 'STRIKE': 0, 'OKW': 8, 'OWHOLE': 0}
+  b 10 end  289817 over  -48850 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19138, 'COST': 19138, 'STRIKE': 0, 'OKW': 14, 'OWHOLE': 0}
+  b 60 end  292949 over  -45718 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19240, 'COST': 19240, 'STRIKE': 0, 'OKW': 64, 'OWHOLE': 0}
+  b120 end  293032 over  -45635 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19237, 'COST': 19237, 'STRIKE': 0, 'OKW': 124, 'OWHOLE': 0}
+  b126 end  293026 over  -45641 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19237, 'COST': 19237, 'STRIKE': 0, 'OKW': 130, 'OWHOLE': 0}
+  b127 end  305484 over  -33183 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 19236, 'COST': 19236, 'STRIKE': 0, 'OKW': 131, 'OWHOLE': 0}
+  b128 end  303101 over  -35566 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 22666, 'COST': 22666, 'STRIKE': 0, 'OKW': 132, 'OWHOLE': 0}
+  b129 end  314854 over  -23813 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 19478, 'COST': 19478, 'STRIKE': 0, 'OKW': 133, 'OWHOLE': 0}
+  b140 end  312247 over  -26420 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 19010, 'COST': 19010, 'STRIKE': 0, 'OKW': 144, 'OWHOLE': 0}
+  b200 end  312288 over  -26379 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 19238, 'COST': 19238, 'STRIKE': 0, 'OKW': 204, 'OWHOLE': 0}
+  b240 end  201964 over -136703 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 0, 'OWHOLE': 1}
+  b243 end  201963 over -136704 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 3, 'OWHOLE': 1}
+  b244 end  201962 over -136705 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10536, 'COST': 10536, 'STRIKE': 0, 'OKW': 4, 'OWHOLE': 1}
+  b245 end  201961 over -136706 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 5, 'OWHOLE': 1}
+  b246 end  201962 over -136705 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 6, 'OWHOLE': 1}
+  b247 end  201964 over -136703 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 7, 'OWHOLE': 1}
+  b248 end  201963 over -136704 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 8, 'OWHOLE': 1}
+  b250 end  201959 over -136708 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 10, 'OWHOLE': 1}
+  b251 end  201971 over -136696 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 11, 'OWHOLE': 1}
+  b252 end  246471 over  -92196 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 12, 'OWHOLE': 1}
+  b253 end  244319 over  -94348 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 12522, 'COST': 12522, 'STRIKE': 0, 'OKW': 13, 'OWHOLE': 1}
+  b254 end  234253 over -104414 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10934, 'COST': 10934, 'STRIKE': 0, 'OKW': 14, 'OWHOLE': 1}
+  b255 end  234370 over -104297 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10479, 'COST': 10479, 'STRIKE': 0, 'OKW': 15, 'OWHOLE': 1}
+  b260 end  235109 over -103558 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10593, 'COST': 10593, 'STRIKE': 0, 'OKW': 20, 'OWHOLE': 1}
+  b280 end  236580 over -102087 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10692, 'COST': 10692, 'STRIKE': 0, 'OKW': 40, 'OWHOLE': 1}
+ blocks ending in zeros (cut) by track: {'0': (2, [127, 252]), '1': (2, [127, 252]), '2': (2, [127, 252]), '3': (2, [127, 252]), '4': (2, [127, 252]), '9': (1, [252]), '10': (1, [252]), '11': (1, [252])}
+
+OFF
+heard blocks pre (228 blocks 11..238): {'0': 228, '1': 228, '2': 228, '3': 117, '4': 117, '5': 112, '6': 2, '7': 2, '8': 111, '9': 227, '10': 227, '11': 227}
+heard blocks post (36 blocks 253..288): {'0': 36, '1': 36, '2': 36, '3': 36, '4': 36, '5': 36, '6': 36, '7': 36, '8': 36, '9': 36, '10': 36, '11': 36}
+ends pre min/med/max 282136 294179.0 320582 post 234346 244741 hard 312706 P-TAIL 338667
+first clock read pre/post 108662 104315 ev0 ['before', 28480, 107052] ['before', 28480, 102713]
+track0 COST pre/post 19238 10633 kills 2 skips 29 523 523 523
+blocks ending past HARD: [5, 8, 130, 131] 4 worst over P-TAIL -18085
+track 5 runs [(0, 1, '.'), (2, 10, 'h'), (11, 126, '.'), (127, 289, 'h')]
+ENTRY 70000 {'started': 3, 'strikes': 3, 'worst over P - TAIL': -18085, 'blocks_killed': 2} by track started {'0': 3, '1': 3, '2': 3, '3': 3, '4': 3, '5': 3, '6': 3, '7': 3, '8': 3, '9': 3, '10': 3, '11': 3}
+ heard tracks by block (first,last,count): [(0, 1, 0), (2, 2, 9), (3, 3, 12), (4, 4, 9), (5, 6, 10), (7, 7, 9), (8, 9, 10), (10, 10, 9), (11, 126, 8), (127, 127, 11), (128, 128, 7), (129, 238, 8), (239, 251, 10), (252, 289, 12)]
+  t 0 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 1 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 2 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 3 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...............................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 4 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...............................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 5 ..hhhhhhhhh....................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 6 ..hh.hh........................................................................................................................hh...........................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 7 ..hh....hh.....................................................................................................................hh...........................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 8 ..hh............................................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t 9 ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t10 ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  t11 ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  b  1 end  135921 over -202746 hard 312706 line None nv  0 sum      0 each [] gw {'WHOLE': 1415, 'COST': 1415, 'STRIKE': 0, 'OKW': 5, 'OWHOLE': 0}
+  b  2 end  300969 over  -37698 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 1438, 'COST': 1438, 'STRIKE': 0, 'OKW': 6, 'OWHOLE': 0}
+  b  3 end  302473 over  -36194 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 21017, 'COST': 21017, 'STRIKE': 0, 'OKW': 7, 'OWHOLE': 0}
+  b  4 end  312219 over  -26448 hard 312706 line 309706 nv  0 sum      0 each [] gw {'WHOLE': 18863, 'COST': 18863, 'STRIKE': 0, 'OKW': 8, 'OWHOLE': 0}
+  b 10 end  289818 over  -48849 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19138, 'COST': 19138, 'STRIKE': 0, 'OKW': 14, 'OWHOLE': 0}
+  b 60 end  292950 over  -45717 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19240, 'COST': 19240, 'STRIKE': 0, 'OKW': 64, 'OWHOLE': 0}
+  b120 end  293033 over  -45634 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19237, 'COST': 19237, 'STRIKE': 0, 'OKW': 124, 'OWHOLE': 0}
+  b126 end  293027 over  -45640 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19237, 'COST': 19237, 'STRIKE': 0, 'OKW': 130, 'OWHOLE': 0}
+  b127 end  282136 over  -56531 hard 312706 line 308706 nv  0 sum      0 each [] gw {'WHOLE': 19236, 'COST': 19236, 'STRIKE': 0, 'OKW': 131, 'OWHOLE': 0}
+  b128 end  289747 over  -48920 hard 312706 line 307706 nv  0 sum      0 each [] gw {'WHOLE': 22665, 'COST': 22665, 'STRIKE': 0, 'OKW': 132, 'OWHOLE': 0}
+  b129 end  304465 over  -34202 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 19477, 'COST': 19477, 'STRIKE': 0, 'OKW': 133, 'OWHOLE': 0}
+  b140 end  298952 over  -39715 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 19010, 'COST': 19010, 'STRIKE': 0, 'OKW': 144, 'OWHOLE': 0}
+  b200 end  302794 over  -35873 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 19238, 'COST': 19238, 'STRIKE': 0, 'OKW': 204, 'OWHOLE': 0}
+  b240 end  219543 over -119124 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 0, 'OWHOLE': 1}
+  b243 end  219546 over -119121 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 3, 'OWHOLE': 1}
+  b244 end  219542 over -119125 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10536, 'COST': 10536, 'STRIKE': 0, 'OKW': 4, 'OWHOLE': 1}
+  b245 end  219656 over -119011 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 5, 'OWHOLE': 1}
+  b246 end  219660 over -119007 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 6, 'OWHOLE': 1}
+  b247 end  219660 over -119007 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 7, 'OWHOLE': 1}
+  b248 end  219657 over -119010 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 8, 'OWHOLE': 1}
+  b250 end  219652 over -119015 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10532, 'COST': 10532, 'STRIKE': 0, 'OKW': 10, 'OWHOLE': 1}
+  b251 end  219667 over -119000 hard 312706 line 310706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 11, 'OWHOLE': 1}
+  b252 end  245829 over  -92838 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10533, 'COST': 10533, 'STRIKE': 0, 'OKW': 12, 'OWHOLE': 1}
+  b253 end  244741 over  -93926 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 12521, 'COST': 12521, 'STRIKE': 0, 'OKW': 13, 'OWHOLE': 1}
+  b254 end  234346 over -104321 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10933, 'COST': 10933, 'STRIKE': 0, 'OKW': 14, 'OWHOLE': 1}
+  b255 end  234406 over -104261 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10479, 'COST': 10479, 'STRIKE': 0, 'OKW': 15, 'OWHOLE': 1}
+  b260 end  234974 over -103693 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10593, 'COST': 10593, 'STRIKE': 0, 'OKW': 20, 'OWHOLE': 1}
+  b280 end  236478 over -102189 hard 312706 line 312706 nv  0 sum      0 each [] gw {'WHOLE': 10692, 'COST': 10692, 'STRIKE': 0, 'OKW': 40, 'OWHOLE': 1}
+ blocks ending in zeros (cut) by track: {'0': (2, [127, 252]), '1': (2, [127, 252]), '2': (2, [127, 252]), '3': (2, [127, 252]), '4': (2, [127, 252]), '5': (1, [252]), '8': (1, [252]), '9': (1, [252]), '10': (1, [252]), '11': (1, [252])}
