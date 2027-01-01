@@ -17,10 +17,10 @@
 | item | decision | how |
 |---|---|---|
 | **B1** a take saved from FLEX: its copy into RECORDED refused (the format read as the whole word, KEEP_LEVEL's bits in it) | **confirmed, fixed** | `link.c` reads the format's byte, in the copy and in `smp_lib_slot_of` (a library sample sliced on the unit); scenario `recstore` now saves as FLEX does |
-| B2 STRATA's LEV, CONTOUR's FDBK still step under a fast LFO | **deferred to 0.62-t24** | a line over the block is a DSP change (every DSP part again); the post says slow LFO |
+| B2 STRATA's LEV, CONTOUR's FDBK still step under a fast LFO | LEV **fixed in 0.62-t24** (`strata.live.LEV_LINE`: 11.3 -> 0.9 at 6.7 Hz); FDBK left: a loop's gain, for the ear | |
 | B2 "a knob that stands has no fraction" | **taken as a correction** | true of whole words; a slide or LFO that rests on a fraction now plays that fraction |
 | C1 every fine-read knob with a fraction on the DSP | **taken** | unit tests on CONTOUR (fifteen knobs) and STRATA, random panels; they agree bit for bit. SPRD is whole on both sides (its record is 0..120); the comment gave the wrong reason |
-| C2 the guard at the effects: room left (fxrest 18 bytes, park 22), cost outside the effect's clock, no count, three more cases | **noted**; the cases **deferred to 0.62-t24** | |
+| C2 the guard at the effects: room left (fxrest 18 bytes, park 22), cost outside the effect's clock, no count, three more cases | **noted**; the cases **in 0.62-t24** | scene `fxrest`: one input alone, every block, and while the three rest: all pass |
 | C3 two narrow holes of the take's mark | **fixed** | `rt_last_main`; the mark goes with the handover (`rt_hand_main`). Byte 14's bits 1 and 2 to be named to DN2 mk2 |
 | C4 a named release for the unsaved take's entry | **taken: 0.62-t24**, with DN2 mk2's F101 part | |
 | does the budget price a moving CONTOUR voice | **deferred to 0.62-t24**, to be measured | |
