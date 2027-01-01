@@ -1389,6 +1389,63 @@ def run(cx):
         long("smp_rs_done") - done17 == 2 and lib17 == {n_: True for n_ in takes} and notes["17"]["why"] in (0, None, fail17)
         and r17["switches"] == 1 and r17["owner"] == other17)
 
+    # 18. 0.62-t24: a take whose save the +Drive refused, then another change of the list, then off and on: neither the image's page nor the project's
+    # list names it, and the power-on finds the image and its list agreeing (the superblock's sum is of the page as written, not of RAM: else case 6);
+    # a switch away and back does not bring it either. Control: without the rule both name it
+    if "smp_unsaved_out" in syms:
+        watch["where"] = "18"
+        settle()
+        own18 = i32("smp_pl_owner")
+        plain18 = power_cycle(own18)
+
+        def lost18(k_, mb_):
+            at_ = SM.REC_OFFSET + (mb_ << 20)
+            lo_ = STORE_SECTOR + 1 + at_ // 512
+            io["refuse_w"] = range(lo_, lo_ + 16)
+            call("smp_save_recording", k_, at_ - SM.REC_OFFSET, 4000)
+            for _ in range(4000):
+                step()
+                if i32("smp_saved") != 0:
+                    break
+            io.pop("refuse_w", None)
+            return i32("smp_saved") == -1 and long("smp_save_why") == 4
+
+        def other18(name):                       # another change: a sample that is in the list renamed
+            k_ = min(pool_names(image_dir()))
+            m.write(scratch + 0x300, name.encode().ljust(36, b"\0"))
+            call("smp_rename", k_, scratch + 0x300)
+            for _ in range(3000):
+                step()
+            settle()
+            return name_of(image_dir(), k_)[:5] == name[:5]
+
+        def named18(k_):
+            l_ = list_dir(own18)
+            return [bool(entries(image_dir())[k_][1]), None if l_ is None else bool(entries(l_[0])[k_][1]), None if l_ is None else bool(l_[1][k_])]
+        fail18, ren18 = lost18(100, 20), other18("AFTER")
+        ram18 = struct.unpack("<I", m.read(dirp + 8 + 16 * 100 + 4, 4))[0]
+        n18 = named18(100)
+        case18 = power_cycle(own18)
+        n18b = named18(100)
+        fail18b, ren18b = lost18(101, 21), other18("AGAIN")
+        o18 = 5 if own18 != 5 else 6
+        switch(os_load, o18)
+        switch(os_load, own18)
+        n18c = named18(101)
+        put("smp_unsaved_out", 0)
+        fail18c, ren18c = lost18(102, 22), other18("THIRD")
+        n18d = named18(102)
+        put("smp_unsaved_out", 1)
+        call("smp_discard", 102)
+        for _ in range(3000):
+            step()
+        notes["18"] = {"failed": [fail18, fail18b, fail18c], "renamed": [ren18, ren18b, ren18c], "in_ram": ram18, "named": n18, "after_power_on": n18b,
+                       "after_switches": n18c, "control": n18d, "case": case18, "plain_case": plain18}
+        facts["18 a take never saved, then another change, then off and on: in neither list nor its sums, and the power-on finds them agreeing"] = (
+            fail18 and ren18 and ram18 == 4000 and n18 == [False] * 3 and n18b == [False] * 3 and case18 == plain18 != 6)
+        facts["18b a take never saved, then another project and back: still in neither"] = fail18b and ren18b and n18c == [False] * 3
+        facts["18c control: without the rule both lists name it"] = fail18c and ren18c and n18d[:2] == [True, True]
+
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0
     notes["dsp_watch"] = {"checked": watch["checked"], "bad": watch["bad"], "edit_lag": watch.get("edit_lag", 0)}
     io.pop("log", None)
