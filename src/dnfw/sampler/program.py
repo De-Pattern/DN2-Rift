@@ -740,8 +740,12 @@ def start(p: Prog, L: Layout) -> None:
             p.ifz(13, "NE", lambda: (p.iconst(12, -0x80000000), p.iop(9, 13, "OR", 12), p.iconst(12, 0), vs(p, "nsl", 12)))
             vs(p, "sla", 9)
             p.iconst(12, 0xFF)
+            p.iop(10, 8, "AND", 12)
+            p.lsh(8, 8, -16)                 # 0.62-t23: a slot saved from FLEX (its entry's byte 14, bits 1 and 2): 2, 4 in fmt (its readers ask only
+            p.iconst(12, 6)                  # whether it is 0: float32, which a take never is), for render()
             p.iop(8, 8, "AND", 12)
-            vs(p, "fmt", 8)
+            p.ifz(10, "NE", lambda: p.iop(10, 10, "OR", 8))
+            vs(p, "fmt", 10)
             region(p, L)
         def inrange():
             p.ld(4, C["samp"])
@@ -1682,6 +1686,25 @@ def read_block(p: Prog, L: Layout, slow) -> None:
     p.ifz(13, "EQ", fast, slow)
 
 
+def kept_level(p: Prog, L: Layout) -> None:
+    """0.62-t23: a slot saved from a FLEX buffer (link.c KEEP_LEVEL; V['fmt'] bits 1, 2) plays as loud as the buffer does, sliced or not: C['tmp'], the
+    level a renderer multiplies by, times it. Clobbers R0, R1, R9, R12"""
+    C = L.C
+    v(p, 9, "fmt")
+    p.iconst(12, 6)
+    p.iop(9, 9, "AND", 12)
+
+    def kept():
+        p.fconst(1, 10.0 ** (SM.FLEX_PLAY_DB / 20.0))
+        p.iconst(12, 4)
+        p.iop(9, 9, "AND", 12)
+        p.ifz(9, "NE", lambda: p.fconst(1, 10.0 ** ((SM.FLEX_PLAY_DB + SM.MAIN_PLAY_DB) / 20.0)))
+        p.ld(0, C["tmp"])
+        p.fop(0, 0, "*", 1)
+        p.st(C["tmp"], 0)
+    p.ifz(9, "NE", kept)
+
+
 def render(p: Prog, L: Layout) -> None:
     """ONESHOT, REPITCH and GRID (v0.18): the DT2's reader. Each output sample is two
     96 kHz samples of the six-tap interpolator (`tick`), stepping half the block's rate,
@@ -1720,6 +1743,7 @@ def render(p: Prog, L: Layout) -> None:
     # (0.62-t22: and no slices: a slot sliced on the instrument has its table's address in sla, DDR, negative too)
     v(p, 10, "nsl")
     p.ifz(10, "EQ", lambda: p.ifz(9, "LT", take))
+    kept_level(p, L)
     dec_at(p, L)
 
     def sample():
@@ -2095,7 +2119,7 @@ def stretch_block(p: Prog, L: Layout, slow) -> None:
         read_frames(p, L)
         v(p, 14, "frac")
         p.ld(7, C["rate"])
-        p.ld(5, C["lev"])
+        p.ld(5, C["tmp"])
         p.iconst(2, 0)
         p.ipass(13, 3)
         p.st(C["x"], 13)
@@ -2137,6 +2161,9 @@ def render_stretch(p: Prog, L: Layout) -> None:
     its own start (the DT2's STRETCH has no LOOP)."""
     C = L.C
     buffer(p, L)
+    p.ld(0, C["lev"])
+    p.st(C["tmp"], 0)
+    kept_level(p, L)
     # the jump this block: (T - rate) 2048, by the play direction
     p.ld(0, C["sr"])
     p.fconst(12, T_MIN)
@@ -2279,7 +2306,7 @@ def render_stretch(p: Prog, L: Layout) -> None:
             p.fconst(12, 0.0)
             p.fop(0, 0, "MAX", 12)
             vs(p, "gp1", 0)
-            p.ld(3, C["lev"])
+            p.ld(3, C["tmp"])
             p.fop(4, 4, "*", 3)
             faded(p, L, 4)
             out(p, L, 4)

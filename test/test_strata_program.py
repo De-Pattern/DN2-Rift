@@ -206,3 +206,32 @@ def test_an_attack_nothing_switches_in_is_not_softened(monkeypatch):
     monkeypatch.setattr(L, "ERO_SLEW", False)
     was = L.render(0.02, 60.0, 110, **kn)
     assert np.array_equal(got[:96], was[:96]) and np.abs(got[:96]).max() > 0.001
+
+
+def _lfo(k):
+    w = np.sin(2 * np.pi * min(k, 12) / 45)
+    return B.panel_knobs(SCAN=60 + 50 * w, SIZE=64 + 20 * w, SHFT=64 + 9 * w, WARP=64 + 30 * w, MRPH=30 + 20 * w, FORM=64 - 30 * w, DENS=90 + 30 * w,
+                         COHE=20 + 20 * w, TURB=30 + 20 * w, EROD=max(0.0, 30 * w), FLOW=20 + 9 * w, LEV=100 - 20 * w, BED=20 + 9 * w, RING=20 + 9 * w)
+
+
+def test_fine_the_dsp_is_the_model_under_an_lfo():
+    """0.62-t23 (live.FINE): knobs with fractions, SCAN's on its 0..120 record"""
+    seen = [B.knobs_seen(B.knobs_words(_lfo(k)))[B.DM.CONTROLS.index("SCAN")] for k in range(12)]
+    assert sum(s != int(s) for s in seen) >= 9
+    a, b, first = B.compare(_lfo, {1: 48.0, 9: 55.0}, 16)
+    assert first is None, first
+
+
+def test_fine_scan_runs_through_its_whole_knobs(monkeypatch):
+    """SCAN's words in order never step back, and a whole word gives the knob it always gave"""
+    i = B.DM.CONTROLS.index("SCAN")
+    ws = [0] * len(B.DM.CONTROLS)
+
+    def seen(w):
+        ws[i] = w
+        return B.knobs_seen(ws)[i]
+    v = [seen(w) for w in range(0, 0x7800, 16)]
+    assert all(0 <= y - x < 0.2 for x, y in zip(v, v[1:]))
+    whole = [seen(w << 8) for w in range(121)]
+    monkeypatch.setattr(L, "FINE", False)
+    assert whole == [seen(w << 8) for w in range(121)]

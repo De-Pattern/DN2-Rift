@@ -142,3 +142,18 @@ def test_ring_a_does_not_run_ring_b_into_the_clip():
     finally:
         SL.sat, SL.COUP_HOLD = sat, hold
     assert hold and worst[True] < 1.0 < worst[False], worst
+
+
+def test_fine_the_dsp_is_the_model_under_an_lfo(monkeypatch):
+    """0.62-t23 (live.FINE): knobs with fractions; without them the model is another"""
+    def lfo(k):
+        w = np.sin(2 * np.pi * min(k, 14) / 45)
+        return B.panel_knobs(FRQA=60 + 30 * w, FRQB=96 - 20 * w, RING=60 + 20 * w, COUP=20 + 15 * w, MIX=80 + 20 * w, SIZE=70 + 9 * w, GAP=40 + 30 * w,
+                             EDGE=90 - 30 * w, SPRD=30 + 9 * w, LEV=100 - 20 * w, DENS=90 + 9 * w)
+    a, b, first = B.compare(lfo, {1: 48.0, 11: 55.0}, 18)
+    assert first is None, first
+    monkeypatch.setattr(L, "FINE", ())
+    v, out = L.Voice(0), []
+    for k in range(18):
+        out.append(v.block(B.live_knobs(B.knobs_seen(B.knobs_words(lfo(k)))), 48.0 if k < 11 else 55.0, k in (1, 11)))
+    assert not np.array_equal(np.concatenate(out), b)

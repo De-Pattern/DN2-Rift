@@ -345,6 +345,15 @@ def main() -> int:
         w2 = machine.long(lay["rt_w"] + 8)
         check("RIFT v0.17: a take from SRC BUS sends source 18 with the bus's tracks in bits 16..31",
               L("rt_gen") != gen0 and w2 == 18 | m1 << 16, f"{w2:#010x} gen +{L('rt_gen') - gen0}")
+        # 0.62-t23: a take saved with FUNC + YES carries its level: which take is of MAIN or IN (the DSP's own mark is for those two)
+        of_main = {}
+        for src_ in (18, 1, 0, 2):
+            call(lay["fx_set"], T, 0, src_)
+            gen0 = L("rt_gen")
+            passes(1)
+            of_main[src_] = (L("rt_gen") != gen0, machine.long(lay["rt_w"] + 8) & 0xFF, call(lay["rt_take_main"], T)[0])
+        check("0.62-t23: the take a FLEX track plays is known to be of MAIN or IN, or not",
+              of_main == {18: (True, 18, 0), 1: (True, 1, 1), 0: (True, 0, 1), 2: (True, 2, 0)}, of_main)
         call(lay["fx_set"], T, 0, 0)
     put32(VOICE_SOUND + 4 * 0, 0)
     put32(FRAMES, frames0)                             # the clock back where the UI left it

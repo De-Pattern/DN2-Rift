@@ -87,6 +87,12 @@ def _krec() -> list[int]:
     return out
 
 
+def _fine_knobs() -> tuple:
+    """live.FINE: every knob on a whole 0..127 record but TUNE (read again below) and SEED"""
+    from . import machines as SM
+    return tuple(j for j, c in enumerate(CTRL) if LV.FINE and SM.SLOTS[c][3] == 127 and c not in ("TUNE", "SEED"))
+
+
 def tables_bytes() -> bytes:
     ws = _krec()
     ws += [bits(x) for row in LV.MAT_LR for x in row]
@@ -508,7 +514,7 @@ class TG(OP.OG, FieldGen):
             self.bump("kep", 4)
         if PP.KNOBS_FAST:
             p.ipass(9, 10)
-            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word, fine=_fine_knobs())
         elif OUT_REGS:
             in_regs()
         else:
@@ -529,6 +535,10 @@ class TG(OP.OG, FieldGen):
             p.fconst(5, 1.0 / 256.0)
             p.fop(4, 4, "*", 5)
             p.st(L.A["eff"] + 4 * CTRL.index("TUNE"), 4)
+        if LV.FINE:
+            p.ld(9, C["k146"])
+            _rid, slot, _lo, top = SM.SLOTS["SCAN"]
+            PP.fine_scaled(p, 9, slot, top, _krec()[4 * CTRL.index("SCAN") + 3], L.A["eff"] + 4 * CTRL.index("SCAN"))
         if FIELD:
             self.f_choice()
 

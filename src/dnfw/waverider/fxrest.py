@@ -36,10 +36,14 @@ TEMPO_STEP = 13                            # a tempo that counts as a moved sett
 QUIET_EXP = -25
 QUIET_BITS = struct.unpack("<I", struct.pack("<f", 2.0 ** QUIET_EXP))[0]
 
+# 0.62-t23 (DN2 mk2's guard, b7e0f4fb; the auditor's F174, trial CE): one bad word in the chorus's input silenced all three effects until power-off. When an
+# input is not silent, each of its 64 words that is no number, or 2^20 or more (sixteen tracks at full send sum to 1,024 at most), is made 0. False: as before
+IN_GUARD = True
+IN_MOST = 0x49800000                       # 2^20
 COST_MOST = 160_000                        # the most one effect's record holds: twice the reverb's 78,800 in the runner
-ROOM = 0x300                               # the code, then the state (zeros but for the records' constants), which stays at 0x200e2800
+ROOM = 0x380                               # the code, then the state (zeros but for the records' constants), which stays at 0x200e2800
 STATE_BYTES = 0x100
-LOAD = 0x200E2500                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)
+LOAD = 0x200E2480                          # in park.asm's L2 room, between it and metro.asm (dsp.FXR_L2_LOAD)
 STATE = LOAD + ROOM
 SAVE_R4, SAVE_R8, SAVE_R12, SAVE_I0 = (STATE + 4 * k for k in range(4))
 THIS, RAN, T0, SPENT = (STATE + 0x10 + 4 * k for k in range(4))

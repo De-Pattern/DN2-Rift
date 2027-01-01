@@ -25,15 +25,18 @@ F = np.float32
 def panel_knobs(**kw) -> list[int]:
     d = dict(DM.KNOB_DEFAULTS, **{c: (DM.OPT_DEFAULTS[c] * 128 + 64) // len(DM.CHOICES[c]) for c in DM.OPT_DEFAULTS})
     d.update(kw)
-    return [int(d[c]) for c in DM.CONTROLS]
+    return [d[c] if d[c] != int(d[c]) else int(d[c]) for c in DM.CONTROLS]
 
 
 def knobs_words(knobs: list[int]) -> list[int]:
-    return [DM.word_of(c, min(max(int(k), 0), 127)) for k, c in zip(knobs, DM.CONTROLS)]
+    """(a knob with a fraction, as an LFO leaves it: its 1/256 steps)"""
+    return [DM.word_of(c, min(max(int(k), 0), 127)) if k == int(k) or c in ("TYPE", "ALG", "TUNE") else min(max(int(k * 256), 0), 0x7F00)
+            for k, c in zip(knobs, DM.CONTROLS)]
 
 
 def knobs_seen(words: list[int]) -> list[int]:
-    return [w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else OL.knob_of(w, DM.SLOTS[c][3])   # (TUNE: the word, live.tune_semis)
+    return [w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else min(w & 0xFFFF, 0x7F00) / 256 if c in LV.FINE and w & 0xFF
+            else OL.knob_of(w, DM.SLOTS[c][3])   # (TUNE: the word, live.tune_semis)
             for w, c in zip(words, DM.CONTROLS)]
 
 

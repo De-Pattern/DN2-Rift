@@ -1719,6 +1719,10 @@ static u32 s_peak __attribute__((section(".data"))) = 0;      /* v0.25: for the 
  * before smp_save_recording, the save keeps its frames as they lie -- saved, never normalised.
  * The RECORDER's own saves still normalise (v0.41). s_keep is the save's copy */
 u32 smp_save_keep __attribute__((section(".data"))) = 0;
+/* 0.62-t23 (the owner, 2026-12-31: a saved take as loud as the buffer): the keep's bits 1, 2: the frames are a FLEX take's, and one of MAIN or IN. They go
+ * into the entry's byte 14 (bits 1, 2; bit 0 is the slice area's), which every list keeps and older builds and DN2 mk2 leave alone: the DSP plays the slot
+ * 12 (16) dB louder, as it plays the buffer (dnfw.sampler.program). The frames are the buffer's own: never changed */
+#define KEEP_LEVEL(k) (((k) & 6u) << 16)
 static u32 s_keep __attribute__((section(".data"))) = 0;
 static u32 s_place __attribute__((section(".data"))) = 0;
 
@@ -1930,7 +1934,7 @@ void smp_save_recording(int slot, u32 off, u32 frames)
     put_le32(e, SMP_POOL_DDR + REC_OFFSET + off);
     put_le32(e + 4, frames);
     put_le32(e + 8, 0x3F800000u);                    /* rate 1.0 */
-    put_le32(e + 12, 1);                             /* int16 */
+    put_le32(e + 12, 1u | KEEP_LEVEL(smp_save_keep));    /* int16; 0.62-t23: a FLEX take's level */
     for (u32 j = 0; j < OVERVIEW_W; j++)
         OVERVIEW[OVERVIEW_W * (u32)slot + j] = 0;
     smp_saved = 0;
@@ -2102,7 +2106,7 @@ static void save_poll(void)
             put_le32(e, SMP_POOL_DDR + REC_OFFSET + s_place);
             put_le32(e + 4, s_frames);
             put_le32(e + 8, 0x3F800000u);                    /* rate 1.0 */
-            put_le32(e + 12, 1);                             /* int16 */
+            put_le32(e + 12, 1u | KEEP_LEVEL(s_keep));       /* int16; 0.62-t23: a FLEX take's level */
             u8 *nm = NAME(s_slot);                           /* REC + the slot, as SAMP shows it */
             u32 sn = s_slot + 1;
             nm[0] = 'R'; nm[1] = 'E'; nm[2] = 'C';
@@ -2591,7 +2595,9 @@ static void edits_poll(void)
         u32 a0 = (SLICE_AREA + SLICE_TB * (u32)area_slot_due) & ~511u;
         u32 a1 = (SLICE_AREA + SLICE_TB * (u32)(area_slot_due + 1) + 511u) & ~511u;
         image_write(a0, a1 - a0, SLAREA + (a0 - SLICE_AREA));      /* (refused: the project's list takes the table, below, and has its own tries) */
-        if (smp_hi < SLICE_AREA + SLAREA_BYTES && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
+        /* 0.62-t23 (DN2 mk2, fix/held123 d9139551): the page with its header, never the header alone: its sum is of the directory in RAM, and after a write the
+         * +Drive refused the page there is older, so the next power-on read the whole list as bad */
+        if (smp_hi < SLICE_AREA + SLAREA_BYTES && image_write(0, DIR_BYTES, DIR) == 0 && header_write(SLICE_AREA + SLAREA_BYTES) == 0)
             smp_hi = SLICE_AREA + SLAREA_BYTES;
         if (!smp_pl_busy())
             area_push = area_slot_due;              /* the table goes before the entry */

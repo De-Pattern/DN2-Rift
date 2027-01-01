@@ -149,6 +149,13 @@ INV_BLOCK = F(1.0 / BLOCK)
 FADE_RAMP = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / BLOCK))) for i in range(BLOCK)], np.float32)
 
 
+# 0.62-t23 (a tester, 2026-12-31: clicks while SIZE or CENTRE is modulated): GLIDE. The knobs came whole (127 steps) and jumped at each block's edge, 1,500
+# times a second. Now what an LFO, a slide or a hand moves keeps its fraction (the frame's word / 256; a knob that stands has none) and runs from the last
+# block's value to this one's in a line over the block. A note starts on its own values; while nothing moves, every sample is as before. False: as before
+GLIDE = True
+GLIDES = ("sx", "sy", "cx", "cy", "ca", "sa", "warp", "mo", "fold1", "fm", "lev", "drft")
+
+
 class Voice:
     def __init__(self, sr=FS):
         self.on = False
@@ -158,6 +165,7 @@ class Voice:
         self.st = F(0.0)
         self.rs = False
         self.zlo = self.zhi = F(0.0)
+        self.gl = None                                        # GLIDE: the last block's values (none: a note's first block)
 
     def note_on(self):
         self.on = True
@@ -166,6 +174,7 @@ class Voice:
         self.st = F(0.0)
         self.rs = False
         self.zlo = self.zhi = F(0.0)
+        self.gl = None
 
     def block(self, k: dict, note: float, trig: bool = False, n: int = BLOCK) -> np.ndarray:
         if not RETRIG_FADE:
@@ -224,14 +233,27 @@ class Voice:
         else:
             ixs, iys, fbs, ids = F(ix * hn), F(iy * hn), F(fb * hn), F(ID_DRIFT * hn)
         line = DRIFT_LINE and nsub == 1 and n == BLOCK
+        drft1, gd = drft, None
+        if GLIDE and line:
+            new = [sx, sy, cx, cy, ca, sa, warp, mo, fold1, fm, lev, drft]
+            if self.gl is not None:
+                gd = [F(F(b - a) * INV_BLOCK) for a, b in zip(self.gl, new)]
+                if any(d != F(0.0) for d in gd):
+                    sx, sy, cx, cy, ca, sa, warp, mo, fold1, fm, lev, drft = self.gl
+                else:
+                    gd = None
+            self.gl = new
         if line:
             dr, dstep = F(0.0), F(0.0)
             pd1 = frac(F(self.pd + F(ids * F(BLOCK))))
-            if drft > F(0.0):
+            if F(max(drft, drft1)) > F(0.0):
                 dr = F(drft * sin_turns(self.pd))
-                dstep = F(F(F(drft * sin_turns(pd1)) - dr) * INV_BLOCK)
+                dstep = F(F(F(drft1 * sin_turns(pd1)) - dr) * INV_BLOCK)
             self.pd = pd1
         for i in range(n):
+            if gd:
+                sx, sy, cx, cy, ca, sa, warp, mo, fold1, fm, lev = (
+                    F(v + d) for v, d in zip((sx, sy, cx, cy, ca, sa, warp, mo, fold1, fm, lev), gd))
             for _s in range(nsub):
                 fz = F(self.z - self.zm) if hi else self.z
                 self.px = frac(F(self.px + F(ixs + F(fbs * fz))))

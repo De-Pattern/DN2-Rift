@@ -17,7 +17,7 @@
 // runtime's scratch registers (R0-R2, R4, R8, R12, I4) are free; I0 is saved. M6 is 1. An effect that runs is jumped to with
 // everything as stock left it, and returns to stock's caller itself.
 //
-// PLACEMENT IS FIXED: this code loads at PM sw 0xbf1280 (L2 0x200e2500).
+// PLACEMENT IS FIXED: this code loads at PM sw 0xbf1240 (L2 0x200e2480).
 
 .SECTION/PM seg_pmco;
 
@@ -26,21 +26,21 @@ wr_fxrest.:
       // the reverb core's end (mverb.asm jumps here, stock's scratch registers free): the reverb's time and output
       R0 = 0x0;
       DM(0x200e2810) = R0;
-      JUMP 0xbf12b5;                 // -> wr_fx_close.
+      JUMP 0xbf1275;                 // -> wr_fx_close.
 .GLOBAL wr_fx_chorus.;
 wr_fx_chorus.:
       DM(0x200e2800) = R4;
       DM(0x200e2804) = R8;
       DM(0x200e2808) = R12;
       R0 = 0x200e2840;            // the chorus's record
-      JUMP 0xbf12b2;                 // -> wr_fx_common.
+      JUMP 0xbf1272;                 // -> wr_fx_common.
 .GLOBAL wr_fx_delay.;
 wr_fx_delay.:
       DM(0x200e2800) = R4;
       DM(0x200e2804) = R8;
       DM(0x200e2808) = R12;
       R0 = 0x200e2880;            // the delay's record
-      JUMP 0xbf12b2;                 // -> wr_fx_common.
+      JUMP 0xbf1272;                 // -> wr_fx_common.
 .GLOBAL wr_fx_reverb.;
 wr_fx_reverb.:
       DM(0x200e2800) = R4;
@@ -57,7 +57,7 @@ wr_fx_close.:
       // the effect that ran before this one: what it took, and whether it was silent
       R0 = DM(0x200e2814);
       R0 = PASS R0;
-      IF EQ JUMP 0xbf1308;                 // -> wr_fx_open.
+      IF EQ JUMP 0xbf12c8;                 // -> wr_fx_open.
       I4 = R0;
       R0 = 0x0;
       DM(0x200e2814) = R0;
@@ -85,13 +85,13 @@ wr_fx_oscan.:
       F8 = F0 - F4;
       F4 = MAX(F4, F8);                // |x|
       COMP(F4, F1);
-      IF GE JUMP 0xbf1304;                 // -> wr_fx_oloud.
+      IF GE JUMP 0xbf12c4;                 // -> wr_fx_oloud.
       R12 = R12 - 1;
-      IF NE JUMP 0xbf12ef;                 // -> wr_fx_oscan.
+      IF NE JUMP 0xbf12af;                 // -> wr_fx_oscan.
       R0 = DM(0, I4);
       R0 = R0 + 1;                     // one more silent block
       DM(0, I4) = R0;
-      JUMP 0xbf1308;                 // -> wr_fx_open.
+      JUMP 0xbf12c8;                 // -> wr_fx_open.
 .GLOBAL wr_fx_oloud.;
 wr_fx_oloud.:
       R0 = 0x0;
@@ -100,7 +100,7 @@ wr_fx_oloud.:
 wr_fx_open.:
       R0 = DM(0x200e2810);
       R0 = PASS R0;
-      IF EQ JUMP 0xbf13b8;                 // -> wr_fx_plate_back.
+      IF EQ JUMP 0xbf13af;                 // -> wr_fx_plate_back.
       // this one: its input
       I4 = R0;
       R0 = DM(3, I4);
@@ -114,9 +114,9 @@ wr_fx_iscan.:
       F8 = F0 - F4;
       F4 = MAX(F4, F8);                // |x|
       COMP(F4, F1);
-      IF GE JUMP 0xbf138a;                 // -> wr_fx_iloud.
+      IF GE JUMP 0xbf134a;                 // -> wr_fx_iloud.
       R12 = R12 - 1;
-      IF NE JUMP 0xbf131c;                 // -> wr_fx_iscan.
+      IF NE JUMP 0xbf12dc;                 // -> wr_fx_iscan.
       // its settings against the last block's (a record's words from R_SET on), then the tempo
       R0 = DM(0x200e2804);
       I0 = R0;
@@ -126,7 +126,7 @@ wr_fx_iscan.:
       R2 = R1 - R2;
       R2 = ABS R2;
       R2 = LSHIFT R2 BY -13;              // under 2^-10 of it: a followed clock's wander, against the last that counted
-      IF SZ JUMP 0xbf1341;                 // -> wr_fx_tempo.
+      IF SZ JUMP 0xbf1301;                 // -> wr_fx_tempo.
       DM(6, I4) = R1;
 .GLOBAL wr_fx_tempo.;
 wr_fx_tempo.:
@@ -142,23 +142,23 @@ wr_fx_set.:
       R1 = R0 XOR R1;
       R2 = R2 OR R1;
       R12 = R12 - 1;
-      IF NE JUMP 0xbf1348;                 // -> wr_fx_set.
+      IF NE JUMP 0xbf1308;                 // -> wr_fx_set.
       R0 = DM(0x200e2810);
       I4 = R0;
       R1 = DM(0, I4);
       R12 = DM(2, I4);
       R2 = PASS R2;
-      IF EQ JUMP 0xbf136e;                 // -> wr_fx_same.
+      IF EQ JUMP 0xbf132e;                 // -> wr_fx_same.
       R0 = LSHIFT R12 BY -2;
       R0 = MIN(R1, R0);                // a setting moved: three quarters of its rest's wait again
       DM(0, I4) = R0;
       COMP(R1, R12);                   // mk2's audit trial AL (F68): one at rest rests this block too, so the guard,
-      IF LT JUMP 0xbf138e;                 // -> wr_fx_run.
-      JUMP 0xbf1372;                 // -> wr_fx_rest.
+      IF LT JUMP 0xbf1385;                 // -> wr_fx_run.
+      JUMP 0xbf1332;                 // -> wr_fx_rest.
 .GLOBAL wr_fx_same.;
 wr_fx_same.:
       COMP(R1, R12);
-      IF LT JUMP 0xbf138e;                 // -> wr_fx_run.
+      IF LT JUMP 0xbf1385;                 // -> wr_fx_run.
 .GLOBAL wr_fx_rest.;
 wr_fx_rest.:
       // at rest: 64 zeros out, and back to stock's caller
@@ -170,7 +170,7 @@ wr_fx_rest.:
 wr_fx_zero.:
       DM(I0, M6) = R0;
       R12 = R12 - 1;
-      IF NE JUMP 0xbf137a;                 // -> wr_fx_zero.
+      IF NE JUMP 0xbf133a;                 // -> wr_fx_zero.
       R0 = DM(0x200e280c);
       I0 = R0;
       I12 = DM(M7, I6);
@@ -181,6 +181,41 @@ wr_fx_zero.:
 wr_fx_iloud.:
       R0 = 0x0;
       DM(0, I4) = R0;
+      R0 = DM(3, I4);
+      I0 = R0;
+      R1 = 0x7fffffff;
+      R2 = 0x0;
+      R12 = 0x10;
+.GLOBAL wr_fx_nscan.;
+wr_fx_nscan.:
+      R4 = DM(I0, M6);
+      R4 = R4 AND R1;
+      R2 = MAX(R2, R4);
+      R4 = DM(I0, M6);
+      R4 = R4 AND R1;
+      R2 = MAX(R2, R4);
+      R4 = DM(I0, M6);
+      R4 = R4 AND R1;
+      R2 = MAX(R2, R4);
+      R4 = DM(I0, M6);
+      R4 = R4 AND R1;
+      R2 = MAX(R2, R4);
+      R12 = R12 - 1;
+      IF NE JUMP 0xbf1359;                 // -> wr_fx_nscan.
+      R8 = 0x49800000;                 // 2^20: no number, or a finite word no voice can send
+      COMP(R2, R8);
+      IF LT JUMP 0xbf1385;                 // -> wr_fx_run.
+      I0 = R0;
+      R12 = 0x40;
+.GLOBAL wr_fx_nfix.;
+wr_fx_nfix.:
+      R2 = DM(0, I0);
+      R4 = R2 AND R1;
+      COMP(R4, R8);
+      IF GE R2 = R2 XOR R2;            // 0.0 (a form in every build since v0.56; a conditional move is in none, nor in our list of stock's)
+      DM(I0, M6) = R2;
+      R12 = R12 - 1;
+      IF NE JUMP 0xbf1378;                 // -> wr_fx_nfix.
 .GLOBAL wr_fx_run.;
 wr_fx_run.:
       R0 = DM(0x200e2810);

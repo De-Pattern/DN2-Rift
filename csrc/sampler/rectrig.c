@@ -92,6 +92,7 @@ u8 rt_play[BUF_N] D;                    /* the half each buffer plays */
 u32 rt_rplace[BUF_HALVES] D;            /* each half's take: its place in the area */
 u32 rt_rbytes[BUF_HALVES] D;            /* .. and bytes, 0 none */
 u16 rt_rsteps[BUF_HALVES] D;            /* .. its length in steps */
+u8 rt_rmain[BUF_HALVES] D;              /* 0.62-t23: .. 1: of MAIN or IN (the DSP's MAIN_MARK) */
 u8 rt_pend[BUF_N] D;                    /* a take waiting for its QPLAY boundary */
 u32 rt_pfrom[BUF_N] D, rt_plen[BUF_N] D;    /* .. the master steps seen when it began, its steps */
 u32 rt_pt0[BUF_N] D, rt_pfr[BUF_N] D;   /* .. FRAMES when it began, its length in FRAMES */
@@ -450,6 +451,7 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     rt_rplace[ix] = place;
     rt_rbytes[ix] = frames * 2u;
     rt_rsteps[ix] = (u16)steps;
+    rt_rmain[ix] = src < 2u;
     rt_last_bytes = frames * 2u;
     rt_last_steps = (u16)steps;
     rt_cur = (int)b;
@@ -1076,6 +1078,12 @@ u32 rt_count(const u8 *table, u32 t, u32 *trigs, u32 *oneshots, u32 *spent)
  * the slot's; the buffer goes on playing them until its next take, which goes elsewhere
  * (the allocator keeps clear of the slot's frames as of any sample's). -> the half's place
  * (bytes into the area) and *BYTES, or 0 with nothing to save */
+int rt_take_main(u32 t)                         /* 0.62-t23: the take rt_take_handover gives is of MAIN or IN */
+{
+    u32 b = rt_buf_of(t);
+    return rt_rmain[HALF_IX(b, rt_play[b])];
+}
+
 u32 rt_take_handover(u32 t, u32 *bytes, u32 *steps)
 {
     u32 b = rt_buf_of(t);

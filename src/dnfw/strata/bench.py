@@ -26,15 +26,24 @@ F = np.float32
 def panel_knobs(**kw) -> list[int]:
     d = dict(DM.KNOB_DEFAULTS)
     d.update(kw)
-    return [int(d[c]) for c in DM.CONTROLS]
+    return [d[c] if d[c] != int(d[c]) else int(d[c]) for c in DM.CONTROLS]
 
 
 def knobs_words(knobs: list[int]) -> list[int]:
-    return [DM.word_of(c, min(max(int(k), 0), 127)) for k, c in zip(knobs, DM.CONTROLS)]
+    """(a knob with a fraction, as an LFO leaves it: its 1/256 steps)"""
+    return [DM.word_of(c, min(max(int(k), 0), 127)) if k == int(k) or c in ("TUNE", "SEED", "SPRD") else
+            min(max(int(k * 256 * DM.SLOTS[c][3] / 127), 0), DM.SLOTS[c][3] << 8) for k, c in zip(knobs, DM.CONTROLS)]
+
+
+def fine_of(w: int, top: int) -> float:
+    """live.FINE: between the two whole knobs the word lies between, in proportion"""
+    w = min(w & 0xFFFF, top << 8)
+    a = OL.knob_of(w & 0xFF00, top)
+    return a + (OL.knob_of((w & 0xFF00) + 256, top) - a) * (w & 0xFF) / 256 if w & 0xFF else a
 
 
 def knobs_seen(words: list[int]) -> list[int]:
-    return [w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else OL.knob_of(w, DM.SLOTS[c][3])   # (TUNE: the word, live.tune_semis)
+    return [fine_of(w, DM.SLOTS[c][3]) if LV.FINE and c not in ("TUNE", "SEED", "SPRD") else w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else OL.knob_of(w, DM.SLOTS[c][3])   # (TUNE: the word, live.tune_semis)
             for w, c in zip(words, DM.CONTROLS)]
 
 
