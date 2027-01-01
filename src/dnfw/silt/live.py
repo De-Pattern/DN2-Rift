@@ -33,6 +33,12 @@ CONTROLS = ("PART", "TENS", "MASS", "COHE", "VISC", "GRAIN", "DENS", "BODY",
             "SPREAD", "VOICES", "DRIFT", "VIBR", "GLISS", "FORM", "ROUGH", "MORPH",
             "MAT", "GEST", "MODE", "DIST", "LOOP", "SHAPE", "TUNE", "QUAL")
 MATS = ("FIBER", "SILT", "SKIN", "FLUID")
+# The owner, 2027-01-01 ("yes have code fix those old silt elements"): a FLUID drip cut off one still sounding, MORPH stepped the
+# string's length at each fragment, and TREMO on FIBER was 50 dB down. Each False / 0.0: as before.
+DRIP_FREE = True
+DRIP_SOFT = 0.9
+MORPH_GLIDE = 0.12
+TREMO_BITE = 0.012
 GESTS = ("BOW", "SCRAPE", "STACC", "TREMO", "SPICC", "LEGNO", "GLISS", "FRACT", "SWELL", "QUAKE")
 MODES = ("SOLO", "MASS", "MASS-8", "SWARM")
 DISTS = ("NARROW", "WIDE", "BIMODAL", "ASYM")
@@ -222,7 +228,7 @@ class Voice:
         self.wnd = z(16); self.sk_ap = z(8)
         for n in ("lp", "bow", "hp", "fm1", "fm2", "env_e", "amp", "sk_dx", "sk_dy", "sk_Es",
                   "sk_lp", "sk_E", "sk_s1", "sk_s2", "p_a", "aval", "prev_tgt", "loop_t", "qph",
-                  "cl_hp", "cl_b", "mo_c", "h1", "h2", "h3", "h4", "hx1", "hx2", "hx3", "hx4",
+                  "cl_hp", "cl_b", "mo_c", "mo_g", "drk", "drs1", "h1", "h2", "h3", "h4", "hx1", "hx2", "hx3", "hx4",
                   "f_ax", "f_ay", "g_hold", "t_note", "part_t", "burst", "strike", "sq",
                   "vib_ph", "vib_env", "gl_amt", "lvl"):
             setattr(self, n, F(0.0))
@@ -504,7 +510,11 @@ class Voice:
         glp = s.gl_amt * F(100.0) if distk != 3 else F(0.0)
         cents += glp
         if morph > F(0.01):
-            cents += s.mo_c
+            if MORPH_GLIDE:
+                s.mo_g += (s.mo_c - s.mo_g) * F(MORPH_GLIDE)
+                cents += s.mo_g
+            else:
+                cents += s.mo_c
         alpha = (F(0.15) + F(0.6) * press) * snap * (F(0.0) if mat == 2 else F(0.25))
         tau = F(0.01) + mass * F(0.12)
         ov = F(1200.0) * log2f(F(1.0) + alpha * ex(-t_note * recip(tau)))
@@ -546,6 +556,8 @@ class Voice:
         slope = F(5.5) - pr * F(4.2)
         offset = F(0.92) - rosin * F(0.3)
         breakup = (pr - F(0.7)) * F(1.6) if pr > F(0.7) else F(0.0)
+        if TREMO_BITE and gest == 3 and mat == 0:
+            atk = mn(atk, F(TREMO_BITE))               # a stroke is 25 to 83 ms: the bow's 0.28 s attack never got there
         att = F(1.0) - ex(-recip(atk * FS))
         rel = F(0.000694203)                                  # 1 - exp(-1 / (0.03 fs))
         scr = mn(F(1.0), F(0.5) * scrap + noisy + stress * F(0.15))
@@ -818,14 +830,27 @@ class Voice:
                     drive += dv * bt * F(1.2) * reg
                 if (gate or t_note < F(2.0)) and rng2.u() < drate * (F(1.0) + s.aval * F(4.0)) * IFS:
                     j = int(rng2.u() * F(3.999))
+                    if DRIP_FREE:
+                        for q in range(4):                 # the drawn one if it is silent, else the quietest: never cut one that sounds while another is free
+                            if s.bub_a[j] > F(1e-4) and s.bub_a[q] < s.bub_a[j]:
+                                j = q
                     uu = rng2.u()
                     kh = 1 + int(powf(uu, F(0.5) + pos * F(1.5)) * (F(1.0) + part * F(6.0)))
                     s.bub_f[j] = fl_f * F(kh) * (F(1.0) + F(0.004) * rng2.bi())
                     s.bub_a[j] = (F(0.3) + F(0.7) * rng2.u()) * (F(0.3) + press) * F(0.5)
                     s.bub_r[j] = F(0.0)
-                    drive += s.bub_a[j] * F(0.15)
+                    if DRIP_FREE:
+                        s.bub_p[j] = F(0.0)                # its sine starts at 0, not where the last drip stopped
+                    if DRIP_SOFT:
+                        s.drk += s.bub_a[j] * (F(0.15) * (F(1.0) - F(DRIP_SOFT)))     # the same strike, spread: as one sample it came back a loop later as a spike
+                    else:
+                        drive += s.bub_a[j] * F(0.15)
                     s.aval = mn(F(1.5), s.aval + cohe * F(0.5))
                 s.aval *= av_dec
+                if DRIP_SOFT:
+                    s.drs1 += (s.drk - s.drs1) * (F(1.0) - F(DRIP_SOFT))
+                    drive += s.drs1
+                    s.drk *= F(DRIP_SOFT)
                 drs = F(0.0)
                 for j in range(4):
                     if s.bub_a[j] > F(1e-4):

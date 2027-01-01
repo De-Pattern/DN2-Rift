@@ -237,3 +237,35 @@ def test_a_lean_string_with_a_wrong_state_is_heard(monkeypatch):
     kn = B.panel_knobs(MAT="FIBER", VOICES=0)
     _a, _b, first = B.compare(lambda k: kn, {26: 48.0}, 40)
     assert first is not None
+
+
+FAULTS = {  # 2027-01-01 (the owner: "fix those old silt elements"): panel, its switch in silt.live, the sharpest corner allowed (the second difference over its 99.9th percentile)
+    "drips_overlap": (dict(MAT="FLUID", DENS=127, COHE=127, VISC=0, GRAIN=127, PRESS=127), "DRIP_FREE", None),
+    "drips_soft": (dict(MAT="FLUID", DENS=127, GEST="TREMO"), "DRIP_SOFT", 15.0),
+    "morph": (dict(MAT="FIBER", MORPH=80), "MORPH_GLIDE", 5.0),
+    "tremo": (dict(MAT="FIBER", GEST="TREMO"), "TREMO_BITE", None),
+}
+
+
+@pytest.mark.parametrize("name", list(FAULTS))
+def test_silts_faults_are_fixed_in_the_program_too(name, monkeypatch):
+    """the DSP program is the model where each fix acts, and each one acts here: without it the model plays something else"""
+    panel, switch, corner = FAULTS[name]
+    kn = B.panel_knobs(**panel)
+    a, b, first = B.compare(lambda k: kn, {4: 48.0, 300: 55.0}, 560, offs=(280, 500), vels={4: 127, 300: 90})
+    assert first is None, first
+    if corner:
+        d = np.abs(np.diff(np.asarray(b, dtype=np.float64), 2))
+        assert d.max() < corner * np.percentile(d, 99.9)
+
+    def model():
+        v, out = B.LV.SlotVoice(0), []
+        for k in range(560):
+            out.append(np.array(v.dsp_block(kn, k in (4, 300), 48.0 if k < 300 else 55.0, 127 if k < 300 else 90, k in (280, 500))).reshape(-1))
+        return np.concatenate(out)
+    new = model()
+    monkeypatch.setattr(B.LV, switch, 0)
+    old = model()
+    assert not np.array_equal(new, old)
+    if name == "tremo":
+        assert np.sqrt((new ** 2).mean()) > 8 * np.sqrt((old ** 2).mean())

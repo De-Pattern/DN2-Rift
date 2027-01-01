@@ -46,7 +46,7 @@ assert [VOICE[k] for k in ("on", "pending", "fading")] == [FP_.VOICE[k] for k in
 VOICE.w("magic", "rs1", "rs2", "rest", "fadef", "clear_at", "wait", "wnote", "wvel", "woff", "gate",
         "wb", "wk", "p_n", "p_i", "g_cnt",
         "lp", "bow", "hp", "fm1", "fm2", "env_e", "amp", "sk_dx", "sk_dy", "sk_Es", "sk_lp", "sk_E",
-        "sk_s1", "sk_s2", "p_a", "aval", "prev_tgt", "loop_t", "qph", "cl_hp", "cl_b", "mo_c",
+        "sk_s1", "sk_s2", "p_a", "aval", "prev_tgt", "loop_t", "qph", "cl_hp", "cl_b", "mo_c", *(("mo_g", "drk", "drs1", "spare") if LV.MORPH_GLIDE or LV.DRIP_SOFT else ()),
         "h1", "h2", "h3", "h4", "hx1", "hx2", "hx3", "hx4", "f_ax", "f_ay", "g_hold", "t_note",
         "part_t", "burst", "strike", "sq", "vib_ph", "vib_env", "gl_amt", "loop_per", "f0", "vel", "simp")
 VOICE.w("L4", n=8).w("body", n=8).w("md", n=12).w("bub_f", n=4).w("bub_a", n=4).w("bub_p", n=4) \
@@ -121,7 +121,8 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re
                      | {"trig", "nn", "k146", "tmp0", "tmp1", "cc", "lg_e", "lg_t", "off", "tvel", "cnt0", "cnt1",
                         "cnt2", "outp", "bad", "kfl", "lnp", "cb0", "cn0"} | set(KNOB_WORDS)))
 PLA = ("sper", "sbt", "lb", "isk", "slp", "sbow", "sdx", "sdy", "sw", "scnt", "pc")   # the players' L1 rows
-ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6, "wb": 4 * BLOCK}      # (wb: TAIL_L1's row, y; then SPLIT's: exv, nz, bow)
+MIR = VOICE["slp"]                            # the words before the players' rows (132; 136 with the fixes of 2027-01-01)
+ARRAYS = {"mir": MIR, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6, "wb": 4 * BLOCK}      # (wb: TAIL_L1's row, y; then SPLIT's: exv, nz, bow)
 
 
 LAST_CHECK = True               # 0.62-t15 (the auditor's F126): a fourth look at the clock, after the samples and before the body, FORM and output
@@ -1247,7 +1248,11 @@ class SG(OP.OG):
                  + ((c("stress") * c("stress")) * k(25.0)) * V("wnd", 2))
         self.icmp(V("L4", 3), "NE", 3, lambda: self.set(c("glp"), V("gl_amt") * k(100.0)), lambda: self.fz(c("glp")))
         self.set(c("cents"), c("cents") + c("glp"))
-        self.cmp(c("morph"), "GT", k(0.01), lambda: self.set(c("cents"), c("cents") + V("mo_c")))
+        def morphed():
+            if LV.MORPH_GLIDE:                 # 2027-01-01: the fragment's pitch is reached over blocks, not stepped (live.MORPH_GLIDE)
+                self.set(V("mo_g"), V("mo_g") + (V("mo_c") - V("mo_g")) * k(LV.MORPH_GLIDE))
+            self.set(c("cents"), c("cents") + (V("mo_g") if LV.MORPH_GLIDE else V("mo_c")))
+        self.cmp(c("morph"), "GT", k(0.01), morphed)
         self.icmp(V("L4", 0), "EQ", 2, lambda: self.fz(c("ak")), lambda: self.set(c("ak"), k(0.25)))
         self.set(c("alpha"), ((k(0.15) + k(0.6) * c("press")) * c("snap")) * c("ak"))
         self.set(c("tau"), k(0.01) + c("mass") * k(0.12))
@@ -1316,6 +1321,8 @@ class SG(OP.OG):
         self.set(c("offset"), k(0.92) - c("rosin") * k(0.3))
         self.cmp(c("pr"), "GT", k(0.7), lambda: self.set(c("breakup"), (c("pr") - k(0.7)) * k(1.6)),
                  lambda: self.fz(c("breakup")))
+        if LV.TREMO_BITE:                      # 2027-01-01: TREMO on FIBER: the bow bites within a stroke (live.TREMO_BITE)
+            self.icmp(V("L4", 1), "EQ", 3, lambda: self.icmp(V("L4", 0), "EQ", 0, lambda: self.set(c("atk"), mn(c("atk"), k(LV.TREMO_BITE)))))
         self.set(c("att"), k(1.0) - ex(-recip(c("atk") * FS)))
         self.set(c("rel"), k(0.000694203))
         self.set(c("scr"), mn(k(1.0), (k(0.5) * c("scrap") + c("noisy")) + c("stress") * k(0.15)))
@@ -2531,6 +2538,16 @@ class SG(OP.OG):
             self.ev(u2() * k(3.999), 0)
             p.trunc(0, 0)
             p.st(C["jb"], 0)
+            if LV.DRIP_FREE:                   # 2027-01-01: the drawn drip if it is silent, else the quietest (live.DRIP_FREE)
+                p.st(C["kint"], 0)
+                self.player_ptrs()
+                self.set(c("jm"), self.Pk("bub_a"))
+                for q in range(4):
+                    def quieter(q=q):
+                        self.set(c("jm"), V("bub_a", q))
+                        p.iconst(0, q)
+                        p.st(C["jb"], 0)
+                    self.cmp(c("jm"), "GT", k(1e-4), lambda quieter=quieter, q=q: self.cmp(V("bub_a", q), "LT", c("jm"), quieter))
             self.set(c("uu"), u2())
             self.powf("pw", c("uu"), k(0.5) + c("pos") * k(1.5))
             self.ev(c("pw") * (k(1.0) + c("part") * k(6.0)), 0)
@@ -2547,13 +2564,22 @@ class SG(OP.OG):
             self.set(self.Pk("bub_f"), c("bf"))
             self.set(self.Pk("bub_a"), c("ba"))
             self.fz(self.Pk("bub_r"))
-            self.set(c("drive"), c("drive") + c("ba") * k(0.15))
+            if LV.DRIP_FREE:
+                self.fz(self.Pk("bub_p"))
+            if LV.DRIP_SOFT:
+                self.set(V("drk"), V("drk") + c("ba") * k(float(F(0.15) * (F(1.0) - F(LV.DRIP_SOFT)))))
+            else:
+                self.set(c("drive"), c("drive") + c("ba") * k(0.15))
             self.set(V("aval"), mn(k(1.5), V("aval") + c("cohe") * k(0.5)))
 
         def dtest():
             self.cmp(u2(), "LT", (c("drate") * (k(1.0) + V("aval") * k(4.0))) * k(1.0 / 48000.0), drip)
         self.icmp(V("gate"), "NE", 0, dtest, lambda: self.cmp(c("tn"), "LT", k(2.0), dtest))
         self.set(V("aval"), V("aval") * c("av_dec"))
+        if LV.DRIP_SOFT:                       # 2027-01-01: a drip's strike on the body, spread (live.DRIP_SOFT)
+            self.set(V("drs1"), V("drs1") + (V("drk") - V("drs1")) * k(float(F(1.0) - F(LV.DRIP_SOFT))))
+            self.set(c("drive"), c("drive") + V("drs1"))
+            self.set(V("drk"), V("drk") * k(LV.DRIP_SOFT))
         self.fz(c("drs"))
         p.iconst(0, 4)
         p.st(C["cnt2"], 0)
@@ -2627,7 +2653,7 @@ class SG(OP.OG):
         """the voice's first 132 words (everything but the players' rows) in L1 for the samples: I2
         and vcur point at the copy, then back"""
         p, C = self.p, self.L.C
-        assert VOICE["slp"] == 132 and self.L.A["mir"]
+        assert MIR % 4 == 0 and self.L.A["mir"]
         # I1 and I4 post-modified (L1 and L4 are 0: I0, I3, I5 only pre-modified, test_waverider_dsp)
         if into:
             p.ld(12, C["vba"])
@@ -2648,9 +2674,9 @@ class SG(OP.OG):
             p.ldpost(13, 4)
             p.stpost(1, 0)
         if p.LW_COPY:
-            p.copy_lw(132)
+            p.copy_lw(MIR)
         else:
-            p.loop_par(10, 132 // 2, two, one=11, tail=("st", 1, 13))
+            p.loop_par(10, MIR // 2, two, one=11, tail=("st", 1, 13))
         p.iconst(12, self.L.A["mir"]) if into else p.ld(12, C["vba"])
         p.seti(2, 12)
         p.st(C["vcur"], 12)
