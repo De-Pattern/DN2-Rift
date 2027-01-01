@@ -64,7 +64,7 @@ top of the span with the code free below them only if something else moves: bett
   (`wr_fs_sub_otl2`, read): one DDR read (READY), 16 DDR reads, 16 L2 writes, five L2 control reads and writes, about
   90 instructions. `organ-l2.md`'s own figures give its price: ORGAN's voices 9,866 cycles a block cheaper, the walk
   9,178 earlier: **about 690 cycles a block for the copy**, paid by every project for good, ORGAN in it or not. Small
-  (a thousandth of the frame), but it is the first standing per-block cost RIFT adds for a machine that may not be
+  (a thousandth of the frame), but it is a standing per-block cost for a machine that may not be
   there, and `organ-l2.md` and TAKEN do not say it. Cheaper ways, if wanted: 4 words a block once the copy is whole (a
   wrong word then lasts 650 ms), or the copy only while a slot's type is ORGAN's or JUNCTION's (WHOLE cleared when
   none is).
@@ -260,7 +260,7 @@ owner's call (his rule of 2026-12-20 was bit-identical).
   tests hold the DSP to the model; nothing holds the model to a player's expectation of level or of timing.
 - **A simpler way?** For S1, forty constants. For S2, one bit from stock, if it is there to be read.
 
-**Random panels (all 32 controls uniform, a random note 24 to 96, 0.6 s held, 0.2 s released):** 110 panels started, for non-finite output (the wipe) and silent panels; not ended when this was pushed. Its line follows as a further commit if it ends inside the pass.
+**Random panels (all 32 controls uniform, a random note 24 to 96, 0.6 s held, 0.2 s released):** 110 panels: none wiped (no non-finite sample), none silent (every peak over -80 dB), none over 0 dBFS; the loudest -1.4 dB, the median -13.2 dB, the quietest tenth under -23.0 dB. So the model holds its ceiling and its guard is not met by a random panel; the 22 dB between the loudest and the quietest tenth is S1 again.
 
 **The users' reports, each with a cause** (QA's assessment of 2027-01-01; the bench not read):
 
