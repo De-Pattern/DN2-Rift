@@ -1410,37 +1410,6 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             nd_ = SM.DATA_OFFSET // 512
             same_ = all(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) == bytes(machine.read(SM.MIRROR + 512 * k_, 512)) for k_ in range(nd_))
             facts["the +Drive refuses the slot list once: it is written again"] = first >= 1 and same_
-            # 0.62-t23 (DN2 mk2, d9139551): the page refused, then slices edited: the header on the +Drive still fits the page there (it went alone, with the sum
-            # of the directory in RAM: the next power-on took the pool as empty)
-            def fits_():
-                a_, b_ = 1, 0
-                for x_ in b"".join(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) for k_ in range(nd_)):
-                    a_ = (a_ + x_) & 0xFFFFFFFF
-                    b_ = (b_ + a_) & 0xFFFFFFFF
-                return struct.unpack_from(">I", disk.get(STORE_SECTOR, bytes(512)), 12)[0] == (b_ << 16 ^ a_) & 0xFFFFFFFF
-            fit0, hi0 = fits_(), long("smp_hi")
-            machine.write(syms["smp_hi"], struct.pack(">I", 1 << 20))
-            io["refused_w"] = 0
-            io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)
-            machine.write(SENTINEL + 0x3000, b"OTHER\0")
-            call("smp_rename", 64, SENTINEL + 0x3000)
-            run_(lambda: io.get("refused_w", 0) >= 1, 3000)
-            tb_ = STACK_TOP - 0x2000
-            machine.write(tb_, struct.pack(">3I", 0, 1000, 0))
-            call("smp_slices_set", 64, tb_, 1)
-            set_ = returned_d0()
-            sec_a = STORE_SECTOR + 1 + (SM.SLICE_AREA + 768 * 64) // 512
-            wrote_ = run_(lambda: any(disk.get(sec_a, b"")) or any(disk.get(sec_a + 1, b"")), 3000)
-            run_(lambda: False, 200)
-            fit1 = fits_()
-            io.pop("refuse_w", None)
-            run_(lambda: False, 9000)
-            facts["the slot list refused, then slices edited: the header never names a list that is not on the +Drive"] = (
-                fit0 and set_ == 0 and wrote_ and fit1 and fits_())
-            if not facts["the slot list refused, then slices edited: the header never names a list that is not on the +Drive"]:
-                print("    header:", dict(before=fit0, set=set_, table=wrote_, during=fit1, after=fits_()), flush=True)
-            machine.write(syms["smp_hi"], struct.pack(">I", max(hi0, long("smp_hi"))))
-            machine.write(SENTINEL + 0x3000, b"TAKE\0")
             # the review's second pass (B2): a copy that lands after a later take was named takes its own "not yet" away
             queue64()
             machine.write(syms["smp_rs_for"], struct.pack(">I", 61))
@@ -1522,6 +1491,39 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             facts["dropped by the user while its copy waited: nothing said"] = told() == 0
             machine.write(ent64, was64)
             run_(lambda: False, 300)
+            # 0.62-t23 (DN2 mk2, d9139551): the page refused, then slices edited: the header on the +Drive still fits the page there (it went alone, with the sum
+            # of the directory in RAM: the next power-on took the pool as empty)
+            def fits_():
+                a_, b_ = 1, 0
+                for x_ in b"".join(disk.get(STORE_SECTOR + 1 + k_, bytes(512)) for k_ in range(nd_)):
+                    a_ = (a_ + x_) & 0xFFFFFFFF
+                    b_ = (b_ + a_) & 0xFFFFFFFF
+                return struct.unpack_from(">I", disk.get(STORE_SECTOR, bytes(512)), 12)[0] == (b_ << 16 ^ a_) & 0xFFFFFFFF
+            machine.write(syms["smp_dir_tries"], bytes(4))
+            run_(lambda: False, 6000)
+            fit0, hi0 = fits_(), long("smp_hi")
+            machine.write(syms["smp_hi"], struct.pack(">I", 1 << 20))
+            io["refused_w"] = 0
+            io["refuse_w"] = range(STORE_SECTOR + 1, STORE_SECTOR + 2)
+            machine.write(SENTINEL + 0x3000, b"OTHER\0")
+            call("smp_rename", 64, SENTINEL + 0x3000)
+            run_(lambda: io.get("refused_w", 0) >= 1, 3000)
+            tb_ = STACK_TOP - 0x2000
+            machine.write(tb_, struct.pack(">3I", 0, 1000, 0))
+            call("smp_slices_set", 64, tb_, 1)
+            set_ = returned_d0()
+            sec_a = STORE_SECTOR + 1 + (SM.SLICE_AREA + 768 * 64) // 512
+            wrote_ = run_(lambda: any(disk.get(sec_a, b"")) or any(disk.get(sec_a + 1, b"")), 3000)
+            run_(lambda: False, 200)
+            fit1 = fits_()
+            io.pop("refuse_w", None)
+            run_(lambda: False, 9000)
+            facts["the slot list refused, then slices edited: the header never names a list that is not on the +Drive"] = (
+                fit0 and set_ == 0 and wrote_ and fit1 and fits_())
+            if not facts["the slot list refused, then slices edited: the header never names a list that is not on the +Drive"]:
+                print("    header:", dict(before=fit0, set=set_, table=wrote_, during=fit1, after=fits_()), flush=True)
+            machine.write(syms["smp_hi"], struct.pack(">I", max(hi0, long("smp_hi"))))
+            machine.write(SENTINEL + 0x3000, b"TAKE\0")
         else:
             take(60, 4 << 20)
             facts["a take saves: 1, no reason"] = run_(lambda: sv() != 0) and sv() == 1 and why() == 0
