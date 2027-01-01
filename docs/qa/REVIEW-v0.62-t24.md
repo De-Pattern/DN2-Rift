@@ -4,7 +4,8 @@ Reviewer's pass of 2027-01-01, before the gate. Advisory: the build session deci
 
 **What was reviewed.** `rc/v0.62-t24` at `48b74538` against `rc/v0.62-t23` (`f1f9facd`, the source 0.62-t23 was gated
 from; the tag `v0.62-t23` is the announcement's commit on `main`): 16 commits, 20 hand-written files, `fascia.asm`
-regenerated. No line from the build session reached this run; the branch is the newest `rc/*` without a review.
+regenerated. The build session's line (version, branch, commit `48b74538`, the last tag's source `f1f9facd`) reached this run after
+the report was pushed and names the same two commits.
 
 **How it was done: by reading, the float models, and (new for a review) the unit tests.** This session has no SHARC or
 ColdFire emulator and no selas, so **no gate step, runner scene or emulator scenario ran**, and no cycle was measured.
