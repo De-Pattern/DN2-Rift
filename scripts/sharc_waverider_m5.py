@@ -8451,7 +8451,7 @@ def step_orgl2(init, sound, machines) -> dict:
     its later notes are other draws and are not compared). A warm restart at its worst: every word of ours the image does not load is stale, READY's magic is there from block 0 over the
     firmware before's tables (rand: garbage; other: this build's tables 0x400 bytes off, as another firmware lays them), long enough for a WHOLE stale copy
     (244 blocks); then the link as link.c sends it: READY zero at 264, the tables at 268, the magic at 272. At 540, under the sounding note, READY goes
-    away and the copy is NaN in the same block; back at 544. Checks: finite everywhere; tracks 0 and 1 are the cold start's on every block, sample for sample;
+    away (in the cold start too: ORGAN rests without it, L2 or not) and the copy is NaN in the same block; back at 544: the note goes on from the link's words. Checks: finite everywhere; tracks 0 and 1 are the cold start's on every block, sample for sample;
     the stale copy was whole, was dropped at 264, was whole again before 530 and dropped at 540.
     Control: a whole copy made garbage at 256 under a note is heard (the scene sees a bad copy), and is the tables again 246 blocks later."""
     import random as _r                          # noqa: PLC0415
@@ -8520,9 +8520,10 @@ def step_orgl2(init, sound, machines) -> dict:
         ready(0)(st)
         fill_copy(st, lambda k: 0x7FC00000)
     checks, bad_at = {}, {}
-    rc, cold, seen_c = go(NB, STR, {0: ready(0), R: ready(SM.TABLE_MAGIC)}, (R - 1, 529))
+    rc, cold, seen_c = go(NB, STR, {0: ready(0), R: ready(SM.TABLE_MAGIC), 540: ready(0), 544: ready(SM.TABLE_MAGIC)}, (R - 1, 529))
     pk = lambda o, t, b0: max((abs(x) for b in range(b0, min(b0 + 8, len(o))) for x in o[b][t]), default=0.0)   # noqa: E731
     checks["cold start: every block returns, both notes heard"] = bool(rc["ok"] and len(cold) == NB and pk(cold, 0, 282) > 1e-3 and pk(cold, 0, 532) > 1e-3)
+    checks["cold start: the note goes on after READY came back"] = pk(cold, 0, 546) > 1e-3
     checks["cold start: no copy before READY, whole before 530"] = seen_c == {R - 1: 0, 529: 1}
     for mode in ("rand", "other"):
         rr, o, seen = go(NB, STR, {0: stale(mode), U: ready(0), T: tables, R: ready(SM.TABLE_MAGIC), 540: away, 544: ready(SM.TABLE_MAGIC)}, (U - 1, U, 529, 540))
