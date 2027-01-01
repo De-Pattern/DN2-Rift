@@ -1541,10 +1541,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             other_.n = 0
 
             def fail_(s_, mb_):
-                lo_ = STORE_SECTOR + 1 + (SM.REC_OFFSET + (mb_ << 20)) // 512
+                off_ = int(mb_ * (1 << 20))
+                lo_ = STORE_SECTOR + 1 + (SM.REC_OFFSET + off_) // 512
                 io["refused_w"] = 0
                 io["refuse_w"] = range(lo_, lo_ + 16)
-                take(s_, mb_ << 20)
+                take(s_, off_)
                 ok_ = run_(lambda: sv() != 0) and sv() == -1 and why() == 4
                 io.pop("refuse_w", None)
                 return ok_
@@ -1580,12 +1581,12 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             # the list of them has eight places: eight good saves since leave the lost one on it; of nine lost ones the oldest goes (C3)
             ring_ = [fail_(72, 26)]
             for k_ in range(8):
-                take(73 + k_, (27 + k_) << 20)
+                take(73 + k_, int((26.5 + k_ / 2) * (1 << 20)))       # (the recordings' area ends at 32 MB)
                 ring_ += [run_(lambda: sv() != 0) and sv() == 1]
             other_()
             ring_ += [page_(72) == none_, all(page_(73 + k_) == ram_(73 + k_) != none_ for k_ in range(8)), fits_()]
             facts["a lost take, then eight good saves: it is still not named, they are"] = all(ring_)
-            ring2_ = [fail_(73 + k_, 27 + k_) for k_ in range(8)]
+            ring2_ = [fail_(73 + k_, 26.5 + k_ / 2) for k_ in range(8)]
             other_()
             ring2_ += [page_(72) != none_, all(page_(73 + k_) == none_ for k_ in range(8)), fits_()]
             facts["nine lost takes: the eight newest are not named, the oldest is"] = all(ring2_)
