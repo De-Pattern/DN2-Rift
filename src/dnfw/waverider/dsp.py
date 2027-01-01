@@ -1246,6 +1246,27 @@ def _drop_dead(stream: bytes, stock: bytes) -> bytes:
     return bytes(out) + stream[off:]
 
 
+def code_at(image: bytes, sw: int) -> bytes:
+    """the six bytes the boot stream IMAGE loads at short-word address SW (b"" if it loads none there)"""
+    try:
+        return bootstream.read_span(image, code_load(sw), 6)
+    except Exception:                           # noqa: BLE001  (nothing loaded there)
+        return b""
+
+
+def _check_calls_land(image: bytes) -> None:
+    """2027-01-01 (DN2 mk2's rel/mono): each jump we patch into stock's code reaches code the image loads. A build of theirs with a
+    feature off left out an object and kept its call: the DSP stopped in its first block, and no quick check saw it. The target is the
+    jump's low 24 bits"""
+    obj = objects()
+    sites = [(n, obj[n]) for n in sorted(obj) if n.endswith("_jump")]
+    sites += [(f"sw {at:#x}", ours) for at, _s, ours in (*fxrest_jumps(), *chrest_jumps())]
+    for what, b in sites:
+        sw = b[2] << 16 | b[5] << 8 | b[4]
+        if not any(code_at(image, sw)):
+            raise DspError(f"{what} jumps to sw {sw:#x}, where the image loads no code")
+
+
 def section7(stock: bytes) -> bytes:
     """DN2 1.11's section 7 -> the mod's. Refuses anything else."""
     digest = hashlib.sha256(stock).hexdigest()
@@ -1334,4 +1355,5 @@ def section7(stock: bytes) -> bytes:
     walked = bootstream.walk(result)
     if not walked.complete or walked.stopped_at != len(result):
         raise DspError(f"the result does not walk as a boot stream ({walked.reason})")
+    _check_calls_land(result)
     return result
