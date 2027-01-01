@@ -100,7 +100,7 @@ wr_fx_oloud.:
 wr_fx_open.:
       R0 = DM(0x200e2810);
       R0 = PASS R0;
-      IF EQ JUMP 0xbf13b1;                 // -> wr_fx_plate_back.
+      IF EQ JUMP 0xbf13af;                 // -> wr_fx_plate_back.
       // this one: its input
       I4 = R0;
       R0 = DM(3, I4);
@@ -153,12 +153,12 @@ wr_fx_set.:
       R0 = MIN(R1, R0);                // a setting moved: three quarters of its rest's wait again
       DM(0, I4) = R0;
       COMP(R1, R12);                   // mk2's audit trial AL (F68): one at rest rests this block too, so the guard,
-      IF LT JUMP 0xbf1387;                 // -> wr_fx_run.
+      IF LT JUMP 0xbf1385;                 // -> wr_fx_run.
       JUMP 0xbf1332;                 // -> wr_fx_rest.
 .GLOBAL wr_fx_same.;
 wr_fx_same.:
       COMP(R1, R12);
-      IF LT JUMP 0xbf1387;                 // -> wr_fx_run.
+      IF LT JUMP 0xbf1385;                 // -> wr_fx_run.
 .GLOBAL wr_fx_rest.;
 wr_fx_rest.:
       // at rest: 64 zeros out, and back to stock's caller
@@ -204,19 +204,18 @@ wr_fx_nscan.:
       IF NE JUMP 0xbf1359;                 // -> wr_fx_nscan.
       R8 = 0x49800000;                 // 2^20: no number, or a finite word no voice can send
       COMP(R2, R8);
-      IF LT JUMP 0xbf1387;                 // -> wr_fx_run.
+      IF LT JUMP 0xbf1385;                 // -> wr_fx_run.
       I0 = R0;
-      R0 = 0x0;
       R12 = 0x40;
 .GLOBAL wr_fx_nfix.;
 wr_fx_nfix.:
       R2 = DM(0, I0);
       R4 = R2 AND R1;
       COMP(R4, R8);
-      IF GE R2 = R0;
+      IF GE R2 = R2 XOR R2;            // 0.0 (a form in every build since v0.56; a conditional move is in none, nor in our list of stock's)
       DM(I0, M6) = R2;
       R12 = R12 - 1;
-      IF NE JUMP 0xbf137a;                 // -> wr_fx_nfix.
+      IF NE JUMP 0xbf1378;                 // -> wr_fx_nfix.
 .GLOBAL wr_fx_run.;
 wr_fx_run.:
       R0 = DM(0x200e2810);
