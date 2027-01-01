@@ -8446,12 +8446,13 @@ def step_fcut(init, sound, machines) -> dict:
 
 def step_orgl2(init, sound, machines) -> dict:
     """0.62-t24 (organ.machines.PIPES_L2; the owner's yes of 2026-12-31, "as long as we can try to make sure the silent issue doesnt happen"): ORGAN's
-    pipes read an L2 copy of their tables once it is whole. An ORGAN note on track 0 (struck at 280 and 530), one on track 1 held from before the
+    pipes read an L2 copy of their tables once it is whole. An ORGAN note on track 0 (struck at 280, 530 and 548), one on track 1 held from before the
     restart (never struck) and one on track 2 struck at 2 from the stale tables (anything, but finite: a voice's pipes start where its own noise left off, so
     its later notes are other draws and are not compared). A warm restart at its worst: every word of ours the image does not load is stale, READY's magic is there from block 0 over the
     firmware before's tables (rand: garbage; other: this build's tables 0x400 bytes off, as another firmware lays them), long enough for a WHOLE stale copy
     (244 blocks); then the link as link.c sends it: READY zero at 264, the tables at 268, the magic at 272. At 540, under the sounding note, READY goes
-    away (in the cold start too: ORGAN rests without it, L2 or not) and the copy is NaN in the same block; back at 544: the note goes on from the link's words. Checks: finite everywhere; tracks 0 and 1 are the cold start's on every block, sample for sample;
+    away (in the cold start too: ORGAN rests without it, L2 or not) and the copy is NaN in the same block; back at 544: every RIFT machine rests from READY's loss to its next
+    strike; the note at 548, the copy still bad, plays from the link's words. Checks: finite everywhere; tracks 0 and 1 are the cold start's on every block, sample for sample;
     the stale copy was whole, was dropped at 264, was whole again before 530 and dropped at 540.
     Control: a whole copy made garbage at 256 under a note is heard (the scene sees a bad copy), and is the tables again 246 blocks later."""
     import random as _r                          # noqa: PLC0415
@@ -8464,7 +8465,7 @@ def step_orgl2(init, sound, machines) -> dict:
     words = struct.unpack(f"<{len(shipped) // 4}I", shipped)
     spans = warm_unloaded()
     at0 = (dsp.ORGAN_TABLES_DDR - dsp.LINK_TABLES_DDR) // 4
-    U, T, R, NB, STR = 264, 268, 272, 560, (280, 530)
+    U, T, R, NB, STR = 264, 268, 272, 560, (280, 530, 548)
     panel = {"STOP": 2, "R8": 100, "R4": 80, "R16": 90}
 
     def junk(rng):
@@ -8523,7 +8524,7 @@ def step_orgl2(init, sound, machines) -> dict:
     rc, cold, seen_c = go(NB, STR, {0: ready(0), R: ready(SM.TABLE_MAGIC), 540: ready(0), 544: ready(SM.TABLE_MAGIC)}, (R - 1, 529))
     pk = lambda o, t, b0: max((abs(x) for b in range(b0, min(b0 + 8, len(o))) for x in o[b][t]), default=0.0)   # noqa: E731
     checks["cold start: every block returns, both notes heard"] = bool(rc["ok"] and len(cold) == NB and pk(cold, 0, 282) > 1e-3 and pk(cold, 0, 532) > 1e-3)
-    checks["cold start: the note goes on after READY came back"] = pk(cold, 0, 546) > 1e-3
+    checks["cold start: the note struck after READY came back is heard"] = pk(cold, 0, 549) > 1e-3
     checks["cold start: no copy before READY, whole before 530"] = seen_c == {R - 1: 0, 529: 1}
     for mode in ("rand", "other"):
         rr, o, seen = go(NB, STR, {0: stale(mode), U: ready(0), T: tables, R: ready(SM.TABLE_MAGIC), 540: away, 544: ready(SM.TABLE_MAGIC)}, (U - 1, U, 529, 540))
