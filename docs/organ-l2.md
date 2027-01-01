@@ -17,4 +17,4 @@ Scene `organ` with it on: rc 0, bit for bit the model.
 for sample; so is a note struck just after READY went away and came back, while the copy is all NaN. Control: garbage in a whole copy is heard, and is gone 247 blocks later. `warmflash`, `l2stale`,
 `l2unready`, `organ`, `jorgan`, `fwhole` pass; its memory map holds the copy and three control words, nothing else new. When READY goes away every RIFT machine rests until its next strike, with this or without.
 
-**Still to do:** every DSP part with it on. The gain rests on the memory prices the emulator assumes: the owner's test photo of SILT and a sample (27K and 7K expected) tells whether they hold on a unit.
+**Every DSP part passes with it on, memory map clean (2027-01-01).** The gain rests on the memory prices the emulator assumes: the owner's test photo of SILT and a sample (27K and 7K expected) tells whether they hold on a unit.
