@@ -16934,8 +16934,8 @@ Findings F1 to F174. Undecided: F135, F144, F174 (F173 decided, see the addendum
 
 ## 2026-12-31 evening (the scheduled 19:47 ET firing; no message): the ninety-ninth report: **a correction of my own (F132's fix, report 70): the sum I proposed for PARK, which RIFT has carried since 0.62-t15, misses one setting moved by half a knob step**; DN2 mk2 found it on its tree, here it is confirmed on RIFT (F175) with a repair that needs no new word (trial CF, 2 bytes); the effects' input guard as ported (`3ccea0c6`) read and run
 
-Measured on `wip/v0.62-t23` at `c15fddc1` (its committed objects; `rc/v0.62-t22` is still `889fcde9`, in its gate), and on one scratch tree from it (trial
-CF, removed afterwards). **GUARD: no setting enters any row of this report** (PARK and fxrest do not read it; the runner's `park` and `fxrest` steps run
+Measured on `wip/v0.62-t23` at `c15fddc1` (its committed objects; `rc/v0.62-t22` is still `889fcde9`), on one scratch tree from it (trial CF, removed
+afterwards), and the effects' scene once more on `7b0ea962`, which arrived while the pass ran. **GUARD: no setting enters any row of this report** (PARK and fxrest do not read it; the runner's `park` and `fxrest` steps run
 with the settings word as the step sets it). **No unit risk.** Nothing here stops a gate.
 
 ### 0. Corrections of my own
@@ -16956,6 +16956,12 @@ with the settings word as the step sets it). **No unit risk.** Nothing here stop
   NaN as "not less" (AN clear, as the processor's manual gives it and as the emulator has it). The guard's own tests are integer compares and do not
   depend on it.
 - **Run:** the runner's `fxrest` step on `c15fddc1`: **PASS, every check** (683 s). Blocks with a broken output (chorus, delay, reverb): bad words 0, 0, 0 and bit for bit the zeros run; 3e38 in every word 0, 0, 0; the control on stock's calls 16, 16, 16 and 15, 15, 15, to the end of the run (`data/r99_step_fxrest_tip_c15fddc1.log`).
+
+- **`7b0ea962` (19:52 ET, read after the rows above):** the guard's zero is now `IF GE R2 = R2 XOR R2;` for the trial's `IF GE R2 = R0;`, because a
+  conditional move is a shape no build has run on a unit. The same zero; R0 is no longer cleared there and is loaded again at `wr_fx_run`. A good
+  caution, and one my trials CD and CE did not take: they carried mk2's line. The `fxrest` step on `7b0ea962`: **PASS, every check** (706 s), the
+  same counts (0, 0, 0 twice; the control 16 and 15 of each) (`data/r99_step_fxrest_7b0ea962.log`). **Trial CF's two lines are shapes park.asm
+  already has** (`R3 = LSHIFT R5 BY 1;` and `R10 = R3 + R10;` stand a few lines below them).
 
 ### 2. (b) "PARK's sum: deferred, to be checked with the auditor" (`TAKEN-v0.62-t23.md`): checked. **F175 (sound, small and narrow; in every build since 0.62-t15)**
 
