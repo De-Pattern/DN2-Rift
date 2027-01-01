@@ -107,7 +107,7 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
                             "WR_DSP_ID_A": hex(_ia) + "u", "WR_DSP_ID_B": hex(_ib) + "u"})
         # 0.62: LIGATURE's PATCH editor (lig.c, smp_page.c), out while MACHINE SEL does not list it (the owner: cut until January);
         # a project's wirings are kept, sent and saved as before. 1 puts it back
-        defines["WR_LIG_EDIT"] = 0
+        defines["WR_LIG_EDIT"] = int(__import__("os").environ.get("DNFW_LIGEDIT", "0"))   # TRIAL BRANCH ONLY
         from ..strata import machines as _stm       # 0.62-t21: STRATA FIELD's row (rec.c str_field_*)
         defines.update({"WR_STR_FIELD": int(_stm.FIELD), "WR_STR_FIELD_REC": _stm.FIELD_RECORD, "WR_STR_FIELD_MARK": hex(_stm.FIELD_MARK) + "u",
                         "WR_STR_FIELD_ROW": _stm.FIELD_ROW, "WR_STR_FIELD_SLOT": _stm.FIELD_SLOT, "WR_STR_TYPE": _stm.TYPE})
