@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T13:56:18+00:00",
+ "updated": "2027-01-02T13:58:31+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t25, source 6eb686a).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 63,
    "total": 75,
    "frac": 0.84,
-   "status": "running: coupled_flex",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
@@ -15,7 +15,7 @@
     "the arp's offsets and the track's transpose in key: arpscale, degreetranspose (ColdFire): arp offsets m",
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on "
    ],
-   "log_written": "08:54"
+   "log_written": "08:57"
   }
  ]
 }
