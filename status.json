@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T12:37:19+00:00",
+ "updated": "2027-01-02T12:39:35+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t25, source 6eb686a).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 44,
    "total": 75,
    "frac": 0.587,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC",
@@ -15,7 +15,7 @@
     "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a",
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N"
    ],
-   "log_written": "07:37"
+   "log_written": "07:38"
   }
  ]
 }
