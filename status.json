@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-02T07:15:26+00:00",
+ "updated": "2027-01-02T07:17:40+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t24, source aeb0fd6).",
  "gates": [
   {
    "label": "v0.62-t24 \u00b7 full gate (laptop)",
-   "done": 90,
+   "done": 91,
    "total": 75,
    "frac": 1.0,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA",
     "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip",
     "boot from reset: booted and drew its UI, no fault",
-    "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0"
+    "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0",
+    "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon"
    ],
-   "log_written": "02:12"
+   "log_written": "02:16"
   }
  ]
 }
