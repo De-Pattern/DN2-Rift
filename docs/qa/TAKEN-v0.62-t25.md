@@ -18,4 +18,13 @@ The items taken before the gate change tests, comments and documents only: the b
 | C6 `LOADED` from `objects()` | **taken**; it adds `idle_load`, which the list had missed | |
 | C7 the comments | **taken** | |
 
-The auditor's report 101 is decided in `TAKEN-stability.md`. A second part of the review, if it comes, is added here.
+## Part 2 (4bef639d): JUNCTION's DSP half, on its model
+
+| item | decision | why |
+|---|---|---|
+| J1 KICK, TOM and CLAP lose 15 to 30 dB up the keyboard | **deferred to after 1.0**, on the owner's list of sound choices; the cause is still to be read | not new in this release, and a make-up by pitch would change saved sounds. The reviewer's figures; not measured again here |
+| J2 the default CYMBAL is shorter than the default HAT | the same list | a sound choice |
+| J2 a network hit holds its voice at least 100 ms | deferred to after 1.0 | at most 79 ms of a quiet network a hit |
+| F88 HAT and CYMBAL strikes refused on SAFE in a busy frame | stays deferred, as in `TAKEN-stability.md` | |
+
+The auditor's report 101 is decided in `TAKEN-stability.md`.
