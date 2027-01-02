@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T02:23:54+00:00",
+ "updated": "2027-01-02T02:26:14+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t24, source aeb0fd6).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "parameter slides (ColdFire): SLIDE on: FREQ and FDBK ramp over 278 frames (1 step at 81 BPM), exact, la",
     "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE"
    ],
-   "log_written": "21:23"
+   "log_written": "21:25"
   }
  ]
 }
