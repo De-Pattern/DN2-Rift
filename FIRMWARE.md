@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t24 | 2027-01-02 | LIGHT ORGAN (TEST build): ORGAN at about 40 % less of the DSP's time, the same sound; STRATA's LEV without steps; a take that could not be saved stays off the sample list | `builds/test/v0.62-t24-LIGHTORGAN/` | yes |
 | v0.62-t23 | 2027-01-01 | SMOOTH KNOBS (TEST build): CONTOUR without clicks and STRATA and SPALL without steps when their knobs move; a saved FLEX take as loud as the take; two guards | `builds/test/v0.62-t23-SMOOTHKNOBS/` | yes |
 | v0.62-t22 | 2027-01-01 | LOUDER TAKES (TEST build): FLEX takes play 12 dB louder at GAIN 0; FUNC + D steps R.LEN by 16; samples sliced on the Digitone at the right length | `builds/test/v0.62-t22-LOUDERTAKES/` | yes |
 | v0.62-t21 | 2026-12-31 | STRATA FIELD (TEST build): a second way to play STRATA, on its own row in MACHINE SEL; long samples play on in a nearly full moment | `builds/test/v0.62-t21-STRATAFIELD/` | yes |
@@ -99,6 +100,20 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t24 · LIGHT ORGAN (TEST build)
+
+- **File:** `RIFT_v0.62-t24_LIGHTORGAN_OS1.11.syx` (`builds/test/v0.62-t24-LIGHTORGAN/`)
+- **sha256:** `f31458c2f99d85aeb193881e243d30f77a830875ee16bf149d4f033bc735d44c`
+- **Gate:** CLEARED TO FLASH, 2027-01-02 02:52 (the owner's laptop, bench run 53218575163)
+- **Source:** `aeb0fd64` (wip/v0.62-t24), after 0.62-t23. The last source without ORGAN's change: `archive/before-organ-l2`
+
+What it adds since 0.62-t23:
+1. ORGAN reads its pipes' tables from the DSP's own memory once they are copied there, 163 ms after the tables have arrived; until then, and if the copy is not whole, from where it read them before (`organ.machines.PIPES_L2`, scene `orgl2`, `docs/organ-l2.md`). The sound is bit for bit the same. In the emulator, with memory priced from a unit's photos, a voice costs about 40 % less.
+2. STRATA's LEV runs in a line over a block in which it moves (`strata.live.LEV_LINE`).
+3. A take the +Drive refused stays off the saved sample list, so a power-off no longer brings back silence or an older take in its place (`link.c`, `pools.c`; scenarios `notcopied`, `pools`).
+
+Known issues and tests: as the announcement (releases/v0.62-t24.md).
 
 ## v0.62-t23 · SMOOTH KNOBS (TEST build)
 
