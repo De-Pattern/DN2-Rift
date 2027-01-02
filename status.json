@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-02T13:45:05+00:00",
+ "updated": "2027-01-02T13:47:19+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t25, source 6eb686a).",
  "gates": [
   {
    "label": "v0.62-t25 \u00b7 full gate (laptop)",
-   "done": 60,
+   "done": 61,
    "total": 75,
-   "frac": 0.8,
-   "status": "running: waverider_menu",
+   "frac": 0.813,
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "RECORDER text inside its places, every state and R.LEN value (ColdFire): 10/10 checks: every centre-box",
     "the arp on MIDI tracks (ColdFire): the arp on a MIDI track: menu-free routing checked on the key forks ",
     "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
-    "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds "
+    "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
+    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed"
    ],
-   "log_written": "08:44"
+   "log_written": "08:45"
   }
  ]
 }
