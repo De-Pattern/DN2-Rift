@@ -3041,6 +3041,14 @@ void smp_page_draw(void *view, void *c, int kind, int wave)
  * does, or what the recorder is doing); THRES on the right; DEST, R.LEN, R.STRT and ARM's
  * switch along the bottom, each over its label, at the knobs' places. */
 extern int rec_src, rec_thres, rec_dest, rec_rlen, rec_rstrt, rec_saved_slot;
+/* 0.62-t25 (Q-R-10; the auditor's F56): SRC MAIN while stock keeps the unit's own sound out of the main outputs (AUDIO ROUTING's INT TO MAIN
+ * OFF, or AUTO with a USB host taking the audio): its frame word +0xa7e turns the mix down to nothing before our tap, so the take is silence.
+ * The rule is stock's own, as its frame filler reads it (0x40027682): 0x80005361 is 0, or 1 with 0x80005360 set */
+static int main_is_off(void)
+{
+    u32 v = *(volatile u8 *)0x80005361u;
+    return rec_src == 1 && (v == 0 || (v == 1 && *(volatile u8 *)0x80005360u));
+}
 extern int rec_state, rec_peak, rec_link;
 extern u32 rec_frames, rec_heard, rec_room;
 #define FRAMES_NOW (*(volatile u32 *)0x4058E8D4u)
@@ -3564,6 +3572,8 @@ static void bn_view_draw(void *c, int heard)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "REC REFUSED: %s", WHY[rt_why]);
     else if (rt_fired_at && now - rt_fired_at < 1500u && rt_fired_trk == t)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "TRIG: RECORDING");
+    else if (main_is_off())
+        LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "MAIN IS OFF: INT TO MAIN");
     else if (!rt_arm)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "ARM OFF: TRIGS KEPT");
     else if (!all)
@@ -3685,7 +3695,7 @@ void rec_screen_draw(void *c)
         LABEL(c, cx, by0 + 1, "%s", "YES:STOP");
     } else if (state == 1) {
         LABEL(c, cx, by0 + 16, "%s", "ARMED");
-        LABEL(c, cx, by0 + 8, "%s", rec_rstrt ? "ON PLAY" : "ON THRES");
+        LABEL(c, cx, by0 + 8, "%s", main_is_off() ? "MAIN IS OFF" : rec_rstrt ? "ON PLAY" : "ON THRES");
         LABEL(c, cx, by0 + 1, "%s", "NO:CANCEL");
     } else if (!heard || rec_link < 0) {
         LABEL(c, cx, by0 + 16, "%s", !heard ? "NO DSP" : "NO LINK");
@@ -3722,7 +3732,10 @@ void rec_screen_draw(void *c)
          * R.LEN asks for more than the room, the take's real length, before YES */
         extern u32 rec_wanted_frames(void);
         u32 want = rec_wanted_frames();
-        if (want != 0xFFFFFFu && want > cap) {
+        int off = main_is_off();
+        if (off) {
+            LABEL(c, cx, by0 + 8, "%s", "MAIN IS OFF");
+        } else if (want != 0xFFFFFFu && want > cap) {
             int ds = (int)(cap / 4800u);
             LABEL(c, cx, by0 + 8, "CUT %d.%dS", ds / 10, ds % 10);
         } else {
@@ -3744,7 +3757,8 @@ void rec_screen_draw(void *c)
             else
                 LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED"
                       : r == 0 ? "SAVING %d" : "%d IN POOL", rec_saved_slot + 1);
-        }
+        } else if (off)
+            LABEL(c, cx, by0 + 2, "%s", "INT TO MAIN");
     }
 
     {                                           /* v0.59: C MON, in the box's top right corner, when on */

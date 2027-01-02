@@ -214,6 +214,30 @@ def main() -> int:
           f"cut {len(cut)} px, roomy {len(roomy)}, plain {len(plain)}")
     put32(lay["rec_rlen"], 0)
 
+    # 0.62-t25 (Q-R-10): SRC MAIN with the mix held down by stock's INT TO MAIN (its bytes 0x80005361: 0 OFF, 1 AUTO, 2 ON, and
+    # 0x80005360, the USB host's) says MAIN IS OFF in the box; SRC IN, ON, or AUTO with no host draw what they drew
+    was = machine.uc.mem_read(0x80005360, 2)
+    seen, moff_bad = {}, {}
+    for nm, v in (("ready", dict(rec_state=0)), ("armed", dict(rec_state=1, rec_rstrt=0)),
+                  ("saved", dict(rec_state=3, rec_saved_slot=122, smp_rs_last=1, smp_rs_for=122))):
+        for mode, host in ((2, 0), (2, 1), (1, 0), (1, 1), (0, 0)):
+            for src in (0, 1):
+                machine.write(0x80005360, bytes([host, mode]))
+                full = show(f"mainoff_{nm}_{mode}{host}_{src}", True, **{**dict(rec_link=0, rec_room=big, rec_rlen=0, as_done=-1, rec_saved_slot=-1,
+                                                                                rec_src=src), **v})
+                seen[nm, mode, host, src] = {q for q in full if in_box(q)}
+                if sorted(q for q in full if 27 <= q[0] <= 100 and R0 - 1 <= q[1] <= R1 + 1 and not on_border(*q) and not in_box(q)):
+                    moff_bad[nm, mode, host, src] = "outside the box"
+        base_ = seen[nm, 2, 0, 0]
+        for (n_, mode, host, src), px in seen.items():
+            if n_ == nm and (px != base_) != (src == 1 and (mode == 0 or (mode == 1 and host == 1))):
+                moff_bad[n_, mode, host, src] = "says it" if px != base_ else "does not say it"
+    machine.write(0x80005360, bytes(was))
+    put32(lay["rec_src"], 0)
+    put32(lay["rec_state"], 0)
+    check("0.62-t25: SRC MAIN says MAIN IS OFF when stock's INT TO MAIN holds the mix down (OFF, or AUTO with a host), inside the box, "
+          "ready, armed and after a take; never with SRC IN, INT TO MAIN ON, or AUTO without a host", not moff_bad, moff_bad or len(seen))
+
     # R.LEN (x 47, its 32-pixel column 31..62): MAX and step counts on one line
     rows, cols = {}, {}
     for rl in (0, 1, 16, 64, 128):
