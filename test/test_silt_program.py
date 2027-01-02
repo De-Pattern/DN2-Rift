@@ -68,7 +68,7 @@ def test_moving_knobs_then_another_material():
     a, b, first = B.compare(kn, {26: 48.0, 70: 60.0, 110: 50.0}, 140, offs=(60, 100))
     assert first is None, first
     n = -(-L.LINE_WORDS // L.CLEAR_WAIT)
-    assert n == 16                                   # 2026-12-27 (F147, F152): 24 until then; a waiting note clears 768 words a block
+    assert n == 20                                   # 24 until 2026-12-27 (F147, F152), 16 until 0.62-t25 (F177): a waiting note clears 640 words a block
     assert (b[71 * 32:(71 + n) * 32] == 0).all() and b[(71 + n) * 32:(72 + n) * 32].any()   # the clear after the faded block, then the note
 
 
@@ -154,7 +154,7 @@ def test_a_cleared_slot_keeps_its_lines_through_another_machine():
     d, l_ = [], []
     assert _run(dsp, v, kn, {2: 50.0}, 0, 60, d, l_) is None
     assert clean[0] == 1 and dsp.mem.get(GD.SILT_CLEAN) & 1
-    assert _first(d) == 17                                                       # its first note: the clear (1,024 words before it, the rest at 768 a block; 24 blocks before F147)
+    assert _first(d) == 20                                                       # its first note: the clear (1,028 words before it, the rest at 642 a block: F177; 17 at 770, 24 before F147)
     # another machine on slot 0: its state written over (the magic with it); its lines untouched
     for w in range(0, 64, 4):
         dsp.mem.put(dsp.L.state + w, 0x3F123456)
@@ -162,12 +162,12 @@ def test_a_cleared_slot_keeps_its_lines_through_another_machine():
     d2, l2 = [], []
     assert _run(dsp, v2, kn, {60: 50.0}, 60, 12, d2, l2) is None
     assert _first(d2) == 0                                                       # at once
-    # the control: a slot never cleared (power-on) still clears, the note 16 blocks late (24 before F147)
+    # the control: a slot never cleared (power-on) still clears, the note 20 blocks late (16 before F177, 24 before F147)
     dsp, clean = B.Dsp(), [0] * 16
     v = L.SlotVoice(0, clean=clean)
     d, l_ = [], []
     assert _run(dsp, v, kn, {0: 50.0}, 0, 30, d, l_) is None
-    assert _first(d) == 16
+    assert _first(d) == 20
 
 
 def _fiber_solo(seed):

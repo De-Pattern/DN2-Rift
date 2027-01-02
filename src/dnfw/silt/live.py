@@ -84,7 +84,7 @@ TUNE_ZERO = 0x4000
 FADE = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / SUB))) for i in range(SUB)], F)   # a block's fade out
 CLEAR_WORDS = 514 if LINE_PAD else 512                      # cleared a block when the slot becomes SILT: 24 blocks
 assert -(-LINE_WORDS // CLEAR_WORDS) == 24
-CLEAR_WAIT = 770 if LINE_PAD else 768                       # 2026-12-27 (the Stability Auditor's F147, F152): the words cleared a block while a note waits: 16 blocks, not 24. The most
+CLEAR_WAIT = 642 if LINE_PAD else 640                       # 2026-12-27 (the Stability Auditor's F147, F152): the words cleared a block while a note waits: 20 blocks, not 24. 0.62-t25 (its F177): 768 until then, 16 blocks: on the memory clock 38,100 to 39,200 cycles, two such slots struck together ended our part past P - TAIL; 640: 33,100. The 12-27 price, without memory: 768 the most
 #                                        that keeps such a block inside dlall's P/32 (no deadline check of its own); 1,024 took 22,574 of 20,833. 512: as before
 QN_MASS = (2, 3, NSEC_DEEP)
 QN_SOLO = (1, 2, 4)

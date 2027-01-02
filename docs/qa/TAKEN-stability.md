@@ -712,3 +712,13 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
   Not now: a knob that makes the next block slow would end up to 9,000 past HARD, both figures (7,000 and 20,000) are at memory prices the owner's photo of 0.62-t19 (his test 2) is to
   settle, and the 8 + 8 pattern loses no note today (0 of 96 over 1,000 blocks).
 - **F167 (OFF stops a ringing sample sooner than SAFE): right, deferred with F166**: the same line.
+
+## Report 101 (2027-01-01 20:38 ET, on wip/v0.62-t25 e792bb60), decided 21:40
+
+| item | decision | why |
+|---|---|---|
+| SILT's three fixes: every branch run, program = model, the new words heal | noted, nothing to do | |
+| F177 SILT's clear under a waiting note (768 words: 38,100 to 39,200 cycles with memory priced; 846 past P - TAIL with two such slots at ENTRY 226,000) | **taken for 0.62-t25**, trial CG: `CLEAR_WAIT` 640 (one constant, 0 bytes) | a never-run slot's first note, or a note on another MAT, starts 20 blocks late, not 16 (+2.7 ms); tests and manual follow. 512 not taken: 24 blocks again |
+| a waiting strike outranks a sounding voice while it clears | deferred | F147's and F149's family; costs DSP bytes; the clear is smaller now |
+| twelve ORGAN under a stock load: 12 of 12 to ENTRY 140,000, SAFE and OFF | noted | Q-R-19 waits for a tester on 0.62-t24 |
+| F56 (report 20): the DSP half of INT TO MAIN | **shown, and taken for 0.62-t25**: the runner's `metro` scene with +0xa7e set gives a mix of exactly 0 (`mute_peak`); the recorder says MAIN IS OFF | Q-R-10; a unit with a USB host still to confirm AUTO |
