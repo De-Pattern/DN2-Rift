@@ -1,0 +1,4629 @@
+{
+ "args": {
+  "scene": "s4",
+  "K": 1.0,
+  "tail": 328000,
+  "entries": [
+   212000,
+   215000,
+   218000,
+   220000,
+   222000,
+   224000,
+   226000,
+   228000
+  ],
+  "gmode": 0,
+  "rule": "today",
+  "post0": 0,
+  "nb": 6,
+  "every": 30,
+  "cstrike": 20,
+  "patch": "03_vibraphone",
+  "cheavy": 0,
+  "floor": 0,
+  "e0": 0,
+  "rise": 0,
+  "fired": 0,
+  "adm": 0,
+  "patch2": "",
+  "swap": 18,
+  "panel": "",
+  "panel2": "",
+  "words": 0,
+  "oafill": 0.0,
+  "back": 0,
+  "poke": [],
+  "stagger": 0,
+  "off0": 0,
+  "ring": [
+   2,
+   4,
+   6
+  ],
+  "offafter": 0,
+  "off1": 0,
+  "poke_t": 0,
+  "poke_stamp": 0,
+  "notes": [],
+  "vel": 1.0,
+  "jalt": "",
+  "ask": 0,
+  "f2panel": {},
+  "f2panel2": {},
+  "dump": "",
+  "mark": "periodic",
+  "spike": [],
+  "spike_e": 0
+ },
+ "results": {
+  "ENTRY 212000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 326728,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -11939,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 252554,
+     "over": -86113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      0
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      244986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      244986,
+      246605,
+      248222,
+      249841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       244986
+      ],
+      [
+       "before",
+       28620,
+       246605
+      ],
+      [
+       "before",
+       28620,
+       248222
+      ],
+      [
+       "before",
+       28620,
+       249841
+      ],
+      [
+       "end",
+       5645,
+       252554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 252399,
+     "over": -86268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      244929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      244929,
+      246513,
+      248095,
+      249679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       244929
+      ],
+      [
+       "before",
+       28620,
+       246513
+      ],
+      [
+       "before",
+       28620,
+       248095
+      ],
+      [
+       "before",
+       28620,
+       249679
+      ],
+      [
+       "end",
+       5645,
+       252399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 322488,
+     "over": -16179,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      238836
+     ],
+     "kills": 0,
+     "skips": 10,
+     "stolen": "00110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      238836,
+      278344,
+      317694,
+      319523
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       238836
+      ],
+      [
+       "other",
+       28939,
+       278072
+      ],
+      [
+       "before",
+       28620,
+       278344
+      ],
+      [
+       "other",
+       28939,
+       317424
+      ],
+      [
+       "before",
+       28620,
+       317694
+      ],
+      [
+       "before",
+       28620,
+       319523
+      ],
+      [
+       "end",
+       5645,
+       322488
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 326728,
+     "over": -11939,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26715,
+      1953,
+      599
+     ],
+     "mem_first": [
+      88,
+      838,
+      9,
+      243857
+     ],
+     "kills": 0,
+     "skips": 12,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      243857,
+      283211,
+      322560,
+      324076
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       243857
+      ],
+      [
+       "other",
+       28939,
+       282932
+      ],
+      [
+       "before",
+       28620,
+       283211
+      ],
+      [
+       "other",
+       28939,
+       322290
+      ],
+      [
+       "before",
+       28620,
+       322560
+      ],
+      [
+       "before",
+       28620,
+       324076
+      ],
+      [
+       "end",
+       5645,
+       326728
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 289367,
+     "over": -49300,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26523,
+      1967,
+      633
+     ],
+     "mem_first": [
+      152,
+      835,
+      13,
+      245053
+     ],
+     "kills": 0,
+     "skips": 15,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      245053,
+      283388,
+      284993,
+      286612
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       245053
+      ],
+      [
+       "other",
+       28939,
+       283133
+      ],
+      [
+       "before",
+       28620,
+       283388
+      ],
+      [
+       "before",
+       28620,
+       284993
+      ],
+      [
+       "before",
+       28620,
+       286612
+      ],
+      [
+       "end",
+       5645,
+       289367
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 215000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 328513,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -10154,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 255554,
+     "over": -83113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      247986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      247986,
+      249605,
+      251222,
+      252841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       247986
+      ],
+      [
+       "before",
+       28620,
+       249605
+      ],
+      [
+       "before",
+       28620,
+       251222
+      ],
+      [
+       "before",
+       28620,
+       252841
+      ],
+      [
+       "end",
+       5645,
+       255554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 255399,
+     "over": -83268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      247929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      247929,
+      249513,
+      251095,
+      252679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       247929
+      ],
+      [
+       "before",
+       28620,
+       249513
+      ],
+      [
+       "before",
+       28620,
+       251095
+      ],
+      [
+       "before",
+       28620,
+       252679
+      ],
+      [
+       "end",
+       5645,
+       255399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 288103,
+     "over": -50564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      241836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      241836,
+      281344,
+      283217,
+      285092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       241836
+      ],
+      [
+       "other",
+       28939,
+       281072
+      ],
+      [
+       "before",
+       28620,
+       281344
+      ],
+      [
+       "before",
+       28620,
+       283217
+      ],
+      [
+       "before",
+       28620,
+       285092
+      ],
+      [
+       "end",
+       5645,
+       288103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 328513,
+     "over": -10154,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      245324
+     ],
+     "kills": 0,
+     "skips": 13,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      245324,
+      284680,
+      324034,
+      325861
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       245324
+      ],
+      [
+       "other",
+       28939,
+       284403
+      ],
+      [
+       "before",
+       28620,
+       284680
+      ],
+      [
+       "other",
+       28939,
+       323755
+      ],
+      [
+       "before",
+       28620,
+       324034
+      ],
+      [
+       "before",
+       28620,
+       325861
+      ],
+      [
+       "end",
+       5645,
+       328513
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 291902,
+     "over": -46765,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26491,
+      1962,
+      633
+     ],
+     "mem_first": [
+      120,
+      838,
+      11,
+      246586
+     ],
+     "kills": 0,
+     "skips": 16,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      246586,
+      285935,
+      287554,
+      289159
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       246586
+      ],
+      [
+       "other",
+       28939,
+       285665
+      ],
+      [
+       "before",
+       28620,
+       285935
+      ],
+      [
+       "before",
+       28620,
+       287554
+      ],
+      [
+       "before",
+       28620,
+       289159
+      ],
+      [
+       "end",
+       5645,
+       291902
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 218000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 331513,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -7154,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 258554,
+     "over": -80113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      250986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      250986,
+      252605,
+      254222,
+      255841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       250986
+      ],
+      [
+       "before",
+       28620,
+       252605
+      ],
+      [
+       "before",
+       28620,
+       254222
+      ],
+      [
+       "before",
+       28620,
+       255841
+      ],
+      [
+       "end",
+       5645,
+       258554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 258399,
+     "over": -80268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      250929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      250929,
+      252513,
+      254095,
+      255679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       250929
+      ],
+      [
+       "before",
+       28620,
+       252513
+      ],
+      [
+       "before",
+       28620,
+       254095
+      ],
+      [
+       "before",
+       28620,
+       255679
+      ],
+      [
+       "end",
+       5645,
+       258399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 291103,
+     "over": -47564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      244836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      244836,
+      284344,
+      286217,
+      288092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       244836
+      ],
+      [
+       "other",
+       28939,
+       284072
+      ],
+      [
+       "before",
+       28620,
+       284344
+      ],
+      [
+       "before",
+       28620,
+       286217
+      ],
+      [
+       "before",
+       28620,
+       288092
+      ],
+      [
+       "end",
+       5645,
+       291103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 331513,
+     "over": -7154,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      248324
+     ],
+     "kills": 0,
+     "skips": 13,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      248324,
+      287680,
+      327034,
+      328861
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       248324
+      ],
+      [
+       "other",
+       28939,
+       287403
+      ],
+      [
+       "before",
+       28620,
+       287680
+      ],
+      [
+       "other",
+       28939,
+       326755
+      ],
+      [
+       "before",
+       28620,
+       327034
+      ],
+      [
+       "before",
+       28620,
+       328861
+      ],
+      [
+       "end",
+       5645,
+       331513
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 294902,
+     "over": -43765,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26491,
+      1962,
+      633
+     ],
+     "mem_first": [
+      120,
+      838,
+      11,
+      249586
+     ],
+     "kills": 0,
+     "skips": 16,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      249586,
+      288935,
+      290554,
+      292159
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       249586
+      ],
+      [
+       "other",
+       28939,
+       288665
+      ],
+      [
+       "before",
+       28620,
+       288935
+      ],
+      [
+       "before",
+       28620,
+       290554
+      ],
+      [
+       "before",
+       28620,
+       292159
+      ],
+      [
+       "end",
+       5645,
+       294902
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 220000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 333513,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -5154,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 260554,
+     "over": -78113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      252986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      252986,
+      254605,
+      256222,
+      257841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       252986
+      ],
+      [
+       "before",
+       28620,
+       254605
+      ],
+      [
+       "before",
+       28620,
+       256222
+      ],
+      [
+       "before",
+       28620,
+       257841
+      ],
+      [
+       "end",
+       5645,
+       260554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 260399,
+     "over": -78268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      252929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      252929,
+      254513,
+      256095,
+      257679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       252929
+      ],
+      [
+       "before",
+       28620,
+       254513
+      ],
+      [
+       "before",
+       28620,
+       256095
+      ],
+      [
+       "before",
+       28620,
+       257679
+      ],
+      [
+       "end",
+       5645,
+       260399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 293103,
+     "over": -45564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      246836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      246836,
+      286344,
+      288217,
+      290092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       246836
+      ],
+      [
+       "other",
+       28939,
+       286072
+      ],
+      [
+       "before",
+       28620,
+       286344
+      ],
+      [
+       "before",
+       28620,
+       288217
+      ],
+      [
+       "before",
+       28620,
+       290092
+      ],
+      [
+       "end",
+       5645,
+       293103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 333513,
+     "over": -5154,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      250324
+     ],
+     "kills": 0,
+     "skips": 13,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      250324,
+      289680,
+      329034,
+      330861
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       250324
+      ],
+      [
+       "other",
+       28939,
+       289403
+      ],
+      [
+       "before",
+       28620,
+       289680
+      ],
+      [
+       "other",
+       28939,
+       328755
+      ],
+      [
+       "before",
+       28620,
+       329034
+      ],
+      [
+       "before",
+       28620,
+       330861
+      ],
+      [
+       "end",
+       5645,
+       333513
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 296902,
+     "over": -41765,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26491,
+      1962,
+      633
+     ],
+     "mem_first": [
+      120,
+      838,
+      11,
+      251586
+     ],
+     "kills": 0,
+     "skips": 16,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      251586,
+      290935,
+      292554,
+      294159
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       251586
+      ],
+      [
+       "other",
+       28939,
+       290665
+      ],
+      [
+       "before",
+       28620,
+       290935
+      ],
+      [
+       "before",
+       28620,
+       292554
+      ],
+      [
+       "before",
+       28620,
+       294159
+      ],
+      [
+       "end",
+       5645,
+       296902
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 222000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 335513,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -3154,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 262554,
+     "over": -76113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      254986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      254986,
+      256605,
+      258222,
+      259841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       254986
+      ],
+      [
+       "before",
+       28620,
+       256605
+      ],
+      [
+       "before",
+       28620,
+       258222
+      ],
+      [
+       "before",
+       28620,
+       259841
+      ],
+      [
+       "end",
+       5645,
+       262554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 262399,
+     "over": -76268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      254929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      254929,
+      256513,
+      258095,
+      259679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       254929
+      ],
+      [
+       "before",
+       28620,
+       256513
+      ],
+      [
+       "before",
+       28620,
+       258095
+      ],
+      [
+       "before",
+       28620,
+       259679
+      ],
+      [
+       "end",
+       5645,
+       262399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 295103,
+     "over": -43564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      248836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      248836,
+      288344,
+      290217,
+      292092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       248836
+      ],
+      [
+       "other",
+       28939,
+       288072
+      ],
+      [
+       "before",
+       28620,
+       288344
+      ],
+      [
+       "before",
+       28620,
+       290217
+      ],
+      [
+       "before",
+       28620,
+       292092
+      ],
+      [
+       "end",
+       5645,
+       295103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 335513,
+     "over": -3154,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      252324
+     ],
+     "kills": 0,
+     "skips": 13,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      252324,
+      291680,
+      331034,
+      332861
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       252324
+      ],
+      [
+       "other",
+       28939,
+       291403
+      ],
+      [
+       "before",
+       28620,
+       291680
+      ],
+      [
+       "other",
+       28939,
+       330755
+      ],
+      [
+       "before",
+       28620,
+       331034
+      ],
+      [
+       "before",
+       28620,
+       332861
+      ],
+      [
+       "end",
+       5645,
+       335513
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 298902,
+     "over": -39765,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26491,
+      1962,
+      633
+     ],
+     "mem_first": [
+      120,
+      838,
+      11,
+      253586
+     ],
+     "kills": 0,
+     "skips": 16,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      253586,
+      292935,
+      294554,
+      296159
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       253586
+      ],
+      [
+       "other",
+       28939,
+       292665
+      ],
+      [
+       "before",
+       28620,
+       292935
+      ],
+      [
+       "before",
+       28620,
+       294554
+      ],
+      [
+       "before",
+       28620,
+       296159
+      ],
+      [
+       "end",
+       5645,
+       298902
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 224000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 337513,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -1154,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 264554,
+     "over": -74113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      256986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      256986,
+      258605,
+      260222,
+      261841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       256986
+      ],
+      [
+       "before",
+       28620,
+       258605
+      ],
+      [
+       "before",
+       28620,
+       260222
+      ],
+      [
+       "before",
+       28620,
+       261841
+      ],
+      [
+       "end",
+       5645,
+       264554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 264399,
+     "over": -74268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      256929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      256929,
+      258513,
+      260095,
+      261679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       256929
+      ],
+      [
+       "before",
+       28620,
+       258513
+      ],
+      [
+       "before",
+       28620,
+       260095
+      ],
+      [
+       "before",
+       28620,
+       261679
+      ],
+      [
+       "end",
+       5645,
+       264399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 297103,
+     "over": -41564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      250836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      250836,
+      290344,
+      292217,
+      294092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       250836
+      ],
+      [
+       "other",
+       28939,
+       290072
+      ],
+      [
+       "before",
+       28620,
+       290344
+      ],
+      [
+       "before",
+       28620,
+       292217
+      ],
+      [
+       "before",
+       28620,
+       294092
+      ],
+      [
+       "end",
+       5645,
+       297103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 337513,
+     "over": -1154,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      254324
+     ],
+     "kills": 0,
+     "skips": 13,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      254324,
+      293680,
+      333034,
+      334861
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       254324
+      ],
+      [
+       "other",
+       28939,
+       293403
+      ],
+      [
+       "before",
+       28620,
+       293680
+      ],
+      [
+       "other",
+       28939,
+       332755
+      ],
+      [
+       "before",
+       28620,
+       333034
+      ],
+      [
+       "before",
+       28620,
+       334861
+      ],
+      [
+       "end",
+       5645,
+       337513
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 300902,
+     "over": -37765,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26491,
+      1962,
+      633
+     ],
+     "mem_first": [
+      120,
+      838,
+      11,
+      255586
+     ],
+     "kills": 0,
+     "skips": 16,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      255586,
+      294935,
+      296554,
+      298159
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       255586
+      ],
+      [
+       "other",
+       28939,
+       294665
+      ],
+      [
+       "before",
+       28620,
+       294935
+      ],
+      [
+       "before",
+       28620,
+       296554
+      ],
+      [
+       "before",
+       28620,
+       298159
+      ],
+      [
+       "end",
+       5645,
+       300902
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 226000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 339513,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": 846,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 266554,
+     "over": -72113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      258986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      258986,
+      260605,
+      262222,
+      263841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       258986
+      ],
+      [
+       "before",
+       28620,
+       260605
+      ],
+      [
+       "before",
+       28620,
+       262222
+      ],
+      [
+       "before",
+       28620,
+       263841
+      ],
+      [
+       "end",
+       5645,
+       266554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 266399,
+     "over": -72268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      258929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      258929,
+      260513,
+      262095,
+      263679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       258929
+      ],
+      [
+       "before",
+       28620,
+       260513
+      ],
+      [
+       "before",
+       28620,
+       262095
+      ],
+      [
+       "before",
+       28620,
+       263679
+      ],
+      [
+       "end",
+       5645,
+       266399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 299103,
+     "over": -39564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      252836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      252836,
+      292344,
+      294217,
+      296092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       252836
+      ],
+      [
+       "other",
+       28939,
+       292072
+      ],
+      [
+       "before",
+       28620,
+       292344
+      ],
+      [
+       "before",
+       28620,
+       294217
+      ],
+      [
+       "before",
+       28620,
+       296092
+      ],
+      [
+       "end",
+       5645,
+       299103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 339513,
+     "over": 846,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      256324
+     ],
+     "kills": 0,
+     "skips": 13,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      256324,
+      295680,
+      335034,
+      336861
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       256324
+      ],
+      [
+       "other",
+       28939,
+       295403
+      ],
+      [
+       "before",
+       28620,
+       295680
+      ],
+      [
+       "other",
+       28939,
+       334755
+      ],
+      [
+       "before",
+       28620,
+       335034
+      ],
+      [
+       "before",
+       28620,
+       336861
+      ],
+      [
+       "end",
+       5645,
+       339513
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 302902,
+     "over": -35765,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      26491,
+      1962,
+      633
+     ],
+     "mem_first": [
+      120,
+      838,
+      11,
+      257586
+     ],
+     "kills": 0,
+     "skips": 16,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 29427,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      257586,
+      296935,
+      298554,
+      300159
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       257586
+      ],
+      [
+       "other",
+       28939,
+       296665
+      ],
+      [
+       "before",
+       28620,
+       296935
+      ],
+      [
+       "before",
+       28620,
+       298554
+      ],
+      [
+       "before",
+       28620,
+       300159
+      ],
+      [
+       "end",
+       5645,
+       302902
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  },
+  "ENTRY 228000": {
+   "started": 0,
+   "strikes": 1,
+   "worst_end": 304189,
+   "P - TAIL": 338667,
+   "worst over P - TAIL": -34478,
+   "heard_blocks": 0,
+   "blocks_killed": 0,
+   "ok": true,
+   "table": [
+    {
+     "b": 0,
+     "strike": false,
+     "heard": false,
+     "end": 268554,
+     "over": -70113,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      0,
+      0,
+      5
+     ],
+     "mem_first": [
+      152,
+      840,
+      13,
+      260986
+     ],
+     "kills": 0,
+     "skips": 4,
+     "stolen": "00000000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 4,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      260986,
+      262605,
+      264222,
+      265841
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       260986
+      ],
+      [
+       "before",
+       28620,
+       262605
+      ],
+      [
+       "before",
+       28620,
+       264222
+      ],
+      [
+       "before",
+       28620,
+       265841
+      ],
+      [
+       "end",
+       5645,
+       268554
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 1,
+     "strike": false,
+     "heard": false,
+     "end": 268399,
+     "over": -70268,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1507,
+      472
+     ],
+     "mem_first": [
+      152,
+      833,
+      13,
+      260929
+     ],
+     "kills": 0,
+     "skips": 8,
+     "stolen": "11110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 5,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      260929,
+      262513,
+      264095,
+      265679
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       260929
+      ],
+      [
+       "before",
+       28620,
+       262513
+      ],
+      [
+       "before",
+       28620,
+       264095
+      ],
+      [
+       "before",
+       28620,
+       265679
+      ],
+      [
+       "end",
+       5645,
+       268399
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 2,
+     "strike": true,
+     "heard": false,
+     "end": 301103,
+     "over": -37564,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25045,
+      1483,
+      473
+     ],
+     "mem_first": [
+      24,
+      837,
+      4,
+      254836
+     ],
+     "kills": 0,
+     "skips": 11,
+     "stolen": "01110000",
+     "gw": {
+      "WHOLE": 0,
+      "COST": 0,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 6,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      254836,
+      294344,
+      296217,
+      298092
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       254836
+      ],
+      [
+       "other",
+       28939,
+       294072
+      ],
+      [
+       "before",
+       28620,
+       294344
+      ],
+      [
+       "before",
+       28620,
+       296217
+      ],
+      [
+       "before",
+       28620,
+       298092
+      ],
+      [
+       "end",
+       5645,
+       301103
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 3,
+     "strike": false,
+     "heard": false,
+     "end": 304189,
+     "over": -34478,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25944,
+      1702,
+      550
+     ],
+     "mem_first": [
+      56,
+      838,
+      7,
+      258324
+     ],
+     "kills": 0,
+     "skips": 14,
+     "stolen": "00110000",
+     "gw": {
+      "WHOLE": 39236,
+      "COST": 39236,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 7,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      258324,
+      297680,
+      299562,
+      301435
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       258324
+      ],
+      [
+       "other",
+       28939,
+       297403
+      ],
+      [
+       "before",
+       28620,
+       297680
+      ],
+      [
+       "before",
+       28620,
+       299562
+      ],
+      [
+       "before",
+       28620,
+       301435
+      ],
+      [
+       "end",
+       5645,
+       304189
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    },
+    {
+     "b": 4,
+     "strike": false,
+     "heard": false,
+     "end": 303638,
+     "over": -35029,
+     "checks": 0,
+     "first_check": null,
+     "last_check": null,
+     "post_read": null,
+     "line": null,
+     "fired_at": null,
+     "post_fired": null,
+     "dead_times": [],
+     "post_held": 0,
+     "D": null,
+     "hard": 312706,
+     "mem_prev": [
+      25720,
+      1716,
+      584
+     ],
+     "mem_first": [
+      88,
+      838,
+      9,
+      258049
+     ],
+     "kills": 0,
+     "skips": 17,
+     "stolen": "00010000",
+     "gw": {
+      "WHOLE": 29313,
+      "COST": 29427,
+      "STRIKE": 0,
+      "CUTFP": 0,
+      "SFP": 0,
+      "FSTRUCK": 0,
+      "OKW": 8,
+      "OWHOLE": 0,
+      "OBASE": 16121856
+     },
+     "A_peak": null,
+     "A_level": null,
+     "dead": null,
+     "OA": null,
+     "WA": null,
+     "out_peak": 0.0,
+     "before": [
+      258049,
+      297403,
+      299276,
+      300895
+     ],
+     "after": [],
+     "ev": [
+      [
+       "before",
+       28620,
+       258049
+      ],
+      [
+       "other",
+       28939,
+       297124
+      ],
+      [
+       "before",
+       28620,
+       297403
+      ],
+      [
+       "before",
+       28620,
+       299276
+      ],
+      [
+       "before",
+       28620,
+       300895
+      ],
+      [
+       "end",
+       5645,
+       303638
+      ]
+     ],
+     "ask": null,
+     "killed": false
+    }
+   ],
+   "by_track_started": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "by_track_peak": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_trailing_zeros": {
+    "0": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "1": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "2": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ],
+    "3": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "by_track_step": {
+    "0": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "1": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "by_track_heard": {
+    "0": "......",
+    "1": "......",
+    "2": "......",
+    "3": "......"
+   }
+  }
+ }
+}

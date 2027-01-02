@@ -17153,3 +17153,142 @@ One hundred and seventy-six findings in one hundred reports. Decided since repor
 Standing asks: 1 nothing to carry across this pass (ORGAN's copy is RIFT's own; DN2 mk2 has no ORGAN). 2 the ledger read (updated 09:18 ET): two RIFT rows still "no answer found" (2026-12-05 L2 tables; 2026-12-19 the outside builder's ports, DENS and L1), both flagged before; the 12-30 "watch" row (whether RIFT removes the lost take's cause) is answered by 0.62-t24's `smp_pl_drop_unsaved` for the failed save's entry, and is QA's to update. 3 nothing new.
 
 Next, in this order: (1) 0.62-t24's candidate if it moves, and the decision on F176; (2) the twelve-ORGAN scene with a stock load on the priced clock, SAFE then OFF, and ORGAN's other stops; (3) directions 1 and 2 on stage 2's words on the priced clock (the rows of reports 73 to 79 were on instructions); (4) the delay's line with a bad word, run to where it comes round; (5) STRETCH and a loop's wrap at the edge on OFF.
+
+## 2027-01-01 evening (the scheduled 19:47 ET firing; no message): the hundred-and-first report: 0.62-t25's three SILT fixes attacked before its review: **they hold (the program is the model on every new branch; the three new state words heal)**; **F177 (function, small; GUARD SAFE; on the memory clock only): SILT's clear under a waiting note costs 38,100 to 39,200 cycles a block where it was sized for 20,833, and two never-run SILT tracks struck together end our part 846 past P - TAIL at ENTRY 226,000; trial CG (one constant, 0 bytes) keeps it 5,600 inside**; twelve ORGAN tracks under a climbing stock load after the copy: **12 of 12 up to ENTRY 140,000, SAFE and OFF alike**
+
+Measured on `wip/v0.62-t25` at `e792bb60e` (its committed objects; the bench's note of 19:38 ET says its DSP code is frozen there), in the auditor's SHARC bench, rebuilt this pass. Trial CG was built in the scratch tree only and thrown away. **Every table names its GUARD setting; SAFE first.** **The clock:** sections 2 and 3 have the runner's memory model on it (`AUD_MEM=34,160`: a DDR access 34 cycles, a line fill of the modelled data cache 160; the build session's fit to the owner's three photos, a fit and no proof). Section 1 has no clock at all (the program's own interpreter, `silt.bench.Dsp`: no stock image, no guard). HARD 312,706, P - TAIL 338,667 (K 1, TAIL 328,000). **No unit risk.** Nothing here stops 0.62-t25's gate: F177 is older than 0.62-t25 and is not made worse by it.
+
+### 0. Corrections of my own
+
+- None to an earlier finding.
+- **Report 100's OFF row for the tables in DDR left something out.** On GUARD OFF, before the copy is whole, the deadline fired on two blocks (130 and 131, three and four blocks after the second strike: KILLS + 2, the blocks end 320,582 and 320,497, 18,085 inside P - TAIL). My table said "4 blocks past HARD" and not that two of them were cut; the data file had it (`r100_o12_mem_summary.txt`, `kills 2`). Today's OFF run on `e792bb60e` repeats it to the cycle. It belongs to the tables-in-DDR phase (0.62-t23's steady state; on 0.62-t24 and later the first 163 ms after power-on), so it is one more piece of Q-R-19 as 0.62-t23 plays it on OFF, and nothing after the copy. SAFE: no cut block in either phase.
+- Report 81 listed "`CLEAR_WAIT` on the build's memory clock (its 512 more DDR writes a block)" as not run, and I did not come back to it until today. Section 2 is that run, five days late.
+
+### (a), (b) What is new since report 100
+
+- `rc/v0.62-t24` to `aeb0fd649`: report 100 taken. **F176: the doc corrected, the code left** (no source known, heals in 163 ms, nothing outside the room is touched; a count would cost room LIGATURE needs). Decided; I have nothing against it.
+- `wip/v0.62-t25` to `e792bb60e`: SILT's three faults (`f5ba25f3f`, `07f231ac9`: 742 bytes of DSP), PARK's sum by trial CF (`fd078dc0e`, `a7d940ef6`: F73 and F175 taken), DN2 mk2's check that every DSP jump reaches loaded code (`16017ccf6`, `33ebc0625`). `wip/ligature-trial`: a trial, never for a unit; not looked at.
+- No reply doc to me, no question.
+- **PARK's sum (F175's port): holds.** `gen_park_asm.py` is trial CF's form (rotated + (plain << 8) + plain; `R3` is free there, it is loaded again two lines on). `test/test_park_sums.py` and `test/test_dsp_calls_land.py` run here: 4 passed. Read and those tests; the runner's `park` scene is the build session's (it reports PASS on all sixteen tracks) and I did not run it again.
+
+### 1. (a) SILT's three fixes (`silt.live.DRIP_FREE`, `DRIP_SOFT`, `MORPH_GLIDE`, `TREMO_BITE`)
+
+**No GUARD setting enters this section** (no guard in this harness). Tool: `scripts/audit_silt_faults.py` (new; `cover`, `poke`, `renote`).
+
+**1.1 Is each new branch run by a scene, and is the program the model there?** `test_silts_faults_are_fixed_in_the_program_too` compares 560 blocks a panel and shows each switch changes the model. It does not show that the drip's new choice (`j = q`, "the quietest") ever runs: zeroing `bub_p` alone makes the model differ. So I counted, with two counters written into a copy of `live.py` in memory, over 1,500 blocks (1 s) with three notes and two note-offs:
+
+| panel | drips | times the quietest was taken | MORPH glide blocks | TREMO bite blocks | program against model |
+|---|---|---|---|---|---|
+| FLUID (default) | 1 | 0 | 0 | 0 | the same, bit for bit |
+| FLUID DENS 127 | 23 | 22 | 0 | 0 | the same |
+| FLUID DENS 127 COHE 127 VISC 0 GRAIN 127 PRESS 127 (the test's) | 284 | 315 | 0 | 0 | the same |
+| FLUID DENS 127 TREMO (the test's) | 23 | 22 | 0 | 0 | the same |
+| FLUID DENS 127 MASS-8 | 83 | 80 | 0 | 0 | the same |
+| FLUID DENS 127 SWARM MORPH 80 | 26 | 21 | 1,482 | 0 | the same |
+| FIBER MORPH 80 (the test's) | 0 | 0 | 1,482 | 0 | the same |
+| FIBER MORPH 127 MASS-8 | 0 | 0 | 1,482 | 0 | the same |
+| FIBER TREMO (the test's) | 0 | 0 | 0 | 1,482 | the same |
+| FIBER TREMO SWARM | 0 | 0 | 0 | 1,482 | the same |
+
+- Every new branch runs, and the program equals the model over all of it. The test's own FLUID panel takes the quietest drip 315 times a second, so its 560 blocks do cover the branch; the doubt was mine and is answered.
+- A default FLUID voice drips once a second. The fix is heard only with DENS up; that is the sound's design, not a fault.
+
+**1.2 Direction 2 on the three new words (`drk`, `drs1`, `mo_g`): forced under a held note, then watched.** One voice, the note on block 5, the word forced on block 60.
+
+| word | forced to | output | the words afterwards | a second note |
+|---|---|---|---|---|
+| `drk`, `drs1` | NaN, +Inf | finite on every block; the voice is silent from block 61 (the voice's own wipe) | 0, 0 | `drk`: plays (peak 0.23 against 0.28: another draw of drips); `drs1`: not run |
+| `drk`, `drs1` | 3e38, -3e38, 1e6 (`drs1` also 1,200) | finite; one burst at full scale (0.998; the output's tanh holds it), then the body rings down | fall by 0.9 a sample (from 3e38 to under 1 in 27 blocks); at the run's end they hold the last drip's own residue | `drk`: plays, still louder 340 blocks on (0.44 to 0.61 against 0.28: the body's ring, not the word); `drs1`: not run |
+| `drk`, `drs1` | 1.0 | finite; a loud drip (0.46 to 0.64 against 0.23 to 0.27) | as above | as the control |
+| `mo_g` | NaN, +Inf | finite; silent from block 60 (wiped) | 0 | not run |
+| `mo_g` | 3e38, -3e38 | finite, quieter (0.03 to 0.05 against 0.08) | 3.99e19 after 340 blocks: falling by 0.88 a block, about 700 blocks (0.46 s) to come home | not run |
+| `mo_g` | 1e6, 1,200, 1.0 | finite (0.08 to 0.10 against 0.08) | -81.6, the control's own value | not run |
+
+- **None of the three latches.** A non-finite word is wiped within the block; a finite wrong one decays at the fix's own rate. They are inside the words a new slot clears (`VOICE_WORDS`) and inside the copy to L1 (`MIR`, 136).
+- `mo_g` is not set at a note: a second note starts its glide from the last note's fragment (-133.9 cents at the strike in FIBER MORPH 80, where `mo_c` itself stood at -134.0 without the fix). The pitch at a strike is what it was before the fix to a tenth of a cent. On a voice that never played, the first note's offset comes in over about 8 blocks (-1.7, -3.2, -4.6 cents ...): 5 ms, under 30 cents. Not a finding.
+- **A note for the record, no action:** in the model `drk` and `drs1` come to rest at 5.6e-45 and 1.1e-44, not 0 (a float below the smallest normal one times 0.9 rounds back to itself). The SHARC has no such numbers and gives 0. The difference is 300 dB under anything heard, and the voice rests on its level, not on zeros. It is one more place where "the DSP is the model bit for bit" is the emulator's statement, not the chip's; earlier state words (`aval`) are the same.
+
+**1.3 In a tight frame** (`audit_post.py --scene s4`, `AUD_SPANEL='{"MAT":"FLUID","DENS":127,"COHE":127}'`, new; four SILT tracks, notes on blocks 2 and 32). A sounding FLUID voice of this panel costs **25,320 to 25,660** cycles a block on the memory clock, up to 28,200 on one track from block 48 on (its drips sounding; which part of the voice the 2,500 is I did not take apart). ENTRY 60,000, SAFE: four voices, 33 to 39 of 60 blocks heard on each (the rest is the first note's wait and FLUID's slow start), no block past HARD, worst end 89,315 inside P - TAIL. ENTRY 150,000, SAFE and OFF: three of four from the first strike; the fourth clears only once they are past their own clear (SAFE: heard from block 52; OFF: not within the run's 44 blocks); no cut block. WHOLE follows COST down within a block or two (38,063 on block 15, 26,159 on 18, 25,320 on 21, the clear ending between). The build session's +1 % a voice (44,348 against 43,895 on its clock) is not contradicted; I did not measure 0.62-t24 beside it.
+
+### 2. F177: SILT's clear under a waiting note, on the memory clock
+
+**F177 (function, small: our part ends past P - TAIL, by 846 cycles measured and under 1,500 by the sweep's step; GUARD SAFE; older than 0.62-t25, from `CLEAR_WAIT` of 0.62-t18 and my own trial BS; seen only with memory on the clock).**
+
+- **What `CLEAR_WAIT` rests on.** `live.py`: "the most that keeps such a block inside dlall's P/32 (no deadline check of its own); 1,024 took 22,574 of 20,833". That price is of 2026-12-27, two days before the memory model (F160). A SILT slot's lines are in DDR.
+- **What a clearing block costs today** (one voice; `WHOLE` as the next block reads it):
+
+| block | instruction clock | `AUD_MEM=34,160` |
+|---|---|---|
+| the slot's own clear, 512 words, no note | 2,199 to 2,875 | **26,043 to 26,719** |
+| a note waiting, 768 words (`CLEAR_WAIT`) | 2,944 to 2,972 | **38,063 to 39,236** |
+| the same voice sounding (FLUID DENS 127 COHE 127) | not run | 25,320 to 25,660 |
+
+  A clearing block with a note waiting costs half as much again as the sounding voice it waits for, and 17,200 to 18,400 more than the P/32 it was sized to stay inside. It has no deadline check (`checks 0` in every row).
+- **The smallest reproduction (GUARD SAFE).** `AUD_MEM=34,160 audit_post.py --scene s4 --every 30 --nb 6 --gmode 0 --entries 226000` (the panel does not matter: no voice sounds yet). Four SILT tracks that have never run, all struck on block 2. Block 3: two waiting voices are let in, 39,079 and 39,075; the second begins at 300,434 and **our part ends 339,513: 26,807 past HARD, 846 past P - TAIL.** No block is cut (`killed 0`): nothing in the clear looks at the clock.
+
+| GUARD | ENTRY | worst end of our part | against P - TAIL |
+|---|---|---|---|
+| **SAFE** | 212,000 | 326,728 | -11,939 |
+| **SAFE** | 218,000 | 331,513 | -7,154 |
+| **SAFE** | 222,000 (the owner's 14-FM reading) | 335,513 | **-3,154** |
+| **SAFE** | 224,000 | 337,513 | -1,154 |
+| **SAFE** | 226,000 | 339,513 | **+846** |
+| **SAFE** | 226,600 to 228,000 | 302,789 to 304,189 (the second voice is left out) | -35,878 and better |
+| **OFF** | 212,000, 215,000 | 321,768, 324,768 | -16,899, -13,899 |
+| **OFF** | 218,000 to 228,000 | 294,187 to 304,187 (one voice a block) | -44,480 to -34,480 |
+
+  The band is about 6,000 cycles of ENTRY wide for "past HARD by more than the reserve of 20,833" (220,000 to 226,000) and under 1,500 wide for "past P - TAIL" (about 225,200 to under 226,600). **OFF is clear of it** (it lets a voice in only before LIMIT). Coarser rows at 200,000 to 290,000 on SAFE: -8,409 at worst (290,000: nothing is let in and nothing clears, which is F147's old shape).
+- **Where a unit meets it, if the prices hold:** two or more SILT tracks that have not yet run (after a project load or MACHINE SEL, while the frame was too full for their 24 clearing blocks: F147), struck on the same step, with stock filling the frame to the owner's 14-FM level or a little over. One block, once per slot. What the unit does with 846 cycles past P - TAIL depends on how far stock's tail really is from its held peak on that block; I cannot measure that here. It is the same class as F172 (15,090 past, OFF) and much smaller.
+- **A second thing the same run shows (SAFE and OFF; not a new finding, F147's and F149's family with today's prices).** ENTRY 215,000, where one SILT voice fits: track 3 sounds from block 24; at the strike on block 32 two other tracks' waiting clears are let in ahead of it. **SAFE: the sounding voice is out from block 35 to the run's end** and the track that took its place clears (38,080 a block) and has not sounded by block 43. **OFF: the sounding voice has a hole of one block (33)** and the strikes never sound (`started 0/2` on three tracks). A strike that must first clear for 16 blocks outranks a voice that is sounding, and on this clock the clear costs more than the voice. `r101_s4_fluid_safe_215000_*`, `r101_s4_fluid_off_*`.
+- **Fix, smallest first.**
+  1. **Trial CG: `CLEAR_WAIT = 642 if LINE_PAD else 640`** (one constant; **0 bytes**, the object is the same size: `R10 = 0x302` becomes `0x282`). A note's wait on a never-run slot grows from 16 blocks to 20 (+2.7 ms, once per slot). Built and run: a waiting block costs **33,060 to 33,220**; the same sweep on SAFE:
+
+     | GUARD | ENTRY | today | trial CG |
+     |---|---|---|---|
+     | **SAFE** | 222,000 | -3,154 | -15,186 |
+     | **SAFE** | 226,000 | **+846** | -11,186 |
+     | **SAFE** | 230,000 | (second voice out) | -7,186 |
+     | **SAFE** | 231,600 (CG's own worst; the second voice is out from 232,200) | | **-5,586** |
+
+     OFF not run on CG (OFF is clear of it today and CG only makes the block smaller).
+  2. Not built: 512 (`CLEAR_WAIT = CLEAR_WORDS`: the wait back to 24 blocks, the block 26,700 to 27,900, about 8,500 inside by the same arithmetic), or the waiting block asked as what it costs (F149's point: the walk's `WAIT_STRUCK` does not see SILT's own `wait` word; that one costs DSP bytes).
+  3. By the comment's own rule (inside P/32 = 20,833) no size fits on this clock: 400 words would, and 512 is the slot's plain clear already. The rule itself needs a new sentence, whichever number is chosen.
+- **The runner scene that would hold it:** `lsoak`'s memory model on a scene of two never-run SILT tracks struck together with ENTRY stepped 222,000 to 232,000 in 600s, asserting our end under P - TAIL. `audit_post.py` does it in 100 s for eight entries.
+- **Harness limits, plainly.** (1) The whole finding stands on the model's price for a DDR *write* (34, and 160 for the line): the model was fitted to three photos of voices reading, and whether the chip fills a line before a write is not known to me. If writes are cheap, F177 is nothing and the 12-27 price stands. (2) The 768-word figure on the instruction clock here (2,944 to 2,972) is not the build session's 22,574 for 1,024: theirs ran from the slot's admission to the walk's end on the `dlall` scene. I do not reconcile the two; only the memory-clock rows carry the finding.
+
+### 3. Twelve ORGAN tracks under a stock load, after the copy is whole (report 100's carried item; Q-R-19)
+
+`AUD_MEM=34,160 AUD_RAMP=262:7000:6 audit_post.py --scene o12 --every 125 --nb 336 --entries 70000 --words 1` (`AUD_RAMP`, new: from block 262 the ENTRY climbs 7,000 every 6 blocks; the copy is whole from block 239). Twelve held notes on `jorgan`'s preset, as report 100.
+
+| GUARD | ENTRY | tracks heard | our part ends | against HARD |
+|---|---|---|---|---|
+| **SAFE** | 70,000 to 133,000 | **12 of 12**, every block | 234,253 to 299,641 | 13,065 under at the least |
+| **SAFE** | 140,000 | **12 of 12** | 306,641 | 6,065 under |
+| **SAFE** | 147,000 | 11 (track 11 leaves on the step's second block) | 303,620 | 9,086 under |
+| **SAFE** | 154,000 | 11 | 310,622 | 2,084 under |
+| **SAFE** | 161,000 (one block) | 10 (track 10 leaves) | 307,902 | 4,804 under |
+| **OFF** | 70,000 to 140,000 | **12 of 12**, every block | 234,346 to 306,650 | 6,056 under at the least |
+| **OFF** | 147,000, 154,000 | 11 (track 11, the same block as SAFE) | 303,628, 310,631 | 9,078, 2,075 under |
+| **OFF** | 161,000 (one block) | 10 (track 10) | 307,905 | 4,801 under |
+
+- **SAFE: all twelve hold up to ENTRY 140,000**, one voice leaves for each 14,000 after that, no block ends past HARD and no deadline fires on any step. A voice stays 10,692.
+- **OFF is SAFE's table to within 12 cycles**: the same tracks leave on the same blocks, no block past HARD, no deadline fired after the copy. (The run's two cut blocks, 130 and 131, are before the copy: see section 0.)
+- **What that is in stock tracks.** With twelve ORGAN tracks a project has four left. From the owner's one reading (14 FM tracks, ENTRY 222,000) against this scene's empty 70,000, a stock FM track is about 10,900, so four are about 113,600: **inside SAFE's twelve with 26,000 to spare**. That arithmetic is mine, from one photo; the step's edge (140,000) is measured.
+- Still not run: ORGAN's other stops (one preset, all pipes), the staircase downward (whether a voice left out comes back without a strike: report 100 says not on SAFE).
+
+### 4. Not run, and limits
+
+- 0.62-t24 beside 0.62-t25 for FLUID's cost; the runner's `silt` part and the build session's 8 x 8, 12 and mix counts (theirs; not repeated).
+- F177 with one voice at its own line (by the figures ENTRY near 265,000: more than a project with a SILT track can reach, so not run); F177 on LOOSE; trial CG on OFF; trial CG through the runner's `silt` part (a constant the model shares, so the program stays the model; not proven by a run).
+- `mo_g` with a second note after a poke; the pokes on MASS-8 and SWARM.
+- The jump check (`_check_calls_land`): its two tests run here, nothing more.
+- `wip/ligature-trial`: not looked at (a trial, never for a unit).
+- Directions 1 and 4: not touched. Direction 2: section 1.2, and WHOLE on the clear's last block. Direction 3: Q-R-19 (section 3), Q-R-20's family (section 2: a SILT note late or lost while a slot clears).
+
+### 5. Where the audit stands (2027-01-01, after the 19:47 pass)
+
+One hundred and seventy-seven findings in one hundred and one reports. Decided since report 100: **F176 (the doc corrected, the code left)**. Undecided: **F135, F144, F177**. Under the limit.
+
+Standing asks: 1 nothing to carry across (DN2 mk2 has no SILT; its own slot clears, if any are in DDR, would want the same look at today's prices: one line for the build session's next note to it, if it agrees with F177). 2 the ledger (updated 09:18 ET, unchanged since report 100): the two old RIFT rows as before; the 2026-12-05 "L2 tables" row is arguably answered by 0.62-t24's ORGAN copy, QA's to update. 3 nothing new.
+
+Next, in this order: (1) `rc/v0.62-t25` when it is pushed, and the decision on F177; (2) directions 1 and 2 on stage 2's words on the priced clock (the rows of reports 73 to 79 were on instructions); (3) every other block with no deadline check of its own, priced on the memory clock (the list `dlall` keeps: which of them write or read DDR in a loop); (4) ORGAN's other stops on the staircase; (5) the delay's line with a bad word; (6) STRETCH and a loop's wrap at the edge on OFF.

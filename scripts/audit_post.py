@@ -32,6 +32,7 @@ Scenes: s one SILT voice (its default panel); j:KIND one JUNCTION voice (KICK, S
 --cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
 """
 import json, sys, pathlib
+# AUD_SPANEL (2027-01-01, report 101) scenes s, sN: SILT's panel, e.g. AUD_SPANEL='{"MAT":"FLUID","DENS":127}'
 args = sys.argv[1:]
 def opt(name, default):
     if name in args:
@@ -122,6 +123,11 @@ def step_aud_post(init, sound, machines):
         def ent(E=E):
             if a.get("spike") and b_now["b"] in a["spike"]:      # --spike B[,B]:ENTRY : those blocks alone at ENTRY (one busy frame)
                 return a["spike_e"]
+            rp = __import__("os").environ.get("AUD_RAMP", "")    # AUD_RAMP=B0:STEP:EVERY (2027-01-01, report 101): from block B0 the ENTRY climbs STEP every EVERY blocks (a staircase, to find where a voice leaves)
+            if rp:
+                b0_, st_, ev_ = (int(x) for x in rp.split(":"))
+                if b_now["b"] >= b0_:
+                    return E + st_ * (1 + (b_now["b"] - b0_) // ev_)
             return a["e0"] if (a["e0"] and b_now["b"] < a["rise"]) else E
 
         # AUD_MEM=34,160 in the environment (2027-01-01, report 100): the runner's lsoak memory clock (LSOAK_MEM, F160's model: A cycles a DDR access, F a line
@@ -292,13 +298,13 @@ def step_aud_post(init, sound, machines):
                                  offs=((0,) if (a["off0"] and b == a["off0"]) else ()) + ((1,) if (a["off1"] and b == a["off1"]) else ()))   # --off0 B / --off1 B (2026-12-13, the nineteenth report): that track's note-off at block B (budget stage 2's released voice)
             if a["scene"] == "s":
                 from dnfw.silt import bench as SIB
-                return sl_frame(sound, machines, {0: (SIB.panel_knobs(), 55.0, 110)}, trig=tr)
+                return sl_frame(sound, machines, {0: (SIB.panel_knobs(**__import__("json").loads(__import__("os").environ.get("AUD_SPANEL", "{}"))), 55.0, 110)}, trig=tr)
             if a["scene"][0] == "s" and a["scene"][1:].isdigit():   # sN (2026-12-13, the eighteenth report; Q-R-20):
                 from dnfw.silt import bench as SIB                 # N SILT tracks, one note each, all struck on the strike
                 n_ = int(a["scene"][1:])                           # blocks (--stagger S: track t struck t * S blocks later)
                 sg_ = a["stagger"]
                 trn = tuple(t for t in range(n_) if (b - t * sg_) in strikes)
-                return sl_frame(sound, machines, {t: (SIB.panel_knobs(), 48.0 + 5 * t, 110) for t in range(n_)}, trig=trn)
+                return sl_frame(sound, machines, {t: (SIB.panel_knobs(**__import__("json").loads(__import__("os").environ.get("AUD_SPANEL", "{}"))), 48.0 + 5 * t, 110) for t in range(n_)}, trig=trn)
             if a["scene"][0] == "o" and a["scene"][1:].isdigit():   # oN (the eighteenth report; Q-R-19): N ORGAN tracks on
                 if "opanel" not in a:                              # jorgan's held pipe organ preset, all struck on the strike blocks
                     import importlib.util

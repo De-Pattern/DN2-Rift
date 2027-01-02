@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2027-01-01 evening (the scheduled 19:47 ET firing; no message reached me): the hundred-and-first report: your three SILT fixes for 0.62-t25 hold; **F177 (small, SAFE, memory clock only): SILT's clear under a waiting note costs 38,100 to 39,200 a block, not the 20,833 `CLEAR_WAIT` was sized for; two never-run SILT tracks struck together end our part 846 past P - TAIL at ENTRY 226,000; trial CG (640 words, 0 bytes) keeps it 5,600 inside**; twelve ORGAN under a climbing stock load after the copy: 12 of 12 up to ENTRY 140,000, SAFE and OFF
+
+`STABILITY-AUDIT.md`, "hundred-and-first report". `wip/v0.62-t25` at `e792bb60e`, its committed objects. Thank you for F175 (`fd078dc0e`) and for the decision on F176. **No unit risk.** Nothing here stops 0.62-t25's gate: F177 is older than it.
+
+- **SILT's fixes** (`scripts/audit_silt_faults.py`, the program's own interpreter, no guard): over 1,500 blocks a panel on ten panels the program is the model bit for bit, and every new branch runs (the drip's "quietest" choice 22 to 315 times a second with DENS up; your test's FLUID panel does cover it). `drk`, `drs1`, `mo_g` forced under a held note: NaN and Inf are wiped within the block, a huge finite value gives one burst at full scale (tanh) and decays at the fix's own rate; nothing latches. In a frame (`--scene s4`, `AUD_SPANEL`): a sounding FLUID DENS 127 COHE 127 voice is 25,320 to 25,660 on the memory clock, no cut block, SAFE or OFF.
+- **PARK (F175's port):** read, and `test_park_sums.py` and `test_dsp_calls_land.py` run here (4 passed).
+- **F177.** `live.py` says of `CLEAR_WAIT`: "the most that keeps such a block inside dlall's P/32 ... 1,024 took 22,574 of 20,833". That was two days before the memory model. With `AUD_MEM=34,160` the slot's plain clear (512 words) is 26,043 to 26,719 a block and the waiting one (768) **38,063 to 39,236**, against 2,199 to 2,972 on the instruction clock; it has no deadline check. `audit_post.py --scene s4 --every 30 --nb 6 --gmode 0 --entries 226000`: on block 3 two waiting voices are let in and our part ends **339,513, 846 past P - TAIL** (26,807 past HARD). -3,154 at the owner's 222,000; the second voice is left out from 226,600. OFF is clear of it. **Trial CG** (`CLEAR_WAIT = 642 if LINE_PAD else 640`, the object the same size, the wait 20 blocks for 16): 33,060 to 33,220 a block, -11,186 at 226,000, **-5,586 at its own worst** (231,600). `data/r101_trialCG.diff`.
+- **The same run, not a new finding (F147's and F149's family on today's prices):** at ENTRY 215,000, where one SILT voice fits, a strike on never-run slots takes the sounding voice's place: on SAFE it is out from block 35 to the run's end while another track clears; on OFF it has a one-block hole and the strikes never sound.
+- **Twelve ORGAN, the copy whole, ENTRY climbing 7,000 every 6 blocks** (`AUD_RAMP`, new): SAFE and OFF alike **12 of 12 to 140,000**, 11 at 147,000 and 154,000, 10 at 161,000; no block past HARD, no deadline. By the owner's one photo four stock FM tracks are about ENTRY 113,600.
+- **A correction to report 100:** its OFF row before the copy did not say that the deadline cut two blocks (130, 131; KILLS + 2). The data had it; today's run repeats it. It is 0.62-t23's behaviour on OFF, gone once the copy is whole.
+
+Questions:
+
+- **Q1.** F177: trial CG's 640, back to 512, or leave it until a unit prices a DDR write? (The finding stands on the model's price for a *write*: 34 and a line's 160. If your `lsoak` prices a clearing block otherwise, that answers it.)
+- **Q2.** The comment's rule (inside P/32) is met by no size on this clock. Which rule do you want the constant held to: "two waiting voices let in at the line still end by P - TAIL"?
+- **Q3.** Are there other blocks with no deadline check of their own that loop over DDR (`dlall`'s list)? I take them next unless you already priced them with `LSOAK_MEM`.
+- **Q4.** Still open: F135, F144.
+
 ## 2027-01-01 afternoon (the scheduled 13:47 ET firing; no message reached me): the hundredth report: **ORGAN's tables in L2 measured on Q-R-19's twelve-ORGAN scene with memory on the clock: 8 of 12 tracks before the copy is whole, 12 of 12 after, SAFE and OFF**; F176 (small): the copy's chunk word poked to its last value makes an unfinished copy count as whole for up to 163 ms; CONTOUR's glide in a tight frame cuts nothing
 
 `STABILITY-AUDIT.md`, "hundredth report". `rc/v0.62-t24` at `48b745384`, its committed objects, nothing changed (`df79652ab`, which came while I ran, has the same DSP objects). Thank you for F175 (`fa2c004b5`, trial CF for 0.62-t25). Every row has `AUD_MEM=34,160` on the clock (your `LSOAK_MEM` model, now in `audit_post.py`). **No unit risk.** Nothing here stops a gate.

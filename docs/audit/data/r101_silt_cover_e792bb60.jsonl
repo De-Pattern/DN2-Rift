@@ -1,0 +1,10 @@
+{"panel": "FLUID default", "blocks": 1500, "first_mismatch": null, "drip": 1, "swap": 0, "glide": 0, "bite": 0, "peak": 0.17405366897583008, "finite": true}
+{"panel": "FLUID DENS 127", "blocks": 1500, "first_mismatch": null, "drip": 23, "swap": 22, "glide": 0, "bite": 0, "peak": 0.2683801054954529, "finite": true}
+{"panel": "FLUID DENS 127 COHE 127 VISC 0 GRAIN 127 PRESS 127 (the test's)", "blocks": 1500, "first_mismatch": null, "drip": 284, "swap": 315, "glide": 0, "bite": 0, "peak": 0.7233460545539856, "finite": true}
+{"panel": "FLUID DENS 127 TREMO (the test's)", "blocks": 1500, "first_mismatch": null, "drip": 23, "swap": 22, "glide": 0, "bite": 0, "peak": 0.2140868902206421, "finite": true}
+{"panel": "FLUID DENS 127 MASS-8", "blocks": 1500, "first_mismatch": null, "drip": 83, "swap": 80, "glide": 0, "bite": 0, "peak": 0.2956870496273041, "finite": true}
+{"panel": "FLUID DENS 127 SWARM MORPH 80", "blocks": 1500, "first_mismatch": null, "drip": 26, "swap": 21, "glide": 1482, "bite": 0, "peak": 0.29068925976753235, "finite": true}
+{"panel": "FIBER MORPH 80 (the test's)", "blocks": 1500, "first_mismatch": null, "drip": 0, "swap": 0, "glide": 1482, "bite": 0, "peak": 0.2337975949048996, "finite": true}
+{"panel": "FIBER MORPH 127 MASS-8", "blocks": 1500, "first_mismatch": null, "drip": 0, "swap": 0, "glide": 1482, "bite": 0, "peak": 0.03530653566122055, "finite": true}
+{"panel": "FIBER TREMO (the test's)", "blocks": 1500, "first_mismatch": null, "drip": 0, "swap": 0, "glide": 0, "bite": 1482, "peak": 0.22489821910858154, "finite": true}
+{"panel": "FIBER TREMO SWARM", "blocks": 1500, "first_mismatch": null, "drip": 0, "swap": 0, "glide": 0, "bite": 1482, "peak": 0.20969215035438538, "finite": true}

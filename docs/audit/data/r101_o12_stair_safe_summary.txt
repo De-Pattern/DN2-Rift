@@ -1,0 +1,16 @@
+ENTRY 70000 blocks 253 .. 261 heard 12 .. 12 end 234253 .. 244319 past HARD 0 max vs HARD -68387 COST0 10594 fired ['None']
+ENTRY 77000 blocks 262 .. 267 heard 12 .. 12 end 242197 .. 242709 past HARD 0 max vs HARD -69997 COST0 10633 fired ['None']
+ENTRY 84000 blocks 268 .. 273 heard 12 .. 12 end 249872 .. 250466 past HARD 0 max vs HARD -62240 COST0 10693 fired ['None']
+ENTRY 91000 blocks 274 .. 279 heard 12 .. 12 end 257460 .. 257572 past HARD 0 max vs HARD -55134 COST0 10693 fired ['None']
+ENTRY 98000 blocks 280 .. 285 heard 12 .. 12 end 264580 .. 264642 past HARD 0 max vs HARD -48064 COST0 10693 fired ['None']
+ENTRY 105000 blocks 286 .. 291 heard 12 .. 12 end 271626 .. 271641 past HARD 0 max vs HARD -41065 COST0 10693 fired ['None']
+ENTRY 112000 blocks 292 .. 297 heard 12 .. 12 end 278625 .. 278643 past HARD 0 max vs HARD -34063 COST0 10693 fired ['None']
+ENTRY 119000 blocks 298 .. 303 heard 12 .. 12 end 285631 .. 285639 past HARD 0 max vs HARD -27067 COST0 10693 fired ['None']
+ENTRY 126000 blocks 304 .. 309 heard 12 .. 12 end 292625 .. 292640 past HARD 0 max vs HARD -20066 COST0 10692 fired ['None']
+ENTRY 133000 blocks 310 .. 315 heard 12 .. 12 end 299628 .. 299641 past HARD 0 max vs HARD -13065 COST0 10693 fired ['None']
+ENTRY 140000 blocks 316 .. 321 heard 12 .. 12 end 306629 .. 306641 past HARD 0 max vs HARD -6065 COST0 10692 fired ['None']
+ENTRY 147000 blocks 322 .. 327 heard 11 .. 12 end 303594 .. 303620 past HARD 0 max vs HARD -9086 COST0 10693 fired ['None']
+ENTRY 154000 blocks 328 .. 333 heard 11 .. 11 end 310608 .. 310622 past HARD 0 max vs HARD -2084 COST0 10692 fired ['None']
+ENTRY 161000 blocks 334 .. 334 heard 11 .. 11 end 307902 .. 307902 past HARD 0 max vs HARD -4804 COST0 10696 fired ['None']
+10 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.
+11 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.............
