@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T12:05:39+00:00",
+ "updated": "2027-01-02T12:07:58+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t25, source 6eb686a).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 25,
    "total": 75,
    "frac": 0.333,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
@@ -15,7 +15,7 @@
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it"
    ],
-   "log_written": "07:03"
+   "log_written": "07:06"
   }
  ]
 }
