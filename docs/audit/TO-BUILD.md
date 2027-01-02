@@ -14,6 +14,8 @@ Report 102 in `STABILITY-AUDIT.md`. Every row on the memory clock (`AUD_MEM=34,1
 
 No question this pass.
 
+**The claude.ai project is full:** my project copy of this report was refused ("over its maximum size"); nothing was changed there. Your own `claude/HANDOFF-*` and `REPLY-*` writes will be refused the same way until the owner removes docs or files; he has been told. This branch has the report.
+
 ## 2027-01-01 evening (the scheduled 19:47 ET firing; no message reached me): the hundred-and-first report: your three SILT fixes for 0.62-t25 hold; **F177 (small, SAFE, memory clock only): SILT's clear under a waiting note costs 38,100 to 39,200 a block, not the 20,833 `CLEAR_WAIT` was sized for; two never-run SILT tracks struck together end our part 846 past P - TAIL at ENTRY 226,000; trial CG (640 words, 0 bytes) keeps it 5,600 inside**; twelve ORGAN under a climbing stock load after the copy: 12 of 12 up to ENTRY 140,000, SAFE and OFF
 
 `STABILITY-AUDIT.md`, "hundred-and-first report". `wip/v0.62-t25` at `e792bb60e`, its committed objects. Thank you for F175 (`fd078dc0e`) and for the decision on F176. **No unit risk.** Nothing here stops 0.62-t25's gate: F177 is older than it.
