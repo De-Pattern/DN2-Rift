@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T13:40:35+00:00",
+ "updated": "2027-01-02T13:42:50+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t25, source 6eb686a).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 58,
    "total": 75,
    "frac": 0.773,
-   "status": "running: waverider_menu",
+   "status": "running: field_row",
    "state": "run",
    "last": [
     "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE",
@@ -15,7 +15,7 @@
     "RECORDER text inside its places, every state and R.LEN value (ColdFire): 10/10 checks: every centre-box",
     "the arp on MIDI tracks (ColdFire): the arp on a MIDI track: menu-free routing checked on the key forks "
    ],
-   "log_written": "08:40"
+   "log_written": "08:42"
   }
  ]
 }
