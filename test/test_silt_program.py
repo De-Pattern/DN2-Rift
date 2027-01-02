@@ -240,7 +240,7 @@ def test_a_lean_string_with_a_wrong_state_is_heard(monkeypatch):
 
 
 FAULTS = {  # 2027-01-01 (the owner: "fix those old silt elements"): panel, its switch in silt.live, the sharpest corner allowed (the second difference over its 99.9th percentile)
-    "drips_overlap": (dict(MAT="FLUID", DENS=127, COHE=127, VISC=0, GRAIN=127, PRESS=127), "DRIP_FREE", None),
+    "drips_overlap": (dict(MAT="FLUID", DENS=127, COHE=127, VISC=0, GRAIN=127, PRESS=127), "DRIP_FREE", 1.7),      # 1.34 with it, 2.09 without
     "drips_soft": (dict(MAT="FLUID", DENS=127, GEST="TREMO"), "DRIP_SOFT", 15.0),
     "morph": (dict(MAT="FIBER", MORPH=80), "MORPH_GLIDE", 5.0),
     "tremo": (dict(MAT="FIBER", GEST="TREMO"), "TREMO_BITE", None),

@@ -1,10 +1,10 @@
-"""SILT's three faults (the owner, 2027-01-01): FLUID's drips and MORPH's fragments click, TREMO on FIBER is near silent. The model (silt.live) as the DN2 drives it.
+"""SILT's three faults (the owner, 2027-01-01): FLUID's drips and MORPH's fragments clicked, TREMO on FIBER was near silent, until 0.62-t25. The model (silt.live) as the DN2 drives it.
 A click: the largest second difference of the output against its own 99.9th percentile. python scripts/silt_faults.py"""
 import sys, numpy as np
 sys.path.insert(0, "src")
 from dnfw.silt import live as LV, bench as B
-def play(secs=1.5, rel=0.3, note=60.0, seed=None, **kw):
-    v = LV.SlotVoice(seed or 0); k = B.panel_knobs(**kw); out = []
+def play(secs=1.5, rel=0.3, note=60.0, seed=0, **kw):
+    v = LV.SlotVoice(seed); k = B.panel_knobs(**kw); out = []
     for _ in range(20): v.dsp_block(k, False, note, 127, False)
     n, m = int(secs * 1500), int(rel * 1500)
     for b in range(n + m): out.append(np.asarray(v.dsp_block(k, b == 0, note, 127, b == n), dtype=np.float64).reshape(-1))

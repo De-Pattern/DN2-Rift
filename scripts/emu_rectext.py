@@ -292,6 +292,26 @@ def main() -> int:
     flex_state()
     put32(SEQ_PLAYING, 0)
 
+    # 0.62-t25 (its review, C3): FLEX REC's trig view (bn_sub 0) with SRC MAIN: its second line says MAIN IS OFF while INT TO MAIN is OFF, and only
+    # that line changes; with SRC IN nothing does
+    was = machine.uc.mem_read(0x80005360, 2)
+    view = {}
+    for src in (0, 1):
+        for mode in (2, 0):
+            call(lay["fx_set"], T, 0, src)
+            put32(lay["bn_sub"], 0)
+            put32(lay["rec_overlay"], 1)
+            machine.write(0x80005360, bytes([0, mode]))
+            view[src, mode] = show(f"flex_trigs_src{src}_int{mode}", True)
+    machine.write(0x80005360, bytes(was))
+    moved = view[1, 2] ^ view[1, 0]
+    rows_ = sorted({q[1] for q in moved})
+    cols_ = sorted({q[0] for q in view[1, 0] if rows_ and rows_[0] <= q[1] <= rows_[-1]})
+    check("0.62-t25: FLEX REC's trig view says MAIN IS OFF on its second line only, inside the screen; nothing with SRC IN",
+          bool(moved) and rows_[-1] - rows_[0] <= 6 and cols_[-1] <= 125 and view[0, 2] == view[0, 0], f"rows {rows_[:1]}..{rows_[-1:]}, x to {cols_[-1:]}, IN {len(view[0, 2] ^ view[0, 0])}")
+    call(lay["fx_set"], T, 0, 0)
+    put32(lay["bn_sub"], 1)
+
     # RIFT v0.17: REC BUS (smp_page.c, bn_sub 2): sixteen cells, two rows of eight (x0 = 6 + 15 * (k & 7),
     # canvas y1 40 / 21, y0 = y1 - 8; screen row = 63 - y). A track in the bus: its cell filled; out: empty;
     # a FLEX track out: struck (two diagonals). Every lit pixel is the title band (rows <= 9), a cell, its

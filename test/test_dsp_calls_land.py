@@ -11,8 +11,8 @@ from dnfw.waverider import dsp
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SHARC = ROOT / "csrc" / "waverider" / "sharc"
-LOADED = ["perc", "smp", "smear", "block_count", "entry_mark", "page_slip", "ping", "pvmix", "fascia", "mverb", "route"] + [n for n, on in (
-    ("a2f", _glc.ON), ("park", dsp.PARK), ("fxrest", dsp.FXREST), ("chrest", dsp.CHREST), ("metro", dsp.METRO), ("felt", dsp.FELT)) if on]
+# (the review of 0.62-t25, C6: from dsp.objects(), so a new object is checked without a word here; a2f is loaded only with GLASS's filters)
+LOADED = [n for n in dsp.objects() if (SHARC / f"{n}.asm").exists() and (n != "a2f" or _glc.ON)]
 
 
 @pytest.fixture(scope="module")
@@ -33,7 +33,7 @@ def test_every_absolute_jump_of_ours_lands_on_loaded_code(image):
             if not any(dsp.code_at(image, int(t, 16))):
                 lost.append(f"{name}.asm jumps to {t}")
     assert not lost, lost[:10]
-    assert seen > 100
+    assert seen > 100 and {"perc", "smp", "smear", "fascia", "mverb", "route", "pvmix", "park"} <= set(LOADED)
 
 
 def test_a_missing_object_is_refused(image):
