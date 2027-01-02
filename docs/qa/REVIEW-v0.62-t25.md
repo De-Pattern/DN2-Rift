@@ -4,8 +4,9 @@ Reviewer's pass of 2027-01-02, before the gate. Advisory: the build session deci
 
 **What was reviewed.** `rc/v0.62-t25` at `638bbab2` against `rc/v0.62-t24` (`aeb0fd64`, the source 0.62-t24 was gated
 from; the tag `v0.62-t24` is the announcement's commit on `main`): 10 commits, 17 hand-written files, `fascia.asm` and
-`park.asm` regenerated. No line from the build session reached this run: the branch was taken as the newest `rc/*`
-with no review.
+`park.asm` regenerated. The build session's line (version, branch, commit `638bbab2`, the last tag's source `aeb0fd64`; its DSP parts
+pass and the memory map is clean, its ColdFire steps were running) reached this run after both parts were pushed and
+names the same two commits.
 
 **How it was done: by reading, SILT's float model, and the unit tests that run without the emulators.** This session
 has no SHARC or ColdFire emulator, no selas and no stock file, so **no gate step, runner scene or emulator scenario
