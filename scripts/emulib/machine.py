@@ -72,6 +72,9 @@ class Machine:
         if os.environ.get("DNFW_HEAPTRAP") == "1":  # RIFT v0.54 (DN2 mk2's dc01bed): the allocator guard (emulib/heaptrap.py)
             from emulib.heaptrap import install as heap_install
             heap_install(self.uc)
+        if os.environ.get("DNFW_EXCTRAP") == "1":   # 2027-01-01: CPU exceptions (emulib/exctrap.py)
+            from emulib.exctrap import install as exc_install
+            exc_install(self.uc, self.m)
 
     def _bitrev_shim(self):
         """v0.34 (docs/timing-model.md): BITREV Dn (0x00C0..0x00C7, ColdFire ISA_C) is not
@@ -179,7 +182,7 @@ class Machine:
     # --- calling ----------------------------------------------------------
     def call(self, fn, *args, limit=20_000_000):
         """Enter `fn` with `args` as a `jsr` would, and stop at the return."""
-        from unicorn.m68k_const import UC_M68K_REG_A6, UC_M68K_REG_A7, UC_M68K_REG_D0
+        from unicorn.m68k_const import UC_M68K_REG_A6, UC_M68K_REG_A7, UC_M68K_REG_D0, UC_M68K_REG_PC
 
         frame = struct.pack(">I", self.ret) + b"".join(
             struct.pack(">I", a & 0xFFFFFFFF) for a in args)
@@ -187,6 +190,9 @@ class Machine:
         self.uc.reg_write(UC_M68K_REG_A7, STACK)
         self.uc.reg_write(UC_M68K_REG_A6, 0)
         self.uc.emu_start(fn, self.ret, count=limit)
+        pc = self.uc.reg_read(UC_M68K_REG_PC)
+        if pc != self.ret:                      # audit pass 47 (F103): count= spent, HALT or STOP is no return
+            raise RuntimeError(f"the call at {fn:#010x} stopped at {pc:#010x} before its return")
         return self.uc.reg_read(UC_M68K_REG_D0)
 
     def cost(self, fn, *args):

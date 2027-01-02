@@ -167,7 +167,7 @@ MNM_EXC_TREES = {"src/dnfw/mnm": "c27c4179af8142a94794fcafac097b5b99edd267",
 # module); its 366 golden cases are not collected at all (measured on v0.39's tree, 2026-11-05)
 MNM_EXC_REST = 8
 # 2026-12-21: files the unit step had never named (five of their tests had gone stale unseen); test_ungated.py keeps the list whole
-TESTS = ["test/test_lock_order.py", "test/test_park_sums.py", "test/test_dsp_calls_land.py", "test/test_shift_fix.py", "test/test_guard_chord_wait.py", "test/test_memmap_code.py", "test/test_pattern_heard.py", "test/test_asmopt.py", "test/test_usbmulti.py", "test/test_apopt.py", "test/test_fe3_ui.py", "test/test_naming.py",     # Fresh Eyes 3: the packer; the choices under a knob
+TESTS = ["test/test_lock_order.py", "test/test_exctrap.py", "test/test_park_sums.py", "test/test_dsp_calls_land.py", "test/test_shift_fix.py", "test/test_guard_chord_wait.py", "test/test_memmap_code.py", "test/test_pattern_heard.py", "test/test_asmopt.py", "test/test_usbmulti.py", "test/test_apopt.py", "test/test_fe3_ui.py", "test/test_naming.py",     # Fresh Eyes 3: the packer; the choices under a knob
          "test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py", "test/test_fascia2_morph.py",
          "test/test_fascia2_machines.py", "test/test_fascia2_program.py", "test/test_fascia2_slot.py",
          "test/test_ungated.py", "test/test_guard_asserts.py", "test/test_guard_jseed.py", "test/test_guard_words.py",
@@ -296,6 +296,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("cfframe", "the firmware's own frames, played on the DSP (ColdFire + SHARC)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
+       ("exctrap", "EXCTRAP: its negative control, and the harness's own interrupt entry (ColdFire)"),
        ("fineswap", "STRT/LEN/LOOP fine records swapped in and out (ColdFire)"),
        ("sampknob", "SAMP's knob as the Digitakt II's (ColdFire)"),
        ("fineknob", "STRT's knob against stock's fine FREQ (ColdFire)"),
@@ -400,7 +401,7 @@ def run(name, cmd, log_dir, env=None, cwd=ROOT, trace=None):
     out, _ = proc.communicate()
     LIVE.remove(proc)
     (log_dir / f"{name}.log").write_text(out)
-    trap = [ln for ln in out.splitlines() if ln.startswith(("LOWTRAP FAIL", "HEAPTRAP FAIL"))]   # (RIFT v0.54: and bad frees)
+    trap = [ln for ln in out.splitlines() if ln.startswith(("LOWTRAP FAIL", "HEAPTRAP FAIL", "EXCTRAP FAIL"))]   # (RIFT v0.54: and bad frees; 2027-01-02: and CPU exceptions)
     if trap:                                    # v0.46: a wild read fails the step it ran in
         LOWTRAP.setdefault(threading.get_ident(), []).append(f"{name}: {trap[0][:600]}")
     print(f"    rc {proc.returncode}, {round(time.time() - t)} s, log {log_dir / (name + '.log')}",
@@ -557,7 +558,7 @@ def main() -> int:
         ok, detail = body(tdir)
         wild = LOWTRAP.pop(threading.get_ident(), None)
         if wild:                                # v0.46: whatever the step found, a wild read fails it
-            ok, detail = False, "a read below 0x40000000 by our code (the v0.44 freeze's kind): " + "; ".join(wild)
+            ok, detail = False, "a read or store below 0x40000000 by our code (the v0.44 freeze's kind), a bad free or a CPU exception: " + "; ".join(wild)
         if ok:
             # v0.38: this script's own inputs are the same in a full run and an --only run: the
             # whole setup runs in both, and nothing after it may import a module of ours
@@ -981,7 +982,8 @@ def main() -> int:
         EMU_ENV = {"DT2_MAIN_IMG": str(pathlib.Path(os.environ["DT2_SECTIONS"]) / "section_3_MAIN_OS.bin"),
                    "DNFW_EMU_FLAGS": '{"weakptr": false}',
                    "DNFW_LOWTRAP": "1",   # v0.46: every emulator step traps wild reads (emulib/lowtrap.py)
-                   "DNFW_HEAPTRAP": "1"}  # RIFT v0.54 (DN2 mk2's dc01bed): and bad frees (emulib/heaptrap.py)
+                   "DNFW_HEAPTRAP": "1",  # RIFT v0.54 (DN2 mk2's dc01bed): and bad frees (emulib/heaptrap.py)
+                   "DNFW_EXCTRAP": "1"}   # 2027-01-02 (DN2 mk2's aece7f08): and CPU exceptions (emulib/exctrap.py)
         if "smp_tdm_sent" in lay:
             syms = work / "link16_syms.json"
             syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith(("smp_", "rec_"))}))
@@ -5558,6 +5560,23 @@ def main() -> int:
                           "so every other emulator step's HEAPTRAP can fail")
         later("heaptrap", "HEAPTRAP: its negative control (ColdFire)", "HEAPTRAP: its negative control (ColdFire)",
               [hp_cmd, sorted(EMU_ENV.items())], hp_body)
+
+        # 2027-01-02 (DN2 mk2's aece7f08 and c0cc6cbf; its audit's F102 to F104): EXCTRAP's negative control: the audio interrupt entered
+        # with no exception frame, a call that never returns, one that halts or stops, and a low store or load of ours must each fail
+        # their process; the interrupt entered with its frame raises nothing
+        xc_cmd = [a.venv, "-u", "scripts/emu_exctrap_control.py", "--root", ROOT, "--build", bdir, "--snapshot", snap,
+                  "--work", work / "exctrap"]
+
+        def xc_body(tdir):
+            rc, out = run("exctrap control", xc_cmd, logs, env=EMU_ENV, trace=tdir)
+            last = out.strip().splitlines()[-1] if out.strip() else ""
+            if rc != 0 or not last.startswith("PASS"):
+                return False, out[-900:]
+            return True, ("an interrupt entered with no frame fails its process (exit 96), and so do a call that never returns, halts or "
+                          "stops, and a low store or load of ours (exit 97); entered with its frame: nothing")
+        later("exctrap", "EXCTRAP: its negative control, and the harness's own interrupt entry (ColdFire)",
+              "EXCTRAP: its negative control, and the harness's own interrupt entry (ColdFire)",
+              [xc_cmd, sorted(EMU_ENV.items())], xc_body)
 
         # RIFT v0.53 (REVIEW-v0.53 M-B1): MSTR DRIVE LONGHAND's knob by stock's own path: the overdrive's target set,
         # stock's ISR (its smoother as the instrument computes it) builds the frame; STOCK: word 1320 follows the knob;

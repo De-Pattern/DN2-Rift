@@ -103,6 +103,7 @@ GETTER_RTS = 0x4003647C                 # rts of the machine-type getter 0x40036
 TRACK_GETTER_EXIT = 0x4004B81E          # getMachineType(track) 0x4004b7f2: the common exit
 ISR = 0x40025E36                        # the audio frame handler: modulation, frame, send
 ISR_RTE = 0x40027BC6                    # its only rte (docs/usbprobe.md)
+ISR_VECTOR = 191                        # the forced interrupt that enters it
 SEQ_ISR, SEQ_VECTOR = 0x400D987A, 121   # the sequencer's timer ISR (emu_jump.py)
 SEQ_CALLS_A_TICK = 4                    # its entries a tick (emu_jump.py, measured)
 HEAP_FREE = 0x40120270                  # the heap's free (operator delete 0x4001a0d2 jumps here)
@@ -2838,7 +2839,13 @@ def main() -> int:
         saved = [uc.reg_read(r) for r in regs]
         saved_pc = uc.reg_read(K.UC_M68K_REG_PC)
         sp = STACK_TOP - 0x100
-        machine.write(sp, struct.pack(">I", SENTINEL) + b"".join(struct.pack(">I", x) for x in args))
+        if fn == ISR and os.environ.get("DNFW_ISR_NOFRAME") != "1":
+            # audit pass 46 (F102, trial AZ): the exception frame the CPU pushes. Without one its rte popped the sentinel as
+            # the format and an old argument as the PC: one illegal instruction a period, in stock's default handler
+            # (DNFW_ISR_NOFRAME=1 is that entry again: emu_exctrap_control.py's control)
+            machine.write(sp, struct.pack(">HHI", 0x4000 | (ISR_VECTOR << 2), 0x2000, SENTINEL))
+        else:
+            machine.write(sp, struct.pack(">I", SENTINEL) + b"".join(struct.pack(">I", x) for x in args))
         machine.write(SENTINEL, bytes.fromhex("4e714e71"))
         uc.reg_write(K.UC_M68K_REG_A7, sp)
         counted["n"] = 0
@@ -2863,6 +2870,7 @@ def main() -> int:
                 uc.emu_start(fn, SENTINEL, count=limit)
         finally:
             spent = budget and stepper.left <= 0
+            end_pc = uc.reg_read(K.UC_M68K_REG_PC)     # audit pass 47 (F103, trial BA): where the call really ended
             if stepper is not None:
                 stepper.left = 0
             if h is not None:
@@ -2873,6 +2881,9 @@ def main() -> int:
             uc.reg_write(K.UC_M68K_REG_PC, saved_pc)
         if spent:
             raise RuntimeError(f"guest call {fn:#010x} ran past {limit:,} blocks without returning")
+        if end_pc != SENTINEL:                  # trial BA: count= spent, HALT (stock's fault printer ends in one), STOP
+            raise RuntimeError(f"guest call {fn:#010x} stopped at {end_pc:#010x} before its return "
+                               f"({counted['n']:,} instructions; digikit halt_vec {getattr(machine.m, 'halt_vec', None)})")
         return counted["n"]
 
     guest_call.returned = returned

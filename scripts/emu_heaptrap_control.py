@@ -30,7 +30,7 @@ def main() -> int:
     if not a.child:                             # the parent: run the bad free in a child, judge its end
         import subprocess
         r = subprocess.run([sys.executable, "-u", __file__, "--build", a.build, "--snapshot", a.snapshot, "--child"],
-                           capture_output=True, text=True, timeout=1500)
+                           capture_output=True, text=True, timeout=1500, env={**os.environ, "DNFW_EXCTRAP": "0"})   # (stock's free answers this pointer with its own illegal instruction: EXCTRAP would end the child first)
         seen = [ln for ln in r.stdout.splitlines() if ln.startswith("HEAPTRAP FAIL")]
         ok = r.returncode == 98 and bool(seen) and "inside the allocator's own state" in seen[0]
         print(f"child exit {r.returncode}; its guard line: {(seen[0][16:200] if seen else 'none')}", flush=True)

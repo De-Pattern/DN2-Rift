@@ -139,6 +139,12 @@ def main() -> int:
         uc.hook_add(UC_HOOK_CODE, reporter, begin=REPORTER, end=REPORTER)
         uc.hook_add(UC_HOOK_CODE, redraw, begin=REDRAW, end=REDRAW)
         uc.hook_add(UC_HOOK_CODE, frame, begin=profile.panel_diff, end=profile.panel_diff)
+        if os.environ.get("DNFW_HEAPTRAP") == "1":   # 2027-01-02 (DN2 mk2, 2026-12-05): the allocator guard (emulib/heaptrap.py)
+            from emulib.heaptrap import install as heap_install
+            heap_install(uc)
+        if os.environ.get("DNFW_EXCTRAP") == "1":    # 2027-01-02 (DN2 mk2's aece7f08): CPU exceptions (emulib/exctrap.py)
+            from emulib.exctrap import install as exc_install
+            exc_install(uc, out[0])
         from emulib.emacfix import install as emac_install   # DN2 mk2, 2026-12-23: fractional products (emulib/emacfix.py)
         emac_install()
         if a.usbcfg is not None:                     # USB CONFIG as saved, before the views are built (DN2 mk2, 2026-12-05)
