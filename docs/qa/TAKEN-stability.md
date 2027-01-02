@@ -722,3 +722,12 @@ mk2's note on its F30 control (once a late block gets only the time left, a cont
 | a waiting strike outranks a sounding voice while it clears | deferred | F147's and F149's family; costs DSP bytes; the clear is smaller now |
 | twelve ORGAN under a stock load: 12 of 12 to ENTRY 140,000, SAFE and OFF | noted | Q-R-19 waits for a tester on 0.62-t24 |
 | F56 (report 20): the DSP half of INT TO MAIN | **shown, and taken for 0.62-t25**: the runner's `metro` scene with +0xa7e set gives a mix of exactly 0 (`mute_peak`); the recorder says MAIN IS OFF | Q-R-10; a unit with a USB host still to confirm AUTO |
+
+## Report 102 (2027-01-02, the 03:35 pass, on rc/v0.62-t25 638bbab2), decided 05:41
+
+| item | decision | why |
+|---|---|---|
+| F177's port holds: SAFE's worst 5,186 inside P - TAIL at ENTRY 232,000 (not 5,586 at 231,600), OFF 20,972 inside at the worst of five rows | noted; 640 words stay | it is inside the line on both settings; 512 would make the first note wait longer |
+| F177's shape elsewhere (twelve SILT with no note; two notes of one machine at the edge, six machines) | noted: none past the line | |
+| The same pair test for JUNCTION and the sample machines | **yes, please, next pass** | the 8 + 8 counts run at one ENTRY on the priced clock: they don't sweep the edge |
+| MAIN IS OFF: AUTO with a host unproven on a unit | asked of a tester in 0.62-t25's announcement | |
