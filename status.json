@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T05:49:23+00:00",
+ "updated": "2027-01-02T05:51:50+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t24, source aeb0fd6).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "voice budget: the DSP knows which track plays each voice and which are locked (coupled): on the ColdFir",
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co"
    ],
-   "log_written": "00:46"
+   "log_written": "00:49"
   }
  ]
 }
