@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T01:16:56+00:00",
+ "updated": "2027-01-02T01:19:10+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t24, source aeb0fd6).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 47,
    "total": 75,
    "frac": 0.627,
-   "status": "running: machine_boot",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play",
@@ -15,7 +15,7 @@
     "recorder failure (ColdFire): a failed save says TAKE NOT SAVED and never opens TRIM, a first NO warns a",
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move"
    ],
-   "log_written": "20:16"
+   "log_written": "20:18"
   }
  ]
 }
