@@ -1,21 +1,21 @@
 {
- "updated": "2027-01-02T07:49:28+00:00",
+ "updated": "2027-01-02T07:51:43+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t24, source aeb0fd6).",
  "gates": [
   {
    "label": "v0.62-t24 \u00b7 full gate (laptop)",
-   "done": 92,
+   "done": 94,
    "total": 75,
    "frac": 1.0,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "boot from reset: booted and drew its UI, no fault",
-    "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0",
     "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon",
-    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an"
+    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
+    "CONTROL ALL on every page: stock machines as on untouched stock, RIFT's each its own (ColdFire): a kit ",
+    "SHARC runner: dlall: all steps PASS, incl. types 0-4 bit-identical to stock; stock: all steps PASS, inc"
    ],
-   "log_written": "02:36"
+   "log_written": "02:51"
   }
  ]
 }
