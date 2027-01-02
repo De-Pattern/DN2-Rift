@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2027-01-02
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 03:36 | this row's commit | **A firing at 03:35 ET (not one of the two daily times; no message reached this session so far): started.** The last row is "stopped" (the 19:47 pass of 01-01, report 101): no overlap. New since `408ea462e`: `rc/v0.62-t25` pushed at `638bbab25` (F177 taken in trial CG's form; the recorder's MAIN IS OFF line, `fa1760071`, Q-R-10 and F56); 0.62-t24 gated and published (02:57 ET); the bench says t25's DSP parts pass and the rc is up (03:34). A pass is being written; its closing row will say "stopped" | one session per pass | a row |
+
 ## 2027-01-01
 
 | time (ET) | commit | what | why | what it changes |
