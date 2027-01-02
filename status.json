@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T00:38:44+00:00",
+ "updated": "2027-01-02T00:40:56+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t24, source aeb0fd6).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 31,
    "total": 75,
    "frac": 0.413,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SILT (on FASCIA's records): MACHI",
@@ -15,7 +15,7 @@
     "CONTACT out of the build: a project's CONTACT track draws, pages and plays without a fault; MACHINE SEL",
     "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire"
    ],
-   "log_written": "19:38"
+   "log_written": "19:40"
   }
  ]
 }
