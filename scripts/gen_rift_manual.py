@@ -739,7 +739,9 @@ def build() -> str:
                "<b>STRESS</b> is a hidden macro, how near the matter is to failing, made from PRESS, ROSIN, INST, ROUGH and SCRAP. FIBER scratches and quivers, SKIN stiffens, SILT avalanches, FLUID drips faster. It has a soft ceiling so it stays musical.",
                "<b>Pairs to explore:</b> PRESS x ROSIN (stable to squeal); PRESS x SPEED (flautando to crushed); SPREAD x DRIFT x COHE (the cluster); SNAP x VISC on SKIN (pluck to thud); VISC x TENS x SPEED on FLUID (water to honey); GLISS x DIST x SHAPE (the glissando family); MODE MASS against MASS-8.",
                "The start sound is a gently bowed FIBER string, in tune. Page 4 is p-lockable per trig.",
-               "<b>Rewritten from scratch in 0.62-t12.</b> A released note now fades over a couple of seconds. A control that does nothing on the material you have chosen shows --. <b>Old SILT tracks</b> open with their knobs where they were and play the same kind of sound, <b>not the same sound</b>. Rubber, melts and drips are louder than they were: turn those tracks down first."))
+               "<b>Timing:</b> changing MAT between notes costs about 11 ms: a note on another material than the one still ringing starts that much later. Lock MAT on a step only where that doesn't matter. The start sound is bowed, so it swells in over about a tenth of a second; for short notes pick a struck gesture, SPICC or LEGNO.",
+               "<b>FLUID sinks in pitch as it melts</b>, more the lower TENS is and the higher the note. Turn TENS up to keep it in tune.",
+               "<b>Since 0.62-t25:</b> FLUID and MORPH no longer click. TREMO on FIBER is much louder than it was, in saved sounds too: turn LEV down on those tracks."))
     s.append(p(f"<span class=\"credit\">Concept: De-Pattern.{nolfo(SM)}</span>"))
     s.append(table(SM, SILT))
 
