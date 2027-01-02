@@ -1,0 +1,22 @@
+# report 102, 638bbab25, AUD_MEM=34,160, GUARD SAFE: twelve never-run SILT tracks, no note (AUD_STRIKE0=900); slots run a block, how many clear (cost over 10,000), by block where it changes
+== post s12 K 1.0 today GUARD SAFE ENTRY 60000: started 0/0, heard 0/200, killed blocks 0, worst end 276530
+  b  0   run  5 clearing(>10k)  5 end 264200 costs [26719, 26722, 26719, 26722, 26719]
+  b  1   run  6 clearing(>10k)  6 end 276144 costs [26043, 26046, 26043, 26046, 26043, 26722]
+  b 24   run  6 clearing(>10k)  1 end 150619 costs [1729, 1732, 1729, 1732, 1729, 25281]
+  b 25   run  6 clearing(>10k)  0 end 127070 costs [1729, 1732, 1729, 1732, 1729, 1732]
+  b 29   run 11 clearing(>10k)  5 end 266405 costs [1729, 1732, 1729, 1732, 1729, 1732, 26771, 26774, 26773, 26776, 26773]
+  b 53   run 12 clearing(>10k)  1 end 157165 costs [1729, 1732, 1729, 1732, 1729, 1732, 1751, 1754, 1753, 1756, 1753, 26776]
+  b 77   run 12 clearing(>10k)  0 end 129748 costs [1729, 1732, 1729, 1732, 1729, 1732, 1751, 1754, 1753, 1756, 1753, 1756]
+== post s12 K 1.0 today GUARD SAFE ENTRY 150000: started 0/0, heard 0/200, killed blocks 0, worst end 273834
+  b  0   run  2 clearing(>10k)  2 end 270833 costs [26719, 26722]
+  b 24   run  2 clearing(>10k)  0 end 215388 costs [1729, 1732]
+  b 29   run  4 clearing(>10k)  2 end 271319 costs [1729, 1732, 26771, 26774]
+  b 53   run  6 clearing(>10k)  2 end 272186 costs [1729, 1732, 1751, 1754, 26771, 26774]
+  b 77   run  8 clearing(>10k)  2 end 273043 costs [1729, 1732, 1751, 1754, 1751, 1754, 26771, 26774]
+  b101   run 10 clearing(>10k)  2 end 273834 costs [1729, 1732, 1729, 1732, 1751, 1754, 1751, 1754, 26773, 26776]
+  b125   run 11 clearing(>10k)  1 end 246770 costs [1729, 1732, 1729, 1732, 1729, 1732, 1751, 1754, 1753, 1756, 26773]
+  b126   run 12 clearing(>10k)  2 end 271490 costs [1729, 1732, 1729, 1732, 1729, 1732, 1751, 1754, 1753, 1756, 26054, 26776]
+  b149   run 12 clearing(>10k)  1 end 243253 costs [1729, 1732, 1729, 1732, 1729, 1732, 1729, 1732, 1753, 1756, 1753, 25305]
+  b150   run 12 clearing(>10k)  0 end 219704 costs [1729, 1732, 1729, 1732, 1729, 1732, 1729, 1732, 1753, 1756, 1753, 1756]
+== post s12 K 1.0 today GUARD SAFE ENTRY 222000: started 0/0, heard 0/30, killed blocks 0, worst end 287254
+  b  0   run  0 clearing(>10k)  0 end 287254 costs []

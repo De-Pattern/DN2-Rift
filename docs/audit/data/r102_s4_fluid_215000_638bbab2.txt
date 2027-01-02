@@ -1,0 +1,35 @@
+# report 102, 638bbab25, AUD_MEM=34,160: s4 FLUID DENS 127 COHE 127, ENTRY 215,000, strikes on 2, 32, 62
+## safe
+    track 0 by block: ................................................................  started 0/3
+    track 1 by block: ................................................................  started 0/3
+    track 2 by block: .............................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  started 2/3
+    track 3 by block: ................................................................  started 0/3
+    post s4 K 1.0 today GUARD SAFE ENTRY 215000: started 0/3, heard 0/64, killed blocks 0, worst end 319348 = P - TAIL -19319
+== post s4 K 1.0 today GUARD SAFE ENTRY 215000: started 0/3, heard 0/64, killed blocks 0, worst end 319348
+  b  0   run  0 clearing(>10k)  0 end 255554 costs []
+  b  2 S run  2 clearing(>10k)  2 end 313548 costs [33220, 33064]
+  b  4   run  1 clearing(>10k)  1 end 286351 costs [32064]
+  b  5   run  2 clearing(>10k)  2 end 319245 costs [32064, 32063]
+  b  7   run  1 clearing(>10k)  1 end 286235 costs [32064]
+  b 22   run  1 clearing(>10k)  0 end 261646 costs [7527]
+  b 23   run  1 clearing(>10k)  1 end 280278 costs [26159]
+  b 32 S run  2 clearing(>10k)  2 end 312184 costs [32520, 32364]
+  b 36   run  1 clearing(>10k)  1 end 278608 costs [25497]
+  b 62 S run  2 clearing(>10k)  2 end 312184 costs [32520, 32364]
+## off
+    track 0 by block: ................................................................  started 0/3
+    track 1 by block: ................................................................  started 0/3
+    track 2 by block: .............................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  started 2/3
+    track 3 by block: ................................................................  started 0/3
+    post s4 K 1.0 today GUARD OFF ENTRY 215000: started 0/3, heard 0/64, killed blocks 0, worst end 319349 = P - TAIL -19318
+== post s4 K 1.0 today GUARD OFF ENTRY 215000: started 0/3, heard 0/64, killed blocks 0, worst end 319349
+  b  0   run  1 clearing(>10k)  1 end 283343 costs [26719]
+  b  2 S run  2 clearing(>10k)  2 end 312826 costs [32515, 33063]
+  b  4   run  1 clearing(>10k)  1 end 286352 costs [32064]
+  b  5   run  2 clearing(>10k)  2 end 319246 costs [32064, 32063]
+  b  7   run  1 clearing(>10k)  1 end 286236 costs [32064]
+  b 22   run  1 clearing(>10k)  0 end 261647 costs [7527]
+  b 23   run  1 clearing(>10k)  1 end 280279 costs [26159]
+  b 32 S run  2 clearing(>10k)  2 end 312181 costs [32519, 32363]
+  b 36   run  1 clearing(>10k)  1 end 278609 costs [25497]
+  b 62 S run  2 clearing(>10k)  2 end 312181 costs [32519, 32363]

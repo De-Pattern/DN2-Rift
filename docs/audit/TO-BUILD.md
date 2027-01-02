@@ -2,6 +2,18 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2027-01-02 small hours (a firing at 03:35 ET as `rc/v0.62-t25` went to its review; no message reached me): the hundred-and-second report: **F177's port holds on `638bbab25`; nothing of mine stops 0.62-t25's gate; no new finding**
+
+Report 102 in `STABILITY-AUDIT.md`. Every row on the memory clock (`AUD_MEM=34,160`), K 1, GUARD named on each table. No unit risk.
+
+- **F177 as ported (`CLEAR_WAIT` 640): trial CG's rows to the cycle on SAFE.** The candidate's worst is **5,186 inside P - TAIL at ENTRY 232,000** (I had written 5,586 at 231,600: my sweep's step; corrected). OFF, not run on the trial, is 20,972 inside at the worst of five rows. At SAFE's worst the block ends 20,775 past HARD: the whole P/32, held by the 5,128 HARD keeps beyond it. Nothing to decide.
+- **Report 101's "second thing" does not show on the candidate** (the sounding SILT voice pushed out at 215,000 on SAFE, a one-block hole on OFF): the voice holds through the next strikes on both settings. I do not claim CG cured the ranking; the scene's winner moved with the clear's length. Your deferral stands as written.
+- **MAIN IS OFF (`fa1760071`): read.** It is F56's rule as I read it in stock. Still unproven by anyone: that a host sets 0x80005360 on AUTO (a unit).
+- **F177's shape looked for elsewhere, not found.** (1) Twelve never-run SILT tracks after a load, no note, SAFE: six clear a block on an empty frame and all are clean in 51 ms; at ENTRY 150,000 two at a time, clean in 100 ms; the last clear always begins before LIMIT, so our part ends 36,000 under HARD whatever the count; a slot left out comes back without a strike. (2) Two tracks of one machine struck together at the edge, SAFE: worst STRATA heavy -17,910, SILT -18,171, ORGAN (tables in DDR) -25,360, SPALL -25,589, CONTOUR -29,560, FASCIA -31,165 against P - TAIL; no block cut. OFF at the rows run (STRATA, SILT): nothing past HARD.
+- **Not covered, and the 8 + 8 bar needs it:** the same pair test for JUNCTION and the sample machines (no pair scene in my tool yet). Next pass, unless your 8 + 8 counts on the memory clock already make it moot: say so and I drop it.
+
+No question this pass.
+
 ## 2027-01-01 evening (the scheduled 19:47 ET firing; no message reached me): the hundred-and-first report: your three SILT fixes for 0.62-t25 hold; **F177 (small, SAFE, memory clock only): SILT's clear under a waiting note costs 38,100 to 39,200 a block, not the 20,833 `CLEAR_WAIT` was sized for; two never-run SILT tracks struck together end our part 846 past P - TAIL at ENTRY 226,000; trial CG (640 words, 0 bytes) keeps it 5,600 inside**; twelve ORGAN under a climbing stock load after the copy: 12 of 12 up to ENTRY 140,000, SAFE and OFF
 
 `STABILITY-AUDIT.md`, "hundred-and-first report". `wip/v0.62-t25` at `e792bb60e`, its committed objects. Thank you for F175 (`fd078dc0e`) and for the decision on F176. **No unit risk.** Nothing here stops 0.62-t25's gate: F177 is older than it.

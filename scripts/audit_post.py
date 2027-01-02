@@ -32,6 +32,7 @@ Scenes: s one SILT voice (its default panel); j:KIND one JUNCTION voice (KICK, S
 --cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
 """
 import json, sys, pathlib
+# AUD_STRIKE0=B (2027-01-02, report 102): the strike blocks are those with b % --every == B (default 2); B past --nb: no strike
 # AUD_SPANEL (2027-01-01, report 101) scenes s, sN: SILT's panel, e.g. AUD_SPANEL='{"MAT":"FLUID","DENS":127}'
 args = sys.argv[1:]
 def opt(name, default):
@@ -113,7 +114,7 @@ def step_aud_post(init, sound, machines):
     bell1 = (_pan(a["patch"], a["panel"]), 60.0, 1.0)
     bell2 = (_pan(a["patch2"] or a["patch"], a["panel2"]), 60.0, 1.0) if (a["patch2"] or a["panel2"]) else bell1   # --patch2 NAME --swap B: the slot's patch from block B on
     nb, every = a["nb"], a["every"]
-    strikes = [b for b in range(nb) if b % every == 2]
+    strikes = [b for b in range(nb) if b % every == int(__import__('os').environ.get('AUD_STRIKE0', '2'))]   # AUD_STRIKE0=B (2027-01-02, report 102): the strike blocks are b % --every == B, not 2 (B past --nb: no strike at all)
     res = {}
     for E in a["entries"]:
         b_now = {"b": 0}

@@ -1,0 +1,507 @@
+# report 102, 638bbab25, AUD_MEM=34,160: two tracks of one machine struck together on block 30 after a roomy start (scripts/audit_pair_strikes.sh)
+c2 GUARD SAFE ENTRY 200000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 260389 (P - TAIL -78278)
+c2 GUARD SAFE ENTRY 210000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 270389 (P - TAIL -68278)
+c2 GUARD SAFE ENTRY 220000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 280389 (P - TAIL -58278)
+c2 GUARD SAFE ENTRY 230000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 290389 (P - TAIL -48278)
+c2 GUARD SAFE ENTRY 240000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 300389 (P - TAIL -38278)
+c2 GUARD SAFE ENTRY 250000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 309107 (P - TAIL -29560)
+c2 GUARD SAFE ENTRY 260000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 294453 (P - TAIL -44214)
+c2 GUARD SAFE ENTRY 270000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 304453 (P - TAIL -34214)
+c2 GUARD SAFE ENTRY 280000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 314378 (P - TAIL -24289)
+c2 GUARD SAFE ENTRY 290000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 324105 (P - TAIL -14562)
+ff GUARD SAFE ENTRY 200000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 257588 (P - TAIL -81079)
+ff GUARD SAFE ENTRY 210000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 267588 (P - TAIL -71079)
+ff GUARD SAFE ENTRY 220000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 277588 (P - TAIL -61079)
+ff GUARD SAFE ENTRY 230000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 287588 (P - TAIL -51079)
+ff GUARD SAFE ENTRY 240000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 297502 (P - TAIL -41165)
+ff GUARD SAFE ENTRY 250000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 307502 (P - TAIL -31165)
+ff GUARD SAFE ENTRY 260000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 294462 (P - TAIL -44205)
+ff GUARD SAFE ENTRY 270000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 304462 (P - TAIL -34205)
+ff GUARD SAFE ENTRY 280000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 314389 (P - TAIL -24278)
+ff GUARD SAFE ENTRY 290000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 324117 (P - TAIL -14550)
+o2 GUARD SAFE ENTRY 200000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 272473 (P - TAIL -66194)
+o2 GUARD SAFE ENTRY 210000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 282473 (P - TAIL -56194)
+o2 GUARD SAFE ENTRY 220000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 292473 (P - TAIL -46194)
+o2 GUARD SAFE ENTRY 230000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 302473 (P - TAIL -36194)
+o2 GUARD SAFE ENTRY 240000 started 1/1 heard(track 0) 4/36 killed 0 worst_end 313307 (P - TAIL -25360)
+o2 GUARD SAFE ENTRY 250000 started 1/1 heard(track 0) 2/36 killed 0 worst_end 303738 (P - TAIL -34929)
+o2 GUARD SAFE ENTRY 260000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 294465 (P - TAIL -44202)
+o2 GUARD SAFE ENTRY 270000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 304465 (P - TAIL -34202)
+o2 GUARD SAFE ENTRY 280000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 314372 (P - TAIL -24295)
+o2 GUARD SAFE ENTRY 290000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 324081 (P - TAIL -14586)
+p2 GUARD SAFE ENTRY 200000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 263385 (P - TAIL -75282)
+p2 GUARD SAFE ENTRY 210000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 273385 (P - TAIL -65282)
+p2 GUARD SAFE ENTRY 220000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 283385 (P - TAIL -55282)
+p2 GUARD SAFE ENTRY 230000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 293385 (P - TAIL -45282)
+p2 GUARD SAFE ENTRY 240000 started 1/1 heard(track 0) 6/36 killed 0 worst_end 302154 (P - TAIL -36513)
+p2 GUARD SAFE ENTRY 250000 started 1/1 heard(track 0) 4/36 killed 0 worst_end 313078 (P - TAIL -25589)
+p2 GUARD SAFE ENTRY 260000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 294441 (P - TAIL -44226)
+p2 GUARD SAFE ENTRY 270000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 304441 (P - TAIL -34226)
+p2 GUARD SAFE ENTRY 280000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 314375 (P - TAIL -24292)
+p2 GUARD SAFE ENTRY 290000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 324111 (P - TAIL -14556)
+s2 GUARD OFF ENTRY 150000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 219120 (P - TAIL -119547)
+s2 GUARD OFF ENTRY 165000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 234120 (P - TAIL -104547)
+s2 GUARD OFF ENTRY 180000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 249120 (P - TAIL -89547)
+s2 GUARD OFF ENTRY 195000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 264120 (P - TAIL -74547)
+s2 GUARD OFF ENTRY 210000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 279120 (P - TAIL -59547)
+s2 GUARD OFF ENTRY 225000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 294120 (P - TAIL -44547)
+s2 GUARD SAFE ENTRY 200000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 269119 (P - TAIL -69548)
+s2 GUARD SAFE ENTRY 210000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 279119 (P - TAIL -59548)
+s2 GUARD SAFE ENTRY 220000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 289119 (P - TAIL -49548)
+s2 GUARD SAFE ENTRY 230000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 299119 (P - TAIL -39548)
+s2 GUARD SAFE ENTRY 240000 started 1/1 heard(track 0) 4/36 killed 0 worst_end 310612 (P - TAIL -28055)
+s2 GUARD SAFE ENTRY 250000 started 0/1 heard(track 0) 2/36 killed 0 worst_end 320496 (P - TAIL -18171)
+s2 GUARD SAFE ENTRY 252000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 303786 (P - TAIL -34881)
+s2 GUARD SAFE ENTRY 254000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 305786 (P - TAIL -32881)
+s2 GUARD SAFE ENTRY 256000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 307315 (P - TAIL -31352)
+s2 GUARD SAFE ENTRY 258000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 311657 (P - TAIL -27010)
+s2 GUARD SAFE ENTRY 260000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 313657 (P - TAIL -25010)
+s2 GUARD SAFE ENTRY 270000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 319579 (P - TAIL -19088)
+s2 GUARD SAFE ENTRY 272000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 307103 (P - TAIL -31564)
+s2 GUARD SAFE ENTRY 274000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 309103 (P - TAIL -29564)
+s2 GUARD SAFE ENTRY 276000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 311103 (P - TAIL -27564)
+s2 GUARD SAFE ENTRY 278000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 313103 (P - TAIL -25564)
+s2 GUARD SAFE ENTRY 280000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 314299 (P - TAIL -24368)
+s2 GUARD SAFE ENTRY 290000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 324107 (P - TAIL -14560)
+t2 GUARD OFF ENTRY 150000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 251162 (P - TAIL -87505)
+t2 GUARD OFF ENTRY 165000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 266162 (P - TAIL -72505)
+t2 GUARD OFF ENTRY 180000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 281162 (P - TAIL -57505)
+t2 GUARD OFF ENTRY 195000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 296162 (P - TAIL -42505)
+t2 GUARD OFF ENTRY 210000 started 1/1 heard(track 0) 4/36 killed 0 worst_end 309695 (P - TAIL -28972)
+t2 GUARD OFF ENTRY 225000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 294293 (P - TAIL -44374)
+t2 GUARD SAFE ENTRY 200000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 300320 (P - TAIL -38347)
+t2 GUARD SAFE ENTRY 210000 started 1/1 heard(track 0) 4/36 killed 0 worst_end 309694 (P - TAIL -28973)
+t2 GUARD SAFE ENTRY 220000 started 0/1 heard(track 0) 2/36 killed 0 worst_end 318757 (P - TAIL -19910)
+t2 GUARD SAFE ENTRY 222000 started 0/1 heard(track 0) 2/36 killed 0 worst_end 320757 (P - TAIL -17910)
+t2 GUARD SAFE ENTRY 224000 started 1/1 heard(track 0) 2/36 killed 0 worst_end 291460 (P - TAIL -47207)
+t2 GUARD SAFE ENTRY 226000 started 1/1 heard(track 0) 5/36 killed 0 worst_end 293126 (P - TAIL -45541)
+t2 GUARD SAFE ENTRY 228000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 262621 (P - TAIL -76046)
+t2 GUARD SAFE ENTRY 230000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 264621 (P - TAIL -74046)
+t2 GUARD SAFE ENTRY 240000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 274621 (P - TAIL -64046)
+t2 GUARD SAFE ENTRY 250000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 284621 (P - TAIL -54046)
+t2 GUARD SAFE ENTRY 260000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 294621 (P - TAIL -44046)
+t2 GUARD SAFE ENTRY 270000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 304621 (P - TAIL -34046)
+t2 GUARD SAFE ENTRY 280000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 314543 (P - TAIL -24124)
+t2 GUARD SAFE ENTRY 290000 started 0/1 heard(track 0) 0/36 killed 0 worst_end 324267 (P - TAIL -14400)
+
+# blocks 30 to 33 by entry: each slot's (begin, cost, next event: o run, e end of the walk, b left out)
+== t2 SAFE 200000 kills 0 worst 300320 -38347
+   b30 end 267125 (-71542) checks 8 slots(begin,cost,next) [(226741, 36798, 'o'), (263878, 3247, 'e')]
+   b31 end 300320 (-38347) checks 16 slots(begin,cost,next) [(229337, 36644, 'o'), (266331, 32390, 'o')]
+   b32 end 296389 (-42278) checks 16 slots(begin,cost,next) [(228872, 33035, 'o'), (262240, 32550, 'o')]
+   b33 end 295453 (-43214) checks 16 slots(begin,cost,next) [(227616, 33355, 'o'), (261304, 32550, 'o')]
+== t2 SAFE 210000 kills 0 worst 309694 -28973
+   b30 end 277126 (-61541) checks 8 slots(begin,cost,next) [(236741, 36798, 'o'), (273878, 3248, 'e')]
+   b31 end 279293 (-59374) checks 8 slots(begin,cost,next) [(239337, 36644, 'o'), (276331, 2962, 'e')]
+   b32 end 309694 (-28973) checks 16 slots(begin,cost,next) [(239937, 33035, 'o'), (273305, 32390, 'o')]
+   b33 end 305453 (-33214) checks 16 slots(begin,cost,next) [(237616, 33355, 'o'), (271304, 32550, 'o')]
+== t2 SAFE 220000 kills 0 worst 318757 -19910
+   b30 end 287126 (-51541) checks 8 slots(begin,cost,next) [(246741, 36798, 'o'), (283878, 3248, 'e')]
+   b31 end 289293 (-49374) checks 8 slots(begin,cost,next) [(249337, 36644, 'o'), (286331, 2962, 'e')]
+   b32 end 286268 (-52399) checks 8 slots(begin,cost,next) [(249937, 33035, 'o'), (283305, 2963, 'e')]
+   b33 end 318757 (-19910) checks 16 slots(begin,cost,next) [(248681, 33355, 'o'), (282369, 32389, 'o')]
+== t2 SAFE 230000 kills 0 worst 264621 -74046
+   b30 end 262133 (-76534) checks 0 slots(begin,cost,next) [(256741, 2145, 'b'), (258886, 3247, 'e')]
+   b31 end 263034 (-75633) checks 0 slots(begin,cost,next) [(257638, 2147, 'b'), (259785, 3249, 'e')]
+   b32 end 262084 (-76583) checks 0 slots(begin,cost,next) [(256752, 2115, 'b'), (258867, 3217, 'e')]
+   b33 end 262084 (-76583) checks 0 slots(begin,cost,next) [(256752, 2115, 'b'), (258867, 3217, 'e')]
+== t2 SAFE 240000 kills 0 worst 274621 -64046
+   b30 end 272133 (-66534) checks 0 slots(begin,cost,next) [(266741, 2145, 'b'), (268886, 3247, 'e')]
+   b31 end 273034 (-65633) checks 0 slots(begin,cost,next) [(267638, 2147, 'b'), (269785, 3249, 'e')]
+   b32 end 272084 (-66583) checks 0 slots(begin,cost,next) [(266752, 2115, 'b'), (268867, 3217, 'e')]
+   b33 end 272084 (-66583) checks 0 slots(begin,cost,next) [(266752, 2115, 'b'), (268867, 3217, 'e')]
+== t2 SAFE 250000 kills 0 worst 284621 -54046
+   b30 end 282135 (-56532) checks 0 slots(begin,cost,next) [(276741, 2146, 'b'), (278887, 3248, 'e')]
+   b31 end 283036 (-55631) checks 0 slots(begin,cost,next) [(277638, 2148, 'b'), (279786, 3250, 'e')]
+   b32 end 282086 (-56581) checks 0 slots(begin,cost,next) [(276752, 2116, 'b'), (278868, 3218, 'e')]
+   b33 end 282086 (-56581) checks 0 slots(begin,cost,next) [(276752, 2116, 'b'), (278868, 3218, 'e')]
+== t2 SAFE 260000 kills 0 worst 294621 -44046
+   b30 end 292135 (-46532) checks 0 slots(begin,cost,next) [(286741, 2146, 'b'), (288887, 3248, 'e')]
+   b31 end 293036 (-45631) checks 0 slots(begin,cost,next) [(287638, 2148, 'b'), (289786, 3250, 'e')]
+   b32 end 292086 (-46581) checks 0 slots(begin,cost,next) [(286752, 2116, 'b'), (288868, 3218, 'e')]
+   b33 end 292086 (-46581) checks 0 slots(begin,cost,next) [(286752, 2116, 'b'), (288868, 3218, 'e')]
+== t2 SAFE 270000 kills 0 worst 304621 -34046
+   b30 end 302135 (-36532) checks 0 slots(begin,cost,next) [(296741, 2146, 'b'), (298887, 3248, 'e')]
+   b31 end 303036 (-35631) checks 0 slots(begin,cost,next) [(297638, 2148, 'b'), (299786, 3250, 'e')]
+   b32 end 302086 (-36581) checks 0 slots(begin,cost,next) [(296752, 2116, 'b'), (298868, 3218, 'e')]
+   b33 end 302086 (-36581) checks 0 slots(begin,cost,next) [(296752, 2116, 'b'), (298868, 3218, 'e')]
+== t2 SAFE 280000 kills 0 worst 314543 -24124
+   b30 end 312109 (-26558) checks 0 slots(begin,cost,next) [(306746, 2146, 'b'), (308892, 3217, 'e')]
+   b31 end 313004 (-25663) checks 0 slots(begin,cost,next) [(307638, 2148, 'b'), (309786, 3218, 'e')]
+   b32 end 312086 (-26581) checks 0 slots(begin,cost,next) [(306752, 2116, 'b'), (308868, 3218, 'e')]
+   b33 end 312093 (-26574) checks 0 slots(begin,cost,next) [(306752, 2116, 'b'), (308868, 3225, 'e')]
+== t2 SAFE 290000 kills 0 worst 324267 -14400
+   b30 end 321988 (-16679) checks 0 slots(begin,cost,next) [(316746, 2070, 'b'), (318816, 3172, 'e')]
+   b31 end 322882 (-15785) checks 0 slots(begin,cost,next) [(317638, 2071, 'b'), (319709, 3173, 'e')]
+   b32 end 321996 (-16671) checks 0 slots(begin,cost,next) [(316752, 2071, 'b'), (318823, 3173, 'e')]
+   b33 end 322010 (-16657) checks 0 slots(begin,cost,next) [(316752, 2078, 'b'), (318830, 3180, 'e')]
+== t2 SAFE 222000 kills 0 worst 320757 -17910
+   b30 end 289126 (-49541) checks 8 slots(begin,cost,next) [(248741, 36798, 'o'), (285878, 3248, 'e')]
+   b31 end 291293 (-47374) checks 8 slots(begin,cost,next) [(251337, 36644, 'o'), (288331, 2962, 'e')]
+   b32 end 288268 (-50399) checks 8 slots(begin,cost,next) [(251937, 33035, 'o'), (285305, 2963, 'e')]
+   b33 end 320757 (-17910) checks 16 slots(begin,cost,next) [(250681, 33355, 'o'), (284369, 32389, 'o')]
+== t2 SAFE 224000 kills 0 worst 291460 -47207
+   b30 end 291126 (-47541) checks 8 slots(begin,cost,next) [(250741, 36798, 'o'), (287878, 3248, 'e')]
+   b31 end 289947 (-48720) checks 8 slots(begin,cost,next) [(253337, 1981, 'b'), (255318, 33030, 'o')]
+   b32 end 291460 (-47207) checks 8 slots(begin,cost,next) [(251195, 36804, 'o'), (288349, 3111, 'e')]
+   b33 end 289357 (-49310) checks 8 slots(begin,cost,next) [(252877, 33035, 'o'), (286245, 3112, 'e')]
+== t2 SAFE 226000 kills 0 worst 293126 -45541
+   b30 end 293126 (-45541) checks 8 slots(begin,cost,next) [(252741, 36798, 'o'), (289878, 3248, 'e')]
+   b31 end 291947 (-46720) checks 8 slots(begin,cost,next) [(255337, 1981, 'b'), (257318, 33030, 'o')]
+   b32 end 290093 (-48574) checks 8 slots(begin,cost,next) [(253195, 2109, 'b'), (255304, 33190, 'o')]
+   b33 end 290093 (-48574) checks 8 slots(begin,cost,next) [(253195, 2109, 'b'), (255304, 33190, 'o')]
+== t2 SAFE 228000 kills 0 worst 262621 -76046
+   b30 end 260133 (-78534) checks 0 slots(begin,cost,next) [(254741, 2145, 'b'), (256886, 3247, 'e')]
+   b31 end 261034 (-77633) checks 0 slots(begin,cost,next) [(255638, 2147, 'b'), (257785, 3249, 'e')]
+   b32 end 260084 (-78583) checks 0 slots(begin,cost,next) [(254752, 2115, 'b'), (256867, 3217, 'e')]
+   b33 end 260084 (-78583) checks 0 slots(begin,cost,next) [(254752, 2115, 'b'), (256867, 3217, 'e')]
+== s2 SAFE 200000 kills 0 worst 269119 -69548
+   b30 end 267278 (-71389) checks 8 slots(begin,cost,next) [(226663, 19457, 'o'), (246377, 19300, 'o')]
+   b31 end 269119 (-69548) checks 8 slots(begin,cost,next) [(230762, 18250, 'o'), (249267, 18253, 'o')]
+   b32 end 268003 (-70664) checks 8 slots(begin,cost,next) [(229804, 18171, 'o'), (248230, 18174, 'o')]
+   b33 end 267701 (-70966) checks 8 slots(begin,cost,next) [(229342, 18171, 'o'), (247768, 18334, 'o')]
+== s2 SAFE 210000 kills 0 worst 279119 -59548
+   b30 end 277278 (-61389) checks 8 slots(begin,cost,next) [(236663, 19457, 'o'), (256377, 19300, 'o')]
+   b31 end 279119 (-59548) checks 8 slots(begin,cost,next) [(240762, 18250, 'o'), (259267, 18253, 'o')]
+   b32 end 278003 (-60664) checks 8 slots(begin,cost,next) [(239804, 18171, 'o'), (258230, 18174, 'o')]
+   b33 end 277701 (-60966) checks 8 slots(begin,cost,next) [(239342, 18171, 'o'), (257768, 18334, 'o')]
+== s2 SAFE 220000 kills 0 worst 289119 -49548
+   b30 end 287278 (-51389) checks 8 slots(begin,cost,next) [(246663, 19457, 'o'), (266377, 19300, 'o')]
+   b31 end 289119 (-49548) checks 8 slots(begin,cost,next) [(250762, 18250, 'o'), (269267, 18253, 'o')]
+   b32 end 288003 (-50664) checks 8 slots(begin,cost,next) [(249804, 18171, 'o'), (268230, 18174, 'o')]
+   b33 end 287701 (-50966) checks 8 slots(begin,cost,next) [(249342, 18171, 'o'), (267768, 18334, 'o')]
+== s2 SAFE 230000 kills 0 worst 299119 -39548
+   b30 end 297278 (-41389) checks 8 slots(begin,cost,next) [(256663, 19457, 'o'), (276377, 19300, 'o')]
+   b31 end 299119 (-39548) checks 8 slots(begin,cost,next) [(260762, 18250, 'o'), (279267, 18253, 'o')]
+   b32 end 298003 (-40664) checks 8 slots(begin,cost,next) [(259804, 18171, 'o'), (278230, 18174, 'o')]
+   b33 end 297701 (-40966) checks 8 slots(begin,cost,next) [(259342, 18171, 'o'), (277768, 18334, 'o')]
+== s2 SAFE 240000 kills 0 worst 310612 -28055
+   b30 end 289626 (-49041) checks 4 slots(begin,cost,next) [(266663, 19457, 'o'), (286377, 3249, 'e')]
+   b31 end 291786 (-46881) checks 4 slots(begin,cost,next) [(269264, 19290, 'o'), (288824, 2962, 'e')]
+   b32 end 310612 (-28055) checks 8 slots(begin,cost,next) [(269857, 18253, 'o'), (288363, 18250, 'o')]
+   b33 end 308013 (-30654) checks 8 slots(begin,cost,next) [(269816, 18174, 'o'), (288243, 18171, 'o')]
+== s2 SAFE 250000 kills 0 worst 320496 -18171
+   b30 end 299626 (-39041) checks 4 slots(begin,cost,next) [(276663, 19457, 'o'), (296377, 3249, 'e')]
+   b31 end 301786 (-36881) checks 4 slots(begin,cost,next) [(279264, 19290, 'o'), (298824, 2962, 'e')]
+   b32 end 301326 (-37341) checks 4 slots(begin,cost,next) [(279857, 18253, 'o'), (298363, 2963, 'e')]
+   b33 end 320496 (-18171) checks 8 slots(begin,cost,next) [(279821, 18174, 'o'), (298248, 18249, 'o')]
+== s2 SAFE 260000 kills 0 worst 313657 -25010
+   b30 end 291977 (-46690) checks 0 slots(begin,cost,next) [(286663, 2065, 'b'), (288728, 3249, 'e')]
+   b31 end 310543 (-28124) checks 4 slots(begin,cost,next) [(287567, 19446, 'o'), (307292, 3251, 'e')]
+   b32 end 310889 (-27778) checks 4 slots(begin,cost,next) [(288378, 19290, 'o'), (307938, 2951, 'e')]
+   b33 end 294423 (-44244) checks 0 slots(begin,cost,next) [(289857, 1614, 'b'), (291471, 2952, 'e')]
+== s2 SAFE 270000 kills 0 worst 319579 -19088
+   b30 end 301977 (-36690) checks 0 slots(begin,cost,next) [(296663, 2065, 'b'), (298728, 3249, 'e')]
+   b31 end 302892 (-35775) checks 0 slots(begin,cost,next) [(297567, 2074, 'b'), (299641, 3251, 'e')]
+   b32 end 319579 (-19088) checks 4 slots(begin,cost,next) [(296681, 19446, 'o'), (316406, 3173, 'e')]
+   b33 end 303211 (-35456) checks 0 slots(begin,cost,next) [(298378, 1871, 'b'), (300249, 2962, 'e')]
+== s2 SAFE 280000 kills 0 worst 314299 -24368
+   b30 end 311920 (-26747) checks 0 slots(begin,cost,next) [(306668, 2034, 'b'), (308702, 3218, 'e')]
+   b31 end 312828 (-25839) checks 0 slots(begin,cost,next) [(307567, 2042, 'b'), (309609, 3219, 'e')]
+   b32 end 311942 (-26725) checks 0 slots(begin,cost,next) [(306681, 2042, 'b'), (308723, 3219, 'e')]
+   b33 end 311956 (-26711) checks 0 slots(begin,cost,next) [(306681, 2049, 'b'), (308730, 3226, 'e')]
+== s2 SAFE 290000 kills 0 worst 324107 -14560
+   b30 end 321828 (-16839) checks 0 slots(begin,cost,next) [(316668, 1988, 'b'), (318656, 3172, 'e')]
+   b31 end 322736 (-15931) checks 0 slots(begin,cost,next) [(317567, 1996, 'b'), (319563, 3173, 'e')]
+   b32 end 321850 (-16817) checks 0 slots(begin,cost,next) [(316681, 1996, 'b'), (318677, 3173, 'e')]
+   b33 end 321864 (-16803) checks 0 slots(begin,cost,next) [(316681, 2003, 'b'), (318684, 3180, 'e')]
+== s2 SAFE 252000 kills 0 worst 303786 -34881
+   b30 end 301626 (-37041) checks 4 slots(begin,cost,next) [(278663, 19457, 'o'), (298377, 3249, 'e')]
+   b31 end 303786 (-34881) checks 4 slots(begin,cost,next) [(281264, 19290, 'o'), (300824, 2962, 'e')]
+   b32 end 303326 (-35341) checks 4 slots(begin,cost,next) [(281857, 18253, 'o'), (300363, 2963, 'e')]
+   b33 end 303178 (-35489) checks 4 slots(begin,cost,next) [(281821, 18174, 'o'), (300248, 2930, 'e')]
+== s2 SAFE 254000 kills 0 worst 305786 -32881
+   b30 end 303626 (-35041) checks 4 slots(begin,cost,next) [(280663, 19457, 'o'), (300377, 3249, 'e')]
+   b31 end 305786 (-32881) checks 4 slots(begin,cost,next) [(283264, 19290, 'o'), (302824, 2962, 'e')]
+   b32 end 305326 (-33341) checks 4 slots(begin,cost,next) [(283857, 18253, 'o'), (302363, 2963, 'e')]
+   b33 end 305178 (-33489) checks 4 slots(begin,cost,next) [(283821, 18174, 'o'), (302248, 2930, 'e')]
+== s2 SAFE 256000 kills 0 worst 307315 -31352
+   b30 end 287977 (-50690) checks 0 slots(begin,cost,next) [(282663, 2065, 'b'), (284728, 3249, 'e')]
+   b31 end 306543 (-32124) checks 4 slots(begin,cost,next) [(283567, 19446, 'o'), (303292, 3251, 'e')]
+   b32 end 306889 (-31778) checks 4 slots(begin,cost,next) [(284378, 19290, 'o'), (303938, 2951, 'e')]
+   b33 end 307315 (-31352) checks 4 slots(begin,cost,next) [(285857, 18253, 'o'), (304363, 2952, 'e')]
+== s2 SAFE 258000 kills 0 worst 311657 -27010
+   b30 end 289977 (-48690) checks 0 slots(begin,cost,next) [(284663, 2065, 'b'), (286728, 3249, 'e')]
+   b31 end 308543 (-30124) checks 4 slots(begin,cost,next) [(285567, 19446, 'o'), (305292, 3251, 'e')]
+   b32 end 308889 (-29778) checks 4 slots(begin,cost,next) [(286378, 19290, 'o'), (305938, 2951, 'e')]
+   b33 end 292423 (-46244) checks 0 slots(begin,cost,next) [(287857, 1614, 'b'), (289471, 2952, 'e')]
+== s2 SAFE 272000 kills 0 worst 307103 -31564
+   b30 end 303977 (-34690) checks 0 slots(begin,cost,next) [(298663, 2065, 'b'), (300728, 3249, 'e')]
+   b31 end 304892 (-33775) checks 0 slots(begin,cost,next) [(299567, 2074, 'b'), (301641, 3251, 'e')]
+   b32 end 303942 (-34725) checks 0 slots(begin,cost,next) [(298681, 2042, 'b'), (300723, 3219, 'e')]
+   b33 end 303942 (-34725) checks 0 slots(begin,cost,next) [(298681, 2042, 'b'), (300723, 3219, 'e')]
+== s2 SAFE 274000 kills 0 worst 309103 -29564
+   b30 end 305977 (-32690) checks 0 slots(begin,cost,next) [(300663, 2065, 'b'), (302728, 3249, 'e')]
+   b31 end 306892 (-31775) checks 0 slots(begin,cost,next) [(301567, 2074, 'b'), (303641, 3251, 'e')]
+   b32 end 305942 (-32725) checks 0 slots(begin,cost,next) [(300681, 2042, 'b'), (302723, 3219, 'e')]
+   b33 end 305942 (-32725) checks 0 slots(begin,cost,next) [(300681, 2042, 'b'), (302723, 3219, 'e')]
+== s2 SAFE 276000 kills 0 worst 311103 -27564
+   b30 end 307977 (-30690) checks 0 slots(begin,cost,next) [(302663, 2065, 'b'), (304728, 3249, 'e')]
+   b31 end 308892 (-29775) checks 0 slots(begin,cost,next) [(303567, 2074, 'b'), (305641, 3251, 'e')]
+   b32 end 307942 (-30725) checks 0 slots(begin,cost,next) [(302681, 2042, 'b'), (304723, 3219, 'e')]
+   b33 end 307942 (-30725) checks 0 slots(begin,cost,next) [(302681, 2042, 'b'), (304723, 3219, 'e')]
+== s2 SAFE 278000 kills 0 worst 313103 -25564
+   b30 end 309977 (-28690) checks 0 slots(begin,cost,next) [(304663, 2065, 'b'), (306728, 3249, 'e')]
+   b31 end 310892 (-27775) checks 0 slots(begin,cost,next) [(305567, 2074, 'b'), (307641, 3251, 'e')]
+   b32 end 309942 (-28725) checks 0 slots(begin,cost,next) [(304681, 2042, 'b'), (306723, 3219, 'e')]
+   b33 end 309942 (-28725) checks 0 slots(begin,cost,next) [(304681, 2042, 'b'), (306723, 3219, 'e')]
+== o2 SAFE 200000 kills 0 worst 272473 -66194
+   b30 end 269421 (-69246) checks 28 slots(begin,cost,next) [(226650, 21018, 'o'), (247916, 19904, 'o')]
+   b31 end 272473 (-66194) checks 28 slots(begin,cost,next) [(230817, 20783, 'o'), (251846, 19028, 'o')]
+   b32 end 270872 (-67795) checks 28 slots(begin,cost,next) [(227980, 21698, 'o'), (249924, 19349, 'o')]
+   b33 end 270630 (-68037) checks 28 slots(begin,cost,next) [(227521, 21858, 'o'), (249625, 19406, 'o')]
+== o2 SAFE 210000 kills 0 worst 282473 -56194
+   b30 end 279421 (-59246) checks 28 slots(begin,cost,next) [(236650, 21018, 'o'), (257916, 19904, 'o')]
+   b31 end 282473 (-56194) checks 28 slots(begin,cost,next) [(240817, 20783, 'o'), (261846, 19028, 'o')]
+   b32 end 280872 (-57795) checks 28 slots(begin,cost,next) [(237980, 21698, 'o'), (259924, 19349, 'o')]
+   b33 end 280630 (-58037) checks 28 slots(begin,cost,next) [(237521, 21858, 'o'), (259625, 19406, 'o')]
+== o2 SAFE 220000 kills 0 worst 292473 -46194
+   b30 end 289421 (-49246) checks 28 slots(begin,cost,next) [(246650, 21018, 'o'), (267916, 19904, 'o')]
+   b31 end 292473 (-46194) checks 28 slots(begin,cost,next) [(250817, 20783, 'o'), (271846, 19028, 'o')]
+   b32 end 290872 (-47795) checks 28 slots(begin,cost,next) [(247980, 21698, 'o'), (269924, 19349, 'o')]
+   b33 end 290630 (-48037) checks 28 slots(begin,cost,next) [(247521, 21858, 'o'), (269625, 19406, 'o')]
+== o2 SAFE 230000 kills 0 worst 302473 -36194
+   b30 end 299421 (-39246) checks 28 slots(begin,cost,next) [(256650, 21018, 'o'), (277916, 19904, 'o')]
+   b31 end 302473 (-36194) checks 28 slots(begin,cost,next) [(260817, 20783, 'o'), (281846, 19028, 'o')]
+   b32 end 300872 (-37795) checks 28 slots(begin,cost,next) [(257980, 21698, 'o'), (279924, 19349, 'o')]
+   b33 end 300630 (-38037) checks 28 slots(begin,cost,next) [(257521, 21858, 'o'), (279625, 19406, 'o')]
+== o2 SAFE 240000 kills 0 worst 313307 -25360
+   b30 end 291164 (-47503) checks 14 slots(begin,cost,next) [(266650, 21018, 'o'), (287916, 3248, 'e')]
+   b31 end 293559 (-45108) checks 14 slots(begin,cost,next) [(269312, 21024, 'o'), (290597, 2962, 'e')]
+   b32 end 313307 (-25360) checks 28 slots(begin,cost,next) [(269093, 21108, 'o'), (290445, 18863, 'o')]
+   b33 end 292797 (-45870) checks 14 slots(begin,cost,next) [(267533, 21909, 'o'), (289686, 3111, 'e')]
+== o2 SAFE 250000 kills 0 worst 303738 -34929
+   b30 end 301164 (-37503) checks 14 slots(begin,cost,next) [(276650, 21018, 'o'), (297916, 3248, 'e')]
+   b31 end 303559 (-35108) checks 14 slots(begin,cost,next) [(279312, 21024, 'o'), (300597, 2962, 'e')]
+   b32 end 303408 (-35259) checks 14 slots(begin,cost,next) [(279093, 21108, 'o'), (300445, 2963, 'e')]
+   b33 end 303681 (-34986) checks 14 slots(begin,cost,next) [(278598, 21909, 'o'), (300751, 2930, 'e')]
+== o2 SAFE 260000 kills 0 worst 294465 -44202
+   b30 end 291953 (-46714) checks 0 slots(begin,cost,next) [(286650, 2055, 'b'), (288705, 3248, 'e')]
+   b31 end 292922 (-45745) checks 0 slots(begin,cost,next) [(287615, 2057, 'b'), (289672, 3250, 'e')]
+   b32 end 291914 (-46753) checks 0 slots(begin,cost,next) [(286671, 2025, 'b'), (288696, 3218, 'e')]
+   b33 end 291914 (-46753) checks 0 slots(begin,cost,next) [(286671, 2025, 'b'), (288696, 3218, 'e')]
+== o2 SAFE 270000 kills 0 worst 304465 -34202
+   b30 end 301953 (-36714) checks 0 slots(begin,cost,next) [(296650, 2055, 'b'), (298705, 3248, 'e')]
+   b31 end 302922 (-35745) checks 0 slots(begin,cost,next) [(297615, 2057, 'b'), (299672, 3250, 'e')]
+   b32 end 301914 (-36753) checks 0 slots(begin,cost,next) [(296671, 2025, 'b'), (298696, 3218, 'e')]
+   b33 end 301914 (-36753) checks 0 slots(begin,cost,next) [(296671, 2025, 'b'), (298696, 3218, 'e')]
+== o2 SAFE 280000 kills 0 worst 314372 -24295
+   b30 end 311927 (-26740) checks 0 slots(begin,cost,next) [(306655, 2055, 'b'), (308710, 3217, 'e')]
+   b31 end 312890 (-25777) checks 0 slots(begin,cost,next) [(307615, 2057, 'b'), (309672, 3218, 'e')]
+   b32 end 311914 (-26753) checks 0 slots(begin,cost,next) [(306671, 2025, 'b'), (308696, 3218, 'e')]
+   b33 end 311921 (-26746) checks 0 slots(begin,cost,next) [(306671, 2025, 'b'), (308696, 3225, 'e')]
+== o2 SAFE 290000 kills 0 worst 324081 -14586
+   b30 end 321806 (-16861) checks 0 slots(begin,cost,next) [(316655, 1979, 'b'), (318634, 3172, 'e')]
+   b31 end 322768 (-15899) checks 0 slots(begin,cost,next) [(317615, 1980, 'b'), (319595, 3173, 'e')]
+   b32 end 321824 (-16843) checks 0 slots(begin,cost,next) [(316671, 1980, 'b'), (318651, 3173, 'e')]
+   b33 end 321838 (-16829) checks 0 slots(begin,cost,next) [(316671, 1987, 'b'), (318658, 3180, 'e')]
+== p2 SAFE 200000 kills 0 worst 263385 -75282
+   b30 end 259963 (-78704) checks 14 slots(begin,cost,next) [(226664, 15795, 'o'), (242719, 15643, 'o')]
+   b31 end 263385 (-75282) checks 14 slots(begin,cost,next) [(230763, 15381, 'o'), (246402, 15384, 'o')]
+   b32 end 260760 (-77907) checks 14 slots(begin,cost,next) [(227525, 15607, 'o'), (243390, 15771, 'o')]
+   b33 end 260739 (-77928) checks 14 slots(begin,cost,next) [(227525, 15588, 'o'), (243371, 15769, 'o')]
+== p2 SAFE 210000 kills 0 worst 273385 -65282
+   b30 end 269963 (-68704) checks 14 slots(begin,cost,next) [(236664, 15795, 'o'), (252719, 15643, 'o')]
+   b31 end 273385 (-65282) checks 14 slots(begin,cost,next) [(240763, 15381, 'o'), (256402, 15384, 'o')]
+   b32 end 270760 (-67907) checks 14 slots(begin,cost,next) [(237525, 15607, 'o'), (253390, 15771, 'o')]
+   b33 end 270739 (-67928) checks 14 slots(begin,cost,next) [(237525, 15588, 'o'), (253371, 15769, 'o')]
+== p2 SAFE 220000 kills 0 worst 283385 -55282
+   b30 end 279963 (-58704) checks 14 slots(begin,cost,next) [(246664, 15795, 'o'), (262719, 15643, 'o')]
+   b31 end 283385 (-55282) checks 14 slots(begin,cost,next) [(250763, 15381, 'o'), (266402, 15384, 'o')]
+   b32 end 280760 (-57907) checks 14 slots(begin,cost,next) [(247525, 15607, 'o'), (263390, 15771, 'o')]
+   b33 end 280739 (-57928) checks 14 slots(begin,cost,next) [(247525, 15588, 'o'), (263371, 15769, 'o')]
+== p2 SAFE 230000 kills 0 worst 293385 -45282
+   b30 end 289963 (-48704) checks 14 slots(begin,cost,next) [(256664, 15795, 'o'), (272719, 15643, 'o')]
+   b31 end 293385 (-45282) checks 14 slots(begin,cost,next) [(260763, 15381, 'o'), (276402, 15384, 'o')]
+   b32 end 290760 (-47907) checks 14 slots(begin,cost,next) [(257525, 15607, 'o'), (273390, 15771, 'o')]
+   b33 end 290739 (-47928) checks 14 slots(begin,cost,next) [(257525, 15588, 'o'), (273371, 15769, 'o')]
+== p2 SAFE 240000 kills 0 worst 302154 -36513
+   b30 end 285967 (-52700) checks 7 slots(begin,cost,next) [(266664, 15795, 'o'), (282719, 3248, 'e')]
+   b31 end 302154 (-36513) checks 14 slots(begin,cost,next) [(269258, 15643, 'o'), (285174, 15381, 'o')]
+   b32 end 300739 (-37928) checks 14 slots(begin,cost,next) [(267573, 15704, 'o'), (283533, 15607, 'o')]
+   b33 end 300751 (-37916) checks 14 slots(begin,cost,next) [(267537, 15771, 'o'), (283564, 15588, 'o')]
+== p2 SAFE 250000 kills 0 worst 313078 -25589
+   b30 end 295967 (-42700) checks 7 slots(begin,cost,next) [(276664, 15795, 'o'), (292719, 3248, 'e')]
+   b31 end 298136 (-40531) checks 7 slots(begin,cost,next) [(279258, 15643, 'o'), (295174, 2962, 'e')]
+   b32 end 313078 (-25589) checks 14 slots(begin,cost,next) [(277578, 15704, 'o'), (293538, 15541, 'o')]
+   b33 end 296675 (-41992) checks 7 slots(begin,cost,next) [(277537, 15771, 'o'), (293564, 3111, 'e')]
+== p2 SAFE 260000 kills 0 worst 294441 -44226
+   b30 end 291979 (-46688) checks 0 slots(begin,cost,next) [(286664, 2067, 'b'), (288731, 3248, 'e')]
+   b31 end 292880 (-45787) checks 0 slots(begin,cost,next) [(287561, 2069, 'b'), (289630, 3250, 'e')]
+   b32 end 291930 (-46737) checks 0 slots(begin,cost,next) [(286675, 2037, 'b'), (288712, 3218, 'e')]
+   b33 end 291930 (-46737) checks 0 slots(begin,cost,next) [(286675, 2037, 'b'), (288712, 3218, 'e')]
+== p2 SAFE 270000 kills 0 worst 304441 -34226
+   b30 end 301979 (-36688) checks 0 slots(begin,cost,next) [(296664, 2067, 'b'), (298731, 3248, 'e')]
+   b31 end 302880 (-35787) checks 0 slots(begin,cost,next) [(297561, 2069, 'b'), (299630, 3250, 'e')]
+   b32 end 301930 (-36737) checks 0 slots(begin,cost,next) [(296675, 2037, 'b'), (298712, 3218, 'e')]
+   b33 end 301930 (-36737) checks 0 slots(begin,cost,next) [(296675, 2037, 'b'), (298712, 3218, 'e')]
+== p2 SAFE 280000 kills 0 worst 314375 -24292
+   b30 end 311953 (-26714) checks 0 slots(begin,cost,next) [(306669, 2067, 'b'), (308736, 3217, 'e')]
+   b31 end 312848 (-25819) checks 0 slots(begin,cost,next) [(307561, 2069, 'b'), (309630, 3218, 'e')]
+   b32 end 311930 (-26737) checks 0 slots(begin,cost,next) [(306675, 2037, 'b'), (308712, 3218, 'e')]
+   b33 end 311937 (-26730) checks 0 slots(begin,cost,next) [(306675, 2037, 'b'), (308712, 3225, 'e')]
+== p2 SAFE 290000 kills 0 worst 324111 -14556
+   b30 end 321832 (-16835) checks 0 slots(begin,cost,next) [(316669, 1991, 'b'), (318660, 3172, 'e')]
+   b31 end 322726 (-15941) checks 0 slots(begin,cost,next) [(317561, 1992, 'b'), (319553, 3173, 'e')]
+   b32 end 321840 (-16827) checks 0 slots(begin,cost,next) [(316675, 1992, 'b'), (318667, 3173, 'e')]
+   b33 end 321854 (-16813) checks 0 slots(begin,cost,next) [(316675, 1999, 'b'), (318674, 3180, 'e')]
+== c2 SAFE 200000 kills 0 worst 260389 -78278
+   b30 end 256870 (-81797) checks 14 slots(begin,cost,next) [(226661, 14334, 'o'), (241252, 14017, 'o')]
+   b31 end 260389 (-78278) checks 14 slots(begin,cost,next) [(230760, 13966, 'o'), (244981, 13809, 'o')]
+   b32 end 257631 (-81036) checks 14 slots(begin,cost,next) [(227522, 14126, 'o'), (241903, 14129, 'o')]
+   b33 end 257631 (-81036) checks 14 slots(begin,cost,next) [(227522, 14126, 'o'), (241903, 14129, 'o')]
+== c2 SAFE 210000 kills 0 worst 270389 -68278
+   b30 end 266870 (-71797) checks 14 slots(begin,cost,next) [(236661, 14334, 'o'), (251252, 14017, 'o')]
+   b31 end 270389 (-68278) checks 14 slots(begin,cost,next) [(240760, 13966, 'o'), (254981, 13809, 'o')]
+   b32 end 267631 (-71036) checks 14 slots(begin,cost,next) [(237522, 14126, 'o'), (251903, 14129, 'o')]
+   b33 end 267631 (-71036) checks 14 slots(begin,cost,next) [(237522, 14126, 'o'), (251903, 14129, 'o')]
+== c2 SAFE 220000 kills 0 worst 280389 -58278
+   b30 end 276870 (-61797) checks 14 slots(begin,cost,next) [(246661, 14334, 'o'), (261252, 14017, 'o')]
+   b31 end 280389 (-58278) checks 14 slots(begin,cost,next) [(250760, 13966, 'o'), (264981, 13809, 'o')]
+   b32 end 277631 (-61036) checks 14 slots(begin,cost,next) [(247522, 14126, 'o'), (261903, 14129, 'o')]
+   b33 end 277631 (-61036) checks 14 slots(begin,cost,next) [(247522, 14126, 'o'), (261903, 14129, 'o')]
+== c2 SAFE 230000 kills 0 worst 290389 -48278
+   b30 end 286870 (-51797) checks 14 slots(begin,cost,next) [(256661, 14334, 'o'), (271252, 14017, 'o')]
+   b31 end 290389 (-48278) checks 14 slots(begin,cost,next) [(260760, 13966, 'o'), (274981, 13809, 'o')]
+   b32 end 287631 (-51036) checks 14 slots(begin,cost,next) [(257522, 14126, 'o'), (271903, 14129, 'o')]
+   b33 end 287631 (-51036) checks 14 slots(begin,cost,next) [(257522, 14126, 'o'), (271903, 14129, 'o')]
+== c2 SAFE 240000 kills 0 worst 300389 -38278
+   b30 end 296870 (-41797) checks 14 slots(begin,cost,next) [(266661, 14334, 'o'), (281252, 14017, 'o')]
+   b31 end 300389 (-38278) checks 14 slots(begin,cost,next) [(270760, 13966, 'o'), (284981, 13809, 'o')]
+   b32 end 297631 (-41036) checks 14 slots(begin,cost,next) [(267522, 14126, 'o'), (281903, 14129, 'o')]
+   b33 end 297631 (-41036) checks 14 slots(begin,cost,next) [(267522, 14126, 'o'), (281903, 14129, 'o')]
+== c2 SAFE 250000 kills 0 worst 309107 -29560
+   b30 end 294500 (-44167) checks 7 slots(begin,cost,next) [(276661, 14334, 'o'), (291252, 3248, 'e')]
+   b31 end 309107 (-29560) checks 14 slots(begin,cost,next) [(279255, 14177, 'o'), (293702, 13806, 'o')]
+   b32 end 307677 (-30990) checks 14 slots(begin,cost,next) [(277570, 14289, 'o'), (292112, 13966, 'o')]
+   b33 end 307641 (-31026) checks 14 slots(begin,cost,next) [(277534, 14289, 'o'), (292076, 13966, 'o')]
+== c2 SAFE 260000 kills 0 worst 294453 -44214
+   b30 end 291973 (-46694) checks 0 slots(begin,cost,next) [(286661, 2064, 'b'), (288725, 3248, 'e')]
+   b31 end 292874 (-45793) checks 0 slots(begin,cost,next) [(287558, 2066, 'b'), (289624, 3250, 'e')]
+   b32 end 291924 (-46743) checks 0 slots(begin,cost,next) [(286672, 2034, 'b'), (288706, 3218, 'e')]
+   b33 end 291924 (-46743) checks 0 slots(begin,cost,next) [(286672, 2034, 'b'), (288706, 3218, 'e')]
+== c2 SAFE 270000 kills 0 worst 304453 -34214
+   b30 end 301973 (-36694) checks 0 slots(begin,cost,next) [(296661, 2064, 'b'), (298725, 3248, 'e')]
+   b31 end 302874 (-35793) checks 0 slots(begin,cost,next) [(297558, 2066, 'b'), (299624, 3250, 'e')]
+   b32 end 301924 (-36743) checks 0 slots(begin,cost,next) [(296672, 2034, 'b'), (298706, 3218, 'e')]
+   b33 end 301924 (-36743) checks 0 slots(begin,cost,next) [(296672, 2034, 'b'), (298706, 3218, 'e')]
+== c2 SAFE 280000 kills 0 worst 314378 -24289
+   b30 end 311947 (-26720) checks 0 slots(begin,cost,next) [(306666, 2064, 'b'), (308730, 3217, 'e')]
+   b31 end 312842 (-25825) checks 0 slots(begin,cost,next) [(307558, 2066, 'b'), (309624, 3218, 'e')]
+   b32 end 311924 (-26743) checks 0 slots(begin,cost,next) [(306672, 2034, 'b'), (308706, 3218, 'e')]
+   b33 end 311931 (-26736) checks 0 slots(begin,cost,next) [(306672, 2034, 'b'), (308706, 3225, 'e')]
+== c2 SAFE 290000 kills 0 worst 324105 -14562
+   b30 end 321826 (-16841) checks 0 slots(begin,cost,next) [(316666, 1988, 'b'), (318654, 3172, 'e')]
+   b31 end 322720 (-15947) checks 0 slots(begin,cost,next) [(317558, 1989, 'b'), (319547, 3173, 'e')]
+   b32 end 321834 (-16833) checks 0 slots(begin,cost,next) [(316672, 1989, 'b'), (318661, 3173, 'e')]
+   b33 end 321848 (-16819) checks 0 slots(begin,cost,next) [(316672, 1996, 'b'), (318668, 3180, 'e')]
+== ff SAFE 200000 kills 0 worst 257588 -81079
+   b30 end 257588 (-81079) checks 2 slots(begin,cost,next) [(226857, 15270, 'o'), (242605, 13358, 'o')]
+   b31 end 254500 (-84167) checks 2 slots(begin,cost,next) [(230835, 11272, 'o'), (242395, 10482, 'o')]
+   b32 end 239724 (-98943) checks 2 slots(begin,cost,next) [(227539, 5050, 'o'), (232877, 5224, 'o')]
+   b33 end 239736 (-98931) checks 2 slots(begin,cost,next) [(227539, 5054, 'o'), (232881, 5232, 'o')]
+== ff SAFE 210000 kills 0 worst 267588 -71079
+   b30 end 267588 (-71079) checks 2 slots(begin,cost,next) [(236857, 15270, 'o'), (252605, 13358, 'o')]
+   b31 end 264500 (-74167) checks 2 slots(begin,cost,next) [(240835, 11272, 'o'), (252395, 10482, 'o')]
+   b32 end 249724 (-88943) checks 2 slots(begin,cost,next) [(237539, 5050, 'o'), (242877, 5224, 'o')]
+   b33 end 249736 (-88931) checks 2 slots(begin,cost,next) [(237539, 5054, 'o'), (242881, 5232, 'o')]
+== ff SAFE 220000 kills 0 worst 277588 -61079
+   b30 end 277588 (-61079) checks 2 slots(begin,cost,next) [(246857, 15270, 'o'), (262605, 13358, 'o')]
+   b31 end 274500 (-64167) checks 2 slots(begin,cost,next) [(250835, 11272, 'o'), (262395, 10482, 'o')]
+   b32 end 259724 (-78943) checks 2 slots(begin,cost,next) [(247539, 5050, 'o'), (252877, 5224, 'o')]
+   b33 end 259736 (-78931) checks 2 slots(begin,cost,next) [(247539, 5054, 'o'), (252881, 5232, 'o')]
+== ff SAFE 230000 kills 0 worst 287588 -51079
+   b30 end 287588 (-51079) checks 2 slots(begin,cost,next) [(256857, 15270, 'o'), (272605, 13358, 'o')]
+   b31 end 284500 (-54167) checks 2 slots(begin,cost,next) [(260835, 11272, 'o'), (272395, 10482, 'o')]
+   b32 end 269724 (-68943) checks 2 slots(begin,cost,next) [(257539, 5050, 'o'), (262877, 5224, 'o')]
+   b33 end 269736 (-68931) checks 2 slots(begin,cost,next) [(257539, 5054, 'o'), (262881, 5232, 'o')]
+== ff SAFE 240000 kills 0 worst 297502 -41165
+   b30 end 285866 (-52801) checks 1 slots(begin,cost,next) [(266857, 15270, 'o'), (282605, 3261, 'e')]
+   b31 end 297502 (-41165) checks 2 slots(begin,cost,next) [(269518, 15106, 'o'), (284927, 10952, 'o')]
+   b32 end 286447 (-52220) checks 2 slots(begin,cost,next) [(268046, 11442, 'o'), (279774, 5050, 'o')]
+   b33 end 279738 (-58929) checks 2 slots(begin,cost,next) [(267551, 5224, 'o'), (273061, 5054, 'o')]
+== ff SAFE 250000 kills 0 worst 307502 -31165
+   b30 end 295866 (-42801) checks 1 slots(begin,cost,next) [(276857, 15270, 'o'), (292605, 3261, 'e')]
+   b31 end 307502 (-31165) checks 2 slots(begin,cost,next) [(279518, 15106, 'o'), (294927, 10952, 'o')]
+   b32 end 296447 (-42220) checks 2 slots(begin,cost,next) [(278046, 11442, 'o'), (289774, 5050, 'o')]
+   b33 end 289738 (-48929) checks 2 slots(begin,cost,next) [(277551, 5224, 'o'), (283061, 5054, 'o')]
+== ff SAFE 260000 kills 0 worst 294462 -44205
+   b30 end 292392 (-46275) checks 0 slots(begin,cost,next) [(286857, 2274, 'b'), (289131, 3261, 'e')]
+   b31 end 293361 (-45306) checks 0 slots(begin,cost,next) [(287822, 2276, 'b'), (290098, 3263, 'e')]
+   b32 end 292353 (-46314) checks 0 slots(begin,cost,next) [(286878, 2244, 'b'), (289122, 3231, 'e')]
+   b33 end 292353 (-46314) checks 0 slots(begin,cost,next) [(286878, 2244, 'b'), (289122, 3231, 'e')]
+== ff SAFE 270000 kills 0 worst 304462 -34205
+   b30 end 302392 (-36275) checks 0 slots(begin,cost,next) [(296857, 2274, 'b'), (299131, 3261, 'e')]
+   b31 end 303361 (-35306) checks 0 slots(begin,cost,next) [(297822, 2276, 'b'), (300098, 3263, 'e')]
+   b32 end 302353 (-36314) checks 0 slots(begin,cost,next) [(296878, 2244, 'b'), (299122, 3231, 'e')]
+   b33 end 302353 (-36314) checks 0 slots(begin,cost,next) [(296878, 2244, 'b'), (299122, 3231, 'e')]
+== ff SAFE 280000 kills 0 worst 314389 -24278
+   b30 end 312366 (-26301) checks 0 slots(begin,cost,next) [(306862, 2274, 'b'), (309136, 3230, 'e')]
+   b31 end 313329 (-25338) checks 0 slots(begin,cost,next) [(307822, 2276, 'b'), (310098, 3231, 'e')]
+   b32 end 312353 (-26314) checks 0 slots(begin,cost,next) [(306878, 2244, 'b'), (309122, 3231, 'e')]
+   b33 end 312360 (-26307) checks 0 slots(begin,cost,next) [(306878, 2244, 'b'), (309122, 3238, 'e')]
+== ff SAFE 290000 kills 0 worst 324117 -14550
+   b30 end 322219 (-16448) checks 0 slots(begin,cost,next) [(316862, 2185, 'b'), (319047, 3172, 'e')]
+   b31 end 323181 (-15486) checks 0 slots(begin,cost,next) [(317822, 2186, 'b'), (320008, 3173, 'e')]
+   b32 end 322237 (-16430) checks 0 slots(begin,cost,next) [(316878, 2186, 'b'), (319064, 3173, 'e')]
+   b33 end 322251 (-16416) checks 0 slots(begin,cost,next) [(316878, 2193, 'b'), (319071, 3180, 'e')]
+== t2 OFF 150000 kills 0 worst 251162 -87505
+   b30 end 251162 (-87505) checks 16 slots(begin,cost,next) [(176742, 36797, 'o'), (213878, 35683, 'o')]
+   b31 end 248202 (-90465) checks 16 slots(begin,cost,next) [(180841, 33030, 'o'), (214208, 32395, 'o')]
+   b32 end 245444 (-93223) checks 16 slots(begin,cost,next) [(177603, 33190, 'o'), (211130, 32715, 'o')]
+   b33 end 245444 (-93223) checks 16 slots(begin,cost,next) [(177603, 33190, 'o'), (211130, 32715, 'o')]
+== t2 OFF 165000 kills 0 worst 266162 -72505
+   b30 end 266162 (-72505) checks 16 slots(begin,cost,next) [(191742, 36797, 'o'), (228878, 35683, 'o')]
+   b31 end 263202 (-75465) checks 16 slots(begin,cost,next) [(195841, 33030, 'o'), (229208, 32395, 'o')]
+   b32 end 260444 (-78223) checks 16 slots(begin,cost,next) [(192603, 33190, 'o'), (226130, 32715, 'o')]
+   b33 end 260444 (-78223) checks 16 slots(begin,cost,next) [(192603, 33190, 'o'), (226130, 32715, 'o')]
+== t2 OFF 180000 kills 0 worst 281162 -57505
+   b30 end 281162 (-57505) checks 16 slots(begin,cost,next) [(206742, 36797, 'o'), (243878, 35683, 'o')]
+   b31 end 278202 (-60465) checks 16 slots(begin,cost,next) [(210841, 33030, 'o'), (244208, 32395, 'o')]
+   b32 end 275444 (-63223) checks 16 slots(begin,cost,next) [(207603, 33190, 'o'), (241130, 32715, 'o')]
+   b33 end 275444 (-63223) checks 16 slots(begin,cost,next) [(207603, 33190, 'o'), (241130, 32715, 'o')]
+== t2 OFF 195000 kills 0 worst 296162 -42505
+   b30 end 296162 (-42505) checks 16 slots(begin,cost,next) [(221742, 36797, 'o'), (258878, 35683, 'o')]
+   b31 end 293202 (-45465) checks 16 slots(begin,cost,next) [(225841, 33030, 'o'), (259208, 32395, 'o')]
+   b32 end 290444 (-48223) checks 16 slots(begin,cost,next) [(222603, 33190, 'o'), (256130, 32715, 'o')]
+   b33 end 290444 (-48223) checks 16 slots(begin,cost,next) [(222603, 33190, 'o'), (256130, 32715, 'o')]
+== t2 OFF 210000 kills 0 worst 309695 -28972
+   b30 end 277125 (-61542) checks 8 slots(begin,cost,next) [(236742, 36797, 'o'), (273878, 3247, 'e')]
+   b31 end 279293 (-59374) checks 8 slots(begin,cost,next) [(239338, 36643, 'o'), (276331, 2962, 'e')]
+   b32 end 309695 (-28972) checks 16 slots(begin,cost,next) [(239938, 33035, 'o'), (273306, 32390, 'o')]
+   b33 end 305454 (-33213) checks 16 slots(begin,cost,next) [(237617, 33355, 'o'), (271305, 32550, 'o')]
+== t2 OFF 225000 kills 0 worst 294293 -44374
+   b30 end 292125 (-46542) checks 8 slots(begin,cost,next) [(251742, 36797, 'o'), (288878, 3247, 'e')]
+   b31 end 294293 (-44374) checks 8 slots(begin,cost,next) [(254338, 36643, 'o'), (291331, 2962, 'e')]
+   b32 end 291269 (-47398) checks 8 slots(begin,cost,next) [(254938, 33035, 'o'), (288306, 2963, 'e')]
+   b33 end 290300 (-48367) checks 8 slots(begin,cost,next) [(253682, 33355, 'o'), (287370, 2930, 'e')]
+== s2 OFF 150000 kills 0 worst 219120 -119547
+   b30 end 217277 (-121390) checks 8 slots(begin,cost,next) [(176664, 19456, 'o'), (196377, 19299, 'o')]
+   b31 end 219120 (-119547) checks 8 slots(begin,cost,next) [(180763, 18250, 'o'), (199268, 18253, 'o')]
+   b32 end 218004 (-120663) checks 8 slots(begin,cost,next) [(179805, 18171, 'o'), (198231, 18174, 'o')]
+   b33 end 217702 (-120965) checks 8 slots(begin,cost,next) [(179343, 18171, 'o'), (197769, 18334, 'o')]
+== s2 OFF 165000 kills 0 worst 234120 -104547
+   b30 end 232277 (-106390) checks 8 slots(begin,cost,next) [(191664, 19456, 'o'), (211377, 19299, 'o')]
+   b31 end 234120 (-104547) checks 8 slots(begin,cost,next) [(195763, 18250, 'o'), (214268, 18253, 'o')]
+   b32 end 233004 (-105663) checks 8 slots(begin,cost,next) [(194805, 18171, 'o'), (213231, 18174, 'o')]
+   b33 end 232702 (-105965) checks 8 slots(begin,cost,next) [(194343, 18171, 'o'), (212769, 18334, 'o')]
+== s2 OFF 180000 kills 0 worst 249120 -89547
+   b30 end 247277 (-91390) checks 8 slots(begin,cost,next) [(206664, 19456, 'o'), (226377, 19299, 'o')]
+   b31 end 249120 (-89547) checks 8 slots(begin,cost,next) [(210763, 18250, 'o'), (229268, 18253, 'o')]
+   b32 end 248004 (-90663) checks 8 slots(begin,cost,next) [(209805, 18171, 'o'), (228231, 18174, 'o')]
+   b33 end 247702 (-90965) checks 8 slots(begin,cost,next) [(209343, 18171, 'o'), (227769, 18334, 'o')]
+== s2 OFF 195000 kills 0 worst 264120 -74547
+   b30 end 262277 (-76390) checks 8 slots(begin,cost,next) [(221664, 19456, 'o'), (241377, 19299, 'o')]
+   b31 end 264120 (-74547) checks 8 slots(begin,cost,next) [(225763, 18250, 'o'), (244268, 18253, 'o')]
+   b32 end 263004 (-75663) checks 8 slots(begin,cost,next) [(224805, 18171, 'o'), (243231, 18174, 'o')]
+   b33 end 262702 (-75965) checks 8 slots(begin,cost,next) [(224343, 18171, 'o'), (242769, 18334, 'o')]
+== s2 OFF 210000 kills 0 worst 279120 -59547
+   b30 end 277277 (-61390) checks 8 slots(begin,cost,next) [(236664, 19456, 'o'), (256377, 19299, 'o')]
+   b31 end 279120 (-59547) checks 8 slots(begin,cost,next) [(240763, 18250, 'o'), (259268, 18253, 'o')]
+   b32 end 278004 (-60663) checks 8 slots(begin,cost,next) [(239805, 18171, 'o'), (258231, 18174, 'o')]
+   b33 end 277702 (-60965) checks 8 slots(begin,cost,next) [(239343, 18171, 'o'), (257769, 18334, 'o')]
+== s2 OFF 225000 kills 0 worst 294120 -44547
+   b30 end 292277 (-46390) checks 8 slots(begin,cost,next) [(251664, 19456, 'o'), (271377, 19299, 'o')]
+   b31 end 294120 (-44547) checks 8 slots(begin,cost,next) [(255763, 18250, 'o'), (274268, 18253, 'o')]
+   b32 end 293004 (-45663) checks 8 slots(begin,cost,next) [(254805, 18171, 'o'), (273231, 18174, 'o')]
+   b33 end 292702 (-45965) checks 8 slots(begin,cost,next) [(254343, 18171, 'o'), (272769, 18334, 'o')]
