@@ -142,3 +142,5 @@ effects in use, 48 notes, one run each:
 | `wip/smp` 81e7f1e6 (SMP_FIT, SMR_FIT) | 3 (0) | 12 of 12 on their block | 6 of 6, 0 or 1 block late | 294,116 |
 
 FASCIA's MORPH on an LFO (every block, 12 MODAL voices at once): 11,000 cycles a block in all, about 900 a voice; nothing while it stands still.
+
+0.62-t25 (rc, `638bbab2`), the review's count, 2027-01-02 (`REVIEW-v0.62-t25.md`): objects from `sharc_code.json` against `rc/v0.62-t24` (`aeb0fd64`): `fascia` 138,282 -> 139,024 bytes (+742: SILT's three fixes; F177's constant 0), `park` 2,090 -> 2,092; every other object the same. Computed from `dsp.py`: `fascia` has **2,800 bytes** before `l2_spans` stops the build (3,542 at 0.62-t24). **No cycle and no room in the image was measured by the review** (no runner in its session). From TAKEN-stability (the auditor's run, memory priced): a SILT slot clearing under a waiting note 38,100 to 39,200 -> 33,100 cycles a block (`CLEAR_WAIT` 768 -> 640; the note 20 blocks late, not 16).

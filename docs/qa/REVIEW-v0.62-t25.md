@@ -22,8 +22,9 @@ there unseen); a check of PARK's sum over every single change (below).
 
 ## Headline
 
-**Nothing found that could harm a unit or lose data. No grade A. One grade B, and it is what the release leaves, not
-what it breaks: TREMO was lifted on FIBER only.** The fixes do what they say on the model, and the two I could prove
+**Nothing found that could harm a unit or lose data. No grade A. One grade B in the diff, and it is what the release
+leaves, not what it breaks: TREMO was lifted on FIBER only. One more in Part 2, for the ear: JUNCTION's KICK, TOM and
+CLAP lose 15 to 30 dB up the keyboard (J1).** The fixes do what they say on the model, and the two I could prove
 further hold further than their own tests ask.
 
 In order, for the build session before the gate:
@@ -67,7 +68,7 @@ stroke?) or one line in the known issues that TREMO is quiet on SILT, SKIN and F
 ### C1. `fascia.asm`: 2,800 bytes before the build stops (computed)
 
 From `sharc_code.json` and `dsp.py`: `fascia` 138,282 -> **139,024 bytes** (+742: SILT's fixes; F177 cost 0), ends
-0x200dd310; with its 256 bytes of NOPs, **2,800 to `ORGAN_TABLES_L2`** (`organ-l2.md` says the same). The last four
+0x200dd310; with its 256 bytes of NOPs, **2,800 to `ORGAN_TABLES_L2`** (`organ-l2.md` says the same). The last three
 releases took 1,122, 368, 742: four more like this one and a fix will not fit. TAKEN-v0.62-t24 answered C1 with "where
 it grows next is for 0.62-t25". It is not in 0.62-t25. Not a risk to a unit (the build refuses); a risk to the freeze's
 last fixes, the deferred ones above all (F147's family "costs DSP bytes"; S2; LEV on a line in the other engines).
@@ -142,10 +143,10 @@ written on the next line). Sound.
 
 ### C6. "Every DSP jump reaches loaded code": what it is, and the 139 it does not look at (read)
 
-- The build-time check (`dsp.py _check_calls_land`) is over the nine jumps patched into stock; "loaded" means six
+- The build-time check (`dsp.py _check_calls_land`) is over the fourteen jumps patched into stock (seven `_jump` objects, three of `fxrest`, four of `chrest`); "loaded" means six
   bytes that are not all zero. It fails closed (a read that throws counts as empty). It would not tell a jump into
   the wrong object from a right one: it is a check for a missing object, as its comment says, not for a wrong address.
-- The unit test is over absolute literals in our sources (3,007 distinct targets counted here by its own expression,
+- The unit test is over absolute literals in our sources (3,006 targets counted here by its own expression, object by object,
   1,801 in `fascia.asm`). There are also **139 indirect sites** (`JUMP (M14, I12)`, 113 in `fascia.asm`). Read: all
   are `dsl.call`'s returns, their address a label the assembler resolves inside the same object, so they cannot leave
   loaded code. Nothing to fix; the commit's "every" is "every absolute one", and a table of code addresses, if one is
@@ -179,12 +180,93 @@ compares a drip) is not in TAKEN: read, not run.
 
 ## What nobody asked
 
-**To come in a second commit** (the 45 minutes): JUNCTION's DSP half, on its model, from the player's seat (its hats'
-report is the oldest unexplained one), the charter's questions, and the users' reports with their causes.
+**Subsystem taken: JUNCTION's DSP half, from the player's seat, on its float model** (`junction/live.py`, CYMBAL as it
+ships: CYMBAL 2; the next in turn, and its hats' report is the oldest open one). Run here, note 60, velocity 127 unless
+said: each type's default hit; **every one of the 31 knobs at 0 and at 127 on each of the six types (372 hits)**;
+eight hits in a row 26.7, 62.7 and 125.3 ms apart, at the default and at DEC 127; level against TUNE, note and velocity;
+KICK and TOM with `HALF_LOW` on and off. Not run: the DSL program, the runner, the guard (no emulator): so nothing
+here speaks of a hit that is refused, only of a hit that plays.
+
+**Earned "nothing found":** in the 372 single-knob ends and the 36 runs of re-strikes: **no non-finite sample, no
+silent panel, nothing past the -0.9 dB ceiling.** The quietest end a knob reaches is CLAP at PULS 127, a peak of
+-20.4 dB (TUNE 127 aside: the knob stops at 124, and TUNE is J1 below). A re-strike over a ringing KICK, SNARE, CLAP
+or TOM steps by 0.0002 to 0.014 of full scale where the cut tail stood at up to 0.54 (`RETRIG_FADE` does what it
+says); on HAT and CYMBAL the step at the re-strike (0.21 to 0.53) is under the hit's own largest step (0.54 to 0.97):
+their strike is their edge, as the v0.50 review held. The voice goes off when it is no longer heard (on 389 ms, heard
+to -60 dB of its peak 379, for CYMBAL; 904 / 845 for HAT; 108 / 93 for CLAP; within 1 ms on KICK, SNARE and TOM): no
+cost after the sound, unlike SILT's S2. Velocity is a sane curve on all six (velocity 1: -34 to -45 dB; 64: -5.4 to
+-9.6). **The half rate costs no level that I can measure**: KICK and TOM at eleven tunings, `HALF_LOW` on against
+off: the same peak and rms to 0.1 dB, the switch to the full rate falling between +24 and +30 semitones.
+
+### J1 (B, for the ear). KICK, TOM and CLAP lose most of their level up the keyboard (run on the model)
+
+TUNE and the note are one thing to the model (TUNE 64 + n plays as note 60 + n, to the decimal). Peak / rms of the
+first 50 ms, dB:
+
+| semitones up | 0 | +12 | +24 | +30 | +36 | +48 | +60 (TUNE's end) |
+|---|---|---|---|---|---|---|---|
+| KICK | -5.6 / -7.4 | -5.6 / -7.8 | -5.6 / -8.6 | -5.8 / -10.2 | -8.0 / -14.3 | **-20.4 / -39.2** | -26.7 / -38.0 |
+| TOM | -6.0 / -10.6 | -6.1 / -10.6 | -9.7 / -15.4 | **-16.4 / -25.5** | -20.6 / -31.9 | -21.4 / -32.3 | -19.5 / -30.6 |
+| CLAP | -2.4 / -14.9 | -7.8 / -21.7 | -9.5 / -22.9 | | -8.3 / -24.0 | -7.5 / -23.6 | |
+| SNARE | -5.2 / -16.6 | -6.4 / -16.9 | -8.2 / -17.8 | | -6.4 / -24.0 | -8.4 / -27.8 | |
+
+Downward nothing is lost (two octaves down: the same or up to 1.4 dB louder on all four). So a TOM line played over
+three octaves moves 15 dB with the note; a KICK locked four octaves up has lost 15 dB of peak and 32 of rms; a CLAP one
+octave up has lost 5 dB of peak and 7 of rms. HAT and CYMBAL hold (+1.3 and -1.1 dB at the model's TUNE 127). It is not
+the half rate (above). **The cause is not read** (the pass ended here): the injection's length against the network's
+period, and the per-step loss at high rates, are the places to look. Not new with this release; I found it in no
+ledger, known-issues list or TAKEN file. The owner's ear decides whether it is the instrument (a small drum is
+quieter) or a fault; if a fault, a make-up by pitch at the trig is a table row, not a loop.
+
+### J2 (C). What the first five minutes give (run)
+
+- The default hits are within 3.6 dB of each other at the peak (-2.4 CLAP to -6.0 TOM). Good.
+- **The default CYMBAL is shorter than the default HAT**: heard to -60 dB of its peak for 379 ms against 845 ms (DEC
+  64 on both). A player who picks CYMBAL for the long one gets the short one, and the default HAT is an open hat: a
+  closed one needs DEC turned down first. Said for the owner's ear; nothing is wrong in the code.
+- A network hit shorter than 100 ms still holds its voice 100 ms (`live.py:738`, `self.n > 4800`): CLAP at DEC 0 is
+  heard 21 ms and on for 100. CYMBAL 2 has no such floor (TUNE 0: on 24 ms). The floor is a constant, not a
+  measurement; it costs at most 79 ms of a quiet network a hit. One line if the budget ever counts it.
+
+### The charter's questions, for JUNCTION and for the diff
+
+- **Does stock have this and is ours weaker?** Stock has no drum machine; nothing to use. For the diff: stock's own
+  INT TO MAIN rule is read and used as stock reads it (C3).
+- **Measured or assumed?** Assumed, and named above: AUTO with a host (C3); the 100 ms floor (J2); the corner bounds
+  5x and 15x (C4: chosen from this model's runs, a measurement of the model, not of an ear). Measured: `CLEAR_WAIT`
+  640 (the auditor's clock, with memory priced). **The limit that still triggers needlessly is the guard's on a HAT
+  or CYMBAL strike (the auditor's F88, deferred): by its report no JUNCTION type starts on SAFE above ENTRY about
+  168,000 though the frame has room.** I could not put a number of my own on it without the runner.
+- **What fails with no sign?** In the diff: a take recorded while MAIN is off, once it runs (C3). In JUNCTION: a
+  refused hit counts DROP on the FUNC line, so it has a sign, on a page nobody looks at while playing.
+- **What was never tested because its author wrote the test?** TREMO on three materials (B1); `drips_overlap`'s
+  click (C4); the REC TRIGS line (C3); JUNCTION's level against pitch (J1).
+- **A simpler way?** The MAIN tap before stock's mute, in place of a message (C3).
+
+### The users' reports, each with its cause
+
+From QA's assessment of 2027-01-01 (the project's copy; the bench is not reachable from this task) and the ledgers:
+
+| id | what | cause |
+|---|---|---|
+| Q-R-10 | MAIN records nothing with USB attached | **named and shown**: stock's INT TO MAIN (AUTO with a host) holds the mix at 0 before our tap (the auditor's F56; the runner's `metro` scene). This release says so on the screen; the cure is not in it (C3) |
+| the hats' report (2026-12-08) | JUNCTION HAT and CYMBAL skip | **named, half cured**: the guard refuses their strike on SAFE in a busy frame (F46, F86 taken; **F88 deferred**). On the model the hits themselves are sound (above): what is left is the guard's, not the engine's |
+| Q-R-53 | CONTOUR clicks when SIZE or CENTRE moves | named and fixed in 0.62-t23 (`live.GLIDE`); no tester's word since that I have seen |
+| Q-R-54 | STRATA FIELD's SCAN steps | named and fixed in 0.62-t23 (`live.FINE`); the same |
+| Q-R-20 | SILT's clicks and quiet gestures | three of its faults fixed here; **TREMO on three materials open (B1)**; the level across MAT and GEST deferred to the owner's ear (t24's S1) |
+| Q-R-19 | twelve ORGAN | waits for a tester on 0.62-t24 (TAKEN-stability) |
+| Q-R-13 | fades on FASCIA and STRATA | the guard under stock load; the budget's work; not re-read in this pass |
+| the tester's v0.48 video; a sample after CLEAR; the click when switching; +Drive previews very loud; slight distortion on a sample | | **not re-read in this pass**: the earlier reviews list them, and I claim nothing new |
+
+**Next in turn:** MACHINE SEL and the machine pages (the click when switching and the v0.48 video are the oldest
+reports a review has not read whole), in the ColdFire emulator if a session has one.
 
 ## Optimizations
 
-None done. Proposed: the MAIN tap before stock's mute (C3), half a day, after the freeze.
+None done: nothing in this release's diff or in JUNCTION's model asked for one that fits a pass (the half rate is already in, and costs no level: above). Proposed: the MAIN tap before stock's mute (C3), half a day, after the freeze.
+
+Renders for the owner's ear (from the model, with the four switches off and on, sent with this review's message, not
+committed): FIBER TREMO, FLUID's init, FLUID MORPH 110, FIBER MORPH 80, and SKIN TREMO as it still is.
 
 ## For the build session
 
@@ -195,6 +277,7 @@ None done. Proposed: the MAIN tap before stock's mute (C3), half a day, after th
 5. C4: a corner bound for `drips_overlap`.
 6. C6: `LOADED` from `objects()`.
 7. C7: the three comments.
+8. J1: KICK, TOM and CLAP against pitch: read the cause; the owner's ear on whether it is wanted.
 
 ## Not checked
 
